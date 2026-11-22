@@ -8,7 +8,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -137,6 +136,53 @@ public class ElectricMachineBlock extends PowerNodeEntityBlock<ElectricMachineBl
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    /** Creative mode skips the loot table; a machine holding anything still drops, like a shulker box. */
+    @Override
+    public @NotNull BlockState playerWillDestroy(
+        @NotNull Level level,
+        @NotNull BlockPos pos,
+        @NotNull BlockState state,
+        @NotNull Player player
+    ) {
+        dropCreativeContents(level, pos, player);
+
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    /**
+     * For a creative player only: the machine at {@code pos}, with everything it holds, as an item. Also called by the
+     * vaporizer's top block, which breaks the machine below it.
+     */
+    public static void dropCreativeContents(Level level, BlockPos pos, Player player) {
+        if (
+            level.isClientSide || !player.isCreative() || !(level.getBlockEntity(pos) instanceof ElectricMachineBlockEntity machine)
+                || !machine.hasKeptContents()
+        ) {
+            return;
+        }
+
+        var stack = new net.minecraft.world.item.ItemStack(level.getBlockState(pos).getBlock());
+
+        stack.applyComponents(machine.collectComponents());
+
+        var drop = new net.minecraft.world.entity.item.ItemEntity(level, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, stack);
+
+        drop.setDefaultPickUpDelay();
+        level.addFreshEntity(drop);
+    }
+
+    /** What a carried machine holds, under its name - so a full one is never mistaken for an empty one. */
+    @Override
+    public void appendHoverText(
+        @NotNull net.minecraft.world.item.ItemStack stack,
+        net.minecraft.world.item.Item.@NotNull TooltipContext context,
+        @NotNull java.util.List<net.minecraft.network.chat.Component> lines,
+        @NotNull net.minecraft.world.item.TooltipFlag flag
+    ) {
+        super.appendHoverText(stack, context, lines, flag);
+        com.human.common.gameplay.machine.MachineContentsTooltip.append(stack, lines);
+    }
+
     @Override
     protected void onRemove(
         @NotNull BlockState state,
@@ -145,11 +191,10 @@ public class ElectricMachineBlock extends PowerNodeEntityBlock<ElectricMachineBl
         @NotNull BlockState newState,
         boolean movedByPiston
     ) {
-        // ⚠ Only when the BLOCK goes. A STATE change (off / on / working) is the same block and must not spill items.
+        // ⚠ Only when the BLOCK goes. A STATE change (off / on / working) is the same block.
+        // [stated] Nov 16: the slots, cards, tank and settings no longer spill - they ride on the dropped machine
+        // (ElectricMachineBlockEntity#collectImplicitComponents, copied by its loot table). Experience still drops.
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ElectricMachineBlockEntity machine) {
-            Containers.dropContents(level, pos, machine.getItems());
-            Containers.dropContents(level, pos, machine.getUpgrades());
-
             if (level instanceof ServerLevel serverLevel) {
                 machine.dropExperience(serverLevel, Vec3.atCenterOf(pos));
             }

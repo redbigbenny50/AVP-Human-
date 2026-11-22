@@ -8,10 +8,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-/** The substance picked on the harvest wheel. ⚠ The server re-checks everything before harvesting. */
+/** The harvest wheel's pick: an index into the options the wheel was opened with, for that tool and hand. */
 public record C2SHarvestPickPayload(
     int entityId,
-    int substance,
+    int tool,
+    int index,
     int hand
 ) implements CustomPacketPayload {
 
@@ -23,7 +24,9 @@ public record C2SHarvestPickPayload(
         StreamCodecs.INT,
         C2SHarvestPickPayload::entityId,
         StreamCodecs.INT,
-        C2SHarvestPickPayload::substance,
+        C2SHarvestPickPayload::tool,
+        StreamCodecs.INT,
+        C2SHarvestPickPayload::index,
         StreamCodecs.INT,
         C2SHarvestPickPayload::hand,
         C2SHarvestPickPayload::new

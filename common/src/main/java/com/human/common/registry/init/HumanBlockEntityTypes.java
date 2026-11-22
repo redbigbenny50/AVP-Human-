@@ -130,6 +130,12 @@ public class HumanBlockEntityTypes {
         HumanBlocks.ELECTRIC_GRINDER
     );
 
+    /** Nov 7 - [stated] a cryoconduit carrying a facade cover keeps it here (only covered conduits have one). */
+    public static final BLibHolder<BlockEntityType<com.human.common.gameplay.block.cryo.CryoConduitBlockEntity>> CRYOCONDUIT = create(
+        "cryoconduit",
+        () -> BlockEntityType.Builder.of(com.human.common.gameplay.block.cryo.CryoConduitBlockEntity::new, HumanBlocks.CRYOCONDUIT.get())
+    );
+
     /** [stated] Sep 30: a cable that meets a block - its flange colours. */
     public static final BLibHolder<BlockEntityType<com.human.common.gameplay.block.entity.power.CableBlockEntity>> CABLE = create(
         "cable",

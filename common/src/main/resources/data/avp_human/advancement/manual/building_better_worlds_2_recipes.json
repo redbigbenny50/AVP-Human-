@@ -1,0 +1,76 @@
+{
+  "criteria": {
+    "has_manual": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "avp_human:building_better_worlds_2"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_manual"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "avp_human:aerokinetic_generator",
+      "avp_human:battery",
+      "avp_human:battery_pack",
+      "avp_human:blasting/neodymium_magnet_from_neodymium_dust",
+      "avp_human:cable",
+      "avp_human:cable_from_polymer",
+      "avp_human:capacitor",
+      "avp_human:charging_hub",
+      "avp_human:copper_coil",
+      "avp_human:cpu",
+      "avp_human:crafting/building_better_worlds_2",
+      "avp_human:desk_terminal",
+      "avp_human:diode",
+      "avp_human:electric_motor",
+      "avp_human:electronics_workstation",
+      "avp_human:fan",
+      "avp_human:fuse_panel",
+      "avp_human:heat_sink",
+      "avp_human:hydroelectric_generator",
+      "avp_human:integrated_circuit",
+      "avp_human:latex_sheet",
+      "avp_human:latex_tap",
+      "avp_human:led",
+      "avp_human:led_display",
+      "avp_human:lithium_block",
+      "avp_human:machine_block",
+      "avp_human:motherboard",
+      "avp_human:neodymium_magnet_from_blasting_monazite_ore",
+      "avp_human:neodymium_magnet_from_blasting_raw_monazite",
+      "avp_human:neodymium_magnet_from_smelting_monazite_ore",
+      "avp_human:neodymium_magnet_from_smelting_raw_monazite",
+      "avp_human:nuclear_battery",
+      "avp_human:photovoltaic_array",
+      "avp_human:power_supply",
+      "avp_human:ram",
+      "avp_human:receiver",
+      "avp_human:redstone_generator",
+      "avp_human:regulator",
+      "avp_human:resistor",
+      "avp_human:resonator",
+      "avp_human:rubber_block",
+      "avp_human:rubber_globule",
+      "avp_human:servo",
+      "avp_human:smart_receiver",
+      "avp_human:smelting/neodymium_magnet_from_neodymium_dust",
+      "avp_human:solar_panel",
+      "avp_human:speaker",
+      "avp_human:ssd",
+      "avp_human:thermal_plate",
+      "avp_human:thermoelectric_generator",
+      "avp_human:transistor",
+      "avp_human:turbine",
+      "avp_human:wiring_tool"
+    ]
+  }
+}

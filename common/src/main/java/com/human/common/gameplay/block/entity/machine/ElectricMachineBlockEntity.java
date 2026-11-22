@@ -132,8 +132,6 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
 
     private static final int SUPPLY_CHECK_INTERVAL_TICKS = 20;
 
-    private static final int[] SLOTS_IN = { SLOT_INPUT };
-
     private static final int[] SLOTS_NONE = {};
 
     private static final String NBT_PROGRESS = "progress";
@@ -185,6 +183,12 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
 
     /** The input slot and every output - for a BOTH side. Built once; getSlotsForFace never allocates. */
     private final int[] slotsBoth;
+
+    /**
+     * Every input slot: the ordinary one, then [stated] Nov 12 the Uranium Processor's three extra chambers. Built
+     * once; getSlotsForFace never allocates.
+     */
+    private final int[] slotsIn;
 
     /** [stated] Oct 2: per relative face. Defaults are the machine's old fixed layout. */
     private final com.human.common.gameplay.machine.MachinePorts.Mode[] itemPorts =
@@ -337,9 +341,17 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
             slotsOut[index] = FIRST_OUTPUT + index;
         }
 
-        this.slotsBoth = new int[slotsOut.length + 1];
-        this.slotsBoth[0] = SLOT_INPUT;
-        System.arraycopy(slotsOut, 0, slotsBoth, 1, slotsOut.length);
+        var layout = kind.layout();
+        this.slotsIn = new int[layout.inputCount()];
+        this.slotsIn[0] = SLOT_INPUT;
+
+        for (var extra = 1; extra < slotsIn.length; extra++) {
+            slotsIn[extra] = layout.firstExtraInput() + extra - 1;
+        }
+
+        this.slotsBoth = new int[slotsIn.length + slotsOut.length];
+        System.arraycopy(slotsIn, 0, slotsBoth, 0, slotsIn.length);
+        System.arraycopy(slotsOut, 0, slotsBoth, slotsIn.length, slotsOut.length);
         resetPorts();
     }
 
@@ -383,7 +395,10 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
      * item, efficiency -25% per card. The grid and the wiring tool read this.
      */
     public long getDrawPerTick() {
-        return Math.max(1L, Math.round(kind.powerPerTick() * cachedDrawMultiplier));
+        // [stated] Nov 12 - the current job may cost more than a normal one (a raw ore block in the industrial
+        // furnace).
+        double jobMultiplier = level == null ? 1.0D : logic.drawMultiplier(this, level);
+        return Math.max(1L, Math.round(kind.powerPerTick() * cachedDrawMultiplier * jobMultiplier));
     }
 
     @Override
@@ -447,6 +462,77 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     /** The input stack - live, so the logic can shrink it. */
     public ItemStack getInput() {
         return items.get(SLOT_INPUT);
+    }
+
+    /** How many input slots this machine has - one, or [stated] Nov 12 four for the Uranium Processor's chambers. */
+    public int getInputCount() {
+        return slotsIn.length;
+    }
+
+    /** One input slot's stack, live - {@code index} 0 is the ordinary input. */
+    public ItemStack getInput(int index) {
+        return items.get(slotsIn[index]);
+    }
+
+    /** Whether a container slot is one of the inputs. */
+    public boolean isInputSlot(int slot) {
+        for (var input : slotsIn) {
+            if (input == slot) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * [stated] Nov 12 - "only one mods dusts go in at a time": with several input chambers, every chamber holds the
+     * SAME item. An item may go into an input only when every other input is empty or already holds exactly it. A
+     * machine with one input always answers yes.
+     */
+    public boolean matchesOtherInputs(int slot, ItemStack stack) {
+        if (slotsIn.length == 1) {
+            return true;
+        }
+
+        for (var other : slotsIn) {
+            var held = items.get(other);
+
+            if (other != slot && !held.isEmpty() && !ItemStack.isSameItemSameComponents(held, stack)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * [stated] Nov 12 - with several input chambers, automation fills them EVENLY: a chamber refuses an item while
+     * another chamber that could take the same item holds fewer. A hopper or pipe tries the slots in order, so this
+     * makes it go round them one at a time instead of stacking the first chamber full and leaving the rest empty. A
+     * machine with one input always answers yes.
+     */
+    private boolean isLeastFilledInput(int slot, ItemStack stack) {
+        if (slotsIn.length == 1) {
+            return true;
+        }
+
+        var count = items.get(slot).getCount();
+
+        for (var other : slotsIn) {
+            if (other == slot) {
+                continue;
+            }
+
+            var held = items.get(other);
+            var couldTake = held.isEmpty() || ItemStack.isSameItemSameComponents(held, stack) && held.getCount() < held.getMaxStackSize();
+
+            if (couldTake && held.getCount() < count) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -992,7 +1078,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     @Override
     public int @NotNull [] getSlotsForFace(@NotNull Direction side) {
         return switch (itemPorts[faceOf(side)]) {
-            case IN -> SLOTS_IN;
+            case IN -> slotsIn;
             case OUT -> slotsOut;
             case BOTH -> slotsBoth;
             case OFF -> SLOTS_NONE;
@@ -1001,9 +1087,9 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, @NotNull ItemStack stack, @Nullable Direction direction) {
-        return slot == SLOT_INPUT && (direction == null || itemPorts[faceOf(direction)].allowsIn()) && filterAllows(stack) && hasRecipeFor(
+        return isInputSlot(slot) && (direction == null || itemPorts[faceOf(direction)].allowsIn()) && filterAllows(stack) && hasRecipeFor(
             stack
-        );
+        ) && matchesOtherInputs(slot, stack) && isLeastFilledInput(slot, stack);
     }
 
     @Override
@@ -1108,7 +1194,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
 
     @Override
     public boolean canPlaceItem(int slot, @NotNull ItemStack stack) {
-        return slot == SLOT_INPUT || isFillSlot(slot) && MachineFluidItems.isFillable(stack);
+        return isInputSlot(slot) && matchesOtherInputs(slot, stack) || isFillSlot(slot) && MachineFluidItems.isFillable(stack);
     }
 
     @Override
@@ -1151,7 +1237,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     @Override
     public void setItem(int slot, @NotNull ItemStack stack) {
         var previous = items.get(slot);
-        var changedInput = slot == SLOT_INPUT && !ItemStack.isSameItemSameComponents(previous, stack);
+        var changedInput = isInputSlot(slot) && !ItemStack.isSameItemSameComponents(previous, stack);
 
         items.set(slot, stack);
         stack.limitSize(getMaxStackSize(stack));
@@ -1279,5 +1365,205 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
         // Absent means ON, like "enabled": a press saved before these switches existed keeps everything.
         keepItemOutput = !tag.contains(NBT_KEEP_ITEMS) || tag.getBoolean(NBT_KEEP_ITEMS);
         keepFluidOutput = !tag.contains(NBT_KEEP_FLUID) || tag.getBoolean(NBT_KEEP_FLUID);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Kept on break - [stated] Nov 16: "machines keep storage liquids etc when broken. Anything being worked on or
+    // pending doesnt save though."
+    // ------------------------------------------------------------------------------------------------------------
+
+    /**
+     * What the broken machine's item carries: its slots and cards as {@code minecraft:container} (slots first, then the
+     * upgrade cards), its tank as {@code avp_human:fluid_content}, and its settings as
+     * {@code avp_human:machine_settings}. The job in progress and the stored experience are NOT carried - the
+     * experience drops as orbs when it breaks. Each part is written only when it holds something, so an untouched
+     * machine still stacks with a new one.
+     */
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
+        super.collectImplicitComponents(components);
+
+        var all = NonNullList.withSize(items.size() + UPGRADE_SLOTS, ItemStack.EMPTY);
+        var any = false;
+
+        for (var slot = 0; slot < items.size(); slot++) {
+            all.set(slot, items.get(slot).copy());
+            any |= !items.get(slot).isEmpty();
+        }
+
+        for (var slot = 0; slot < UPGRADE_SLOTS; slot++) {
+            all.set(items.size() + slot, upgrades.getItem(slot).copy());
+            any |= !upgrades.getItem(slot).isEmpty();
+        }
+
+        if (any) {
+            components.set(
+                net.minecraft.core.component.DataComponents.CONTAINER,
+                net.minecraft.world.item.component.ItemContainerContents.fromItems(all)
+            );
+        }
+
+        if (!fluid.isEmpty()) {
+            components.set(com.human.common.registry.init.HumanDataComponents.FLUID_CONTENT.get(), fluid);
+        }
+
+        if (level != null) {
+            var settings = new CompoundTag();
+
+            writeKeptSettings(settings, level.registryAccess());
+
+            if (!settings.equals(defaultKeptSettings(level.registryAccess()))) {
+                components.set(
+                    com.human.common.registry.init.HumanDataComponents.MACHINE_SETTINGS.get(),
+                    net.minecraft.world.item.component.CustomData.of(settings)
+                );
+            }
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(net.minecraft.world.level.block.entity.BlockEntity.@NotNull DataComponentInput input) {
+        super.applyImplicitComponents(input);
+
+        var contents = input.get(net.minecraft.core.component.DataComponents.CONTAINER);
+
+        if (contents != null) {
+            var all = NonNullList.withSize(items.size() + UPGRADE_SLOTS, ItemStack.EMPTY);
+
+            contents.copyInto(all);
+
+            for (var slot = 0; slot < items.size(); slot++) {
+                items.set(slot, all.get(slot));
+            }
+
+            for (var slot = 0; slot < UPGRADE_SLOTS; slot++) {
+                upgrades.setItem(slot, all.get(items.size() + slot));
+            }
+        }
+
+        var carried = input.get(com.human.common.registry.init.HumanDataComponents.FLUID_CONTENT.get());
+
+        if (carried != null && !carried.isEmpty()) {
+            fluid = FluidContent.of(carried.fluid(), Math.min(carried.amount(), getCapacity()));
+        }
+
+        var settings = input.get(com.human.common.registry.init.HumanDataComponents.MACHINE_SETTINGS.get());
+
+        if (settings != null && level != null) {
+            readKeptSettings(settings.copyTag(), level.registryAccess());
+        }
+
+        recountUpgrades();
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void removeComponentsFromTag(@NotNull CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove("Items");
+        tag.remove(NBT_UPGRADES);
+        tag.remove(NBT_FLUID);
+        tag.remove(NBT_FLUID_AMOUNT);
+    }
+
+    /** Anything this machine would carry onto its item - for the creative-mode drop, which skips the loot table. */
+    public boolean hasKeptContents() {
+        if (!fluid.isEmpty()) {
+            return true;
+        }
+
+        for (var stack : items) {
+            if (!stack.isEmpty()) {
+                return true;
+            }
+        }
+
+        for (var slot = 0; slot < UPGRADE_SLOTS; slot++) {
+            if (!upgrades.getItem(slot).isEmpty()) {
+                return true;
+            }
+        }
+
+        return level != null && !keptSettingsTag(level.registryAccess()).equals(defaultKeptSettings(level.registryAccess()));
+    }
+
+    private CompoundTag keptSettingsTag(HolderLookup.Provider registries) {
+        var tag = new CompoundTag();
+
+        writeKeptSettings(tag, registries);
+
+        return tag;
+    }
+
+    /**
+     * The settings a player chose. Subclasses add their own (the distributor's chamber and modes) and must write them
+     * the same way in {@link #writeDefaultKeptSettings}, so an untouched machine compares equal to a new one.
+     */
+    protected void writeKeptSettings(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putBoolean(NBT_ENABLED, enabled);
+        tag.putString(NBT_PRIORITY, priority.id());
+        tag.putInt(NBT_REDSTONE, redstoneMode.ordinal());
+        tag.putInt(NBT_PORTS_ITEMS, com.human.common.gameplay.machine.MachinePorts.pack(itemPorts));
+        tag.putInt(NBT_PORTS_FLUIDS, com.human.common.gameplay.machine.MachinePorts.pack(fluidPorts));
+        tag.putBoolean(NBT_KEEP_ITEMS, keepItemOutput);
+        tag.putBoolean(NBT_KEEP_FLUID, keepFluidOutput);
+
+        if (!filter.isEmpty()) {
+            tag.put(NBT_FILTER, filter.createTag(registries));
+        }
+    }
+
+    /** What a brand-new machine of this kind would write - the comparison that keeps untouched machines stackable. */
+    protected void writeDefaultKeptSettings(CompoundTag tag) {
+        var savedItems = itemPorts.clone();
+        var savedFluids = fluidPorts.clone();
+
+        resetPorts();
+        tag.putBoolean(NBT_ENABLED, true);
+        tag.putString(NBT_PRIORITY, MachinePriority.DEFAULT.id());
+        tag.putInt(NBT_REDSTONE, com.human.common.gameplay.machine.MachineUpgrades.RedstoneMode.IGNORE.ordinal());
+        tag.putInt(NBT_PORTS_ITEMS, com.human.common.gameplay.machine.MachinePorts.pack(itemPorts));
+        tag.putInt(NBT_PORTS_FLUIDS, com.human.common.gameplay.machine.MachinePorts.pack(fluidPorts));
+        tag.putBoolean(NBT_KEEP_ITEMS, true);
+        tag.putBoolean(NBT_KEEP_FLUID, true);
+        System.arraycopy(savedItems, 0, itemPorts, 0, itemPorts.length);
+        System.arraycopy(savedFluids, 0, fluidPorts, 0, fluidPorts.length);
+    }
+
+    private CompoundTag defaultKeptSettings(HolderLookup.Provider registries) {
+        var tag = new CompoundTag();
+
+        writeDefaultKeptSettings(tag);
+
+        return tag;
+    }
+
+    protected void readKeptSettings(CompoundTag tag, HolderLookup.Provider registries) {
+        enabled = !tag.contains(NBT_ENABLED) || tag.getBoolean(NBT_ENABLED);
+        priority = MachinePriority.byId(tag.getString(NBT_PRIORITY));
+        redstoneMode = com.human.common.gameplay.machine.MachineUpgrades.RedstoneMode.byOrdinal(tag.getInt(NBT_REDSTONE));
+
+        if (tag.contains(NBT_PORTS_ITEMS)) {
+            var packed = tag.getInt(NBT_PORTS_ITEMS);
+
+            for (var face : com.human.common.gameplay.machine.MachinePorts.Face.values()) {
+                itemPorts[face.ordinal()] = com.human.common.gameplay.machine.MachinePorts.unpack(packed, face);
+            }
+        }
+
+        if (tag.contains(NBT_PORTS_FLUIDS)) {
+            var packed = tag.getInt(NBT_PORTS_FLUIDS);
+
+            for (var face : com.human.common.gameplay.machine.MachinePorts.Face.values()) {
+                fluidPorts[face.ordinal()] = com.human.common.gameplay.machine.MachinePorts.unpack(packed, face);
+            }
+        }
+
+        keepItemOutput = !tag.contains(NBT_KEEP_ITEMS) || tag.getBoolean(NBT_KEEP_ITEMS);
+        keepFluidOutput = !tag.contains(NBT_KEEP_FLUID) || tag.getBoolean(NBT_KEEP_FLUID);
+
+        if (tag.contains(NBT_FILTER)) {
+            filter.fromTag(tag.getList(NBT_FILTER, net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
+        }
     }
 }

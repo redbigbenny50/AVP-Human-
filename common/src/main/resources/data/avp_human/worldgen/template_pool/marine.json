@@ -3,7 +3,7 @@
   "fallback": "minecraft:empty",
   "elements": [
     {
-      "weight": 1,
+      "weight": 95,
       "element": {
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
@@ -11,66 +11,12 @@
         "processors": "minecraft:empty"
       }
     },
-        {
-      "weight": 1,
+    {
+      "weight": 5,
       "element": {
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
-        "location": "avp_human:marine_spawn/marine_2",
-        "processors": "minecraft:empty"
-      }
-    },
-       {
-      "weight": 1,
-      "element": {
-        "element_type": "minecraft:single_pool_element",
-        "projection": "rigid",
-        "location": "avp_human:marine_spawn/marine_3",
-        "processors": "minecraft:empty"
-      }
-    },
-        {
-      "weight": 1,
-      "element": {
-        "element_type": "minecraft:single_pool_element",
-        "projection": "rigid",
-        "location": "avp_human:marine_spawn/marine_4",
-        "processors": "minecraft:empty"
-      }
-    },
-        {
-      "weight": 1,
-      "element": {
-        "element_type": "minecraft:single_pool_element",
-        "projection": "rigid",
-        "location": "avp_human:marine_spawn/marine_5",
-        "processors": "minecraft:empty"
-      }
-    },
-        {
-      "weight": 1,
-      "element": {
-        "element_type": "minecraft:single_pool_element",
-        "projection": "rigid",
-        "location": "avp_human:marine_spawn/marine_6",
-        "processors": "minecraft:empty"
-      }
-    },
-        {
-      "weight": 1,
-      "element": {
-        "element_type": "minecraft:single_pool_element",
-        "projection": "rigid",
-        "location": "avp_human:marine_spawn/marine_7",
-        "processors": "minecraft:empty"
-      }
-    },
-        {
-      "weight": 1,
-      "element": {
-        "element_type": "minecraft:single_pool_element",
-        "projection": "rigid",
-        "location": "avp_human:marine_spawn/marine_8",
+        "location": "avp_human:marine_spawn/tactical_marine_1",
         "processors": "minecraft:empty"
       }
     }

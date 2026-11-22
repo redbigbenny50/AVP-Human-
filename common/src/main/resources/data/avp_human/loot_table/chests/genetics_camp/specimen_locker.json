@@ -1,0 +1,315 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 4,
+        "max": 7
+      },
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:spider_eye",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:rabbit_foot",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:feather",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:slime_ball",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 5
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:string",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 5
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:ink_sac",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:turtle_scute",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:phantom_membrane",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:honeycomb",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:armadillo_scute",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "avp_human:petri_dishes",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "avp_human:empty_gene_tube",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "avp_human:test_tubes",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 8
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "avp_human:gene_tube",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": "{avp_human_gene_tube:{gene:\"avp_human:milkable\",op:\"ADDITIVE\",value:1.0d,donor:\"minecraft:cow\",doses:1}}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "avp_human:gene_tube",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": "{avp_human_gene_tube:{gene:\"avp_human:ink\",op:\"ADDITIVE\",value:1.0d,donor:\"minecraft:squid\",doses:1}}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "avp_human:gene_tube",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": "{avp_human_gene_tube:{gene:\"avp_human:shearable\",op:\"ADDITIVE\",value:1.0d,donor:\"minecraft:sheep\",doses:1}}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "avp_human:gene_tube",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": "{avp_human_gene_tube:{gene:\"avp_human:egg_laying\",op:\"ADDITIVE\",value:1.0d,donor:\"minecraft:chicken\",doses:1}}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "avp_human:gene_tube",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": "{avp_human_gene_tube:{gene:\"avp_human:slime\",op:\"ADDITIVE\",value:1.0d,donor:\"minecraft:slime\",doses:1}}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "avp_human:gene_tube",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": "{avp_human_gene_tube:{gene:\"avp_human:honey\",op:\"ADDITIVE\",value:1.0d,donor:\"minecraft:bee\",doses:1}}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "avp_human:gene_tube",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": "{avp_human_gene_tube:{gene:\"avp_human:brushable\",op:\"ADDITIVE\",value:1.0d,donor:\"minecraft:armadillo\",doses:1}}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "avp_human:gene_tube",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": "{avp_human_gene_tube:{gene:\"avp_human:fire_resistance\",op:\"MULTIPLICATIVE\",value:0.25d,donor:\"minecraft:magma_cube\",doses:1}}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "avp_human:gene_tube",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": "{avp_human_gene_tube:{gene:\"avp_human:cold_resistance\",op:\"MULTIPLICATIVE\",value:0.25d,donor:\"minecraft:polar_bear\",doses:1}}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

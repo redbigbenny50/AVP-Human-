@@ -1,0 +1,53 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "avp_alien"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "avp_alien"
+      ]
+    }
+  ],
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Crash Site Run",
+                  "author": "Earl Pruitt",
+                  "pages": [
+                    "{\"text\": \"CRASH SITE RUN. Earl's notes. Big hauler went down in the canyon. Crashed ships are a gold mine. Hired two boys from town for muscle: Bo and Ricky.\"}",
+                    "{\"text\": \"Day 1. Ship's split open like a tin of beans. Hull plate, wiring, reactor bits. We're gonna be rich. Floor's slick with some kind of black gunk. Weird insulation.\"}",
+                    "{\"text\": \"Inside's all covered in it. Walls, ceiling, corners. Looks like a wasp nest built a wasp nest. Bo says it smells like a wet dog's breath. He ain't wrong.\"}",
+                    "{\"text\": \"Day 2. Found the crew. What's left. Their chests are busted wide open from the inside out. Must've been one heck of a crash. Pressure or something. Science.\"}",
+                    "{\"text\": \"Ricky swears something's following us in the vents. Clicking. Hissing. I told him that's just the ship settling. Ships settle. That's a thing.\"}",
+                    "{\"text\": \"Day 3. Found a bunch of leathery eggs in the cargo bay. Ostrich, maybe. Exotic. Bo leaned in for a closer look. Stood up real fast after that. Real quiet.\"}",
+                    "{\"text\": \"Day 3, night. Bo wandered off. Ricky went to find him. Neither one came back. Found Bo's boot by the eggs. Typical. Get paid, run off.\"}",
+                    "{\"text\": \"Day 4. Took what we could and left. Something big and black watched us go from the top of the wreck. Probably a heat mirage. Canyon gets hot.\"}",
+                    "{\"text\": \"Told Jeb about it. My brother-uncle says Pruitts don't leave good salvage behind. Told him he can go back for it himself. He's sharpenin' a shovel.\"}",
+                    "{\"text\": \"BO AND RICKY: absent without leave. Docking three days' pay each. If either one shows up with a chest cold, he can work it off.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

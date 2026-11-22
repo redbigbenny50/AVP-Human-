@@ -75,6 +75,13 @@ public final class HumanMachineCategories {
         VaporizingRecipe.class
     );
 
+    /** [stated] Nov 12 - the Uranium Processor: its four chambers in, one output. */
+    public static final RecipeType<com.human.client.compat.UraniumProcessingDisplay> URANIUM_PROCESSING = RecipeType.create(
+        "avp_human",
+        "uranium_processing",
+        com.human.client.compat.UraniumProcessingDisplay.class
+    );
+
     private static final int SLOT = 18;
 
     private HumanMachineCategories() {}
@@ -373,6 +380,50 @@ public final class HumanMachineCategories {
                     )
                 );
             }
+        }
+    }
+
+    /**
+     * [stated] Nov 12 - Uranium Processor: the four chambers as a 2 x 2 grid, one item in each chamber the conversion
+     * uses (autunite fills all four for one ingot; another mod's 1:1 dust shows four in, four out), the arrow, the
+     * output.
+     */
+    public static final class UraniumProcessing extends Machine<com.human.client.compat.UraniumProcessingDisplay> {
+
+        public UraniumProcessing(IGuiHelper gui, long bucketVolume) {
+            super(
+                gui,
+                bucketVolume,
+                URANIUM_PROCESSING,
+                com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR.get(),
+                100,
+                36
+            );
+        }
+
+        @Override
+        int time(com.human.client.compat.UraniumProcessingDisplay recipe) {
+            return recipe.time();
+        }
+
+        @Override
+        int arrowX() {
+            return 44;
+        }
+
+        @Override
+        public void setRecipe(
+            IRecipeLayoutBuilder builder,
+            com.human.client.compat.UraniumProcessingDisplay recipe,
+            @NotNull IFocusGroup focuses
+        ) {
+            for (int chamber = 0; chamber < 4; chamber++) {
+                var slot = builder.addInputSlot(1 + (chamber % 2) * SLOT, 1 + (chamber / 2) * SLOT).setStandardSlotBackground();
+                if (chamber < recipe.chambers()) {
+                    slot.addItemStacks(counted(recipe.input(), 1));
+                }
+            }
+            builder.addOutputSlot(80, 10).setOutputSlotBackground().addItemStack(recipe.output());
         }
     }
 

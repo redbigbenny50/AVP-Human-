@@ -222,6 +222,15 @@ public class ItemModelProvider extends FabricModelProvider {
         generateStandardItem(generators, HumanItems.FERROALUMINUM_NUGGET);
         generateStandardItem(generators, HumanItems.STEEL_NUGGET);
         generateStandardItem(generators, HumanItems.GENE_READER);
+        // [stated] Nov 12 - the Building Better Worlds manuals.
+        generateStandardItem(generators, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_1);
+        generateStandardItem(generators, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_2);
+        generateStandardItem(generators, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_3);
+        // [stated] Nov 20 - the Furnishing Better Worlds furniture catalogues.
+        generateStandardItem(generators, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_1);
+        generateStandardItem(generators, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_2);
+        // [stated] Nov 20 - the genetics manual.
+        generateStandardItem(generators, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_LIFE_1);
         generateTwoLayeredItem(generators, HumanItems.SYRINGE); // [stated] Oct 29 - barrel shows the gene blend
                                                                 // (syringe_overlay)
         generateStandardItem(generators, HumanItems.BRASS_NUGGET);

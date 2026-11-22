@@ -26,7 +26,7 @@ public class HumanCavePlacements {
     private static PlacedFeature createAutuniteGeodePlacement(HolderGetter<ConfiguredFeature<?, ?>> configuredFeatureLookup) {
         var modifiers = new ArrayList<PlacementModifier>();
 
-        modifiers.add(RarityFilter.onAverageOnceEvery(24));
+        modifiers.add(RarityFilter.onAverageOnceEvery(12));
         modifiers.add(HeightRangePlacement.uniform(VerticalAnchor.aboveBottom(6), VerticalAnchor.absolute(30)));
         modifiers.add(InSquarePlacement.spread());
         modifiers.add(BiomeFilter.biome());

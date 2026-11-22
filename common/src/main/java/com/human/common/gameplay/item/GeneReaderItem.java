@@ -34,9 +34,10 @@ public class GeneReaderItem extends Item {
 
     public GeneReaderItem() {
         super(
+            // [stated] Nov 13 - charge replaces durability: 200 samples a charge, recharged on a charging hub, and it
+            // never breaks. (A saved reader's old damage value is simply ignored: with no max damage it shows no bar.)
             new Properties().stacksTo(1)
                 .component(HumanDataComponents.GENE_READER_MODE.get(), DEFAULT_MODE)
-                .durability(1024)
         );
     }
 
@@ -80,6 +81,11 @@ public class GeneReaderItem extends Item {
         @NotNull LivingEntity interactionTarget,
         @NotNull InteractionHand usedHand
     ) {
+        // [stated] Nov 13 - one sample is one use of charge (free in creative). Server only: see the caller.
+        if (!com.human.common.gameplay.item.power.ToolCharge.tryUse(player, stack)) {
+            return;
+        }
+
         // ⚠ Used to stop here for any creature without a species gene file, so the reader did nothing at all on it.
         // Every living thing is read now: its active and dormant genes are real either way, and the species list is
         // simply empty ("No gene data found." in the tooltip).
@@ -107,7 +113,6 @@ public class GeneReaderItem extends Item {
                 interactionTarget.getType()
             );
         }
-        stack.hurtAndBreak(1, player, player.getEquipmentSlotForItem(stack));
         // Assign stack back to player hand to update client-side.
         player.setItemInHand(usedHand, stack);
         // Hurt flash + sound only - no damage, not counted as a hurt (see GeneSamplePrick).
@@ -121,6 +126,22 @@ public class GeneReaderItem extends Item {
         );
     }
 
+    // [stated] Nov 13 - the charge bar, as a battery's.
+    @Override
+    public boolean isBarVisible(@NotNull ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public int getBarWidth(@NotNull ItemStack stack) {
+        return com.human.common.gameplay.item.power.ToolCharge.barWidth(stack);
+    }
+
+    @Override
+    public int getBarColor(@NotNull ItemStack stack) {
+        return com.human.common.gameplay.item.power.ToolCharge.barColor(stack);
+    }
+
     @Override
     public void appendHoverText(
         @NotNull ItemStack itemStack,
@@ -129,6 +150,7 @@ public class GeneReaderItem extends Item {
         @NotNull TooltipFlag tooltipFlag
     ) {
         super.appendHoverText(itemStack, tooltipContext, list, tooltipFlag);
+        com.human.common.gameplay.item.power.ToolCharge.appendTooltip(itemStack, list);
         // TODO: Use translatable here.
         list.add(Component.literal("Shift + Right Click to change mode.").withStyle(ChatFormatting.GRAY));
         list.add(CommonComponents.EMPTY);

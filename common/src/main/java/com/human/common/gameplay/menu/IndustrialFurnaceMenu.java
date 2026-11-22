@@ -38,4 +38,14 @@ public class IndustrialFurnaceMenu extends AbstractFurnaceMenu {
             industrialFurnaceData
         );
     }
+
+    /**
+     * [stated] Nov 12 - shift-clicking a raw ore block sends it to the input slot like any other smeltable. The
+     * computed raw-block recipes are not in the recipe manager, so vanilla's check alone would send it to the hotbar
+     * instead.
+     */
+    @Override
+    protected boolean canSmelt(net.minecraft.world.item.ItemStack stack) {
+        return super.canSmelt(stack) || com.human.common.gameplay.recipe.RawBlockSmelting.find(this.level, stack).isPresent();
+    }
 }

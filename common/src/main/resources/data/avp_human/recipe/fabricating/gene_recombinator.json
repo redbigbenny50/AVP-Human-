@@ -1,0 +1,45 @@
+{
+  "type": "avp_human:fabricating",
+  "ingredients": [
+    {
+      "ingredient": {
+        "tag": "c:ingots/steel"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "avp_human:empty_gene_tube"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "avp_human:industrial_glass"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:brewing_stand"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "avp_human:machine_block"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "avp_human:motherboard"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "avp_human:gene_recombinator"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "avp_alien"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "avp_alien"
+    }
+  ],
+  "criteria": {
+    "has_manual": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "avp_human:building_better_worlds_1"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_manual"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "avp_alien:chitin",
+      "avp_alien:chitin_block",
+      "avp_alien:chitin_from_blasting_irradiated_chitin",
+      "avp_alien:resin_ball_from_block",
+      "avp_alien:slime_ball_from_smelting_resin_ball"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "has_manual": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "avp_human:building_better_life_1"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_manual"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "avp_human:syringe",
+      "avp_human:gene_reader",
+      "avp_human:empty_gene_tube",
+      "avp_human:cleanser",
+      "avp_human:geneticist_station",
+      "avp_human:crafting/building_better_life_1"
+    ]
+  }
+}

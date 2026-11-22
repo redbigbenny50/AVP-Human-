@@ -77,7 +77,13 @@ public class WiringToolItem extends Item {
 
         // [stated] Oct 14 - a pipe: the network readout (what is connected, what each end does, why nothing moves).
         if (state.getBlock() instanceof com.human.common.gameplay.block.pipe.PipeBlock pipe) {
-            if (!level.isClientSide && player != null) {
+            // [stated] Nov 13 - every readout, switch and finished connection is one use of charge.
+            if (
+                !level.isClientSide && player != null && com.human.common.gameplay.item.power.ToolCharge.tryUse(
+                    player,
+                    context.getItemInHand()
+                )
+            ) {
                 pipe.printWiringReadout((ServerLevel) level, pos, state, player);
             }
 
@@ -92,11 +98,17 @@ public class WiringToolItem extends Item {
                 && blockEntity instanceof com.human.common.gameplay.block.entity.power.impl.ResonatorBlockEntity
         ) {
             if (level.isClientSide) {
-                // Through the hook, never the client renderer itself: this class loads on dedicated servers too.
-                com.human.common.gameplay.block.resonator.ResonatorSphereHook.show.accept(
-                    pos,
-                    com.human.common.gameplay.block.entity.power.impl.ResonatorBlockEntity.RADIUS
-                );
+                // The sphere is client-only; the charge is spent on the server. The charge component is synced, so the
+                // client reaches the same answer and draws nothing from a flat tool.
+                if (com.human.common.gameplay.item.power.ToolCharge.canUse(player, context.getItemInHand())) {
+                    // Through the hook, never the client renderer itself: this class loads on dedicated servers too.
+                    com.human.common.gameplay.block.resonator.ResonatorSphereHook.show.accept(
+                        pos,
+                        com.human.common.gameplay.block.entity.power.impl.ResonatorBlockEntity.RADIUS
+                    );
+                }
+            } else {
+                com.human.common.gameplay.item.power.ToolCharge.tryUse(player, context.getItemInHand());
             }
 
             return InteractionResult.sidedSuccess(level.isClientSide);
@@ -142,13 +154,17 @@ public class WiringToolItem extends Item {
                     var panel = resolvePanel(serverLevel, player, tool, selected);
 
                     if (panel != null) {
-                        connectBlock(serverLevel, player, panel, device);
+                        connectBlock(serverLevel, player, tool, panel, device);
                     }
 
                     return InteractionResult.CONSUME;
                 }
 
-                // Device first: the readout as always, and the device is selected if it can be wired.
+                // Device first: the readout as always, and the device is selected if it can be wired. The readout is
+                // the use; selecting is free (the connection pays when it completes).
+                if (!com.human.common.gameplay.item.power.ToolCharge.tryUse(player, tool)) {
+                    return InteractionResult.CONSUME;
+                }
                 readout(serverLevel, player, pos, blockEntity);
                 selectDevice(serverLevel, player, tool, device);
 
@@ -158,15 +174,19 @@ public class WiringToolItem extends Item {
 
         if (player.isShiftKeyDown()) {
             if (blockEntity instanceof ElectricMachineBlockEntity machine) {
-                toggleMachine(serverLevel, player, machine);
+                if (com.human.common.gameplay.item.power.ToolCharge.tryUse(player, tool)) {
+                    toggleMachine(serverLevel, player, machine);
+                }
             } else if (blockEntity instanceof PowerNodeBlockEntity node) {
-                toggleBreaker(serverLevel, player, node, context);
+                toggleBreaker(serverLevel, player, tool, node, context);
             }
 
             return InteractionResult.CONSUME;
         }
 
-        readout(serverLevel, player, pos, blockEntity);
+        if (com.human.common.gameplay.item.power.ToolCharge.tryUse(player, tool)) {
+            readout(serverLevel, player, pos, blockEntity);
+        }
 
         return InteractionResult.CONSUME;
     }
@@ -207,7 +227,7 @@ public class WiringToolItem extends Item {
         var panel = resolvePanel(level, player, tool, selected);
 
         if (panel != null) {
-            connectSentry(level, player, panel, turret);
+            connectSentry(level, player, tool, panel, turret);
         }
 
         return InteractionResult.CONSUME;
@@ -221,6 +241,7 @@ public class WiringToolItem extends Item {
         @NotNull net.minecraft.world.item.TooltipFlag flag
     ) {
         super.appendHoverText(stack, context, lines, flag);
+        com.human.common.gameplay.item.power.ToolCharge.appendTooltip(stack, lines);
 
         var panel = stack.get(SELECTED_PANEL.get());
         var device = stack.get(SELECTED_DEVICE.get());
@@ -248,6 +269,22 @@ public class WiringToolItem extends Item {
         for (var key : TOOLTIP_LINES) {
             lines.add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
         }
+    }
+
+    // [stated] Nov 13 - the charge bar, as a battery's.
+    @Override
+    public boolean isBarVisible(@NotNull net.minecraft.world.item.ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public int getBarWidth(@NotNull net.minecraft.world.item.ItemStack stack) {
+        return com.human.common.gameplay.item.power.ToolCharge.barWidth(stack);
+    }
+
+    @Override
+    public int getBarColor(@NotNull net.minecraft.world.item.ItemStack stack) {
+        return com.human.common.gameplay.item.power.ToolCharge.barColor(stack);
     }
 
     private static final String[] TOOLTIP_LINES = {
@@ -349,7 +386,7 @@ public class WiringToolItem extends Item {
                 return;
             }
 
-            connectBlock(level, player, panel, consumer);
+            connectBlock(level, player, tool, panel, consumer);
             return;
         }
 
@@ -359,7 +396,7 @@ public class WiringToolItem extends Item {
             return;
         }
 
-        connectSentry(level, player, panel, turret);
+        connectSentry(level, player, tool, panel, turret);
     }
 
     private static void clearSelection(net.minecraft.world.item.ItemStack tool) {
@@ -399,9 +436,15 @@ public class WiringToolItem extends Item {
     private static void connectBlock(
         ServerLevel level,
         Player player,
+        net.minecraft.world.item.ItemStack tool,
         com.human.common.gameplay.power.fuse.FusePanelBlockEntity panel,
         com.human.common.gameplay.block.entity.power.PowerConsumerBlockEntity device
     ) {
+        // A finished connection (or disconnection) is one use: refused up front when the tool is flat.
+        if (!com.human.common.gameplay.item.power.ToolCharge.checkOrSay(player, tool)) {
+            return;
+        }
+
         var panelPos = panel.getBlockPos();
         var devicePos = device.getBlockPos();
 
@@ -410,6 +453,7 @@ public class WiringToolItem extends Item {
             panel.unbind(devicePos);
             device.setFusePanel(null);
             level.playSound(null, devicePos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6F, 0.6F);
+            com.human.common.gameplay.item.power.ToolCharge.tryUse(player, tool);
             status(player, "message.avp_human.fuse.unbound", ChatFormatting.GRAY, panel.getBoundCount(), panel.getDeviceCapacity());
             return;
         }
@@ -442,15 +486,22 @@ public class WiringToolItem extends Item {
         panel.bind(devicePos);
         device.setFusePanel(panelPos);
         level.playSound(null, devicePos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6F, 1.2F);
+        com.human.common.gameplay.item.power.ToolCharge.tryUse(player, tool);
         connected(level, player, panel);
     }
 
     private static void connectSentry(
         ServerLevel level,
         Player player,
+        net.minecraft.world.item.ItemStack tool,
         com.human.common.gameplay.power.fuse.FusePanelBlockEntity panel,
         com.human.common.gameplay.entity.machine.SentryTurret turret
     ) {
+        // A finished connection (or disconnection) is one use: refused up front when the tool is flat.
+        if (!com.human.common.gameplay.item.power.ToolCharge.checkOrSay(player, tool)) {
+            return;
+        }
+
         var panelPos = panel.getBlockPos();
         var id = turret.getUUID();
 
@@ -458,6 +509,7 @@ public class WiringToolItem extends Item {
             panel.unbindSentry(id);
             turret.setFusePanel(null);
             level.playSound(null, turret.blockPosition(), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6F, 0.6F);
+            com.human.common.gameplay.item.power.ToolCharge.tryUse(player, tool);
             status(player, "message.avp_human.fuse.unbound", ChatFormatting.GRAY, panel.getBoundCount(), panel.getDeviceCapacity());
             return;
         }
@@ -479,6 +531,7 @@ public class WiringToolItem extends Item {
         panel.bindSentry(id, turret.blockPosition());
         turret.setFusePanel(panelPos);
         level.playSound(null, turret.blockPosition(), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6F, 1.2F);
+        com.human.common.gameplay.item.power.ToolCharge.tryUse(player, tool);
         connected(level, player, panel);
     }
 
@@ -552,11 +605,22 @@ public class WiringToolItem extends Item {
         );
     }
 
-    private static void toggleBreaker(ServerLevel level, Player player, PowerNodeBlockEntity node, UseOnContext context) {
+    private static void toggleBreaker(
+        ServerLevel level,
+        Player player,
+        net.minecraft.world.item.ItemStack tool,
+        PowerNodeBlockEntity node,
+        UseOnContext context
+    ) {
         var face = context.getClickedFace();
 
         if (!node.canConnectOn(face)) {
             player.displayClientMessage(Component.translatable("message.avp_human.no_port_here"), true);
+            return;
+        }
+
+        // A face with no breaker costs nothing; a real toggle is one use.
+        if (!com.human.common.gameplay.item.power.ToolCharge.checkOrSay(player, tool)) {
             return;
         }
 
@@ -565,6 +629,8 @@ public class WiringToolItem extends Item {
         if (!node.setPortClosed(face, closed)) {
             return;
         }
+
+        com.human.common.gameplay.item.power.ToolCharge.tryUse(player, tool);
 
         level.playSound(null, node.getBlockPos(), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6F, closed ? 0.6F : 1.2F);
         player.displayClientMessage(

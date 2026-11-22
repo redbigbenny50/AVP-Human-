@@ -78,6 +78,11 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .add(HumanItems.LED.get())
             .add(HumanItems.LED_DISPLAY.get())
             .add(HumanItems.NEODYMIUM_MAGNET.get())
+            // [stated] Nov 13 - the nuclear battery is made at the workstation too (it is in Volume 2's component
+            // chapter).
+            .add(HumanItems.NUCLEAR_BATTERY.get())
+            // [stated] Nov 13 - the wiring tool is made at the workstation too.
+            .add(HumanItems.WIRING_TOOL.get())
             .add(HumanItems.RECEIVER.get())
             .add(HumanItems.REGULATOR.get())
             .add(HumanItems.RESISTOR.get())
@@ -88,7 +93,118 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .add(HumanItems.SMART_RECEIVER.get())
             .add(HumanItems.TRANSISTOR.get())
             .add(com.human.common.registry.init.item.HumanBlockItems.DESK_TERMINAL_BLOCK.get())
-            .add(com.human.common.registry.init.item.HumanBlockItems.MACHINE_BLOCK.get());
+            .add(com.human.common.registry.init.item.HumanBlockItems.MACHINE_BLOCK.get())
+            // [stated] Nov 16 - generators, their parts and the power blocks are made at the workstation too, on its
+            // Generators tab.
+            .add(com.human.common.registry.init.item.HumanBlockItems.SOLAR_PANEL.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.AEROKINETIC_GENERATOR.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.HYDROELECTRIC_GENERATOR.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.THERMOELECTRIC_GENERATOR.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.REDSTONE_GENERATOR.get())
+            .add(HumanItems.TURBINE.get())
+            .add(HumanItems.ELECTRIC_MOTOR.get())
+            .add(HumanItems.PHOTOVOLTAIC_ARRAY.get())
+            .add(HumanItems.THERMAL_PLATE.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.BATTERY.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.CHARGING_HUB.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.FUSE_PANEL.get());
+        // [stated] Nov 16 - which of those the workstation shows on its Generators tab.
+        getOrCreateTagBuilder(com.human.common.registry.tag.HumanItemTags.WORKSTATION_GENERATORS)
+            .add(com.human.common.registry.init.item.HumanBlockItems.SOLAR_PANEL.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.AEROKINETIC_GENERATOR.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.HYDROELECTRIC_GENERATOR.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.THERMOELECTRIC_GENERATOR.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.REDSTONE_GENERATOR.get())
+            .add(HumanItems.TURBINE.get())
+            .add(HumanItems.ELECTRIC_MOTOR.get())
+            .add(HumanItems.PHOTOVOLTAIC_ARRAY.get())
+            .add(HumanItems.THERMAL_PLATE.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.BATTERY.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.CHARGING_HUB.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.FUSE_PANEL.get());
+        // [stated] Nov 16 - the Machinist's Workbench: the base machines and the upgrade cards...
+        getOrCreateTagBuilder(com.human.common.registry.tag.HumanItemTags.MACHINIST)
+            .add(com.human.common.registry.init.item.HumanBlockItems.ELECTRIC_FURNACE.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.ELECTRIC_SMOKER.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.ELECTRIC_BLAST_FURNACE.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.ELECTRIC_INDUSTRIAL_FURNACE.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.ELECTRIC_GRINDER.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.ELECTRIC_PRESS.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.ELECTRIC_HYDRATOR.get())
+            .add(com.human.common.registry.init.item.HumanBlockItems.ELECTRIC_FREEZER.get())
+            .add(com.human.common.registry.init.HumanDistributor.DISTRIBUTOR_ITEM.get())
+            .add(com.human.common.registry.init.HumanVaporizer.VAPORIZER_ITEM.get())
+            .add(com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR_ITEM.get())
+            .add(com.human.common.registry.init.HumanFabrication.FABRICATOR_ITEM.get())
+            .add(com.human.common.registry.init.HumanCosmetics.COSMETIC_CRAFTER_ITEM.get())
+            .add(com.human.common.registry.init.HumanFabrication.DRIVE_BAY_ITEM.get())
+            .add(com.human.common.registry.init.HumanQuarry.QUARRY_TERMINAL_ITEM.get())
+            .add(HumanItems.SPEED_UPGRADE.get())
+            .add(HumanItems.EFFICIENCY_UPGRADE.get())
+            .add(HumanItems.HUB_UPGRADE.get())
+            .add(HumanItems.REDSTONE_UPGRADE.get())
+            .add(HumanItems.CAPACITY_UPGRADE.get())
+            .add(HumanItems.TRANSFER_UPGRADE.get())
+            .add(HumanItems.EMERGENCY_UPGRADE.get())
+            .add(HumanItems.ALARM_UPGRADE.get())
+            .add(HumanItems.ARMORED_UPGRADE.get())
+            .add(HumanItems.RANGE_UPGRADE.get())
+            .add(HumanItems.WIDE_CONE_UPGRADE.get())
+            .add(HumanItems.COOLING_UPGRADE.get())
+            .add(HumanItems.DEFENSE_UPGRADE.get())
+            .add(HumanItems.CASELESS_AMMO_UPGRADE.get())
+            .add(HumanItems.ROCKET_AMMO_UPGRADE.get());
+        // ...which of them show on its Upgrades tab...
+        getOrCreateTagBuilder(com.human.common.registry.tag.HumanItemTags.MACHINIST_UPGRADES)
+            .add(HumanItems.SPEED_UPGRADE.get())
+            .add(HumanItems.EFFICIENCY_UPGRADE.get())
+            .add(HumanItems.HUB_UPGRADE.get())
+            .add(HumanItems.REDSTONE_UPGRADE.get())
+            .add(HumanItems.CAPACITY_UPGRADE.get())
+            .add(HumanItems.TRANSFER_UPGRADE.get())
+            .add(HumanItems.EMERGENCY_UPGRADE.get())
+            .add(HumanItems.ALARM_UPGRADE.get())
+            .add(HumanItems.ARMORED_UPGRADE.get())
+            .add(HumanItems.RANGE_UPGRADE.get())
+            .add(HumanItems.WIDE_CONE_UPGRADE.get())
+            .add(HumanItems.COOLING_UPGRADE.get())
+            .add(HumanItems.DEFENSE_UPGRADE.get())
+            .add(HumanItems.CASELESS_AMMO_UPGRADE.get())
+            .add(HumanItems.ROCKET_AMMO_UPGRADE.get());
+        // ...and the basic parts it crafts on the way: vanilla parts, nuggets and storage blocks from ingots. Ingots
+        // are
+        // never crafted here, so a nugget or a block can never be turned back into more of itself.
+        getOrCreateTagBuilder(com.human.common.registry.tag.HumanItemTags.MACHINIST_PARTS)
+            .add(Items.FURNACE)
+            .add(Items.SMOKER)
+            .add(Items.BLAST_FURNACE)
+            .add(Items.PISTON)
+            .add(Items.CAULDRON)
+            .add(Items.BUCKET)
+            .add(Items.DISPENSER)
+            .add(Items.GRINDSTONE)
+            .add(Items.CRAFTER)
+            .add(Items.BREWING_STAND)
+            .add(Items.IRON_NUGGET)
+            .add(Items.GOLD_NUGGET)
+            .add(HumanItems.COPPER_NUGGET.get())
+            .add(HumanItems.ALUMINUM_NUGGET.get())
+            .add(HumanItems.STEEL_NUGGET.get())
+            .add(HumanItems.FERROALUMINUM_NUGGET.get())
+            .add(HumanItems.TITANIUM_NUGGET.get())
+            .add(HumanItems.LEAD_NUGGET.get())
+            .add(HumanItems.BRASS_NUGGET.get())
+            .add(HumanItems.ZINC_NUGGET.get())
+            .add(Items.IRON_BLOCK)
+            .add(Items.GOLD_BLOCK)
+            .add(Items.COPPER_BLOCK)
+            .add(CoreBlocks.ALUMINUM_BLOCK.get().asItem())
+            .add(HumanSteelBlockItems.STEEL_BLOCK.get())
+            .add(HumanFerroaluminumBlockItems.FERROALUMINUM_BLOCK.get())
+            .add(HumanTitaniumBlockItems.TITANIUM_BLOCK.get())
+            .add(CoreBlocks.LEAD_BLOCK.get().asItem())
+            .add(CoreBlocks.BRASS_BLOCK.get().asItem())
+            .add(CoreBlocks.ZINC_BLOCK.get().asItem());
         getOrCreateTagBuilder(HumanCommonItemTags.RUBBER).add(HumanItems.RUBBER_GLOBULE.get());
 
         addArmors();
@@ -97,6 +213,38 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
         addCompatibilityItems();
         addAutomatedTagItems();
         addArmorRepairIngredientItems();
+
+        // Nov 2 - aquarium floor decorations.
+        getOrCreateTagBuilder(HumanItemTags.AQUARIUM_DECORATIONS)
+            .add(net.minecraft.world.item.Items.TUBE_CORAL)
+            .add(net.minecraft.world.item.Items.BRAIN_CORAL)
+            .add(net.minecraft.world.item.Items.BUBBLE_CORAL)
+            .add(net.minecraft.world.item.Items.FIRE_CORAL)
+            .add(net.minecraft.world.item.Items.HORN_CORAL)
+            .add(net.minecraft.world.item.Items.TUBE_CORAL_FAN)
+            .add(net.minecraft.world.item.Items.BRAIN_CORAL_FAN)
+            .add(net.minecraft.world.item.Items.BUBBLE_CORAL_FAN)
+            .add(net.minecraft.world.item.Items.FIRE_CORAL_FAN)
+            .add(net.minecraft.world.item.Items.HORN_CORAL_FAN)
+            .add(net.minecraft.world.item.Items.KELP)
+            .add(net.minecraft.world.item.Items.SEAGRASS)
+            .add(net.minecraft.world.item.Items.SEA_PICKLE)
+            // [stated] Nov 2: "if you add a log or stone to the tank it makes rocky and wooden decorations"
+            .addOptionalTag(net.minecraft.tags.ItemTags.LOGS)
+            .addOptionalTag(
+                net.minecraft.tags.TagKey.create(
+                    net.minecraft.core.registries.Registries.ITEM,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "stones")
+                )
+            )
+            .addOptionalTag(
+                net.minecraft.tags.TagKey.create(
+                    net.minecraft.core.registries.Registries.ITEM,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "cobblestones")
+                )
+            );
+
+        getOrCreateTagBuilder(HumanItemTags.SIDEARMS).add(com.human.common.registry.init.item.HumanGunItems.M88MOD4_COMBAT_PISTOL.get());
 
         getOrCreateTagBuilder(HumanItemTags.AMMO_ITEMS)
             .add(
@@ -144,6 +292,38 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .map(Supplier::get)
             .map(Block::asItem)
             .forEach(plasticBlocksTagBuilder::add);
+
+        // Nov 4 - [stated] the 88 full plastic blocks a Plastic Facade is cut from: every colour of plain, cut, framed,
+        // pitted and grate plastic (80), plus the 8 hazard and safety plastic blocks. Slabs, stairs and walls are not
+        // full blocks and stay out.
+        var facadeSourcesTagBuilder = getOrCreateTagBuilder(com.human.common.registry.init.HumanFacades.FACADE_SOURCES);
+
+        Stream.of(
+            HumanPlasticBlocks.DYE_COLOR_TO_PLASTIC,
+            HumanPlasticBlocks.DYE_COLOR_TO_CUT_PLASTIC,
+            HumanPlasticBlocks.DYE_COLOR_TO_FRAMED_PLASTIC,
+            HumanPlasticBlocks.DYE_COLOR_TO_PITTED_PLASTIC,
+            HumanPlasticBlocks.DYE_COLOR_TO_PLASTIC_GRATE
+        )
+            .map(java.util.Map::values)
+            .flatMap(java.util.Collection::stream)
+            .map(Supplier::get)
+            .map(Block::asItem)
+            .forEach(facadeSourcesTagBuilder::add);
+
+        Stream.of(
+            HumanPlasticBlocks.AISLE_HAZARD_PLASTIC,
+            HumanPlasticBlocks.ALIEN_HAZARD_PLASTIC,
+            HumanPlasticBlocks.FIRE_HAZARD_PLASTIC,
+            HumanPlasticBlocks.HAZARD_PLASTIC,
+            HumanPlasticBlocks.MACHINE_HAZARD_PLASTIC,
+            HumanPlasticBlocks.RADIATION_HAZARD_PLASTIC,
+            HumanPlasticBlocks.SAFETY_PLASTIC,
+            HumanPlasticBlocks.TRAFFIC_HAZARD_PLASTIC
+        )
+            .map(Supplier::get)
+            .map(Block::asItem)
+            .forEach(facadeSourcesTagBuilder::add);
 
         var industrialGlassBlockTagBuilder = getOrCreateTagBuilder(HumanItemTags.INDUSTRIAL_GLASS_BLOCK);
 
@@ -241,7 +421,14 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 HumanArmorItems.MK50_CHESTPLATE.get(),
                 HumanArmorItems.MK50_LEGGINGS.get(),
                 HumanArmorItems.MK50_BOOTS.get()
-            );
+            )
+            // Nov 4 - [stated] Mekanism compat: a full MekaSuit stops radiation like the MK50 (a full set is needed,
+            // as with the MK50 - HumanPredicates.canBeIrradiated). Optional entries: ignored when Mekanism is not
+            // installed, no dependency. IDs checked against Mekanism's MekanismItems (1.21.x branch).
+            .addOptional(ResourceLocation.fromNamespaceAndPath("mekanism", "mekasuit_helmet"))
+            .addOptional(ResourceLocation.fromNamespaceAndPath("mekanism", "mekasuit_bodyarmor"))
+            .addOptional(ResourceLocation.fromNamespaceAndPath("mekanism", "mekasuit_pants"))
+            .addOptional(ResourceLocation.fromNamespaceAndPath("mekanism", "mekasuit_boots"));
 
         getOrCreateTagBuilder(HumanItemTags.MK50_ARMOR)
             .add(

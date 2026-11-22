@@ -1,0 +1,48 @@
+{
+  "type": "avp_human:geology",
+  "kind": "assay",
+  "ingredient": {
+    "tag": "c:ores/titanium"
+  },
+  "results": [
+    {
+      "result": {
+        "id": "minecraft:raw_iron"
+      },
+      "chance": 0.12,
+      "min": 1,
+      "max": 3
+    },
+    {
+      "result": {
+        "id": "avp_human:raw_bauxite"
+      },
+      "chance": 0.08,
+      "min": 1,
+      "max": 3
+    },
+    {
+      "result": {
+        "id": "avp_human:raw_zinc"
+      },
+      "chance": 0.06,
+      "min": 1,
+      "max": 3
+    },
+    {
+      "result": {
+        "id": "avp_human:raw_monazite"
+      },
+      "chance": 0.01,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "result": {
+        "id": "minecraft:diamond"
+      },
+      "chance": 0.005
+    }
+  ],
+  "time": 200
+}

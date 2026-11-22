@@ -44,6 +44,30 @@ public final class ElectronicsCrafting {
 
     private ElectronicsCrafting() {}
 
+    /**
+     * Which bench is asking. [stated] Nov 16 - the Machinist's Workbench works exactly like the electronics
+     * workstation, with its own lists: it MAKES the items in {@code list} and, on the way, crafts any item in
+     * {@code parts} an ingredient needs (vanilla parts, nuggets and storage blocks from ingots). Everything else must
+     * be in its storage. The anti-duplication rule is unchanged: only tagged items are ever crafted, and no tagged part
+     * is made from anything this bench also crafts back.
+     *
+     * @param list  what the screen lists
+     * @param parts what may be crafted along the way - the list's own items count too
+     * @param order screen order: items named here come first in this order, then the rest by id
+     */
+    public record Bench(
+        net.minecraft.tags.TagKey<Item> list,
+        net.minecraft.tags.TagKey<Item> parts,
+        java.util.function.Supplier<List<Item>> order
+    ) {
+
+        boolean makes(ItemStack stack) {
+            return stack.is(list) || stack.is(parts);
+        }
+    }
+
+    public static final Bench ELECTRONICS = new Bench(HumanItemTags.ELECTRONICS, HumanItemTags.ELECTRONICS, List::of);
+
     /** One craftable entry: the tagged item and the crafting recipe the workstation uses for it. */
     public record Craftable(
         Item item,
@@ -78,26 +102,40 @@ public final class ElectronicsCrafting {
 
     /** Every tagged item with a crafting recipe, in registry-id order - the list on the screen. */
     public static List<Craftable> craftables(Level level) {
-        var index = recipeIndex(level.getRecipeManager(), level);
+        return craftables(level, ELECTRONICS);
+    }
+
+    /** Every item on the bench's list with a crafting recipe - the bench's order first, then registry-id order. */
+    public static List<Craftable> craftables(Level level, Bench bench) {
+        var index = recipeIndex(level.getRecipeManager(), level, bench);
+        var order = bench.order().get();
         var list = new ArrayList<Craftable>();
 
         for (var entry : index.entrySet()) {
-            list.add(new Craftable(entry.getKey(), entry.getValue()));
+            if (new ItemStack(entry.getKey()).is(bench.list())) {
+                list.add(new Craftable(entry.getKey(), entry.getValue()));
+            }
         }
 
-        list.sort(Comparator.comparing(craftable -> BuiltInRegistries.ITEM.getKey(craftable.item()).toString()));
+        list.sort(
+            Comparator.<Craftable>comparingInt(craftable -> {
+                var at = order.indexOf(craftable.item());
+
+                return at < 0 ? Integer.MAX_VALUE : at;
+            }).thenComparing(craftable -> BuiltInRegistries.ITEM.getKey(craftable.item()).toString())
+        );
 
         return list;
     }
 
     /** Tagged item -> the recipe used for it: the lowest recipe id among the crafting recipes that make it. */
-    private static Map<Item, RecipeHolder<CraftingRecipe>> recipeIndex(RecipeManager manager, Level level) {
+    private static Map<Item, RecipeHolder<CraftingRecipe>> recipeIndex(RecipeManager manager, Level level, Bench bench) {
         var index = new LinkedHashMap<Item, RecipeHolder<CraftingRecipe>>();
 
         for (var holder : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
             var result = holder.value().getResultItem(level.registryAccess());
 
-            if (result.isEmpty() || !result.is(HumanItemTags.ELECTRONICS) || holder.value().getIngredients().isEmpty()) {
+            if (result.isEmpty() || !bench.makes(result) || holder.value().getIngredients().isEmpty()) {
                 continue;
             }
 
@@ -113,7 +151,12 @@ public final class ElectronicsCrafting {
 
     /** Plans ONE batch of the craftable (its recipe's result count) against a copy of the storage. */
     public static Plan plan(Level level, Craftable target, List<ItemStack> storage, int maxStackSize) {
-        var solver = new Solver(level, recipeIndex(level.getRecipeManager(), level), storage, maxStackSize);
+        return plan(level, ELECTRONICS, target, storage, maxStackSize);
+    }
+
+    /** Plans ONE batch at the given bench. */
+    public static Plan plan(Level level, Bench bench, Craftable target, List<ItemStack> storage, int maxStackSize) {
+        var solver = new Solver(level, recipeIndex(level.getRecipeManager(), level, bench), storage, maxStackSize);
 
         solver.craft(target.item(), target.result(level).getCount(), new HashSet<>(), 0);
 
@@ -211,7 +254,8 @@ public final class ElectronicsCrafting {
             for (var option : ingredient.getItems()) {
                 var item = option.getItem();
 
-                if (option.is(HumanItemTags.ELECTRONICS) && index.containsKey(item) && !path.contains(item)) {
+                // Only what this bench indexed (its list and its parts) is ever crafted.
+                if (index.containsKey(item) && !path.contains(item)) {
                     craft(item, remaining, path, depth);
                     // The craft left what it made in storage (plus any surplus); take the part this ingredient needs.
                     remaining -= take(ingredient, remaining);
@@ -233,7 +277,8 @@ public final class ElectronicsCrafting {
             for (var index = 0; index < storage.size() && taken < count; index++) {
                 var stack = storage.get(index);
 
-                if (stack.isEmpty() || !ingredient.test(stack)) {
+                // [stated] Nov 16 - a canister with fluid in it, or a machine carrying its contents, is never used up.
+                if (stack.isEmpty() || !ingredient.test(stack) || com.human.common.gameplay.storage.StoredContents.isProtected(stack)) {
                     continue;
                 }
 

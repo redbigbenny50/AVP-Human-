@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AA",
+    " SA",
+    "T  "
+  ],
+  "key": {
+    "A": {
+      "tag": "c:ingots/aluminum"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "T": {
+      "tag": "c:ingots/steel"
+    }
+  },
+  "result": {
+    "id": "avp_human:specimen_net",
+    "count": 1
+  }
+}

@@ -81,7 +81,8 @@ public class EnUsGeneProvider {
         addGene(builder, Genes.SHORT_LIVED, "Short-Lived", "All healing is halved.");
         addGene(builder, Genes.MILKABLE, "Milkable", "Use a bucket on it to collect its substance.");
         addGene(builder, Genes.BOWL_FEEDING, "Bowl-feeding", "Use a bowl on it for mushroom stew.");
-        addGene(builder, Genes.SHEARABLE, "Shearable", "Shear it for wool.");
+        addGene(builder, Genes.SHEARABLE, "Shearable", "Shear it for its wool, hide or fur.");
+        addGene(builder, Genes.BRUSHABLE, "Brushable", "Brush it for what grows on it, like an armadillo's scutes.");
         addGene(builder, Genes.EGG_LAYING, "Egg-laying", "Lays eggs on its own.");
         addGene(builder, Genes.MILK, "Milk", "A bucket draws milk.");
         addGene(builder, Genes.STEW, "Stew", "A bowl draws mushroom stew.");
@@ -160,6 +161,11 @@ public class EnUsGeneProvider {
 
         // Loot genes are named after their item; they share one description.
         builder.add("gene.avp.loot.desc", "Drops extra of this item when it dies.");
+        // [stated] Nov 13 - harvest product genes: named after their item, described by the tool that gets it.
+        builder.add("gene.avp.product.shear.desc", "Shearing it gives this item.");
+        builder.add("gene.avp.product.brush.desc", "Brushing it gives this item.");
+        builder.add("gene.avp.product.bowl.desc", "Feeding it a bowl gives this stew.");
+        builder.add("gene.avp.product.milk.desc", "A bucket draws this from it.");
     };
 
     private static void addGene(

@@ -1,0 +1,20 @@
+{
+  "colors": {
+    "white": "avp_human:white_padding_stairs",
+    "orange": "avp_human:orange_padding_stairs",
+    "magenta": "avp_human:magenta_padding_stairs",
+    "light_blue": "avp_human:light_blue_padding_stairs",
+    "yellow": "avp_human:yellow_padding_stairs",
+    "lime": "avp_human:lime_padding_stairs",
+    "pink": "avp_human:pink_padding_stairs",
+    "gray": "avp_human:gray_padding_stairs",
+    "light_gray": "avp_human:light_gray_padding_stairs",
+    "cyan": "avp_human:cyan_padding_stairs",
+    "purple": "avp_human:purple_padding_stairs",
+    "blue": "avp_human:blue_padding_stairs",
+    "brown": "avp_human:brown_padding_stairs",
+    "green": "avp_human:green_padding_stairs",
+    "red": "avp_human:red_padding_stairs",
+    "black": "avp_human:black_padding_stairs"
+  }
+}

@@ -255,6 +255,20 @@
     "avp_human:traffic_hazard_plastic",
     "avp_human:traffic_hazard_plastic_stairs",
     "avp_human:traffic_hazard_plastic_slab",
-    "avp_human:traffic_hazard_plastic_wall"
+    "avp_human:traffic_hazard_plastic_wall",
+    "avp_human:plastic_facade",
+    "avp_human:plastic_facade_slab",
+    "avp_human:plastic_facade_stairs",
+    "avp_human:plastic_facade_slope",
+    "avp_human:plastic_facade_half_slope",
+    "avp_human:plastic_facade_outside_corner",
+    "avp_human:plastic_facade_half_outside_corner",
+    "avp_human:plastic_facade_inside_corner",
+    "avp_human:plastic_facade_half_inside_corner",
+    "avp_human:plastic_facade_triangle",
+    "avp_human:plastic_facade_slab_triangle",
+    "avp_human:plastic_facade_vertical_slab",
+    "avp_human:plastic_facade_vertical_outside_corner",
+    "avp_human:plastic_facade_vertical_inside_corner"
   ]
 }

@@ -1,7 +1,8 @@
 {
   "textures": {
     "0": "avp_human:block/cosmetic/sink_unit",
-    "particle": "avp_human:block/cosmetic/sink_unit"
+    "particle": "avp_human:block/cosmetic/sink_unit",
+    "water": "minecraft:block/water_still"
   },
   "elements": [
     {
@@ -760,6 +761,31 @@
             4.25
           ],
           "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "water",
+      "from": [
+        3,
+        12.5,
+        3
+      ],
+      "to": [
+        13,
+        12.5,
+        11
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            10,
+            8
+          ],
+          "texture": "#water",
+          "tintindex": 1
         }
       }
     }

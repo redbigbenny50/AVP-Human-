@@ -116,7 +116,10 @@ public final class GeneInheritance {
             } else {
                 var high = Math.max(va, vb);
                 var low = Math.min(va, vb);
-                var blend = LEAN_TO_STRONGER * high + (1.0 - LEAN_TO_STRONGER) * low;
+                // [stated] Nov 13 - harvest genes CONCENTRATE: both parents carrying one adds the two doses (the gene's
+                // cap still clamps it), so harvesting can be bred toward full strength and the shortest cooldown.
+                var bothCarryHarvest = va > 0 && vb > 0 && Genes.category(gene) == Genes.Category.HARVEST;
+                var blend = bothCarryHarvest ? va + vb : LEAN_TO_STRONGER * high + (1.0 - LEAN_TO_STRONGER) * low;
                 var wobble = wobbleMin + random.nextDouble() * (wobbleMax - wobbleMin);
 
                 if (wobble > 0) {

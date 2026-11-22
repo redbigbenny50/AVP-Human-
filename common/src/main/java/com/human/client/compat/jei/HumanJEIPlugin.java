@@ -48,7 +48,8 @@ public class HumanJEIPlugin implements IModPlugin {
             new HumanMachineCategories.Hydrating(gui, bucket),
             new HumanMachineCategories.Fabricating(gui, bucket),
             new HumanMachineCategories.CosmeticCrafting(gui, bucket),
-            new HumanMachineCategories.Vaporizing(gui, bucket)
+            new HumanMachineCategories.Vaporizing(gui, bucket),
+            new HumanMachineCategories.UraniumProcessing(gui, bucket)
         );
 
         // Oct 24 - where every blueprint is found (BlueprintSources).
@@ -72,6 +73,14 @@ public class HumanJEIPlugin implements IModPlugin {
                 .map(RecipeHolder::value)
                 .toList()
         );
+        // [stated] Nov 12 - the computed raw ore block -> metal block recipes (any mod's), shown on the same tab.
+        registration.addRecipes(
+            INDUSTRIAL_FURNACE_TYPE,
+            com.human.common.gameplay.recipe.RawBlockSmelting.all(recipeManager, Minecraft.getInstance().level.registryAccess())
+                .stream()
+                .map(RecipeHolder::value)
+                .toList()
+        );
 
         registration.addRecipes(HumanMachineCategories.GRINDING, values(recipeManager, HumanRecipes.GRINDING_TYPE.get()));
         registration.addRecipes(HumanMachineCategories.PRESSING, values(recipeManager, HumanRecipes.PRESSING_TYPE.get()));
@@ -83,6 +92,11 @@ public class HumanJEIPlugin implements IModPlugin {
         );
         registration.addRecipes(HumanMachineCategories.COSMETIC_CRAFTING, com.human.common.gameplay.cosmetic.CosmeticCatalog.entries());
         registration.addRecipes(HumanMachineCategories.VAPORIZING, com.human.client.compat.VaporizingRecipe.all());
+        // [stated] Nov 12 - the Uranium Processor: its own recipes plus every other mod's uranium dust.
+        registration.addRecipes(
+            HumanMachineCategories.URANIUM_PROCESSING,
+            com.human.client.compat.UraniumProcessingDisplay.all(recipeManager, Minecraft.getInstance().level.registryAccess())
+        );
         registration.addRecipes(BlueprintSourceCategory.TYPE, com.human.client.compat.BlueprintSources.all());
         registration.addRecipes(BlueprintTableCategory.TYPE, com.human.client.compat.BlueprintTableRecipe.all());
         registration.addRecipes(DryingCategory.TYPE, com.human.client.compat.DryingRecipe.all());
@@ -146,6 +160,16 @@ public class HumanJEIPlugin implements IModPlugin {
             )
         ) {
             registration.addRecipeCatalyst(new ItemStack(vaporizer), HumanMachineCategories.VAPORIZING);
+        }
+
+        for (
+            var processor : java.util.List.of(
+                com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR.get(),
+                com.human.common.registry.init.HumanUraniumProcessor.WY_URANIUM_PROCESSOR.get(),
+                com.human.common.registry.init.HumanUraniumProcessor.USCM_URANIUM_PROCESSOR.get()
+            )
+        ) {
+            registration.addRecipeCatalyst(new ItemStack(processor), HumanMachineCategories.URANIUM_PROCESSING);
         }
     }
 

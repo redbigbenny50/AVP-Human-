@@ -34,7 +34,17 @@ public abstract class MixinEntity_ForceInteractions {
             if (avp_human$syringeCheck(itemstack) || avp_human$geneReaderCheck(itemstack)) {
                 var item = itemstack.getItem();
 
-                if (!livingSelf.level().isClientSide) {
+                // Nov 8 - [stated] "Genes cannot be extracted from arena mobs": a mob fighting in an avp_predator arena
+                // carries the plain entity tag avp_arena (read as a string, so nothing of avp_predator is needed here).
+                if (!livingSelf.level().isClientSide && livingSelf.getTags().contains("avp_arena")) {
+                    player.displayClientMessage(
+                        net.minecraft.network.chat.Component.translatableWithFallback(
+                            "message.avp_human.arena_no_genes",
+                            "Genes can't be taken from arena mobs"
+                        ).withStyle(net.minecraft.ChatFormatting.RED),
+                        true
+                    );
+                } else if (!livingSelf.level().isClientSide) {
                     if (item instanceof SyringeItem) {
                         SyringeItem.interact(itemstack, player, livingSelf, hand);
                     } else if (item instanceof GeneReaderItem) {

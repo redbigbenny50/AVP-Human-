@@ -60,6 +60,9 @@ public final class HumanMachineDisplays {
 
     public static final CategoryIdentifier<MachineDisplay> VAPORIZING = CategoryIdentifier.of(Human.MOD_ID, "vaporizing");
 
+    /** [stated] Nov 12 - the Uranium Processor. */
+    public static final CategoryIdentifier<MachineDisplay> URANIUM_PROCESSING = CategoryIdentifier.of(Human.MOD_ID, "uranium_processing");
+
     /** [stated] Oct 31 - the Cosmetic Crafter's catalogue. */
     public static final CategoryIdentifier<MachineDisplay> COSMETIC_CRAFTING = CategoryIdentifier.of(Human.MOD_ID, "cosmetic_crafting");
 
@@ -254,6 +257,15 @@ public final class HumanMachineDisplays {
         );
     }
 
+    /** One item in each chamber the conversion uses, then the output (see UraniumProcessingDisplay). */
+    public static MachineDisplay uraniumProcessing(com.human.client.compat.UraniumProcessingDisplay recipe) {
+        var inputs = new ArrayList<EntryIngredient>();
+        for (int chamber = 0; chamber < recipe.chambers(); chamber++) {
+            inputs.add(EntryIngredients.ofIngredient(recipe.input()));
+        }
+        return new MachineDisplay(URANIUM_PROCESSING, inputs, List.of(EntryIngredients.of(recipe.output())));
+    }
+
     /**
      * The blueprint table: scan (item + 1 silicon = its chip) and copy (chip + 2 silicon = 2 chips). The item and chip
      * lists are the same length and in the same order, and REI cycles every slot on one clock, so the chip shown always
@@ -319,6 +331,14 @@ public final class HumanMachineDisplays {
             com.human.common.registry.init.HumanCosmetics.COSMETIC_CRAFTER.get(),
             com.human.common.registry.init.HumanCosmetics.WY_COSMETIC_CRAFTER.get(),
             com.human.common.registry.init.HumanCosmetics.USCM_COSMETIC_CRAFTER.get()
+        );
+    }
+
+    static List<Block> uraniumProcessors() {
+        return List.of(
+            com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR.get(),
+            com.human.common.registry.init.HumanUraniumProcessor.WY_URANIUM_PROCESSOR.get(),
+            com.human.common.registry.init.HumanUraniumProcessor.USCM_URANIUM_PROCESSOR.get()
         );
     }
 

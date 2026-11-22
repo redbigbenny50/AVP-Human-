@@ -191,6 +191,22 @@
     "avp_human:brown_tile_padding_stairs",
     "avp_human:green_tile_padding_stairs",
     "avp_human:red_tile_padding_stairs",
-    "avp_human:black_tile_padding_stairs"
+    "avp_human:black_tile_padding_stairs",
+    "avp_human:white_panel_padding_mural",
+    "avp_human:orange_panel_padding_mural",
+    "avp_human:magenta_panel_padding_mural",
+    "avp_human:light_blue_panel_padding_mural",
+    "avp_human:yellow_panel_padding_mural",
+    "avp_human:lime_panel_padding_mural",
+    "avp_human:pink_panel_padding_mural",
+    "avp_human:gray_panel_padding_mural",
+    "avp_human:light_gray_panel_padding_mural",
+    "avp_human:cyan_panel_padding_mural",
+    "avp_human:purple_panel_padding_mural",
+    "avp_human:blue_panel_padding_mural",
+    "avp_human:brown_panel_padding_mural",
+    "avp_human:green_panel_padding_mural",
+    "avp_human:red_panel_padding_mural",
+    "avp_human:black_panel_padding_mural"
   ]
 }

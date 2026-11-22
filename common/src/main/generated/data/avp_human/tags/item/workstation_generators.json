@@ -1,0 +1,16 @@
+{
+  "values": [
+    "avp_human:solar_panel",
+    "avp_human:aerokinetic_generator",
+    "avp_human:hydroelectric_generator",
+    "avp_human:thermoelectric_generator",
+    "avp_human:redstone_generator",
+    "avp_human:turbine",
+    "avp_human:electric_motor",
+    "avp_human:photovoltaic_array",
+    "avp_human:thermal_plate",
+    "avp_human:battery",
+    "avp_human:charging_hub",
+    "avp_human:fuse_panel"
+  ]
+}

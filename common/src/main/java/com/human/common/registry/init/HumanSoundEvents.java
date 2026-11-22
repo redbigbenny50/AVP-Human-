@@ -158,6 +158,12 @@ public class HumanSoundEvents {
     public static final BLibHolder<SoundEvent> MACHINE_DISTRIBUTOR = create("block.machine.distributor");
 
     /**
+     * [stated] Nov 12 - the Uranium Processor's working sound while the rotor spins. Until it has its own recording,
+     * sounds.json points this event at the electric grinder's motor; a new .ogg only needs that one line changed.
+     */
+    public static final BLibHolder<SoundEvent> MACHINE_URANIUM_PROCESSOR = create("block.machine.uranium_processor");
+
+    /**
      * Oct 5 - squad callouts: a marine that is hit keys its radio, and squadmates answer. Eight scrambled radio clips,
      * cut from the chatter loops he supplied and distorted past the point of being words.
      */

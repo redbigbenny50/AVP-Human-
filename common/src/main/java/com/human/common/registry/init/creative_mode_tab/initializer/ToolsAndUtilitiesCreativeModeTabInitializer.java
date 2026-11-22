@@ -9,6 +9,18 @@ import java.util.function.Consumer;
 public class ToolsAndUtilitiesCreativeModeTabInitializer {
 
     public static final Consumer<CreativeModeTab.Output> OUTPUT_CONSUMER = output -> {
+        // [stated] Nov 12 - the Building Better Worlds manuals lead the tab.
+        CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_1);
+        CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_2);
+        CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_3);
+        // [stated] Nov 20 - the Furnishing Better Worlds furniture catalogues.
+        CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_1);
+        CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_2);
+        // [stated] Nov 20 - the genetics manual.
+        CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_LIFE_1);
+        // [stated] Nov 17 - the Geology Table and the geode it cracks.
+        CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeologist.TABLE_ITEM);
+        CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeologist.GEODE);
         CreativeModeTabUtil.accept(output, HumanItems.DOG_TAG);
         CreativeModeTabUtil.accept(output, HumanItems.WY_MUSIC_DISC_1);
         CreativeModeTabUtil.accept(output, HumanItems.WY_MUSIC_DISC_1_FRAGMENT);
@@ -18,6 +30,8 @@ public class ToolsAndUtilitiesCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeneTubes.EMPTY_GENE_TUBE);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeneticist.GENETICIST_STATION_ITEM);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeneticist.CLEANSER);
+        // [stated] Nov 16 - the Machinist's Workbench.
+        CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanMachinist.WORKBENCH_ITEM);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeneStorage.GENE_STORAGE_ITEM);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeneStorage.WY_GENE_STORAGE_ITEM);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeneStorage.USCM_GENE_STORAGE_ITEM);

@@ -44,7 +44,9 @@ public class GeneBonusDataSubProvider extends GeneBonusDataProvider {
                 gene(Genes.ARMOR, GeneTier.PRIME),
                 gene(Genes.ARMOR_TOUGHNESS, GeneTier.STRONG),
                 gene(Genes.STURDINESS, GeneTier.AVERAGE),
-                gene(Genes.MINING_SPEED, GeneTier.STRONG)
+                gene(Genes.MINING_SPEED, GeneTier.STRONG),
+                // [stated] Nov 13 - armadillos are the brushable donor (their scutes come from harvest_products).
+                gene(Genes.BRUSHABLE, GeneTier.PRIME)
             )
         );
         add(

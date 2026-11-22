@@ -30,6 +30,9 @@ public class MixinItem_GiveRads {
         if (
             // Only want to run this logic server-side.
             level.isClientSide()
+                // Nov 4 - the radioactiveItems game rule: off, carried items give no radiation (attacks and the
+                // environment are separate routes and keep working).
+                || !level.getGameRules().getBoolean(com.human.common.registry.init.HumanGameRules.RADIOACTIVE_ITEMS)
                 // Only run this logic for radiation-emitting items.
                 || !stack.is(HumanItemTags.RADIOACTIVE_ITEMS)
                 // Only run this logic if the entity can be irradiated.

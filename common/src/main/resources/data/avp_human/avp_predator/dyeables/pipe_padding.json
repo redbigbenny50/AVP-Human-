@@ -1,0 +1,20 @@
+{
+  "colors": {
+    "white": "avp_human:white_pipe_padding",
+    "orange": "avp_human:orange_pipe_padding",
+    "magenta": "avp_human:magenta_pipe_padding",
+    "light_blue": "avp_human:light_blue_pipe_padding",
+    "yellow": "avp_human:yellow_pipe_padding",
+    "lime": "avp_human:lime_pipe_padding",
+    "pink": "avp_human:pink_pipe_padding",
+    "gray": "avp_human:gray_pipe_padding",
+    "light_gray": "avp_human:light_gray_pipe_padding",
+    "cyan": "avp_human:cyan_pipe_padding",
+    "purple": "avp_human:purple_pipe_padding",
+    "blue": "avp_human:blue_pipe_padding",
+    "brown": "avp_human:brown_pipe_padding",
+    "green": "avp_human:green_pipe_padding",
+    "red": "avp_human:red_pipe_padding",
+    "black": "avp_human:black_pipe_padding"
+  }
+}

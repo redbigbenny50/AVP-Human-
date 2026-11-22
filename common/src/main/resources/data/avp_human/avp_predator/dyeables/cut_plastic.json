@@ -1,0 +1,20 @@
+{
+  "colors": {
+    "white": "avp_human:white_cut_plastic",
+    "orange": "avp_human:orange_cut_plastic",
+    "magenta": "avp_human:magenta_cut_plastic",
+    "light_blue": "avp_human:light_blue_cut_plastic",
+    "yellow": "avp_human:yellow_cut_plastic",
+    "lime": "avp_human:lime_cut_plastic",
+    "pink": "avp_human:pink_cut_plastic",
+    "gray": "avp_human:gray_cut_plastic",
+    "light_gray": "avp_human:light_gray_cut_plastic",
+    "cyan": "avp_human:cyan_cut_plastic",
+    "purple": "avp_human:purple_cut_plastic",
+    "blue": "avp_human:blue_cut_plastic",
+    "brown": "avp_human:brown_cut_plastic",
+    "green": "avp_human:green_cut_plastic",
+    "red": "avp_human:red_cut_plastic",
+    "black": "avp_human:black_cut_plastic"
+  }
+}

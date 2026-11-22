@@ -1,0 +1,58 @@
+{
+  "criteria": {
+    "has_manual": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "avp_human:building_better_worlds_3"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_manual"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "avp_human:alarm_upgrade",
+      "avp_human:aluminum_tank",
+      "avp_human:armored_upgrade",
+      "avp_human:blueprint_block",
+      "avp_human:capacity_upgrade",
+      "avp_human:caseless_ammo_upgrade",
+      "avp_human:cooling_upgrade",
+      "avp_human:cosmetic_crafter",
+      "avp_human:crafting/building_better_worlds_3",
+      "avp_human:defense_upgrade",
+      "avp_human:drive_bay",
+      "avp_human:efficiency_upgrade",
+      "avp_human:electric_blast_furnace",
+      "avp_human:electric_distributor",
+      "avp_human:electric_freezer",
+      "avp_human:electric_furnace",
+      "avp_human:electric_grinder",
+      "avp_human:electric_hydrator",
+      "avp_human:electric_industrial_furnace",
+      "avp_human:electric_press",
+      "avp_human:electric_smoker",
+      "avp_human:emergency_upgrade",
+      "avp_human:fabricator",
+      "avp_human:hub_upgrade",
+      "avp_human:machinist_workbench",
+      "avp_human:quarry_frame",
+      "avp_human:quarry_terminal",
+      "avp_human:range_upgrade",
+      "avp_human:redstone_upgrade",
+      "avp_human:rocket_ammo_upgrade",
+      "avp_human:speed_upgrade",
+      "avp_human:transfer_upgrade",
+      "avp_human:uranium_processor",
+      "avp_human:vaporizer",
+      "avp_human:wide_cone_upgrade"
+    ]
+  }
+}

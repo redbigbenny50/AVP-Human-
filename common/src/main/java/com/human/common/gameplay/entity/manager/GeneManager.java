@@ -344,6 +344,7 @@ public class GeneManager implements NBTSerializable {
             case Gene.Effect effectGene -> effectGene.onChange().accept(entity);
             case Gene.Simple ignored -> { /* NO-OP */ }
             case Gene.Loot ignored -> { /* NO-OP: acts at death, see LootGenes.dropExtra */ }
+            case Gene.Product ignored -> { /* NO-OP: read when the carrier is harvested, see HarvestGenes */ }
         }
     }
 

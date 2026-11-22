@@ -183,6 +183,30 @@ public final class CryotankFormation {
     }
 
     /** Re-forms every distinct cluster touching {@code pos} - used after a block is broken out of a tank. */
+    /**
+     * [stated] Nov 19 - repairs a tank whose saved positions belong to another place: one placed by a structure (the
+     * saved master and owner are the absolute positions of the world it was built in), or turned with that structure.
+     * Every block in the cluster that holds a specimen but no longer counts as its own master is made its own master
+     * again - otherwise {@link #reform} would not collect the specimen and it would be lost - and then the cluster is
+     * re-formed from the blocks as they now stand: shape, master corner, edge states. The owner is dropped by the
+     * re-form; the controller reached by the conduits claims the tank again on its next scan.
+     */
+    public static void repairStale(ServerLevel level, BlockPos start) {
+        if (!(level.getBlockState(start).getBlock() instanceof CryotankBlock)) {
+            return;
+        }
+
+        for (var pos : walk(level, start)) {
+            if (level.getBlockEntity(pos) instanceof CryotankBlockEntity tank && tank.hasStaleMaster()) {
+                if (tank.hasSpecimen()) {
+                    tank.forgetStaleMaster();
+                }
+            }
+        }
+
+        reform(level, start);
+    }
+
     public static void reformAround(ServerLevel level, BlockPos pos) {
         Set<BlockPos> done = new HashSet<>();
 

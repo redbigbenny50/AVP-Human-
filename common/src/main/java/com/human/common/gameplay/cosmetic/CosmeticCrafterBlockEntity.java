@@ -496,6 +496,109 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
         };
 
     /** The crafter's item port, as an item pipe sees it. */
+    /**
+     * Nov 1 - this machine's ITEM PORT as a plain sided container, for other mods' item transport (NeoForge item
+     * handler, Fabric item storage). It gives exactly what our own pipes get through {@link #pipePort()} - the same
+     * slots, the same in/out rules - so Refined Storage, hoppers and other mods' pipes see this machine the way our
+     * pipes do. The loaders' own wrappers do the moving (and Fabric's its rollback); the face rules are checked where
+     * it is looked up ({@code PortViews}).
+     */
+    private final net.minecraft.world.WorldlyContainer portView = new net.minecraft.world.WorldlyContainer() {
+
+        private final int[] all = java.util.stream.IntStream.range(0, OUTPUT_SLOTS).toArray();
+
+        @Override
+        public int @NotNull [] getSlotsForFace(@NotNull net.minecraft.core.Direction side) {
+            return all;
+        }
+
+        @Override
+        public boolean canPlaceItemThroughFace(
+            int slot,
+            @NotNull ItemStack stack,
+            @org.jetbrains.annotations.Nullable net.minecraft.core.Direction side
+        ) {
+            return false;
+        }
+
+        @Override
+        public boolean canTakeItemThroughFace(int slot, @NotNull ItemStack stack, @NotNull net.minecraft.core.Direction side) {
+            return true;
+        }
+
+        @Override
+        public boolean canPlaceItem(int slot, @NotNull ItemStack stack) {
+            return false;
+        }
+
+        @Override
+        public int getContainerSize() {
+            return OUTPUT_SLOTS;
+        }
+
+        @Override
+        public boolean isEmpty() {
+            for (int slot = 0; slot < OUTPUT_SLOTS; slot++) {
+                if (!items.get(FIRST_OUTPUT + slot).isEmpty()) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        @Override
+        public @NotNull ItemStack getItem(int slot) {
+            return slot >= 0 && slot < OUTPUT_SLOTS ? items.get(FIRST_OUTPUT + slot) : ItemStack.EMPTY;
+        }
+
+        @Override
+        public @NotNull ItemStack removeItem(int slot, int amount) {
+            var held = getItem(slot);
+            if (held.isEmpty() || amount <= 0) {
+                return ItemStack.EMPTY;
+            }
+            var taken = held.split(amount);
+            if (held.isEmpty()) {
+                setItem(slot, ItemStack.EMPTY);
+            } else {
+                setChanged();
+            }
+            return taken;
+        }
+
+        @Override
+        public @NotNull ItemStack removeItemNoUpdate(int slot) {
+            var held = getItem(slot);
+            setItem(slot, ItemStack.EMPTY);
+            return held;
+        }
+
+        @Override
+        public void setItem(int slot, @NotNull ItemStack stack) {
+            if (slot >= 0 && slot < OUTPUT_SLOTS) {
+                items.set(FIRST_OUTPUT + slot, stack);
+                setChanged();
+            }
+        }
+
+        @Override
+        public void setChanged() {
+            CosmeticCrafterBlockEntity.this.setChanged();
+        }
+
+        @Override
+        public boolean stillValid(@NotNull net.minecraft.world.entity.player.Player player) {
+            return false;
+        }
+
+        @Override
+        public void clearContent() {}
+    };
+
+    public net.minecraft.world.WorldlyContainer portView() {
+        return portView;
+    }
+
     public com.human.common.gameplay.item.pipe.PipeItemAccess.Port pipePort() {
         return pipePort;
     }

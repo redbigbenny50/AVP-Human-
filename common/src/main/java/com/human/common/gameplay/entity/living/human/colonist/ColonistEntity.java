@@ -151,8 +151,27 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
         @NotNull MobSpawnType spawnType,
         @Nullable SpawnGroupData spawnGroupData
     ) {
+        // Once, when it first spawns - a world reload reads the saved NBT and never calls this, so the looks it rolls
+        // here stay. [stated] Nov 18: every NPC with varied looks re-rolls when a structure first places it.
         randomizeAppearance();
+        if (spawnType == net.minecraft.world.entity.MobSpawnType.STRUCTURE) {
+            forgetSavedWorld();
+        }
         return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+    }
+
+    /**
+     * A colonist placed by a structure piece arrives with the NBT of the colonist saved into it, in the builder's test
+     * world - possibly with a claimed bed and a job there. Those positions are far away and unloaded here, and an
+     * unloaded bed or workstation is never judged gone (see {@link #isBedStillThere} and updateProfession), so it would
+     * keep both forever, never claim the camp's own, and walk off toward the old station. Both are dropped before it is
+     * added to the world; it claims a bed and a station from the camp around it, as a fresh colonist does. The bed is
+     * not released: its ticket belongs to the test world, and a point of interest at the same position here would be
+     * someone else's.
+     */
+    private void forgetSavedWorld() {
+        bedPos = null;
+        clearProfession();
     }
 
     private void randomizeAppearance() {

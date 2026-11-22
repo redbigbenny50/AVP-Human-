@@ -3,14 +3,21 @@
   "pools": [
     {
       "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ],
       "entries": [
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "minecraft:custom_name",
+                "minecraft:container",
+                "avp_human:fluid_content",
+                "avp_human:machine_settings"
+              ],
+              "source": "block_entity"
+            }
+          ],
           "name": "avp_human:electronics_workstation"
         }
       ],

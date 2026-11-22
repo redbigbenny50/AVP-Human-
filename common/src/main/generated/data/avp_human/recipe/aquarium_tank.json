@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:sand"
+    },
+    "G": {
+      "item": "avp_human:industrial_glass"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
+  },
+  "pattern": [
+    "SGS",
+    "GBG",
+    "SGS"
+  ],
+  "result": {
+    "count": 4,
+    "id": "avp_human:aquarium_tank"
+  }
+}

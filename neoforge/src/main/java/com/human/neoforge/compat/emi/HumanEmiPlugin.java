@@ -85,6 +85,11 @@ public final class HumanEmiPlugin implements EmiPlugin {
         var table = category("blueprint_table", HumanBlocks.BLUEPRINT_BLOCK.get());
         var drying = category("drying", Blocks.HONEY_BLOCK, Component.literal("Drying"));
         var harvesting = category("harvesting", net.minecraft.world.item.Items.BUCKET, Component.literal("Harvesting"));
+        // [stated] Nov 12 - the Uranium Processor.
+        var uraniumProcessing = category(
+            "uranium_processing",
+            com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR.get()
+        );
 
         try {
             for (
@@ -99,7 +104,8 @@ public final class HumanEmiPlugin implements EmiPlugin {
                     sources,
                     table,
                     drying,
-                    harvesting
+                    harvesting,
+                    uraniumProcessing
                 )
             ) {
                 registry.addCategory(category);
@@ -124,6 +130,18 @@ public final class HumanEmiPlugin implements EmiPlugin {
         registry.addWorkstation(cosmetic, EmiStack.of(com.human.common.registry.init.HumanCosmetics.WY_COSMETIC_CRAFTER.get()));
         registry.addWorkstation(cosmetic, EmiStack.of(com.human.common.registry.init.HumanCosmetics.USCM_COSMETIC_CRAFTER.get()));
         registry.addWorkstation(drying, EmiStack.of(Blocks.CAULDRON));
+        registry.addWorkstation(
+            uraniumProcessing,
+            EmiStack.of(com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR.get())
+        );
+        registry.addWorkstation(
+            uraniumProcessing,
+            EmiStack.of(com.human.common.registry.init.HumanUraniumProcessor.WY_URANIUM_PROCESSOR.get())
+        );
+        registry.addWorkstation(
+            uraniumProcessing,
+            EmiStack.of(com.human.common.registry.init.HumanUraniumProcessor.USCM_URANIUM_PROCESSOR.get())
+        );
         registry.addWorkstation(VanillaEmiRecipeCategories.SMELTING, EmiStack.of(HumanBlocks.ELECTRIC_FURNACE.get()));
         registry.addWorkstation(VanillaEmiRecipeCategories.SMOKING, EmiStack.of(HumanBlocks.ELECTRIC_SMOKER.get()));
         registry.addWorkstation(VanillaEmiRecipeCategories.BLASTING, EmiStack.of(HumanBlocks.ELECTRIC_BLAST_FURNACE.get()));
@@ -267,6 +285,31 @@ public final class HumanEmiPlugin implements EmiPlugin {
                         null
                     )
                 );
+            }
+        } catch (RuntimeException exception) {
+            // One bad recipe (a data pack's, another mod's) costs only this section, never the whole plugin.
+            com.human.Human.LOGGER.warn("avp_human EMI: skipped a section that failed to build", exception);
+        }
+
+        n = 0;
+        try {
+            if (level != null) {
+                for (var recipe : com.human.client.compat.UraniumProcessingDisplay.all(recipes, level.registryAccess())) {
+                    var chambers = new java.util.ArrayList<EmiIngredient>();
+                    for (int chamber = 0; chamber < recipe.chambers(); chamber++) {
+                        chambers.add(items(recipe.input(), 1));
+                    }
+                    registry.addRecipe(
+                        new Page(
+                            uraniumProcessing,
+                            synthetic("uranium_processing", n++),
+                            chambers,
+                            List.of(EmiStack.of(recipe.output())),
+                            recipe.time(),
+                            null
+                        )
+                    );
+                }
             }
         } catch (RuntimeException exception) {
             // One bad recipe (a data pack's, another mod's) costs only this section, never the whole plugin.

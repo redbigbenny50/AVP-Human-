@@ -66,6 +66,16 @@ public class HumanREIClient implements REIClientPlugin {
         for (var vaporizer : HumanMachineDisplays.vaporizers()) {
             registry.addWorkstations(HumanMachineDisplays.VAPORIZING, EntryStacks.of(vaporizer));
         }
+        // [stated] Nov 12 - the Uranium Processor's tab, all three editions as its workstations.
+        registry.add(
+            new HumanMachineDisplays.MachineCategory(
+                HumanMachineDisplays.URANIUM_PROCESSING,
+                HumanMachineDisplays.uraniumProcessors().getFirst()
+            )
+        );
+        for (var processor : HumanMachineDisplays.uraniumProcessors()) {
+            registry.addWorkstations(HumanMachineDisplays.URANIUM_PROCESSING, EntryStacks.of(processor));
+        }
         for (var crafter : HumanMachineDisplays.cosmeticCrafters()) {
             registry.addWorkstations(HumanMachineDisplays.COSMETIC_CRAFTING, EntryStacks.of(crafter));
         }
@@ -93,6 +103,14 @@ public class HumanREIClient implements REIClientPlugin {
             HumanRecipes.INDUSTRIAL_FURNACE_RECIPE_TYPE.get(),
             IndustrialDisplay::new
         );
+        // [stated] Nov 12 - the computed raw ore block -> metal block recipes are not in the recipe manager, so the
+        // filler above never sees them; they are added as displays directly.
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level != null) {
+            for (var holder : com.human.common.gameplay.recipe.RawBlockSmelting.all(level.getRecipeManager(), level.registryAccess())) {
+                registry.add(new IndustrialDisplay(holder));
+            }
+        }
 
         registry.registerRecipeFiller(
             com.human.common.gameplay.recipe.GrinderRecipe.class,
@@ -121,6 +139,17 @@ public class HumanREIClient implements REIClientPlugin {
         );
         for (var recipe : com.human.client.compat.VaporizingRecipe.all()) {
             registry.add(HumanMachineDisplays.vaporizing(recipe));
+        }
+        var processorLevel = net.minecraft.client.Minecraft.getInstance().level;
+        if (processorLevel != null) {
+            for (
+                var recipe : com.human.client.compat.UraniumProcessingDisplay.all(
+                    processorLevel.getRecipeManager(),
+                    processorLevel.registryAccess()
+                )
+            ) {
+                registry.add(HumanMachineDisplays.uraniumProcessing(recipe));
+            }
         }
         for (var entry : com.human.common.gameplay.cosmetic.CosmeticCatalog.entries()) {
             registry.add(HumanMachineDisplays.cosmetic(entry));

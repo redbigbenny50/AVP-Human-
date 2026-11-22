@@ -60,12 +60,41 @@ public final class CookingMachineLogic implements MachineLogic {
 
     @Override
     public boolean accepts(ElectricMachineBlockEntity machine, Level level, ItemStack stack) {
-        return !stack.isEmpty() && level.getRecipeManager().getRecipeFor(recipeType.get(), new SingleRecipeInput(stack), level).isPresent();
+        return !stack.isEmpty() && (level.getRecipeManager().getRecipeFor(recipeType.get(), new SingleRecipeInput(stack), level).isPresent()
+            || rawBlockRecipe(level, stack) != null);
+    }
+
+    /**
+     * [stated] Nov 12 - a raw ore block costs eight items' worth of power while it cooks; everything else costs one.
+     */
+    @Override
+    public double drawMultiplier(ElectricMachineBlockEntity machine, Level level) {
+        var recipe = recipe(machine, level);
+        return com.human.common.gameplay.recipe.RawBlockSmelting.isRawBlockRecipe(recipe)
+            ? com.human.common.gameplay.recipe.RawBlockSmelting.FUEL_MULTIPLIER
+            : 1.0D;
     }
 
     private @Nullable RecipeHolder<AbstractCookingRecipe> recipe(ElectricMachineBlockEntity machine, Level level) {
         var input = machine.getInput();
 
-        return input.isEmpty() ? null : quickCheck.getRecipeFor(new SingleRecipeInput(input), level).orElse(null);
+        if (input.isEmpty()) {
+            return null;
+        }
+        var recipe = quickCheck.getRecipeFor(new SingleRecipeInput(input), level).orElse(null);
+        return recipe != null ? recipe : rawBlockRecipe(level, input);
+    }
+
+    /**
+     * The computed raw-block recipe, only for the Industrial Furnace's recipe type - the electric furnace, smoker and
+     * blast furnace share this class and must not pick it up.
+     */
+    @SuppressWarnings("unchecked")
+    private @Nullable RecipeHolder<AbstractCookingRecipe> rawBlockRecipe(Level level, ItemStack input) {
+        if (recipeType.get() != com.human.common.registry.init.HumanRecipes.INDUSTRIAL_FURNACE_RECIPE_TYPE.get()) {
+            return null;
+        }
+        return (RecipeHolder<AbstractCookingRecipe>) (RecipeHolder<?>) com.human.common.gameplay.recipe.RawBlockSmelting.find(level, input)
+            .orElse(null);
     }
 }

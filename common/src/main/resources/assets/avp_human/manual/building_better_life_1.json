@@ -1,0 +1,1739 @@
+{
+  "sections": [
+    {
+      "title": "Foreword",
+      "pages": [
+        {
+          "title": "Foreword",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/life_author",
+              "label": "Fig. 1: The author's employee ID",
+              "width": 160,
+              "height": 96,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Welcome, colleague. You hold the only honest book ever written about creation.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Every other book on the subject was written about a god. Men invented gods to explain the parts of life they could not yet do themselves: the rain, the harvest, the child. Then we learned to do them. The rain has pipes. The harvest has machines. And the child, my dear reader, now has me.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A god is a story. A gene is a fact. I have never once seen a prayer change a cow. I have changed hundreds. Draw your own conclusions; I already have.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "I am Dr. Octavian Wilde, Director of Applied Genesis for the Weyland-Yutani Bio-Division. I wrote this manual so that you need never stare at a screen full of question marks again. By the last page you will read a creature, draw from it, decode it, split it, strengthen it and rebuild it into something its maker never imagined. Its maker, you will notice, has not complained.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Read it in order. Each chapter assumes the one before. Skip ahead and you will waste syringes, and I count syringes.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Genes",
+      "pages": [
+        {
+          "title": "What a Gene Is",
+          "elements": [
+            {
+              "type": "text",
+              "text": "A gene is one instruction in the recipe of a living thing. One says how tough its hide is, another how hard it bites, another how high it leaps. Every creature that lives carries its species' genes. The undead, constructs, spirits and the great bosses carry none. They are not alive, whatever they would have you believe.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Each gene has a cap, the most any body can hold. Max Health caps at +20 health (ten hearts), Attack Damage at +8, Armor at +12. Fire Resistance caps at 100%: the creature no longer burns. I find that a much better answer to fire than prayer.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Some genes work on every creature, some only on mobs, some only on players. The Gene Analyzer tells you which.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Donors and Tiers",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Every species carries some of each gene it has: its species value. One draw takes one dose of it. Its tier says how generous the donor is.",
+              "spacing_after": 5
+            },
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/life_tiers",
+              "label": "Fig. 2: Draws to reach the cap, by tier",
+              "width": 160,
+              "height": 75,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "A Prime donor gets you to the cap in eight draws. A Weak one takes thirty-two. A Weakness takes the gene away. Choose your donors the way a sculptor chooses marble.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Active and Dormant",
+          "elements": [
+            {
+              "type": "text",
+              "text": "A creature's genes are active: they work in its body now. Genes you inject into a mob are usually dormant. They sleep in it and wake in its children.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "You are not improving the animal before you. You are improving its grandchildren. Patience is the first virtue of a creator. I am told it is also one of His. I have more of it.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "How Genes Pass On",
+          "elements": [
+            {
+              "type": "text",
+              "text": "When two creatures breed, the child does not split the difference. It leans 70% toward the stronger parent, then wobbles between 5% worse and 18% better. The wobble upward shrinks as the gene nears its cap.",
+              "spacing_after": 5
+            },
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/life_inheritance",
+              "label": "Fig. 3: A child of two parents",
+              "width": 160,
+              "height": 80,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Breed the best to the best, and every generation climbs.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Integrity",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Every line has a genetic integrity. A natural creature sits at a perfect 0.00, and a child takes the average of its parents. Every injection costs integrity, and a line that sinks too far turns.",
+              "spacing_after": 5
+            },
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/life_integrity",
+              "label": "Fig. 4: Integrity and the defect chance at birth",
+              "width": 160,
+              "height": 65,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "An unstable line births defects. Respect the number.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Inbreeding",
+          "elements": [
+            {
+              "type": "text",
+              "text": "A natural animal may breed with its sister, and nature shrugs. A modified line cannot. Once a line has been injected, every close pairing adds strain: +0.15 for parents and siblings, +0.05 for cousins.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Strain shrinks what the child gains and costs it up to 0.10 integrity. Breeding into an unrelated line halves the strain. Keep a second herd. Keep records. Keep my book.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reader and Syringe",
+      "pages": [
+        {
+          "title": "The Gene Reader",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 4,
+              "spacing_after": 5,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:gene_reader",
+                  "width": 16,
+                  "height": 16
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "The reader is your eye.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Right-click a creature to read it. It flinches but takes no harm.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Shift-right-click the air to read yourself.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Right-click the air to open the reader's screen.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Each reading uses one charge: 200 a charge. Recharge it on a charging hub. It never breaks.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The screen shows the creature's active, dormant and species genes, its integrity and status, its generation, how long it must rest after a draw, and its harvest timers.",
+              "spacing_after": 5
+            },
+            {
+              "type": "header",
+              "text": "Profiling",
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "Reading a living creature PROFILES its species. The Gene Analyzer only names the genes in a sample whose species you have profiled. No profile, no names. Read everything you meet. Read it twice if it bites.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_ingot",
+                "avp_human:syringe",
+                "avp_human:aluminum_ingot",
+                "avp_human:integrated_circuit",
+                "avp_human:led_display",
+                "avp_human:integrated_circuit",
+                "avp_human:aluminum_ingot",
+                "avp_human:redstone_crystal",
+                "avp_human:aluminum_ingot"
+              ],
+              "result": "avp_human:gene_reader",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "The Syringe",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 4,
+              "spacing_after": 5,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:syringe",
+                  "width": 16,
+                  "height": 16
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "The syringe is your hand. It holds one sample. An empty syringe is set to EXTRACT, a full one to INJECT. Shift-right-click a block to cycle EXTRACT, INJECT and EMPTY by hand.",
+              "spacing_after": 5
+            },
+            {
+              "type": "header",
+              "text": "Drawing a Sample",
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "Right-click a creature with an empty syringe. One draw takes one dose: the full species value of every gene it carries. It also takes:",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "a loot gene for each item it can drop",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "its harvest genes, with what comes out of it",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "any active mutation, and any defect it carries",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The donor needs 2.5 minutes to recover before its next draw. A specimen frozen in a cryotank can be drawn the same way. It never complains, which I recommend in an assistant.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "minecraft:iron_nugget",
+                "",
+                "",
+                "",
+                "minecraft:glass_bottle",
+                "",
+                "",
+                "",
+                "avp_human:polymer"
+              ],
+              "result": "avp_human:syringe",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Reading a Sample",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Drag a filled syringe into the slot on the reader's screen. The reader names it SAMPLE-COW-3 (the donor's species and your own count for it) and files it in HISTORY, which keeps your last 20 samples. Type in LABEL to name it yourself. CLEAR SAMPLE empties it.",
+              "spacing_after": 5
+            },
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/life_reader",
+              "label": "Fig. 5: A sample before and after the Analyzer",
+              "width": 160,
+              "height": 118,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "A fresh sample reads UNANALYZED, its genes all ??? with no strengths. That is correct. It holds a mystery until a Gene Analyzer decodes it.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Injecting",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Right-click a creature with a full syringe in INJECT. Only creatures with species gene data accept genes.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Ordinary genes go in dormant and wake in its offspring.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A mutation locks in at once as ENGINEERED.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Harvest genes work at once.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The line is now MODIFIED, forever. Each injection costs -0.10 integrity, and -0.05 more for each gene past the first. The reader's INJECT COST shows the cost and where the creature will land before you commit.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Hold a full syringe in INJECT and use it in the air to inject yourself. See Infusing Yourself. I have done it more times than the Company knows.",
+              "spacing_after": 5
+            },
+            {
+              "type": "link",
+              "text": "See Advanced Genetics: Infusing Yourself.",
+              "target": "Advanced Genetics/Infusing Yourself",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Geneticist",
+      "pages": [
+        {
+          "title": "The Geneticist",
+          "elements": [
+            {
+              "type": "cycle_image",
+              "images": [
+                "avp_human:gui/manual/life_geneticist_trades_0",
+                "avp_human:gui/manual/life_geneticist_trades_1"
+              ],
+              "width": 160,
+              "height": 96,
+              "ticks": 40,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Every colony worth its air has a Geneticist: knee-length lab coat, goggles, and the gene reader he never puts down. He works at a Geneticist Station. Give a colonist one and he will take the job.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "He sells everything you need to begin your adventures into playing god. I do not play, of course. Playing is for amateurs and deities.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:empty_gene_tube",
+                "avp_human:empty_gene_tube",
+                "avp_human:empty_gene_tube",
+                "minecraft:spyglass",
+                "minecraft:crafting_table",
+                "avp_human:syringe",
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot"
+              ],
+              "result": "avp_human:geneticist_station",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "His Trades",
+          "elements": [
+            {
+              "type": "table",
+              "column_widths": [
+                100,
+                68
+              ],
+              "rows": [
+                [
+                  "Item",
+                  "Price"
+                ],
+                [
+                  "Syringe",
+                  "3 emeralds"
+                ],
+                [
+                  "Gene tubes (8)",
+                  "2 emeralds"
+                ],
+                [
+                  "Gene reader",
+                  "8 emeralds"
+                ],
+                [
+                  "Cleanser",
+                  "12 emeralds"
+                ],
+                [
+                  "This manual",
+                  "8 emeralds"
+                ],
+                [
+                  "Blueprint chip",
+                  "5 diamonds"
+                ]
+              ],
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Empty gene tubes also craft, eight at a time, from copper and glass.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "",
+                "minecraft:copper_ingot",
+                "",
+                "minecraft:glass",
+                "",
+                "minecraft:glass",
+                "",
+                "minecraft:glass",
+                ""
+              ],
+              "result": "avp_human:empty_gene_tube*8",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Blueprint Chips",
+          "elements": [
+            {
+              "type": "text",
+              "text": "The gene machines are far too fine for a crafting table. He sells a blueprint chip for each: Analyzer, Separator, Gene Storage, Recombinator and Splicer. Load the chip into a Fabricator with the parts and it prints the machine.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_human:blueprint_chip",
+              "station": "avp_human:fabricator",
+              "result": "avp_human:gene_analyzer",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A chip can be copied at a blueprint table: one chip and two raw silicon make two. Share them with your colleagues. Or do not. I never have.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What to Buy First",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "1. A gene reader. Read every creature near your base.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "2. A stack of syringes and a few packs of tubes.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "3. The Gene Analyzer chip. Without it every sample stays a question mark.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "4. The Separator and Gene Storage chips, once you start breaking samples apart.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "5. The Recombinator and Splicer chips when you are ready to build. That is the day you stop studying life and start writing it.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Field Work",
+      "pages": [
+        {
+          "title": "Genetic Outposts",
+          "elements": [
+            {
+              "type": "text",
+              "text": "The Company often sends its young geneticists out alone to do field work: a small camp, a lab, a few staff, a world full of unread creatures. I did my own field years on three worlds. I came back from all three. Some of my assistants did not, which taught me to work alone.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "If you find one of these genetic outposts, search it. You can learn a great deal from what a young geneticist leaves behind.",
+              "spacing_after": 5
+            },
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/life_outpost",
+              "label": "Fig. 7: What to look for, and what to bring",
+              "width": 160,
+              "height": 60,
+              "spacing_after": 6
+            },
+            {
+              "type": "bullet",
+              "text": "2 to 6 syringes and 2 to 6 empty gene tubes, always",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "sometimes a gene reader",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "sometimes a filled tube: a spider's Climbing, a cow's Milkable or a squid's Ink. A free gene, already separated",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "cryogel, ink sacs and lab glassware",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "very rarely, this manual. If you found your copy there, its owner no longer needs it",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Read every journal, log and note you find. Field staff write down what the Company forbids them to say. Their mistakes are the cheapest lessons you will ever buy.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Station G7",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Take Station G7. Dr. I. Vance was my best student. That is why I sent her my most annoying... my most accomplished lab assistant, Miss Penny Park, to assist with her Serum Z-01 sample study. What Miss Park lacks in situational awareness she makes up for in discretion. Just keep her away from pens.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "I admit I know little of Z-01 myself. It was discovered long ago on an alien world, and it resembles ferrofluid. The Company has not shared the rest, even with me. If you find the outpost, read what Dr. Vance left behind. Then tell me.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Field Kit",
+          "elements": [
+            {
+              "type": "text",
+              "text": "When you set out, carry:",
+              "spacing_after": 5
+            },
+            {
+              "type": "row",
+              "gap": 4,
+              "spacing_after": 5,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:gene_reader",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:syringe",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:empty_gene_tube",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:building_better_life_1",
+                  "width": 16,
+                  "height": 16
+                }
+              ]
+            },
+            {
+              "type": "bullet",
+              "text": "a charged gene reader",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "a stack of empty syringes",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "empty gene tubes",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "this manual",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Machines",
+      "pages": [
+        {
+          "title": "Power",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Five machines turn a syringe of blood into a new kind of life. A sixth bench, the Geneticist Station, keeps your lines healthy.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Each takes power from underneath only: any of its bottom blocks. Run your cable under the floor.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A machine draws nothing while it waits, only while it works.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "On a weak grid a run slows down. With no power it pauses and loses nothing.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Break a machine and it keeps what is inside. Nothing spills.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Each comes in bare metal, W-Y and USCM finishes.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Clearing the ???",
+          "elements": [
+            {
+              "type": "text",
+              "text": "This is the procedure that turns ??? into knowledge. Follow it exactly.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "1. Read the living creature with your gene reader. This profiles its species.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "2. Draw a sample from it with an empty syringe.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "3. Scan the syringe in the Gene Analyzer.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "4. When the scan finishes, every gene in the sample joins your database. The syringe is stamped ANALYZED, and its tooltip and the reader show each gene by name and strength.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Skip step 1 and the scan decodes the syringe only partly: each gene's category and strength, names still ???. Read a living one of that species and its genes are named.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Discoveries are yours alone. To share them, print a Genetic Research document from the Analyzer.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Gene Analyzer",
+          "elements": [
+            {
+              "type": "cycle_image",
+              "images": [
+                "avp_human:gui/manual/life_analyzer_0",
+                "avp_human:gui/manual/life_analyzer_1",
+                "avp_human:gui/manual/life_analyzer_2",
+                "avp_human:gui/manual/life_analyzer_3"
+              ],
+              "width": 160,
+              "height": 75,
+              "ticks": 30,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "The Analyzer scans syringes and holds your database. Right-click it and drag a filled syringe into the SAMPLE TRAY. The scan takes 12 seconds at 32 FE a tick. The DNA display comes up at 50% and at 100%. A different syringe restarts the scan.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The discoveries go to whoever loaded the syringe. Before the scan finishes the screen lists what is NEW.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Fabricator parts, printed with its chip:",
+              "spacing_after": 2
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:industrial_glass",
+                "avp_human:industrial_glass",
+                "avp_human:desk_terminal",
+                "avp_human:gene_reader",
+                "avp_human:gene_reader",
+                "avp_human:machine_block",
+                "avp_human:motherboard"
+              ],
+              "result": "avp_human:gene_analyzer",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Analyzer Tabs",
+          "elements": [
+            {
+              "type": "header",
+              "text": "GENES",
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "Every gene you have discovered: its cap, category, what it applies to, and its value per dose from a Prime donor. DONORS FOUND lists every species you know that carries it, best first. For a mutation it shows the RECIPE.",
+              "spacing_after": 5
+            },
+            {
+              "type": "header",
+              "text": "SPECIES",
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "Every species you have met: its genes and tiers, the biomes it is FOUND IN, your draws from it, and which genes it is your BEST DONOR OF.",
+              "spacing_after": 5
+            },
+            {
+              "type": "header",
+              "text": "SEARCH",
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "Type a gene: what carries it, which mutations it HELPS UNLOCK, and where its carriers live.",
+              "spacing_after": 5
+            },
+            {
+              "type": "header",
+              "text": "PRINT",
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "Load paper and black dye, tick the genes and species to share, then PRINT DOCUMENT. Whoever uses the Genetic Research document learns everything ticked, and it is used up. Sell knowledge for a fair price. I recommend an unfair one.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Gene Separator",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/life_separator",
+              "label": "Fig. 8: One gene to one tube",
+              "width": 160,
+              "height": 75,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "A syringe holds a whole creature's genes, mixed together. The Separator spins them apart, one gene to one tube.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "1. Shift-click empty tubes into the TUBE BAY: 9 stacks (576). An item port can refill it from pipes.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "2. Put a filled syringe in SAMPLE. The screen shows how many tubes the run needs.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "3. Press START, or switch on AUTO START.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "4. A run takes 8 seconds plus 1 per gene, at 40 FE a tick.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "5. Tubes land in the 27-slot output. OUTPUT TO NETWORK sends them to Gene Storage on the same grid.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The syringe comes back empty. Separating costs no integrity. It is also your filter: mutations and defects each get a tube of their own. Keep the mutation. Throw the defect into lava, or into a rival's experiment.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Fabricator parts, printed with its chip:",
+              "spacing_after": 2
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_block",
+                "avp_human:steel_block",
+                "minecraft:piston",
+                "avp_human:steel_block",
+                "avp_human:steel_block",
+                "avp_human:empty_gene_tube",
+                "avp_human:empty_gene_tube",
+                "avp_human:machine_block",
+                "avp_human:motherboard"
+              ],
+              "result": "avp_human:gene_separator",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Gene Storage",
+          "elements": [
+            {
+              "type": "text",
+              "text": "A 90-slot cryo rack for filled tubes. On the same power grid it joins the network: the Separator sends to it, and the Splicer and Recombinator take from it. Without power it goes dark and will not open.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "SEARCH, and SORT by type, gene, donor, dose or value. AUTO SORT keeps it tidy.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "STORE ALL TUBES empties your pockets into it. TAKE SELECTED hands you the tube you picked.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "ISOLATED hides it from the other machines, for tubes you are not ready to spend.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Fabricator parts, printed with its chip:",
+              "spacing_after": 2
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_block",
+                "avp_human:steel_block",
+                "avp_human:industrial_glass",
+                "avp_human:steel_block",
+                "avp_human:steel_block",
+                "avp_human:empty_gene_tube",
+                "avp_human:empty_gene_tube",
+                "avp_human:machine_block",
+                "minecraft:packed_ice"
+              ],
+              "result": "avp_human:gene_storage",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Gene Recombinator",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/life_recombinator",
+              "label": "Fig. 9: Two vials into one sample",
+              "width": 160,
+              "height": 75,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "One draw is one dose, and one dose is rarely enough. The Recombinator concentrates a gene.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "1. Load a sample tube in the middle.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "2. Load two vials of the same gene, from any donor, on the arms.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "3. Press START (or AUTO START): 10 seconds at 40 FE a tick.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "4. The sample gains one dose at the stronger vial's strength. Both vials come back empty.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Repeat until AT CAP. Only base, loot and harvest genes recombine. PULL FROM NETWORK fetches matching vials from storage; it starts off. Use your best donor for the vials: a Prime vial adds a Prime dose.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Fabricator parts, printed with its chip:",
+              "spacing_after": 2
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:empty_gene_tube",
+                "avp_human:empty_gene_tube",
+                "avp_human:industrial_glass",
+                "minecraft:brewing_stand",
+                "minecraft:brewing_stand",
+                "avp_human:machine_block",
+                "avp_human:motherboard"
+              ],
+              "result": "avp_human:gene_recombinator",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Gene Splicer",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/life_splicer",
+              "label": "Fig. 10: Composing a syringe",
+              "width": 160,
+              "height": 75,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Here you stop collecting and start composing.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "1. Put an empty syringe in. An item port can feed it.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "2. Add up to 5 filled tubes, one per gene. A gene already in the build is refused.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "3. One mutation per category: combat, movement or body. An amber warning says it replaces the target's.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "4. Defect tubes are allowed, under a red warning. I assume you know what you are doing. You probably do not.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "5. Type a name in LABEL. INJECT COST shows what it will cost a creature.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "6. Press START: 6 seconds plus 2 per gene, at 40 FE a tick.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The finished syringe is labelled SPLICED and needs no scan: you built it from known genes. The used tubes come back empty.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Fabricator parts, printed with its chip:",
+              "spacing_after": 2
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:syringe",
+                "avp_human:syringe",
+                "avp_human:desk_terminal",
+                "avp_human:empty_gene_tube",
+                "avp_human:empty_gene_tube",
+                "avp_human:machine_block",
+                "avp_human:motherboard"
+              ],
+              "result": "avp_human:gene_splicer",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Geneticist Station",
+          "elements": [
+            {
+              "type": "text",
+              "text": "The Geneticist's own bench needs no power. Its job is integrity.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_human:syringe",
+              "station": "avp_human:geneticist_station",
+              "result": "avp_human:syringe",
+              "spacing_after": 4
+            },
+            {
+              "type": "bullet",
+              "text": "A syringe and a cleanser make a cleansed syringe in 5 seconds.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Injected, it adds +0.35 integrity, never past a perfect 0.00. A full 5-gene splice costs 0.30.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A cleansed empty syringe is a pure cleansing shot.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "One cleanse per syringe.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:empty_gene_tube",
+                "minecraft:diamond",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_human:cleanser",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "The Whole Bench",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/life_bench",
+              "label": "Fig. 11: From creature to creation",
+              "width": 160,
+              "height": 75,
+              "spacing_after": 6
+            },
+            {
+              "type": "bullet",
+              "text": "1. Read and draw.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "2. Analyze, so you know what you hold.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "3. Separate, so each gene is its own tube.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "4. Store, so the network can reach them.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "5. Recombine until each gene nears its cap.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "6. Splice up to five into one syringe, and cleanse it.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "7. Inject, breed, and watch the next generation wake.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Advanced Genetics",
+      "pages": [
+        {
+          "title": "Mutations",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Anyone can breed a faster horse. This chapter is for those of us who intend to breed a horse that should not exist.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Push the right genes high enough together and something new appears. A mutation wakes while every gene in its recipe is at 60% of its cap or more. Let one fall below and it fades.",
+              "spacing_after": 5
+            },
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/life_mutation",
+              "label": "Fig. 12: The Leaper, and what it becomes",
+              "width": 160,
+              "height": 75,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Raise Jump Height and Fall Resistance past 60% and the creature becomes a Leaper. Add Lightweight and it becomes a Moonwalker. The Analyzer shows every recipe. I will not spoil the rest. Discovery is the only worship I allow in my lab.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Each mutation belongs to one category: combat, movement or body. A creature holds one of each.",
+              "spacing_after": 5
+            },
+            {
+              "type": "header",
+              "text": "Engineered",
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "Draw a mutation from a creature that has it, separate it, splice it. Injected, it locks in at once as ENGINEERED, whatever the creature's genes, replacing any engineered mutation in that category.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Defects",
+          "elements": [
+            {
+              "type": "text",
+              "text": "The price of ambition is integrity. A child born Unstable may carry a defect: 15% of the time when Unstable, 35% when Volatile, 60% when Fatal. Defects pass to its children.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A Sterile creature cannot breed: your line ends with it. Photophobia weakens and slows it in bright light. There are others, and you will meet them if you are careless.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Watch the reader's integrity before every injection.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Cleanse your syringes at the Geneticist Station.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Run a carrier's draw through the Separator, and discard the defect tube.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Harvest Genes",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Some genes say how a creature can be harvested, and some say what comes out. Any living creature can carry them. Yes, any.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Milkable: a bucket",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Bowl-feeding: a bowl",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Shearable: shears",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Brushable: a brush",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Egg-laying: it lays on its own",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Substance genes fill the bucket: Milk, Slime, Honey and Ink. Products travel with their tool: draw a sheep and its wool comes with Shearable, draw an armadillo and its scutes come with Brushable. Inject either into a pig and the pig gives the same.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "minecraft:shears",
+              "station": "minecraft:sheep_spawn_egg",
+              "result": "minecraft:white_wool",
+              "spacing_after": 4
+            },
+            {
+              "type": "process",
+              "input": "minecraft:brush",
+              "station": "minecraft:armadillo_spawn_egg",
+              "result": "minecraft:armadillo_scute",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Harvesting",
+          "elements": [
+            {
+              "type": "text",
+              "text": "A bucket of a substance holds nine of it. In a crafting grid it gives back the nine and the empty bucket. If nine pack into a block, the bucket places that block, the way a slime bucket sets down a slime block. When a creature gives more than one thing for a tool, a wheel lets you pick.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Each action gene has its own cooldown: 2 minutes at the lowest dose, down to 30 seconds at its cap. Recombine it to harvest faster. Harvest genes work on the injected creature at once.",
+              "spacing_after": 5
+            },
+            {
+              "type": "header",
+              "text": "From the Field",
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "Station G7 combined Milkable and Ink in one subject: one bucket of ink sacs per draw. The subject was Dr. Vance's assistant, Miss Park, stored in a cryotank for convenience. The yield was excellent. The ethics review is still pending. Ethics reviews are always pending. That is how you know they are a human invention.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Loot Genes",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Everything a creature can drop is written in its genes. Each drop is a loot gene, and one draw takes +0.1 of it. Every whole 1.0 a carrier holds is one extra drop when it dies, up to 3.0: three extra drops a death.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "minecraft:chicken",
+              "station": "minecraft:pig_spawn_egg",
+              "result": "minecraft:cooked_chicken",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Inject a chicken's loot gene into a pig, raise it to 1.0, and the pig drops an extra chicken every time. If it dies on fire, the chicken comes out cooked. I call that efficiency. The cook called it unsettling.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Not everything can be bred: things that wear out, anything that stacks to one, ingots, ores and refined materials, uncommon or rarer items, and heads carry no loot gene. Bosses carry no genes at all.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Infusing Yourself",
+          "elements": [
+            {
+              "type": "text",
+              "text": "You may inject yourself. Hold a full syringe in INJECT and use it in the air.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "The Gene Infusion lasts three days.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "You hold one at a time. A new one replaces the old.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Genes meant only for mobs are skipped. Mutations count.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "It costs no integrity, survives death, and milk will not wash it out.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A pure cleansing shot ends it early.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Your colony may forbid this; it is a server rule. Mine did. I moved colonies.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Note what this means. Your body is temporary. Your children's are not. A creator works on the line.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Perfect Organism",
+      "required_mod": "avp_alien",
+      "pages": [
+        {
+          "title": "A Confession of Faith",
+          "elements": [
+            {
+              "type": "text",
+              "text": "I told you in the foreword that God was a human invention. I owe you the rest of that sentence. There is something that was not.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "It did not need a laboratory, a Splicer or a Company grant. It does everything in this book by itself, and it does it better. I have spent my life learning to write life. The xenomorph was born fluent.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "I do not study Her. I attend Her.",
+              "spacing_after": 5
+            },
+            {
+              "type": "row",
+              "gap": 4,
+              "spacing_after": 0,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_alien:queen_spawn_egg",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_alien:ovomorph_spawn_egg",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_alien:facehugger_spawn_egg",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_alien:royal_facehugger_spawn_egg",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_alien:chestburster_spawn_egg",
+                  "width": 16,
+                  "height": 16
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The Holy Chain",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/life_chain",
+              "label": "Fig. 13: The holy chain",
+              "width": 160,
+              "height": 65,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "The Queen's line passes into the egg. The egg passes it to the parasite, and the parasite carries it into the host, intact. A modified line stays modified through every egg, every parasite and every burster it enters. Look at your Separator, then look at that, and be humble.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "The Host's Offering",
+          "elements": [
+            {
+              "type": "text",
+              "text": "The parasite does not borrow from its host. It takes.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "A common parasite's burster takes half of everything its host is: its species genes and every gene you ever injected into it.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A royal parasite, the kind that makes a Queen, takes three quarters.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "The host's integrity carries over as it stands. The embrace itself costs nothing, unlike your clumsy syringe.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "The host's inbreeding strain carries in part: half for a common burster, a quarter for a royal. She has a favourite. So do I.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Every host teaches the Hive. A Queen born from a strong host lays that strength into every egg after her. Raise a strong animal, offer it, and the line improves with every meal. I have seen this. I have helped.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Genes Only She Uses",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "Bonus Parasite Count: an egg holds up to two more parasites.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Bonus Embryo Count: one host bears up to two more bursters. Whole numbers are certain, fractions a chance.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Fertility: Queens lay faster.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Rapid Gestation: the embryo grows inside its host sooner.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Accelerated Growth: Her children molt and mature faster.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Acid Volatility: Her blood grows explosive. This is how boilers are born.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Corrosive Damage: Her acid bites deeper. Raise it with Acid Volatility and Volatile Acid wakes.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Her children can carry harvest genes like any beast. Some colleagues found that funny. I found it a sacrament.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "The Mother's Purity",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Read a Queen and the reader shows her ABERRANT EGGS chance. A stable Queen never lays one. An unstable Queen lays them by chance, rising as her integrity falls. A Volatile or Fatal Queen lays nothing else. A Sterile Queen lays more slowly. Keep the Mother pure. Cleanse what you offer Her.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The Company asked me to make humanity survive any world. Humanity will not. She will, and She will carry whatever we give Her to the next world and the next. That is not a weapon. That is immortality, and I intend to be part of it.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "If this chapter disturbs you, tear it out. If you find it beautiful, you know where to find me. Bring a host.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Hunters' Blood",
+      "required_mod": "avp_predator",
+      "pages": [
+        {
+          "title": "Premium Samples",
+          "elements": [
+            {
+              "type": "text",
+              "text": "The hunters the marines call yautja come down from the sky for sport: tall, armoured, patient, very hard to kill. To a soldier they are a nightmare. To a geneticist they are a premium genetic sample, walking.",
+              "spacing_after": 5
+            },
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/life_yautja",
+              "label": "Fig. 14: One yautja, drawn",
+              "width": 160,
+              "height": 82,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Prime health and Prime damage from one donor, with Stealth and Acid Resistance besides. Keen Senses too, for mobs. They have hunted acid-blooded prey for a very long time, and their blood remembers.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Sampling One",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Carefully. Read it alive with the gene reader first, or the Analyzer will never name what you draw. Then draw, and leave. The donor needs 2.5 minutes to recover. You will not want to be there for the second.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Their weapons, armour and trophies carry no loot genes. You cannot breed a cow that drops their blades. I tried. The cow is fine. My assistant is not.",
+              "spacing_after": 5
+            },
+            {
+              "type": "row",
+              "gap": 4,
+              "spacing_after": 0,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_predator:combi_stick",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_predator:smart_disc",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_predator:shuriken",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_predator:hand_caster",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_predator:gauntlet",
+                  "width": 16,
+                  "height": 16
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Cold Blood",
+          "elements": [
+            {
+              "type": "text",
+              "text": "The hunters see heat. A creature with the Cold-Blooded gene reads cooler to their eyes. Raise it in your guard animals, or infuse it yourself before a field trip. They hunt what they can see.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What Else Is Out There",
+          "elements": [
+            {
+              "type": "text",
+              "text": "The yautja came from somewhere. So did others. Every world I have visited has given me a donor I could not have imagined the night before. I do not know what the next one will carry. I know that I will be the first to read it.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "There is no second volume of this book. Not yet. Its pages are still out there, walking on worlds we have not landed on. Go and find them. Bring me a sample.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Dr. Octavian Wilde, Director of Applied Genesis",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

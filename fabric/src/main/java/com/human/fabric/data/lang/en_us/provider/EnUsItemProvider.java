@@ -204,6 +204,15 @@ public class EnUsItemProvider {
         addItem(builder, HumanItems.ARMOR_CASE, "Armor Case");
         addItem(builder, HumanItems.CANISTER, "Canister");
         addItem(builder, HumanItems.GENE_READER, "Gene Reader");
+        // [stated] Nov 12 - the Building Better Worlds manuals.
+        addItem(builder, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_1, "Building Better Worlds, Volume 1");
+        addItem(builder, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_2, "Building Better Worlds, Volume 2");
+        addItem(builder, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_3, "Building Better Worlds, Volume 3");
+        // [stated] Nov 20 - the Furnishing Better Worlds furniture catalogues.
+        addItem(builder, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_1, "Furnishing Better Worlds, Volume 1");
+        addItem(builder, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_2, "Furnishing Better Worlds, Volume 2");
+        // [stated] Nov 20 - the genetics manual.
+        addItem(builder, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_LIFE_1, "Building Better Life, Volume 1");
         addItem(builder, HumanItems.WATER_CANISTER, "Water Canister");
         addItem(builder, HumanItems.LATEX_CANISTER, "Latex Canister");
         addItem(builder, HumanItems.LAVA_CANISTER, "Lava Canister");
@@ -234,6 +243,13 @@ public class EnUsItemProvider {
         addItem(builder, HumanSpawnEggItems.COLONIST_SPAWN_EGG, "Colonist Spawn Egg");
         addItem(builder, HumanArmorItems.ELECTRICIAN_HARD_HAT, "Electrician Hard Hat");
         addItem(builder, HumanArmorItems.ELECTRICIAN_JACKET, "Electrician Jacket");
+        addItem(builder, com.human.common.registry.init.HumanMachinist.WELDING_MASK, "Welding Mask");
+        addItem(builder, com.human.common.registry.init.HumanMachinist.COVERALLS, "Machinist Coveralls");
+        addItem(builder, com.human.common.registry.init.HumanMachinist.COVERALL_LEGS, "Machinist Coverall Legs");
+        addItem(builder, com.human.common.registry.init.HumanGeologist.HARD_HAT, "Geologist Hard Hat");
+        addItem(builder, com.human.common.registry.init.HumanGeologist.COAT, "Geologist Coat");
+        addItem(builder, com.human.common.registry.init.HumanGeologist.TROUSERS, "Geologist Trousers");
+        addItem(builder, com.human.common.registry.init.HumanGeologist.GEODE, "Geode");
     };
 
     private static void addItem(

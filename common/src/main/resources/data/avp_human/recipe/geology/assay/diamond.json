@@ -1,0 +1,46 @@
+{
+  "type": "avp_human:geology",
+  "kind": "assay",
+  "ingredient": {
+    "tag": "c:ores/diamond"
+  },
+  "results": [
+    {
+      "result": {
+        "id": "minecraft:coal"
+      },
+      "chance": 0.12,
+      "min": 1,
+      "max": 5
+    },
+    {
+      "result": {
+        "id": "minecraft:raw_iron"
+      },
+      "chance": 0.08,
+      "min": 1,
+      "max": 3
+    },
+    {
+      "result": {
+        "id": "minecraft:redstone"
+      },
+      "chance": 0.06,
+      "min": 1,
+      "max": 5
+    },
+    {
+      "result": {
+        "id": "minecraft:emerald"
+      },
+      "chance": 0.01
+    },
+    {
+      "result": {
+        "id": "minecraft:diamond"
+      },
+      "chance": 0.005
+    }
+  ],
+  "time": 200
+}

@@ -36,8 +36,22 @@ import java.util.List;
  * becomes what the plan said it would hold. The plan is made again at that moment, not trusted from earlier - a hopper
  * may have moved something since - and if it no longer works the taken stack is cancelled, so nothing is ever made from
  * nothing. Shift-click crafts repeatedly, up to a stack, while it still can.
+ * <h2>TABS</h2> [stated] Nov 16: two tabs, Electronics and Generators, down the LEFT side of the frame. The tabs are
+ * the screen's business - the list here is the whole list, and a tab only filters which part of it is shown - but the
+ * menu owns the layout shift: every slot sits {@link #FRAME_X} to the right so the tab column is inside the screen's
+ * own area (recipe viewers and vanilla's click-outside test both use that area). Switching tab clears the pick with
+ * {@link #DESELECT_BUTTON}.
  */
 public class ElectronicsWorkstationMenu extends AbstractContainerMenu {
+
+    /**
+     * [stated] Nov 16: the tab column down the left side. The frame - and every slot - starts this far right of the
+     * screen's left edge, so the tabs are inside the screen's own width.
+     */
+    public static final int FRAME_X = 26;
+
+    /** The menu button that clears the pick - sent when the player switches tab. */
+    public static final int DESELECT_BUTTON = 1_000_000;
 
     public static final int STORAGE_X = 8;
 
@@ -83,6 +97,9 @@ public class ElectronicsWorkstationMenu extends AbstractContainerMenu {
 
     private final List<ElectronicsCrafting.Craftable> craftables;
 
+    /** [stated] Nov 16 - which bench's lists this menu works from (the Machinist's Workbench shares the menu). */
+    private final ElectronicsCrafting.Bench bench;
+
     /** Server: what the result was last computed from, so it is only redone when something changed. */
     private int lastSelected = -2;
 
@@ -93,12 +110,24 @@ public class ElectronicsWorkstationMenu extends AbstractContainerMenu {
     }
 
     public ElectronicsWorkstationMenu(int containerId, Inventory inventory, Container storage) {
-        super(HumanMenuTypes.ELECTRONICS_WORKSTATION.get(), containerId);
+        this(HumanMenuTypes.ELECTRONICS_WORKSTATION.get(), ElectronicsCrafting.ELECTRONICS, containerId, inventory, storage);
+    }
+
+    /** [stated] Nov 16 - another bench with the same layout and its own lists: the Machinist's Workbench. */
+    protected ElectronicsWorkstationMenu(
+        @Nullable net.minecraft.world.inventory.MenuType<?> type,
+        ElectronicsCrafting.Bench bench,
+        int containerId,
+        Inventory inventory,
+        Container storage
+    ) {
+        super(type, containerId);
         checkContainerSize(storage, SIZE);
 
+        this.bench = bench;
         this.storage = storage;
         this.level = inventory.player.level();
-        this.craftables = ElectronicsCrafting.craftables(level);
+        this.craftables = ElectronicsCrafting.craftables(level, bench);
         this.selected.set(-1);
 
         storage.startOpen(inventory.player);
@@ -114,7 +143,7 @@ public class ElectronicsWorkstationMenu extends AbstractContainerMenu {
                         new StorageSlot(
                             storage,
                             column + row * COLUMNS,
-                            STORAGE_X + column * 18,
+                            FRAME_X + STORAGE_X + column * 18,
                             STORAGE_Y + screenRow * 18,
                             row - screenRow
                         )
@@ -123,16 +152,16 @@ public class ElectronicsWorkstationMenu extends AbstractContainerMenu {
             }
         }
 
-        addSlot(new ResultSlot(result, RESULT_X, RESULT_Y));
+        addSlot(new ResultSlot(result, FRAME_X + RESULT_X, RESULT_Y));
 
         for (var row = 0; row < 3; row++) {
             for (var column = 0; column < 9; column++) {
-                addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, PLAYER_Y + row * 18));
+                addSlot(new Slot(inventory, column + row * 9 + 9, FRAME_X + 8 + column * 18, PLAYER_Y + row * 18));
             }
         }
 
         for (var column = 0; column < 9; column++) {
-            addSlot(new Slot(inventory, column, 8 + column * 18, HOTBAR_Y));
+            addSlot(new Slot(inventory, column, FRAME_X + 8 + column * 18, HOTBAR_Y));
         }
 
         addDataSlot(selected);
@@ -199,11 +228,17 @@ public class ElectronicsWorkstationMenu extends AbstractContainerMenu {
     public @Nullable ElectronicsCrafting.Plan plan() {
         var craftable = getSelectedCraftable();
 
-        return craftable == null ? null : ElectronicsCrafting.plan(level, craftable, storageContents(), storage.getMaxStackSize());
+        return craftable == null ? null : ElectronicsCrafting.plan(level, bench, craftable, storageContents(), storage.getMaxStackSize());
     }
 
     @Override
     public boolean clickMenuButton(@NotNull Player player, int id) {
+        if (id == DESELECT_BUTTON) {
+            selected.set(-1);
+            refreshResult();
+            return true;
+        }
+
         if (id < 0 || id >= craftables.size()) {
             return false;
         }

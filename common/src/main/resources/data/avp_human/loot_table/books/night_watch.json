@@ -1,0 +1,57 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "avp_predator"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "avp_predator"
+      ]
+    }
+  ],
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Night Watch",
+                  "author": "Cpl. M. Teague",
+                  "pages": [
+                    "{\"text\": \"NIGHT WATCH. Cpl. M. Teague, W-Y Security. Personal. If the Sarge finds this: I was on post. Mostly.\"}",
+                    "{\"text\": \"Night 3. Nothing ever happens on nights. Followed the torchlight east to see what the locals get up to. Left my rifle at the post. You don't walk into someone's home with a gun.\"}",
+                    "{\"text\": \"That's no village. Stepped pyramids of red and grey stone, terraces, a wide avenue lit by braziers. It looks like the Aztec ruins in my school books. On a world nobody's ever been to.\"}",
+                    "{\"text\": \"Night 5. Went back. They wear masks carved from jungle wood, crested and tusked, with the eyes cut open so theirs show through. The shaman wears gold and a white feathered robe. They trade in gold.\"}",
+                    "{\"text\": \"Night 6. Statues everywhere. Tall hunters down on one knee, stone hands on real iron spears. Walls carved with glyphs like an Egyptian tomb. Skulls of things I can't name.\"}",
+                    "{\"text\": \"Night 8. How? Pyramids. Glyphs. Masked gods. Same as Earth, a whole galaxy away. Like someone taught them both. Like someone visited both.\"}",
+                    "{\"text\": \"Night 9. On the walk back, the trees bent wrong. A shimmer, like heat off a road on a cold night. Then gone. Told nobody. I'm not armed out here. I keep reminding myself of that.\"}",
+                    "{\"text\": \"Night 11. Staffs topped with skulls and feathers, planted in a ring around a stone altar. A fighting ring? The shaman watched me looking at it. Didn't stop me.\"}",
+                    "{\"text\": \"Night 12. Two families gone. Their trader came asking at the station. Nobody answered him. The kids don't wave anymore.\"}",
+                    "{\"text\": \"Night 14. Three red dots on the trunk next to my head. Then nothing. A roar from deep in the jungle, no animal on any survey. Walked back slow. Unarmed. Still alive. Maybe that's the point.\"}",
+                    "{\"text\": \"Night 16. The village is cold now. Doors shut. Warriors watch me the whole way in. A girl in a headdress with a gold disc at her throat spat at my boots. Three missing now.\"}",
+                    "{\"text\": \"Night 18. Blue lights over the canopy past the bay. Drums in the village till dawn. The warriors are painting their shields.\"}",
+                    "{\"text\": \"Night 19. The shaman met me at the end of the avenue and pressed a gold disc into my hand. A curled serpent carved on it. Said one thing, slowly, so I'd understand.\"}",
+                    "{\"text\": \"\\\"When the serpents come, the jungle will come alive for the hunt.\\\" I'm going back to the post. I'm taking my rifle. I don't think it will matter.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

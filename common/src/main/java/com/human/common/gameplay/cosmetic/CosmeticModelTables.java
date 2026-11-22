@@ -113,9 +113,9 @@ public final class CosmeticModelTables {
         map.put("storage_cabinet", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 } });
         map.put("wy_storage_cabinet", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 } });
         map.put("uscm_storage_cabinet", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 } });
-        map.put("lab_terminal", new int[][] { { 0, 0, 1, 16, 16, 15 } });
-        map.put("wy_lab_terminal", new int[][] { { 0, 0, 1, 16, 16, 15 } });
-        map.put("uscm_lab_terminal", new int[][] { { 0, 0, 1, 16, 16, 15 } });
+        map.put("lab_terminal", new int[][] { { 0, 0, 1, 16, 16, 15 }, { 1, 0, 1, 15, 9, 14 } });
+        map.put("wy_lab_terminal", new int[][] { { 0, 0, 1, 16, 16, 15 }, { 3, 0, 2, 15, 9, 14 } });
+        map.put("uscm_lab_terminal", new int[][] { { 0, 0, 1, 16, 16, 15 }, { 1, 0, 1, 15, 10, 14 } });
         map.put("equipment_cart", new int[][] { { 1, 0, 2, 15, 16, 14 } });
         map.put("wy_equipment_cart", new int[][] { { 1, 0, 1, 15, 16, 14 } });
         map.put("uscm_equipment_cart", new int[][] { { 1, 0, 2, 15, 16, 14 } });
@@ -164,24 +164,51 @@ public final class CosmeticModelTables {
             "uscm_bunk_bed",
             new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 12, 14 }, { 0, 0, 1, 16, 12, 14 } }
         );
-        map.put("dining_set", new int[][] { { 0, 0, 2, 16, 15, 14 }, { 0, 0, 2, 16, 13, 14 } });
-        map.put("wy_dining_set", new int[][] { { 0, 0, 2, 16, 15, 14 }, { 0, 0, 2, 16, 13, 14 } });
-        map.put("uscm_dining_set", new int[][] { { 0, 0, 2, 16, 15, 14 }, { 0, 0, 2, 16, 15, 14 } });
+        map.put("dining_set", new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } });
+        map.put("wy_dining_set", new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } });
+        map.put("uscm_dining_set", new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } });
         map.put("habitat_locker", new int[][] { { 1, 0, 0, 15, 16, 15 }, { 1, 0, 0, 15, 16, 15 } });
         map.put("wy_habitat_locker", new int[][] { { 1, 0, 0, 15, 16, 15 }, { 1, 0, 0, 15, 16, 15 } });
         map.put("uscm_habitat_locker", new int[][] { { 1, 0, 0, 15, 16, 15 }, { 1, 0, 0, 15, 16, 15 } });
-        map.put("sofa", new int[][] { { 0, 0, 2, 16, 14, 15 }, { 0, 0, 2, 16, 14, 15 } });
-        map.put("wy_sofa", new int[][] { { 0, 0, 2, 16, 14, 15 }, { 0, 0, 2, 16, 14, 15 } });
-        map.put("uscm_sofa", new int[][] { { 0, 0, 2, 16, 14, 15 }, { 0, 0, 2, 16, 14, 15 } });
+        map.put("sofa", new int[][] { { 0, 0, 2, 16, 16, 15 }, { 0, 0, 2, 16, 16, 15 } });
+        map.put("wy_sofa", new int[][] { { 0, 0, 2, 16, 16, 15 }, { 0, 0, 2, 16, 16, 15 } });
+        map.put("uscm_sofa", new int[][] { { 0, 0, 2, 16, 16, 15 }, { 0, 0, 2, 16, 16, 15 } });
     }
 
     private static void boxes1(Map<String, int[][]> map) {
         map.put("refrigerator", new int[][] { { 1, 0, 0, 15, 16, 15 }, { 1, 0, 0, 15, 16, 15 } });
         map.put("wy_refrigerator", new int[][] { { 1, 0, 0, 15, 16, 15 }, { 1, 0, 0, 15, 16, 15 } });
         map.put("uscm_refrigerator", new int[][] { { 0, 0, 0, 16, 16, 15 }, { 0, 0, 0, 16, 16, 15 } });
-        map.put("control_desk", new int[][] { { 0, 4, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 } });
-        map.put("wy_control_desk", new int[][] { { 0, 4, 0, 16, 16, 15 }, { 0, 0, 0, 16, 16, 15 }, { 0, 0, 0, 16, 16, 15 } });
-        map.put("uscm_control_desk", new int[][] { { 0, 4, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 } });
+        map.put(
+            "control_desk",
+            new int[][] {
+                { 0, 4, 1, 16, 16, 15 },
+                { 0, 0, 1, 16, 16, 15 },
+                { 0, 0, 1, 16, 16, 15 },
+                { 0, 0, 3, 16, 8, 13 },
+                { 4, 0, 8, 14, 8, 13 },
+                { 0, 0, 8, 10, 8, 13 } }
+        );
+        map.put(
+            "wy_control_desk",
+            new int[][] {
+                { 0, 4, 0, 16, 16, 15 },
+                { 0, 0, 0, 16, 16, 15 },
+                { 0, 0, 0, 16, 16, 15 },
+                { 0, 0, 3, 16, 8, 13 },
+                { 4, 0, 8, 14, 8, 13 },
+                { 0, 0, 8, 10, 8, 13 } }
+        );
+        map.put(
+            "uscm_control_desk",
+            new int[][] {
+                { 0, 4, 1, 16, 16, 15 },
+                { 0, 0, 1, 16, 16, 15 },
+                { 0, 0, 1, 16, 16, 15 },
+                { 0, 0, 3, 16, 8, 13 },
+                { 4, 0, 8, 14, 8, 13 },
+                { 0, 0, 8, 10, 8, 13 } }
+        );
         map.put("office_chair", new int[][] { { 2, 0, 2, 14, 16, 14 } });
         map.put("wy_office_chair", new int[][] { { 2, 0, 2, 14, 16, 14 } });
         map.put("uscm_office_chair", new int[][] { { 2, 0, 2, 14, 16, 14 } });
@@ -356,9 +383,9 @@ public final class CosmeticModelTables {
         map.put("tool_chest", new int[][] { { 1, 0, 2, 16, 16, 14 } });
         map.put("wy_tool_chest", new int[][] { { 1, 0, 2, 16, 16, 14 } });
         map.put("uscm_tool_chest", new int[][] { { 1, 0, 2, 16, 16, 14 } });
-        map.put("security_desk", new int[][] { { 0, 0, 0, 16, 15, 16 }, { 0, 0, 0, 16, 15, 16 } });
-        map.put("wy_security_desk", new int[][] { { 0, 0, 0, 16, 15, 16 }, { 0, 0, 0, 16, 15, 16 } });
-        map.put("uscm_security_desk", new int[][] { { 0, 0, 0, 16, 15, 16 }, { 0, 0, 0, 16, 15, 16 } });
+        map.put("security_desk", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 } });
+        map.put("wy_security_desk", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 } });
+        map.put("uscm_security_desk", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 } });
         map.put("checkpoint_scanner", new int[][] { { 2, 0, 2, 14, 16, 14 } });
         map.put("wy_checkpoint_scanner", new int[][] { { 2, 0, 2, 14, 16, 14 } });
         map.put("uscm_checkpoint_scanner", new int[][] { { 1, 0, 2, 15, 16, 14 } });
@@ -379,19 +406,37 @@ public final class CosmeticModelTables {
         map.put("uscm_security_checkpoint", new int[][] { { 2, 0, 2, 14, 16, 14 } });
         map.put(
             "security_gate",
-            new int[][] { { 0, 0, 4, 4, 16, 12 }, { 12, 0, 4, 16, 16, 12 }, { 0, 0, 4, 16, 16, 12 }, { 0, 0, 4, 16, 16, 12 } }
+            new int[][] {
+                { 0, 0, 4, 4, 16, 12 },
+                { 12, 0, 4, 16, 16, 12 },
+                { 0, 0, 4, 4, 16, 12 },
+                { 12, 0, 4, 16, 16, 12 },
+                { 0, 0, 4, 16, 16, 12 },
+                { 0, 0, 4, 16, 16, 12 } }
         );
         map.put(
             "wy_security_gate",
-            new int[][] { { 0, 0, 3, 4, 16, 12 }, { 12, 0, 3, 16, 16, 12 }, { 0, 0, 3, 16, 16, 12 }, { 0, 0, 3, 16, 16, 12 } }
+            new int[][] {
+                { 0, 0, 3, 4, 16, 12 },
+                { 12, 0, 3, 16, 16, 12 },
+                { 0, 0, 3, 4, 16, 12 },
+                { 12, 0, 3, 16, 16, 12 },
+                { 0, 0, 3, 16, 16, 12 },
+                { 0, 0, 3, 16, 16, 12 } }
         );
         map.put(
             "uscm_security_gate",
-            new int[][] { { 0, 0, 3, 4, 16, 13 }, { 12, 0, 3, 16, 16, 13 }, { 0, 0, 4, 16, 16, 12 }, { 0, 0, 4, 16, 16, 12 } }
+            new int[][] {
+                { 0, 0, 3, 4, 16, 13 },
+                { 12, 0, 3, 16, 16, 13 },
+                { 0, 0, 4, 4, 16, 12 },
+                { 12, 0, 4, 16, 16, 12 },
+                { 0, 0, 4, 16, 16, 12 },
+                { 0, 0, 4, 16, 16, 12 } }
         );
-        map.put("turnstile", new int[][] { { 0, 0, 1, 16, 13, 15 } });
-        map.put("wy_turnstile", new int[][] { { 0, 0, 1, 16, 13, 15 } });
-        map.put("uscm_turnstile", new int[][] { { 0, 0, 1, 16, 13, 15 } });
+        map.put("turnstile", new int[][] { { 0, 0, 1, 16, 16, 15 } });
+        map.put("wy_turnstile", new int[][] { { 0, 0, 1, 16, 16, 15 } });
+        map.put("uscm_turnstile", new int[][] { { 0, 0, 1, 16, 16, 15 } });
         map.put("field_supply_case", new int[][] { { 1, 0, 0, 15, 9, 16 }, { 1, 0, 0, 15, 9, 16 } });
         map.put("wy_field_supply_case", new int[][] { { 1, 0, 0, 15, 9, 16 }, { 1, 0, 0, 15, 9, 16 } });
         map.put("uscm_field_supply_case", new int[][] { { 1, 0, 0, 15, 10, 16 }, { 1, 0, 0, 15, 10, 16 } });
@@ -422,9 +467,9 @@ public final class CosmeticModelTables {
         map.put("botanical_table", new int[][] { { 0, 0, 1, 16, 16, 15 } });
         map.put("wy_botanical_table", new int[][] { { 0, 0, 1, 16, 16, 15 } });
         map.put("uscm_botanical_table", new int[][] { { 0, 0, 1, 16, 16, 15 } });
-        map.put("recreation_table", new int[][] { { 0, 0, 2, 16, 15, 14 }, { 0, 0, 2, 16, 15, 14 } });
-        map.put("wy_recreation_table", new int[][] { { 0, 0, 2, 16, 15, 14 }, { 0, 0, 2, 16, 15, 14 } });
-        map.put("uscm_recreation_table", new int[][] { { 0, 0, 2, 16, 15, 14 }, { 0, 0, 2, 16, 15, 14 } });
+        map.put("recreation_table", new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } });
+        map.put("wy_recreation_table", new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } });
+        map.put("uscm_recreation_table", new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } });
         map.put("desktop_terminal", new int[][] { { 4, 0, 2, 12, 7, 13 } });
         map.put("wy_desktop_terminal", new int[][] { { 4, 0, 2, 13, 7, 13 } });
         map.put("uscm_desktop_terminal", new int[][] { { 4, 0, 2, 12, 7, 13 } });
@@ -710,9 +755,12 @@ public final class CosmeticModelTables {
         map.put("seed_germination_incubator", new int[][] { { 3, 0, 3, 13, 10, 13 } });
         map.put("wy_seed_germination_incubator", new int[][] { { 3, 0, 3, 13, 10, 13 } });
         map.put("uscm_seed_germination_incubator", new int[][] { { 3, 0, 3, 13, 10, 13 } });
-        map.put("botanical_examination_bench", new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 } });
-        map.put("wy_botanical_examination_bench", new int[][] { { 0, 0, 0, 16, 16, 15 }, { 0, 0, 0, 16, 16, 15 } });
-        map.put("uscm_botanical_examination_bench", new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 } });
+        map.put("botanical_examination_bench", new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 }, { 1, 0, 3, 14, 9, 13 } });
+        map.put("wy_botanical_examination_bench", new int[][] { { 0, 0, 0, 16, 16, 15 }, { 0, 0, 0, 16, 16, 15 }, { 1, 0, 3, 14, 9, 13 } });
+        map.put(
+            "uscm_botanical_examination_bench",
+            new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 }, { 1, 0, 3, 14, 9, 13 } }
+        );
         map.put("nutrient_reservoir", new int[][] { { 2, 0, 1, 16, 16, 14 } });
         map.put("wy_nutrient_reservoir", new int[][] { { 2, 0, 1, 16, 16, 14 } });
         map.put("uscm_nutrient_reservoir", new int[][] { { 2, 0, 1, 16, 16, 14 } });
@@ -722,9 +770,18 @@ public final class CosmeticModelTables {
         map.put("dna_sequencer", new int[][] { { 2, 0, 1, 14, 16, 15 }, { 2, 0, 2, 14, 16, 15 } });
         map.put("wy_dna_sequencer", new int[][] { { 2, 0, 1, 14, 16, 15 }, { 2, 0, 2, 14, 16, 15 } });
         map.put("uscm_dna_sequencer", new int[][] { { 2, 0, 1, 14, 16, 15 }, { 2, 0, 2, 14, 16, 15 } });
-        map.put("splicing_workstation", new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 } });
-        map.put("wy_splicing_workstation", new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 } });
-        map.put("uscm_splicing_workstation", new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 } });
+        map.put(
+            "splicing_workstation",
+            new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 }, { 2, 0, 3, 16, 12, 14 }, { 4, 0, 8, 14, 8, 13 } }
+        );
+        map.put(
+            "wy_splicing_workstation",
+            new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 }, { 2, 0, 3, 16, 12, 14 }, { 4, 0, 8, 14, 8, 13 } }
+        );
+        map.put(
+            "uscm_splicing_workstation",
+            new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 }, { 2, 0, 3, 16, 12, 14 }, { 4, 0, 8, 14, 8, 13 } }
+        );
         map.put("pcr_machine", new int[][] { { 3, 0, 3, 13, 7, 13 } });
         map.put("wy_pcr_machine", new int[][] { { 3, 0, 3, 13, 7, 13 } });
         map.put("uscm_pcr_machine", new int[][] { { 3, 0, 3, 13, 7, 13 } });
@@ -746,9 +803,9 @@ public final class CosmeticModelTables {
         map.put("microarray_station", new int[][] { { 2, 0, 4, 14, 9, 13 } });
         map.put("wy_microarray_station", new int[][] { { 2, 0, 3, 14, 9, 13 } });
         map.put("uscm_microarray_station", new int[][] { { 2, 0, 3, 14, 9, 13 } });
-        map.put("gene_analysis_terminal", new int[][] { { 2, 0, 4, 14, 16, 14 } });
-        map.put("wy_gene_analysis_terminal", new int[][] { { 2, 0, 3, 14, 16, 14 } });
-        map.put("uscm_gene_analysis_terminal", new int[][] { { 2, 0, 4, 14, 16, 14 } });
+        map.put("gene_analysis_terminal", new int[][] { { 2, 0, 4, 14, 16, 14 }, { 3, 0, 5, 13, 8, 14 } });
+        map.put("wy_gene_analysis_terminal", new int[][] { { 2, 0, 3, 14, 16, 14 }, { 3, 0, 5, 13, 8, 14 } });
+        map.put("uscm_gene_analysis_terminal", new int[][] { { 2, 0, 4, 14, 16, 14 }, { 3, 0, 5, 13, 8, 14 } });
         map.put("specimen_freezer", new int[][] { { 1, 0, 1, 15, 16, 15 }, { 1, 0, 1, 15, 15, 15 } });
         map.put("wy_specimen_freezer", new int[][] { { 1, 0, 1, 15, 16, 15 }, { 1, 0, 1, 15, 15, 15 } });
         map.put("uscm_specimen_freezer", new int[][] { { 1, 0, 1, 15, 16, 15 }, { 1, 0, 1, 15, 15, 15 } });
@@ -773,9 +830,18 @@ public final class CosmeticModelTables {
         map.put("virus_incubator", new int[][] { { 1, 0, 2, 15, 16, 15 }, { 1, 0, 2, 15, 16, 15 } });
         map.put("wy_virus_incubator", new int[][] { { 1, 0, 2, 15, 16, 15 }, { 1, 0, 2, 15, 16, 15 } });
         map.put("uscm_virus_incubator", new int[][] { { 1, 0, 2, 15, 16, 15 }, { 1, 0, 2, 15, 16, 15 } });
-        map.put("containment_glovebox", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("wy_containment_glovebox", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("uscm_containment_glovebox", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
+        map.put(
+            "containment_glovebox",
+            new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } }
+        );
+        map.put(
+            "wy_containment_glovebox",
+            new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } }
+        );
+        map.put(
+            "uscm_containment_glovebox",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } }
+        );
         map.put(
             "isolation_chamber",
             new int[][] {
@@ -959,9 +1025,18 @@ public final class CosmeticModelTables {
                 { 0, 0, 0, 16, 16, 16 },
                 { 0, 0, 0, 16, 16, 16 } }
         );
-        map.put("anatomy_table", new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } });
-        map.put("wy_anatomy_table", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("uscm_anatomy_table", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
+        map.put(
+            "anatomy_table",
+            new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 }, { 0, 0, 4, 16, 14, 13 }, { 0, 0, 7, 16, 12, 13 } }
+        );
+        map.put(
+            "wy_anatomy_table",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 4, 16, 14, 13 }, { 0, 0, 7, 16, 12, 13 } }
+        );
+        map.put(
+            "uscm_anatomy_table",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 4, 16, 14, 13 }, { 0, 0, 7, 16, 12, 13 } }
+        );
         map.put("preservation_pod", new int[][] { { 4, 0, 3, 12, 12, 12 } });
         map.put("wy_preservation_pod", new int[][] { { 4, 0, 3, 12, 12, 12 } });
         map.put("uscm_preservation_pod", new int[][] { { 4, 0, 3, 12, 12, 12 } });
@@ -1117,84 +1192,147 @@ public final class CosmeticModelTables {
         );
         map.put(
             "weapon_maintenance_bench",
-            new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 } }
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 11, 16, 10, 14 },
+                { 0, 0, 11, 16, 10, 14 } }
         );
         map.put(
             "wy_weapon_maintenance_bench",
-            new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 } }
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 11, 16, 10, 14 },
+                { 0, 0, 11, 16, 10, 14 } }
         );
         map.put(
             "uscm_weapon_maintenance_bench",
-            new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 } }
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 11, 16, 10, 14 },
+                { 0, 0, 11, 16, 10, 14 } }
         );
         map.put(
             "mapping_table",
-            new int[][] { { 0, 0, 0, 16, 12, 16 }, { 0, 0, 0, 16, 12, 16 }, { 0, 0, 0, 16, 12, 16 }, { 0, 0, 0, 16, 12, 16 } }
+            new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 } }
         );
         map.put(
             "wy_mapping_table",
-            new int[][] { { 0, 0, 0, 16, 12, 16 }, { 0, 0, 0, 16, 12, 16 }, { 0, 0, 0, 16, 12, 16 }, { 0, 0, 0, 16, 12, 16 } }
+            new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 } }
         );
         map.put(
             "uscm_mapping_table",
-            new int[][] { { 0, 0, 0, 16, 12, 16 }, { 0, 0, 0, 16, 12, 16 }, { 0, 0, 0, 16, 12, 16 }, { 0, 0, 0, 16, 12, 16 } }
+            new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 } }
         );
-        map.put("ops_console", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("wy_ops_console", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("uscm_ops_console", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("multi_monitor_station", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("wy_multi_monitor_station", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("uscm_multi_monitor_station", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("tactical_console", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("wy_tactical_console", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("uscm_tactical_console", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("security_console", new int[][] { { 0, 0, 1, 16, 16, 14 } });
-        map.put("wy_security_console", new int[][] { { 0, 0, 1, 16, 16, 14 } });
-        map.put("uscm_security_console", new int[][] { { 0, 0, 1, 16, 16, 14 } });
-        map.put("comms_console", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("wy_comms_console", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("uscm_comms_console", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
+        map.put(
+            "ops_console",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 10, 14 }, { 0, 0, 2, 16, 10, 14 } }
+        );
+        map.put(
+            "wy_ops_console",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 10, 14 }, { 0, 0, 2, 16, 10, 14 } }
+        );
+        map.put(
+            "uscm_ops_console",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 10, 14 }, { 0, 0, 2, 16, 10, 14 } }
+        );
+        map.put(
+            "multi_monitor_station",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } }
+        );
+        map.put(
+            "wy_multi_monitor_station",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } }
+        );
+        map.put(
+            "uscm_multi_monitor_station",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } }
+        );
+        map.put(
+            "tactical_console",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 10, 14 }, { 0, 0, 2, 16, 10, 14 } }
+        );
+        map.put(
+            "wy_tactical_console",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 10, 14 }, { 0, 0, 2, 16, 10, 14 } }
+        );
+        map.put(
+            "uscm_tactical_console",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 10, 14 }, { 0, 0, 2, 16, 10, 14 } }
+        );
+        map.put("security_console", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 1, 0, 2, 15, 15, 14 } });
+        map.put("wy_security_console", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 1, 0, 2, 15, 15, 14 } });
+        map.put("uscm_security_console", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 1, 0, 2, 15, 15, 14 } });
+        map.put(
+            "comms_console",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 10, 14 }, { 0, 0, 2, 16, 16, 14 } }
+        );
+        map.put(
+            "wy_comms_console",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 10, 14 }, { 0, 0, 2, 16, 16, 14 } }
+        );
+        map.put(
+            "uscm_comms_console",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 10, 14 }, { 0, 0, 2, 16, 16, 14 } }
+        );
     }
 
     private static void boxes12(Map<String, int[][]> map) {
-        map.put("surveillance_station", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("wy_surveillance_station", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("uscm_surveillance_station", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
+        map.put(
+            "surveillance_station",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } }
+        );
+        map.put(
+            "wy_surveillance_station",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } }
+        );
+        map.put(
+            "uscm_surveillance_station",
+            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } }
+        );
         map.put("holo_projector", new int[][] { { 3, 0, 3, 13, 15, 13 } });
         map.put("wy_holo_projector", new int[][] { { 3, 0, 2, 13, 15, 13 } });
         map.put("uscm_holo_projector", new int[][] { { 3, 0, 2, 13, 15, 13 } });
-        map.put("command_terminal", new int[][] { { 2, 0, 3, 14, 16, 14 } });
-        map.put("wy_command_terminal", new int[][] { { 2, 0, 2, 14, 16, 14 } });
-        map.put("uscm_command_terminal", new int[][] { { 2, 0, 3, 14, 16, 14 } });
+        map.put("command_terminal", new int[][] { { 2, 0, 3, 14, 16, 14 }, { 3, 0, 4, 13, 9, 13 } });
+        map.put("wy_command_terminal", new int[][] { { 2, 0, 2, 14, 16, 14 }, { 3, 0, 4, 13, 9, 13 } });
+        map.put("uscm_command_terminal", new int[][] { { 2, 0, 3, 14, 16, 14 }, { 3, 0, 4, 13, 9, 13 } });
         map.put(
             "briefing_table",
             new int[][] {
-                { 0, 0, 0, 16, 13, 16 },
-                { 0, 0, 0, 16, 13, 16 },
-                { 0, 0, 0, 16, 14, 16 },
-                { 0, 0, 0, 16, 13, 16 },
-                { 0, 0, 0, 16, 13, 16 },
-                { 0, 0, 0, 16, 13, 16 } }
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
         );
         map.put(
             "wy_briefing_table",
             new int[][] {
-                { 0, 0, 0, 16, 13, 16 },
-                { 0, 0, 0, 16, 13, 16 },
-                { 0, 0, 0, 16, 14, 16 },
-                { 0, 0, 0, 16, 13, 16 },
-                { 0, 0, 0, 16, 13, 16 },
-                { 0, 0, 0, 16, 13, 16 } }
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
         );
         map.put(
             "uscm_briefing_table",
             new int[][] {
-                { 0, 0, 0, 16, 13, 16 },
-                { 0, 0, 0, 16, 13, 16 },
-                { 0, 0, 0, 16, 14, 16 },
-                { 0, 0, 0, 16, 13, 16 },
-                { 0, 0, 0, 16, 13, 16 },
-                { 0, 0, 0, 16, 13, 16 } }
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
         );
         map.put(
             "wall_display_array",
@@ -1235,9 +1373,9 @@ public final class CosmeticModelTables {
         map.put("comms_rack", new int[][] { { 1, 0, 1, 15, 16, 15 }, { 1, 0, 1, 15, 16, 15 } });
         map.put("wy_comms_rack", new int[][] { { 1, 0, 1, 15, 16, 15 }, { 1, 0, 1, 15, 16, 15 } });
         map.put("uscm_comms_rack", new int[][] { { 1, 0, 1, 15, 16, 15 }, { 1, 0, 1, 15, 16, 15 } });
-        map.put("lathe", new int[][] { { 0, 0, 2, 16, 16, 13 }, { 0, 0, 3, 16, 16, 13 } });
-        map.put("wy_lathe", new int[][] { { 0, 0, 2, 16, 16, 13 }, { 0, 0, 3, 16, 16, 13 } });
-        map.put("uscm_lathe", new int[][] { { 0, 0, 2, 16, 16, 13 }, { 0, 0, 3, 16, 16, 13 } });
+        map.put("lathe", new int[][] { { 0, 0, 2, 16, 16, 13 }, { 0, 0, 3, 16, 16, 13 }, { 0, 0, 4, 16, 8, 12 } });
+        map.put("wy_lathe", new int[][] { { 0, 0, 2, 16, 16, 13 }, { 0, 0, 3, 16, 16, 13 }, { 0, 0, 4, 16, 8, 12 } });
+        map.put("uscm_lathe", new int[][] { { 0, 0, 2, 16, 16, 13 }, { 0, 0, 3, 16, 16, 13 }, { 0, 0, 4, 16, 8, 12 } });
         map.put(
             "cnc_mill",
             new int[][] {
@@ -1403,9 +1541,9 @@ public final class CosmeticModelTables {
             "uscm_parts_fabricator",
             new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 }, { 0, 0, 0, 16, 16, 15 }, { 0, 0, 0, 16, 16, 15 } }
         );
-        map.put("table_saw", new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 14, 14 } });
-        map.put("wy_table_saw", new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 14, 14 } });
-        map.put("uscm_table_saw", new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 14, 14 } });
+        map.put("table_saw", new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } });
+        map.put("wy_table_saw", new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } });
+        map.put("uscm_table_saw", new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } });
         map.put("band_saw", new int[][] { { 2, 0, 3, 14, 16, 14 }, { 3, 0, 5, 14, 14, 12 } });
         map.put("wy_band_saw", new int[][] { { 2, 0, 2, 14, 16, 14 }, { 3, 0, 5, 14, 14, 12 } });
         map.put("uscm_band_saw", new int[][] { { 2, 0, 2, 14, 16, 14 }, { 3, 0, 5, 14, 14, 12 } });
@@ -1511,9 +1649,9 @@ public final class CosmeticModelTables {
                 { 0, 0, 0, 16, 14, 3 },
                 { 0, 0, 0, 16, 14, 3 } }
         );
-        map.put("synth_repair_station", new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } });
-        map.put("wy_synth_repair_station", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } });
-        map.put("uscm_synth_repair_station", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } });
+        map.put("synth_repair_station", new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 }, { 1, 0, 5, 16, 12, 13 } });
+        map.put("wy_synth_repair_station", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 1, 0, 5, 16, 12, 13 } });
+        map.put("uscm_synth_repair_station", new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 }, { 1, 0, 5, 16, 12, 13 } });
         map.put(
             "robot_assembly_bay",
             new int[][] {

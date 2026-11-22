@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Pickin' Log",
+                  "author": "Dwayne Pruitt",
+                  "pages": [
+                    "{\"text\": \"PICKIN' LOG. Dwayne Pruitt. Yard hand. If you found this, it's mine, and I'll be wanting it back.\"}",
+                    "{\"text\": \"Earl's my uncle. Also my cousin. Jeb's my uncle too, but a different kind. Reunions are real confusing. We just all say \\\"kin\\\" and leave it there.\"}",
+                    "{\"text\": \"Earl says we only take what folks throw away. Earl don't ask where I find it, and I don't tell him, and that's what you call a healthy work relationship.\"}",
+                    "{\"text\": \"Day 4. Found a whole lab bench \\\"abandoned\\\" behind a research station. Two scientists were still eating lunch on it. Waited till they finished. Manners.\"}",
+                    "{\"text\": \"Day 9. Colony house out by the ridge. Door open, nobody home, stew on the fire. Abandoned, clear as day. Took the stove. Left the stew. I ain't a monster.\"}",
+                    "{\"text\": \"Day 12. Outpost in the middle of nowhere. No guards, no fence, one sign said \\\"DO NOT TOUCH.\\\" Sign was real nice steel. Took the sign.\"}",
+                    "{\"text\": \"Day 15. Turns out that outpost was still \\\"in use.\\\" Turns out the turrets were too. Got the turret anyway. Lost my good hat. Fair trade.\"}",
+                    "{\"text\": \"Day 19. Earl asked why the new grinder has a W-Y asset tag on it. Told him it came pre-owned. Real pre-owned. Owned about four hours ago.\"}",
+                    "{\"text\": \"Day 22. Picked a wrecked hauler clean before the crew finished climbing out of it. They yelled a lot. Salvage law says finders keepers. I made up salvage law.\"}",
+                    "{\"text\": \"My granddaddy always said, \\\"Boy, nothin's stolen if it was just layin' there.\\\" Granddaddy did fifteen years back on Earth. Wise man though.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

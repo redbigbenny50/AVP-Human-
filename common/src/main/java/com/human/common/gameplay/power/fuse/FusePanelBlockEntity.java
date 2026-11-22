@@ -529,4 +529,64 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
         upgrades.fromTag(tag.getList(NBT_UPGRADES, Tag.TAG_COMPOUND), registries);
         priority = MachinePriority.byId(tag.getString(NBT_PRIORITY));
     }
+
+    // [stated] Nov 16 - a broken fuse panel keeps its upgrade cards (and priority) on its item, like every machine. Its
+    // bindings are released when it goes; they belong to where it stood.
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
+        super.collectImplicitComponents(components);
+
+        if (!upgrades.isEmpty()) {
+            var all = net.minecraft.core.NonNullList.withSize(upgrades.getContainerSize(), ItemStack.EMPTY);
+
+            for (var slot = 0; slot < upgrades.getContainerSize(); slot++) {
+                all.set(slot, upgrades.getItem(slot).copy());
+            }
+
+            components.set(
+                net.minecraft.core.component.DataComponents.CONTAINER,
+                net.minecraft.world.item.component.ItemContainerContents.fromItems(all)
+            );
+        }
+
+        if (priority != MachinePriority.DEFAULT) {
+            var settings = new CompoundTag();
+
+            settings.putString(NBT_PRIORITY, priority.id());
+            components.set(
+                com.human.common.registry.init.HumanDataComponents.MACHINE_SETTINGS.get(),
+                net.minecraft.world.item.component.CustomData.of(settings)
+            );
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(net.minecraft.world.level.block.entity.BlockEntity.@NotNull DataComponentInput input) {
+        super.applyImplicitComponents(input);
+
+        var contents = input.get(net.minecraft.core.component.DataComponents.CONTAINER);
+
+        if (contents != null) {
+            var all = net.minecraft.core.NonNullList.withSize(upgrades.getContainerSize(), ItemStack.EMPTY);
+
+            contents.copyInto(all);
+
+            for (var slot = 0; slot < upgrades.getContainerSize(); slot++) {
+                upgrades.setItem(slot, all.get(slot));
+            }
+        }
+
+        var settings = input.get(com.human.common.registry.init.HumanDataComponents.MACHINE_SETTINGS.get());
+
+        if (settings != null) {
+            priority = MachinePriority.byId(settings.copyTag().getString(NBT_PRIORITY));
+        }
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void removeComponentsFromTag(@NotNull CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove(NBT_UPGRADES);
+    }
 }

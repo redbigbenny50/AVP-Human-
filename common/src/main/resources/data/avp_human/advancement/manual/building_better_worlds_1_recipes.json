@@ -1,0 +1,66 @@
+{
+  "criteria": {
+    "has_manual": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "avp_human:building_better_worlds_1"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_manual"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "avp_human:aluminum_ingot_from_blasting_raw_bauxite",
+      "avp_human:aluminum_ingot_from_smelting_raw_bauxite",
+      "avp_human:blasting/brass_ingot_from_brass_dust",
+      "avp_human:blasting/ferroaluminum_ingot_from_ferroaluminum_dust",
+      "avp_human:blasting/steel_ingot_from_steel_dust",
+      "avp_human:blasting/titanium_ingot_from_titanium_dust",
+      "avp_human:brass_ingot_from_blasting_raw_brass",
+      "avp_human:brass_ingot_from_smelting_raw_brass",
+      "avp_human:composite_ingot",
+      "avp_human:crafting/brass_dust",
+      "avp_human:crafting/building_better_worlds_1",
+      "avp_human:crafting/ferroaluminum_dust",
+      "avp_human:crafting/ferroaluminum_dust_from_steel_dust",
+      "avp_human:crafting/kelp_block",
+      "avp_human:crafting/steel_dust",
+      "avp_human:dye_white_plastic",
+      "avp_human:ferroaluminum_ingot_from_blasting_raw_ferrobauxite",
+      "avp_human:ferroaluminum_ingot_from_smelting_raw_ferrobauxite",
+      "avp_human:geology_table",
+      "avp_human:green_plastic",
+      "avp_human:industrial_glass_from_blasting_glass",
+      "avp_human:lead_chest",
+      "avp_human:lead_ingot_from_blasting_raw_galena",
+      "avp_human:lead_ingot_from_smelting_raw_galena",
+      "avp_human:neodymium_magnet_from_blasting_raw_monazite",
+      "avp_human:neodymium_magnet_from_smelting_raw_monazite",
+      "avp_human:polymer_from_smelting_slime_ball",
+      "avp_human:raw_bauxite_block",
+      "avp_human:raw_brass",
+      "avp_human:raw_crude_iron",
+      "avp_human:raw_ferrobauxite",
+      "avp_human:raw_ferrobauxite_using_raw_crude_iron",
+      "avp_human:raw_silica_from_blasting_silica_gravel",
+      "avp_human:redstone_crystal_from_blasting_redstone_block",
+      "avp_human:smelting/brass_ingot_from_brass_dust",
+      "avp_human:smelting/ferroaluminum_ingot_from_ferroaluminum_dust",
+      "avp_human:smelting/titanium_ingot_from_titanium_dust",
+      "avp_human:steel_ingot_from_blasting_raw_crude_iron",
+      "avp_human:titanium_ingot_from_blasting_raw_titanium",
+      "avp_human:titanium_ingot_from_smelting_raw_titanium",
+      "avp_human:uranium_processor",
+      "avp_human:zinc_ingot_from_blasting_raw_zinc",
+      "avp_human:zinc_ingot_from_smelting_raw_zinc"
+    ]
+  }
+}

@@ -84,6 +84,20 @@ public class HumanDataComponents {
             .cacheEncoding()
     );
 
+    /**
+     * [stated] Nov 16 - "machines keep storage liquids etc when broken": a broken machine's SETTINGS (on/off, priority,
+     * redstone mode, port faces, output switches, filter, a distributor's chamber) ride on its item, beside the items
+     * ({@code minecraft:container}) and fluid ({@link #FLUID_CONTENT}). Written only when something differs from a new
+     * machine, so a machine picked up untouched still stacks with a freshly crafted one. Work in progress is never
+     * kept.
+     */
+    public static final BLibHolder<DataComponentType<net.minecraft.world.item.component.CustomData>> MACHINE_SETTINGS = create(
+        "machine_settings",
+        builder -> builder.persistent(net.minecraft.world.item.component.CustomData.CODEC)
+            .networkSynchronized(net.minecraft.world.item.component.CustomData.STREAM_CODEC)
+            .cacheEncoding()
+    );
+
     public static final BLibHolder<DataComponentType<Integer>> AMMUNITION = create(
         "ammunition",
         builder -> builder.persistent(Codec.INT)

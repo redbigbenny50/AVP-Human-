@@ -116,22 +116,32 @@ public final class HumanCosmetics {
         }
     }
 
-    /** One block entity type for every ANIMATED design (the ones with glowing screens). */
+    /**
+     * One block entity type for every cosmetic piece that keeps one: animated designs (glowing screens), storage, and
+     * the armor stand (the armor on it).
+     * <p>
+     * ⚠ Nov 5 - CRASH FIX. The allowed-block list used to hold only animated and storage designs, but
+     * CosmeticBlock.newBlockEntity also gives the armor stand one (Nov 2). Minecraft 1.21.1 checks this list every time
+     * a block entity is made, so placing or using a W-Y armor stand crashed with "Invalid block entity
+     * avp_human:cosmetic_decor ... got Block{avp_human:wy_armor_stand}". The list now holds EVERY cosmetic decor block,
+     * so no piece that gains a block entity later can hit this again. The list only says where this block entity may
+     * exist; CosmeticBlock.newBlockEntity still decides which pieces actually get one.
+     * </p>
+     */
     public static final BLibHolder<BlockEntityType<CosmeticBlockEntity>> DECOR_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.createHolder(
         "cosmetic_decor",
-        () -> BlockEntityType.Builder.of(CosmeticBlockEntity::new, animatedBlocks()).build(null)
+        () -> BlockEntityType.Builder.of(CosmeticBlockEntity::new, allDecorBlocks()).build(null)
     );
 
     private HumanCosmetics() {}
 
-    private static Block[] animatedBlocks() {
+    /** Every cosmetic decor block, every design in every style (see DECOR_BLOCK_ENTITY for why all of them). */
+    private static Block[] allDecorBlocks() {
         var blocks = new ArrayList<Block>();
 
         for (var design : CosmeticDesign.values()) {
-            if (design.animated() || com.human.common.gameplay.cosmetic.CosmeticStorage.has(design)) {
-                for (var style : CosmeticStyle.values()) {
-                    blocks.add(DECOR_BLOCKS.get(design.blockName(style)).get());
-                }
+            for (var style : CosmeticStyle.values()) {
+                blocks.add(DECOR_BLOCKS.get(design.blockName(style)).get());
             }
         }
 
@@ -165,6 +175,8 @@ public final class HumanCosmetics {
             .strength(2.5F, 6.0F)
             .sound(SoundType.METAL)
             .noOcclusion()
+            // Nov 20 - lamps light the room while switched on (only the lamps carry the LIT property)
+            .lightLevel(com.human.common.gameplay.cosmetic.CosmeticFunctions::lightLevel)
             .pushReaction(PushReaction.BLOCK);
     }
 

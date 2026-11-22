@@ -1,0 +1,40 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Penny's Journal",
+                  "author": "P. Park",
+                  "pages": [
+                    "{\"text\": \"MY JOURNAL!! Property of Penny Park, Lab Assistant, Station G7. (If found please return, I need it)\"}",
+                    "{\"text\": \"Day 1! I'm sharing a room with Dr. Vance! Roommates! She said \\\"do not touch anything,\\\" which I think is how she says hello.\"}",
+                    "{\"text\": \"Day 3. Borrowed one of Dr. Vance's pens to label sample jars. Forgot where I put it. She was VERY upset. I drew her a little sorry card. She didn't take it. I'll try again tomorrow!\"}",
+                    "{\"text\": \"Day 6. The chickens can climb walls now! Dr. Vance says test animals must be \\\"disposed of.\\\" Such a waste! I gave them to Mr. Haskell for the kitchen. Everyone loved dinner!\"}",
+                    "{\"text\": \"Day 8. Mr. Haskell asked why the drumsticks kept trying to walk up the pot. I said \\\"fresh!\\\" Dr. Vance says I'm not to talk about the work. So I won't! I'm great at secrets.\"}",
+                    "{\"text\": \"Day 11. New job! A few drops of Serum Z-01 in the water tank every morning. Dr. Vance calls it \\\"a long-term trial.\\\" I drew a little heart on the dropper so it feels friendlier.\"}",
+                    "{\"text\": \"Day 13. Night duty! A teeny bit of blood from everyone while they sleep, then their dose. Sgt. Halvorsen woke up mid-sample! I said \\\"vitamins.\\\" From now on I do him last.\"}",
+                    "{\"text\": \"Day 14. Lost another pen. Dr. Vance threw a beaker. Not at me. Near me. Progress!\"}",
+                    "{\"text\": \"Day 16. Everyone's in such good moods! Mr. Haskell's back doesn't hurt anymore, and he says he just walks up the wall to reach the top shelf now. Isn't that great?\"}",
+                    "{\"text\": \"Day 18. Dr. Vance wants to see me privately tomorrow. Just me! In her office!\"}",
+                    "{\"text\": \"I hope it's not about the pens. I'll bring her tea, and I'll borrow a pen to take notes. She'll like that.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

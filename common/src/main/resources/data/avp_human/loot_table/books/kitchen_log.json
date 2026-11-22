@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Kitchen Log",
+                  "author": "B. Haskell",
+                  "pages": [
+                    "{\"text\": \"KITCHEN LOG. B. Haskell, Cook, Station G7. Fourth Company posting. Rule one: nothing is what it seems. Rule two: the staff are the experiment. Rule three: eat anyway.\"}",
+                    "{\"text\": \"Day 2. Unpacked. Checked the vents, the water tank, under the bunks. No cameras. That I can find. Which means they're good cameras.\"}",
+                    "{\"text\": \"Day 6. Penny brought six chickens from the lab. \\\"Disposed of,\\\" she says. Meat is meat. One of them was on the ceiling when I came back with the cleaver.\"}",
+                    "{\"text\": \"Day 8. The drumsticks tried to climb out of the pot. Put the lid on, seasoned through the steam hole. Best dinner this station's had. Nobody asks questions at dinner. Good.\"}",
+                    "{\"text\": \"Day 10. A goat that climbs. A rabbit with too many ribs. Eggs that hiss when you crack them. Penny says they're \\\"a little special.\\\" Meat is meat. I count my fingers after.\"}",
+                    "{\"text\": \"Day 11. Water tastes like metal today. Filled a jug from the tank and hid it under the floorboards. Twenty years with the Company, you learn to keep a jug.\"}",
+                    "{\"text\": \"Day 12. Sick as a dog. Fever, chills, sweated through the sheets. The Doc didn't look up from her microscope. Penny brought me soup. My own soup.\"}",
+                    "{\"text\": \"Day 14. Woke up and my back doesn't hurt. Twenty years hauling crates, gone overnight. Knees too. Took the stairs two at a time. Feel about twenty-five.\"}",
+                    "{\"text\": \"Day 15. Penny brought a cow. You put a bowl under it and get mushroom stew. Saves me cooking. That's the part that scares me.\"}",
+                    "{\"text\": \"Day 16. Couldn't reach the top shelf, so I walked up the wall to it. Didn't even think about it. Then I did think about it. Then I sat down for a long time.\"}",
+                    "{\"text\": \"Day 18. Everyone's healthy. Too healthy. Teague hasn't sneezed in a week. The Sarge has stopped sleeping. Nobody is this healthy on a Company outpost unless someone's writing it down.\"}",
+                    "{\"text\": \"Day 19. Checked the hidden jug. It's gone grey and thick. Smells like the lab. That's what's in the tank. That's what's in all of us.\"}",
+                    "{\"text\": \"Day 20. Penny didn't come to breakfast. First time ever. The Doc ate in the lab. She was smiling. Never seen her smile.\"}",
+                    "{\"text\": \"Day 21. Something on my shoulder blade. Hard, black, shiny like wet stone, spreading down my spine. Scraped some off with a knife. It grew back by supper.\"}",
+                    "{\"text\": \"Looks like the stuff in the Doc's sample jars. Rule two: the staff are the experiment. I knew. I ate anyway.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

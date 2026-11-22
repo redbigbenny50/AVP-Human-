@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "mural": "avp_human:block/white_panel_padding_mural",
+    "plain": "avp_human:block/white_panel_padding",
+    "particle": "avp_human:block/white_panel_padding"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#plain",
+          "cullface": "south"
+        },
+        "north": {
+          "texture": "#plain",
+          "cullface": "north"
+        }
+      }
+    }
+  ]
+}

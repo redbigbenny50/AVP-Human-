@@ -56,18 +56,25 @@ public class HarvestWheelScreen extends Screen {
 
     private final InteractionHand hand;
 
-    private final List<HarvestGenes.Substance> substances = new ArrayList<>();
+    /** [stated] Nov 13 - any tool's options, not only bucket substances: the items, in the server's order. */
+    private final List<net.minecraft.world.item.ItemStack> options = new ArrayList<>();
 
-    private @Nullable HarvestGenes.Substance hovered;
+    private final HarvestGenes.@Nullable Tool tool;
+
+    /** Index into {@link #options}, or -1. */
+    private int hovered = -1;
 
     private HarvestWheelScreen(S2COpenHarvestWheelPayload payload) {
         super(Component.translatable("gui.avp_human.harvest_wheel"));
         this.entityId = payload.entityId();
         this.hand = payload.hand() == 1 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
 
-        for (var substance : HarvestGenes.Substance.values()) {
-            if ((payload.substances() & (1 << substance.ordinal())) != 0) {
-                substances.add(substance);
+        this.tool = HarvestGenes.Tool.byOrdinal(payload.tool());
+
+        for (var id : payload.options().split(";")) {
+            var location = net.minecraft.resources.ResourceLocation.tryParse(id);
+            if (location != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(location)) {
+                options.add(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(location)));
             }
         }
     }
@@ -89,7 +96,7 @@ public class HarvestWheelScreen extends Screen {
         var player = minecraft == null ? null : minecraft.player;
 
         if (
-            player == null || substances.isEmpty() || !player.getItemInHand(hand).is(Items.BUCKET)
+            player == null || options.isEmpty() || tool == null || HarvestGenes.Tool.of(player.getItemInHand(hand)) != tool
                 || player.level().getEntity(entityId) == null
                 || player.distanceToSqr(player.level().getEntity(entityId)) > RANGE_SQR
         ) {
@@ -103,7 +110,7 @@ public class HarvestWheelScreen extends Screen {
 
         var cx = width / 2;
         var cy = height / 2;
-        var count = substances.size();
+        var count = options.size();
 
         hovered = hoveredAt(mouseX, mouseY);
 
@@ -121,7 +128,7 @@ public class HarvestWheelScreen extends Screen {
         for (var index = 0; index < count; index++) {
             var start = -90.0F + index * span + GAP;
             var end = -90.0F + (index + 1) * span - GAP;
-            var lit = substances.get(index) == hovered;
+            var lit = index == hovered;
 
             ring(buffer, pose, cx, cy, INNER + 2, OUTER - RIM, start, end, lit ? PANEL_HOVER : PANEL);
             ring(buffer, pose, cx, cy, OUTER - RIM, OUTER, start, end, lit ? MINT : MID);
@@ -130,12 +137,12 @@ public class HarvestWheelScreen extends Screen {
         graphics.flush();
 
         for (var index = 0; index < count; index++) {
-            var substance = substances.get(index);
+            var option = options.get(index);
             var middle = Math.toRadians(-90.0F + (index + 0.5F) * span);
             var radius = (INNER + OUTER) / 2.0;
             var x = cx + (int) Math.round(Math.cos(middle) * radius);
             var y = cy + (int) Math.round(Math.sin(middle) * radius);
-            var result = substance.result();
+            var result = option;
 
             graphics.pose().pushPose();
             graphics.pose().translate(x - 12.0F, y - 18.0F, 0.0F);
@@ -143,15 +150,15 @@ public class HarvestWheelScreen extends Screen {
             graphics.renderItem(result, 0, 0);
             graphics.pose().popPose();
 
-            var name = Component.translatable(substance.gene.getTranslationKey());
-            graphics.drawString(font, name, x - font.width(name) / 2, y + 8, substance == hovered ? MINT : MID, false);
+            var name = option.getHoverName();
+            graphics.drawString(font, name, x - font.width(name) / 2, y + 8, index == hovered ? MINT : MID, false);
         }
 
         // The bucket in the middle: empty, or showing what the hovered segment would fill it with.
         graphics.pose().pushPose();
         graphics.pose().translate(cx - 24.0F, cy - 24.0F, 100.0F);
         graphics.pose().scale(3.0F, 3.0F, 1.0F);
-        graphics.renderItem(hovered == null ? new net.minecraft.world.item.ItemStack(Items.BUCKET) : hovered.result(), 0, 0);
+        graphics.renderItem(hovered < 0 ? new net.minecraft.world.item.ItemStack(toolItem()) : options.get(hovered), 0, 0);
         graphics.pose().popPose();
 
         graphics.drawString(font, title, cx - font.width(title) / 2, cy - INNER + 8, MID, false);
@@ -190,19 +197,32 @@ public class HarvestWheelScreen extends Screen {
         // No blur or darkening: the world stays in view while the player keeps moving.
     }
 
-    private @Nullable HarvestGenes.Substance hoveredAt(double mouseX, double mouseY) {
-        var count = substances.size();
+    /** The tool's own item, shown in the centre until an option is hovered. */
+    private net.minecraft.world.item.Item toolItem() {
+        if (tool == null) {
+            return Items.BUCKET;
+        }
+        return switch (tool) {
+            case BUCKET, EGGS -> Items.BUCKET;
+            case BOWL -> Items.BOWL;
+            case SHEARS -> Items.SHEARS;
+            case BRUSH -> Items.BRUSH;
+        };
+    }
+
+    private int hoveredAt(double mouseX, double mouseY) {
+        var count = options.size();
         var dx = mouseX - width / 2.0;
         var dy = mouseY - height / 2.0;
 
         if (count == 0 || dx * dx + dy * dy < INNER * INNER) {
-            return null;
+            return -1;
         }
 
         var angle = Math.toDegrees(Math.atan2(dy, dx)) + 90.0;
         angle = (angle % 360.0 + 360.0) % 360.0;
 
-        return substances.get(Math.min(count - 1, (int) (angle / (360.0 / count))));
+        return Math.min(count - 1, (int) (angle / (360.0 / count)));
     }
 
     @Override
@@ -212,10 +232,10 @@ public class HarvestWheelScreen extends Screen {
             return true;
         }
 
-        var substance = hoveredAt(mouseX, mouseY);
+        var picked = hoveredAt(mouseX, mouseY);
 
-        if (button == 0 && substance != null) {
-            Human.MOD.networking().sendToServer(new C2SHarvestPickPayload(entityId, substance.ordinal(), hand.ordinal()));
+        if (button == 0 && picked >= 0 && tool != null) {
+            Human.MOD.networking().sendToServer(new C2SHarvestPickPayload(entityId, tool.ordinal(), picked, hand.ordinal()));
 
             if (minecraft != null) {
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));

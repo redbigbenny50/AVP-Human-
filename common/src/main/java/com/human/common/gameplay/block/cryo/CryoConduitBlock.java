@@ -32,7 +32,14 @@ import java.util.concurrent.ConcurrentHashMap;
  * The models are his: {@code cryoconduit_core}, {@code cryoconduit_side} and {@code cryoconduit_flange}, all pointing
  * north and turned by the blockstate.
  */
-public class CryoConduitBlock extends Block {
+/**
+ * Nov 7 - [stated] "the facade block ... also needs to be placed on cryoconduits like the other pipes and cables": a
+ * cryoconduit takes a BLib facade cover exactly as a cable does - right-click with a facade to cover it, with a solid
+ * block to disguise (or swap) the cover, sneak with empty hands to take the disguise back. Covered, it is as solid as
+ * its facade (outline and collision); disguised, it blocks light like a real wall. The cover lives in a
+ * CryoConduitBlockEntity, which only a covered conduit has.
+ */
+public class CryoConduitBlock extends Block implements net.minecraft.world.level.block.EntityBlock, com.blib.api.common.block.v1.facade.FacadeCoverable {
 
     public static final MapCodec<CryoConduitBlock> CODEC = simpleCodec(CryoConduitBlock::new);
 
@@ -102,6 +109,11 @@ public class CryoConduitBlock extends Block {
             state = state.setValue(property, Link.NONE);
         }
 
+        state = state.setValue(
+            com.blib.api.common.block.v1.facade.FacadeCover.COVER,
+            com.blib.api.common.block.v1.facade.FacadeCover.State.NONE
+        );
+
         registerDefaultState(state);
     }
 
@@ -113,6 +125,7 @@ public class CryoConduitBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         LINKS.values().forEach(builder::add);
+        builder.add(com.blib.api.common.block.v1.facade.FacadeCover.COVER);
     }
 
     @Override
@@ -174,7 +187,98 @@ public class CryoConduitBlock extends Block {
         @NotNull BlockPos pos,
         @NotNull CollisionContext context
     ) {
-        return shapeCache.computeIfAbsent(state, CryoConduitBlock::buildShape);
+        var conduit = shapeCache.computeIfAbsent(state, CryoConduitBlock::buildShape);
+
+        // Nov 7 - a covered conduit is also its facade's shape (outline, ray hit and, below, collision).
+        if (com.blib.api.common.block.v1.facade.FacadeCover.state(state) != com.blib.api.common.block.v1.facade.FacadeCover.State.NONE) {
+            return Shapes.or(conduit, com.blib.api.common.block.v1.facade.FacadeCover.coverShape(state, level, pos));
+        }
+
+        return conduit;
+    }
+
+    @Override
+    protected @NotNull VoxelShape getCollisionShape(
+        @NotNull BlockState state,
+        @NotNull BlockGetter level,
+        @NotNull BlockPos pos,
+        @NotNull CollisionContext context
+    ) {
+        return getShape(state, level, pos, context);
+    }
+
+    // ---- Nov 7 - facade covers, as on cables (see CableBlock)
+
+    @Override
+    public @org.jetbrains.annotations.Nullable net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(
+        @NotNull BlockPos pos,
+        @NotNull BlockState state
+    ) {
+        return com.blib.api.common.block.v1.facade.FacadeCover.state(state) != com.blib.api.common.block.v1.facade.FacadeCover.State.NONE
+            ? new CryoConduitBlockEntity(pos, state)
+            : null;
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos) {
+        // A disguised cover is a wall here; a bare or frame-only conduit lets light through, as before.
+        return !com.blib.api.common.block.v1.facade.FacadeCover.blocksLight(state);
+    }
+
+    @Override
+    protected int getLightBlock(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos) {
+        return com.blib.api.common.block.v1.facade.FacadeCover.blocksLight(state) ? level.getMaxLightLevel() : 0;
+    }
+
+    @Override
+    protected @NotNull net.minecraft.world.ItemInteractionResult useItemOn(
+        @NotNull net.minecraft.world.item.ItemStack stack,
+        @NotNull BlockState state,
+        @NotNull net.minecraft.world.level.Level level,
+        @NotNull BlockPos pos,
+        @NotNull net.minecraft.world.entity.player.Player player,
+        @NotNull net.minecraft.world.InteractionHand hand,
+        @NotNull net.minecraft.world.phys.BlockHitResult hitResult
+    ) {
+        // A facade in hand adds a cover; a solid full block disguises it (or swaps the disguise).
+        var covered = com.blib.api.common.block.v1.facade.FacadeCover.tryUseItem(stack, state, level, pos, player, hand, hitResult);
+
+        if (covered != net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
+            return covered;
+        }
+
+        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+    }
+
+    @Override
+    protected @NotNull net.minecraft.world.InteractionResult useWithoutItem(
+        @NotNull BlockState state,
+        @NotNull net.minecraft.world.level.Level level,
+        @NotNull BlockPos pos,
+        @NotNull net.minecraft.world.entity.player.Player player,
+        @NotNull net.minecraft.world.phys.BlockHitResult hitResult
+    ) {
+        // Sneak with both hands empty: the cover's disguise comes back.
+        var undisguised = com.blib.api.common.block.v1.facade.FacadeCover.tryUndisguise(state, level, pos, player);
+
+        if (undisguised != net.minecraft.world.InteractionResult.PASS) {
+            return undisguised;
+        }
+
+        return super.useWithoutItem(state, level, pos, player, hitResult);
+    }
+
+    @Override
+    protected void onRemove(
+        @NotNull BlockState state,
+        @NotNull net.minecraft.world.level.Level level,
+        @NotNull BlockPos pos,
+        @NotNull BlockState newState,
+        boolean movedByPiston
+    ) {
+        // The conduit itself is gone (exploded, replaced): drop its facade cover and the cover's disguise block.
+        com.blib.api.common.block.v1.facade.FacadeCover.dropContents(level, pos, state, newState);
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     private static VoxelShape buildShape(BlockState state) {

@@ -15,6 +15,12 @@ public class HumanReloadListeners {
 
     public static void initialize() {
         REGISTRY.register(GeneBonusDataReloadListener.DIRECTORY_NAME, GENE_BONUS_DATA_RELOAD_LISTENER, PackType.SERVER_DATA);
+        // [stated] Nov 13 - what any mob brushes, shears, milks or bowl-feeds into (data/<namespace>/harvest_products).
+        REGISTRY.register(
+            HarvestProductsReloadListener.DIRECTORY_NAME,
+            new HarvestProductsReloadListener(),
+            PackType.SERVER_DATA
+        );
         REGISTRY.register(NukeConversionsReloadListener.DIRECTORY_NAME, NUKE_CONVERSIONS_RELOAD_LISTENER, PackType.SERVER_DATA);
 
         // [stated] Oct 2: sentry skins live in resource packs beside their textures. Client only - registered the way

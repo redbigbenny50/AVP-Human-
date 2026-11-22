@@ -1,0 +1,55 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "avp_predator"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "avp_predator"
+      ]
+    }
+  ],
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Varmint Journal",
+                  "author": "Jebediah Pruitt",
+                  "pages": [
+                    "{\"text\": \"VARMINT JOURNAL. Uncle Jebediah Pruitt. Yard security, on account of I'm the only one who don't sleep.\"}",
+                    "{\"text\": \"Earl's my brother. Also my nephew. Dwayne calls me uncle, and I am, sorta, twice. We come out here from Earth for the scrap and because the sheriff asked real nice.\"}",
+                    "{\"text\": \"Night 1. Somebody's thievin' from the scrap pile. Took a whole engine block and a spine. The spine was already in the pile. Long story.\"}",
+                    "{\"text\": \"Night 2. Saw the thief. Big feller. BIG. Seven foot if he's an inch, built like a grain silo. Dreadlocks. I respect a man who don't own a comb.\"}",
+                    "{\"text\": \"Night 3. Big feller up and VANISHED. Just went all wobbly, like heat off a tin roof, and was gone. Then he took the porch swing. That was MY porch swing.\"}",
+                    "{\"text\": \"Night 4. Three little red dots on my chest. I said, \\\"Son, if you're sellin' somethin', I ain't buyin'.\\\" He roared at me. Nobody roars at a Pruitt on his own porch.\"}",
+                    "{\"text\": \"PREPARATIONS. Rolled in the mud so he can't spot me warm. Strung chicken wire. Rigged a truck hood on a bear spring. Tin cans on fishin' line. Sharpened every fence post we own.\"}",
+                    "{\"text\": \"More PREPARATIONS. Duct tape. More duct tape. Coffee can full of nails and black powder. Lawn chair. Every good plan needs a lawn chair. Cracked a cold one. Waited.\"}",
+                    "{\"text\": \"Night 5. He come in quiet. Tripped the cans. Ate the truck hood. Got tangled in the chicken wire, and I dropped Earl's old washing machine on him from the crane.\"}",
+                    "{\"text\": \"Big feller's down. Bleeds green. Glows, even. Never seen nothin' like it. Pruitt rule: you don't waste good meat. Granny didn't raise no quitter.\"}",
+                    "{\"text\": \"Cookin' it down with onions, okra, and a can of beans. Gumbo glows in the dark. Feedin' the whole clan Sunday. Cousin Wade says he hears clickin' from the pot. Wade drinks.\"}",
+                    "{\"text\": \"P.S. Three more of them big fellers showed up at the fence tonight with fancier masks. Reckon they smelled the gumbo. Better make a double batch.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

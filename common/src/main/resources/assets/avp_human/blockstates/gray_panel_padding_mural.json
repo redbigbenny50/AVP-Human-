@@ -1,0 +1,244 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "plane_x": "0"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_x_0"
+      }
+    },
+    {
+      "when": {
+        "plane_x": "1"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_x_1"
+      }
+    },
+    {
+      "when": {
+        "plane_x": "2"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_x_2"
+      }
+    },
+    {
+      "when": {
+        "plane_x": "3"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_x_3"
+      }
+    },
+    {
+      "when": {
+        "plane_x": "4"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_x_4"
+      }
+    },
+    {
+      "when": {
+        "plane_x": "5"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_x_5"
+      }
+    },
+    {
+      "when": {
+        "plane_x": "6"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_x_6"
+      }
+    },
+    {
+      "when": {
+        "plane_x": "7"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_x_7"
+      }
+    },
+    {
+      "when": {
+        "plane_x": "8"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_x_8"
+      }
+    },
+    {
+      "when": {
+        "plane_x": "9"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_x_9"
+      }
+    },
+    {
+      "when": {
+        "plane_z": "0"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_z_0"
+      }
+    },
+    {
+      "when": {
+        "plane_z": "1"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_z_1"
+      }
+    },
+    {
+      "when": {
+        "plane_z": "2"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_z_2"
+      }
+    },
+    {
+      "when": {
+        "plane_z": "3"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_z_3"
+      }
+    },
+    {
+      "when": {
+        "plane_z": "4"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_z_4"
+      }
+    },
+    {
+      "when": {
+        "plane_z": "5"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_z_5"
+      }
+    },
+    {
+      "when": {
+        "plane_z": "6"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_z_6"
+      }
+    },
+    {
+      "when": {
+        "plane_z": "7"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_z_7"
+      }
+    },
+    {
+      "when": {
+        "plane_z": "8"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_z_8"
+      }
+    },
+    {
+      "when": {
+        "plane_z": "9"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_z_9"
+      }
+    },
+    {
+      "when": {
+        "plane_y": "0"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_y_0"
+      }
+    },
+    {
+      "when": {
+        "plane_y": "1"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_y_1"
+      }
+    },
+    {
+      "when": {
+        "plane_y": "2"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_y_2"
+      }
+    },
+    {
+      "when": {
+        "plane_y": "3"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_y_3"
+      }
+    },
+    {
+      "when": {
+        "plane_y": "4"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_y_4"
+      }
+    },
+    {
+      "when": {
+        "plane_y": "5"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_y_5"
+      }
+    },
+    {
+      "when": {
+        "plane_y": "6"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_y_6"
+      }
+    },
+    {
+      "when": {
+        "plane_y": "7"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_y_7"
+      }
+    },
+    {
+      "when": {
+        "plane_y": "8"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_y_8"
+      }
+    },
+    {
+      "when": {
+        "plane_y": "9"
+      },
+      "apply": {
+        "model": "avp_human:block/panel_padding_mural/gray_y_9"
+      }
+    }
+  ]
+}

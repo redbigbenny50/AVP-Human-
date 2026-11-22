@@ -1,0 +1,115 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 2,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "avp_human:chests/loot/supply_genetics",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "avp_human:chests/loot/supply_medical",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "avp_human:chests/loot/supply_food_meat",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "avp_human:chests/loot/supply_food_veggie",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "avp_human:chests/loot/supply_tools",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+      },
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "avp_human:chests/loot/supply_steel",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "avp_human:chests/loot/supply_electronics",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "avp_human:chests/loot/supply_mechanical",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "avp_human:chests/loot/supply_fuel",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "avp_human:chests/loot/supply_padding",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "avp_human:chests/loot/supply_concrete",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "avp_human:chests/loot/supply_food_fish",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "avp_human:chests/loot/supply_redstone",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "avp_human:chests/loot/supply_medical",
+          "weight": 8
+        }
+      ]
+    }
+  ]
+}

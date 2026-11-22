@@ -502,4 +502,25 @@ public class GeneSplicerBlockEntity extends PowerConsumerBlockEntity {
         tag.putBoolean(NBT_SUPPLIED, supplied);
         return tag;
     }
+
+    // [stated] Nov 16 - "machines keep storage liquids etc when broken": this machine's slots ride on its dropped item
+    // (minecraft:container, copied by its loot table) instead of spilling. Work in progress is not kept.
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
+        super.collectImplicitComponents(components);
+        com.human.common.gameplay.storage.KeptContents.collect(components, items);
+    }
+
+    @Override
+    protected void applyImplicitComponents(net.minecraft.world.level.block.entity.BlockEntity.@NotNull DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        com.human.common.gameplay.storage.KeptContents.apply(input.get(net.minecraft.core.component.DataComponents.CONTAINER), items);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void removeComponentsFromTag(@NotNull net.minecraft.nbt.CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove(NBT_ITEMS);
+    }
 }

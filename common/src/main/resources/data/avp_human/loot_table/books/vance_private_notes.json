@@ -1,0 +1,57 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "avp_alien"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "avp_alien"
+      ]
+    }
+  ],
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Private Notes",
+                  "author": "Dr. I. Vance",
+                  "pages": [
+                    "{\"text\": \"PRIVATE NOTES. Dr. I. Vance. Not for Company review. Not for anyone's review.\"}",
+                    "{\"text\": \"Day 4. The source sample hatched. The Company calls it a parasite. I call it the most efficient gene courier ever evolved. It does not borrow traits. It takes them.\"}",
+                    "{\"text\": \"The method is elegant. The queen's line passes into the egg, the egg into the parasite, the parasite into the host. All of it, intact. Then the host pays its share.\"}",
+                    "{\"text\": \"A common parasite takes half of what the host is: its strength, its hide, anything we injected into it. A royal parasite, the kind meant to make a queen, takes three quarters.\"}",
+                    "{\"text\": \"The royal is cleaner, too. A common embryo inherits half of an inbred host's damage. The royal inherits a quarter. It keeps more of the good and less of the bad. Nature has a favourite.\"}",
+                    "{\"text\": \"The implication is staggering. Every host teaches the line something. A queen born of a strong host lays that strength into every egg after her. The species improves with each meal.\"}",
+                    "{\"text\": \"Day 7. Goats and chickens are too weak to teach it anything. I require better hosts. The village to the east has plenty, and nobody counts villagers.\"}",
+                    "{\"text\": \"Day 9. First trip to the village tonight. One crate, one egg. Sergeant Halvorsen saw me leave. I told him I was collecting soil samples. He did not ask what kind.\"}",
+                    "{\"text\": \"Day 12. Successful. The burster carried the villager's share exactly as predicted. I am, again, correct. Logging each trip as \\\"soil sampling.\\\" It is technically soil.\"}",
+                    "{\"text\": \"Day 15. A prepared villager, sedated and tied at the shoreline. I released the parasite. It ignored him entirely and went into the water after a dolphin.\"}",
+                    "{\"text\": \"Fascinating. It chose. Not the host I offered, but the one it judged better. I waited on the shore until dawn. Nothing. The villager woke and wandered off. Ungrateful.\"}",
+                    "{\"text\": \"Day 19. Something new in the bay. Larger than a drone. Armoured tail. Swims faster than anything I have recorded. A new strain, born of a dolphin. My strain.\"}",
+                    "{\"text\": \"It will not come ashore. Three nets lost. I will catch it. Humanity will have soldiers that survive any world, and every one of them will carry my name.\"}",
+                    "{\"text\": \"For the record: I achieved all of this without a single reliable pen.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

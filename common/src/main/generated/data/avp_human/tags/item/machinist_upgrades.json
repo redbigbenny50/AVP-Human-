@@ -1,0 +1,19 @@
+{
+  "values": [
+    "avp_human:speed_upgrade",
+    "avp_human:efficiency_upgrade",
+    "avp_human:hub_upgrade",
+    "avp_human:redstone_upgrade",
+    "avp_human:capacity_upgrade",
+    "avp_human:transfer_upgrade",
+    "avp_human:emergency_upgrade",
+    "avp_human:alarm_upgrade",
+    "avp_human:armored_upgrade",
+    "avp_human:range_upgrade",
+    "avp_human:wide_cone_upgrade",
+    "avp_human:cooling_upgrade",
+    "avp_human:defense_upgrade",
+    "avp_human:caseless_ammo_upgrade",
+    "avp_human:rocket_ammo_upgrade"
+  ]
+}

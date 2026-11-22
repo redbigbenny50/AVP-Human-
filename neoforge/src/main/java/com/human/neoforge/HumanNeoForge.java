@@ -85,6 +85,9 @@ public class HumanNeoForge {
         modBus.addListener(com.human.neoforge.power.NeoForgeCableEnergy::register);
         // Storage crates as item handlers, for hoppers and other mods.
         modBus.addListener(com.human.neoforge.storage.NeoForgeCrateItemHandler::register);
+        // Nov 1 - every other item-holding block entity (machines, lockers, chests...): NeoForge exposes nothing
+        // unregistered.
+        modBus.addListener(com.human.neoforge.storage.NeoForgeContainerItemHandlers::register);
 
         // Shift + left-click with a canister places it as a block. Fires on client and server; cancelling on the client
         // stops the mining but still sends the click, and the server-side call does the placing.
@@ -113,6 +116,15 @@ public class HumanNeoForge {
         if (net.neoforged.fml.ModList.get().isLoaded("create")) {
             com.human.neoforge.compat.create.HumanCreate.register(modBus);
         }
+
+        // [stated] Nov 12 - every player gets Building Better Worlds Volume 1 once, existing players included.
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+            (net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) -> {
+                if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                    com.human.common.gameplay.manual.ManualGrant.grantIfNeeded(serverPlayer);
+                }
+            }
+        );
 
         Human.initialize();
     }

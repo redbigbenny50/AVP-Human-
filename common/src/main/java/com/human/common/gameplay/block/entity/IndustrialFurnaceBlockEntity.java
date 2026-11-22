@@ -38,6 +38,11 @@ public class IndustrialFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
         SingleRecipeInput singleRecipeInput = new SingleRecipeInput(abstractFurnaceBlockEntity.getItem(0));
         return abstractFurnaceBlockEntity.quickCheck.getRecipeFor(singleRecipeInput, level)
             .map(recipeHolder -> recipeHolder.value().getCookingTime() / 2)
+            // [stated] Nov 12 - raw ore blocks cook into metal blocks at the normal speed.
+            .or(
+                () -> com.human.common.gameplay.recipe.RawBlockSmelting.find(level, abstractFurnaceBlockEntity.getItem(0))
+                    .map(recipeHolder -> recipeHolder.value().getCookingTime() / 2)
+            )
             .orElse(200);
     }
 
@@ -74,6 +79,10 @@ public class IndustrialFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
             RecipeHolder<?> recipeHolder;
             if (bl3) {
                 recipeHolder = abstractFurnaceBlockEntity.quickCheck.getRecipeFor(new SingleRecipeInput(itemStack2), level).orElse(null);
+                if (recipeHolder == null) {
+                    // [stated] Nov 12 - any mod's raw ore block into its 9-ingot metal block; see RawBlockSmelting.
+                    recipeHolder = com.human.common.gameplay.recipe.RawBlockSmelting.find(level, itemStack2).orElse(null);
+                }
             } else {
                 recipeHolder = null;
             }
@@ -99,10 +108,24 @@ public class IndustrialFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
 
             if (abstractFurnaceBlockEntity.isLit() && canBurn(level.registryAccess(), recipeHolder, abstractFurnaceBlockEntity.items, i)) {
                 ++abstractFurnaceBlockEntity.cookingProgress;
+                // [stated] Nov 12 - a raw block costs eight items' worth of fuel (one coal) though it yields nine: the
+                // fuel
+                // burns 8x as fast while one cooks, so the cook time itself stays normal.
+                if (com.human.common.gameplay.recipe.RawBlockSmelting.isRawBlockRecipe(recipeHolder)) {
+                    abstractFurnaceBlockEntity.litTime = Math.max(
+                        0,
+                        abstractFurnaceBlockEntity.litTime - (com.human.common.gameplay.recipe.RawBlockSmelting.FUEL_MULTIPLIER - 1)
+                    );
+                }
                 if (abstractFurnaceBlockEntity.cookingProgress == abstractFurnaceBlockEntity.cookingTotalTime) {
                     abstractFurnaceBlockEntity.cookingProgress = 0;
                     abstractFurnaceBlockEntity.cookingTotalTime = getTotalCookTime(level, abstractFurnaceBlockEntity);
-                    if (burn(level.registryAccess(), recipeHolder, abstractFurnaceBlockEntity.items, i)) {
+                    if (
+                        burn(level.registryAccess(), recipeHolder, abstractFurnaceBlockEntity.items, i)
+                            && !com.human.common.gameplay.recipe.RawBlockSmelting.isRawBlockRecipe(recipeHolder)
+                    ) {
+                        // Computed raw-block recipes are not in the recipe manager, so they are not recorded for the
+                        // experience pop - the furnace would only look them up and find nothing.
                         abstractFurnaceBlockEntity.setRecipeUsed(recipeHolder);
                     }
 

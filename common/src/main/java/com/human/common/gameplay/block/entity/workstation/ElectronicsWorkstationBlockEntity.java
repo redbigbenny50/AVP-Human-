@@ -49,7 +49,16 @@ public class ElectronicsWorkstationBlockEntity extends BlockEntity implements Wo
     private final NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
 
     public ElectronicsWorkstationBlockEntity(BlockPos pos, BlockState state) {
-        super(HumanBlockEntityTypes.ELECTRONICS_WORKSTATION.get(), pos, state);
+        this(HumanBlockEntityTypes.ELECTRONICS_WORKSTATION.get(), pos, state);
+    }
+
+    /** [stated] Nov 16 - for the Machinist's Workbench, which has the same storage and its own menu. */
+    protected ElectronicsWorkstationBlockEntity(
+        net.minecraft.world.level.block.entity.BlockEntityType<?> type,
+        BlockPos pos,
+        BlockState state
+    ) {
+        super(type, pos, state);
     }
 
     public NonNullList<ItemStack> getItems() {
@@ -146,5 +155,25 @@ public class ElectronicsWorkstationBlockEntity extends BlockEntity implements Wo
         super.loadAdditional(tag, registries);
         items.clear();
         ContainerHelper.loadAllItems(tag, items, registries);
+    }
+
+    // [stated] Nov 16 - the workstation keeps its storage when broken, like the machines.
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
+        super.collectImplicitComponents(components);
+        com.human.common.gameplay.storage.KeptContents.collect(components, this);
+    }
+
+    @Override
+    protected void applyImplicitComponents(net.minecraft.world.level.block.entity.BlockEntity.@NotNull DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        com.human.common.gameplay.storage.KeptContents.apply(input.get(net.minecraft.core.component.DataComponents.CONTAINER), this);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void removeComponentsFromTag(@NotNull net.minecraft.nbt.CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove("Items");
     }
 }

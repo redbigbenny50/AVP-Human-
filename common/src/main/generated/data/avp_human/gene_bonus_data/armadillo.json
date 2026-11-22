@@ -20,6 +20,11 @@
       "id": "avp_human:mining_speed",
       "operation": "MULTIPLICATIVE",
       "value": 0.041666666666666664
+    },
+    {
+      "id": "avp_human:brushable",
+      "operation": "ADDITIVE",
+      "value": 0.125
     }
   ]
 }

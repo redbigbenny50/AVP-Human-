@@ -50,6 +50,8 @@ public final class HumanViewers {
 
     public static void register() {
         BLibViewers.registerLootDrops(Human.MOD_ID, Human.class);
+        // Nov 2 - the approved information pages (where each item comes from, how each mechanic works).
+        HumanInfoPages.register();
 
         BLibViewers.registerCategory(
             new ViewerCategory(TRADES, Component.literal("Trades"), () -> new ItemStack(Items.EMERALD), HumanViewers::tradeWorkstations)
@@ -65,6 +67,9 @@ public final class HumanViewers {
             )
         );
         BLibViewers.registerPages(HumanViewers::unloading);
+
+        // [stated] Nov 17 - the Geology Table: assaying, sieving and cracking.
+        GeologyViewers.register();
 
         BLibViewers.worldInteractions();
         BLibViewers.registerPages(HumanViewers::worldInteractions);

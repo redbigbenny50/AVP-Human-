@@ -32,6 +32,14 @@ public class CosmeticGlowLayer<K, T> extends AzAutoGlowingLayer<K, T> {
 
     @Override
     public void render(AzRendererPipelineContext<K, T> context) {
+        // Nov 20 - a lamp switched off (LIT false) does not glow either.
+        if (
+            (Object) context.animatable() instanceof com.human.common.gameplay.cosmetic.CosmeticBlockEntity decor
+                && decor.getBlockState().hasProperty(com.human.common.gameplay.cosmetic.CosmeticFunctions.LIT)
+                && !decor.getBlockState().getValue(com.human.common.gameplay.cosmetic.CosmeticFunctions.LIT)
+        ) {
+            return;
+        }
         var texture = context.rendererPipeline().config().textureLocation(context.currentEntity(), context.animatable());
         if (texture != null && hasGlow(texture)) {
             super.render(context);

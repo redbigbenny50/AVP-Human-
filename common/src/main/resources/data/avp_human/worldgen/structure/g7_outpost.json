@@ -1,0 +1,8 @@
+{
+  "type": "avp_human:mining_camp",
+  "biomes": "#avp_human:has_g7_outpost",
+  "step": "top_layer_modification",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_box",
+  "start_pool": "avp_human:g7_outpost/start"
+}

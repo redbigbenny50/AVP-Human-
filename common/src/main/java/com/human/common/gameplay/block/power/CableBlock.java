@@ -21,7 +21,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 
-public class CableBlock extends Block implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.level.block.SimpleWaterloggedBlock {
+public class CableBlock extends Block implements net.minecraft.world.level.block.EntityBlock, net.minecraft.world.level.block.SimpleWaterloggedBlock, com.blib.api.common.block.v1.facade.FacadeCoverable {
 
     public static final BooleanProperty WATERLOGGED = net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
 
@@ -158,6 +158,7 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
                 .setValue(UP, false)
                 .setValue(DOWN, false)
                 .setValue(PORTED, false)
+                .setValue(com.blib.api.common.block.v1.facade.FacadeCover.COVER, com.blib.api.common.block.v1.facade.FacadeCover.State.NONE)
                 .setValue(WATERLOGGED, false)
         );
     }
@@ -305,7 +306,14 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
         @NotNull BlockPos pos,
         @NotNull BlockState state
     ) {
-        return state.getValue(PORTED) ? new com.human.common.gameplay.block.entity.power.CableBlockEntity(pos, state) : null;
+        // Nov 4 - a covered cable keeps its facade cover in this block entity. Unported, every flange colour reads 0,
+        // so
+        // it shows no flanges and opens no port screen.
+        return state.getValue(PORTED) || com.blib.api.common.block.v1.facade.FacadeCover.state(
+            state
+        ) != com.blib.api.common.block.v1.facade.FacadeCover.State.NONE
+            ? new com.human.common.gameplay.block.entity.power.CableBlockEntity(pos, state)
+            : null;
     }
 
     @Override
@@ -337,6 +345,8 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN, PORTED, WATERLOGGED);
+        // ⭐ Nov 4 - facade covers: none / frame / disguised (a disguised cover blocks light like a real wall).
+        builder.add(com.blib.api.common.block.v1.facade.FacadeCover.COVER);
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -360,7 +370,14 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
         @NotNull BlockPos pos,
         @NotNull CollisionContext ctx
     ) {
-        // used for outline + ray hit.
+        // used for outline + ray hit. Nov 4 - a covered cable is also its facade's shape.
+        if (com.blib.api.common.block.v1.facade.FacadeCover.state(state) != com.blib.api.common.block.v1.facade.FacadeCover.State.NONE) {
+            return Shapes.or(
+                SHAPES_BY_MASK[maskFromState(state)],
+                com.blib.api.common.block.v1.facade.FacadeCover.coverShape(state, level, pos)
+            );
+        }
+
         return SHAPES_BY_MASK[maskFromState(state)];
     }
 
@@ -372,14 +389,14 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
 
     @Override
     public boolean propagatesSkylightDown(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos) {
-        // let skylight pass through to blocks below.
-        return true;
+        // let skylight pass through to blocks below - unless a disguised facade cover is a wall here (Nov 4).
+        return !com.blib.api.common.block.v1.facade.FacadeCover.blocksLight(state);
     }
 
     @Override
     public int getLightBlock(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos) {
-        // this block blocks 0 light (0..15).
-        return 0;
+        // this block blocks 0 light (0..15) - a disguised facade cover blocks it all, like a real wall (Nov 4).
+        return com.blib.api.common.block.v1.facade.FacadeCover.blocksLight(state) ? level.getMaxLightLevel() : 0;
     }
 
     @Override
@@ -461,6 +478,13 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
             return net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
 
+        // Nov 4 - a facade in hand adds a cover; a solid full block disguises a cover.
+        var covered = com.blib.api.common.block.v1.facade.FacadeCover.tryUseItem(stack, state, level, pos, player, hand, hitResult);
+
+        if (covered != net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
+            return covered;
+        }
+
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }
 
@@ -472,6 +496,13 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
         @NotNull net.minecraft.world.entity.player.Player player,
         @NotNull net.minecraft.world.phys.BlockHitResult hitResult
     ) {
+        // Nov 4 - sneak + both hands empty takes a cover's disguise back first; otherwise as before.
+        var undisguised = com.blib.api.common.block.v1.facade.FacadeCover.tryUndisguise(state, level, pos, player);
+
+        if (undisguised != net.minecraft.world.InteractionResult.PASS) {
+            return undisguised;
+        }
+
         if (level.isClientSide) {
             return net.minecraft.world.InteractionResult.SUCCESS;
         }
@@ -513,6 +544,8 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
             com.human.common.gameplay.power.external.CablePortModes.get((ServerLevel) level).clear(pos);
         }
 
+        // Nov 4 - the cable itself is gone (exploded, replaced): drop its facade cover and the cover's disguise block.
+        com.blib.api.common.block.v1.facade.FacadeCover.dropContents(level, pos, state, newState);
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
@@ -562,6 +595,11 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
         @NotNull BlockPos pos,
         @NotNull CollisionContext context
     ) {
+        // Nov 4 - only a bare cable can be squeezed past; a covered one is as solid as its facade.
+        if (com.blib.api.common.block.v1.facade.FacadeCover.state(state) != com.blib.api.common.block.v1.facade.FacadeCover.State.NONE) {
+            return getShape(state, level, pos, context);
+        }
+
         if (
             context instanceof net.minecraft.world.phys.shapes.EntityCollisionContext entityContext
                 && com.human.common.gameplay.block.pipe.PipePassage.passes(entityContext.getEntity())
@@ -588,7 +626,8 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
         super.entityInside(state, level, pos, entity);
 
         if (
-            !com.human.common.gameplay.block.pipe.PipePassage.passes(entity)
+            com.blib.api.common.block.v1.facade.FacadeCover.state(state) != com.blib.api.common.block.v1.facade.FacadeCover.State.NONE
+                || !com.human.common.gameplay.block.pipe.PipePassage.passes(entity)
                 || !com.human.common.gameplay.block.pipe.PipePassage.slowed(entity)
         ) {
             return;

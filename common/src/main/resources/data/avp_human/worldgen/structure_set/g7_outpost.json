@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "avp_human:g7_outpost",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1840396277,
+    "spacing": 40,
+    "separation": 18,
+    "spread_type": "triangular"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "avp_human:junkyard_badlands",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1840396329,
+    "spacing": 36,
+    "separation": 16,
+    "spread_type": "triangular"
+  }
+}

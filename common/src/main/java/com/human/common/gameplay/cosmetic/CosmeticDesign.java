@@ -17,7 +17,7 @@ public enum CosmeticDesign {
     LAB_BENCH("lab_bench", CosmeticSet.LABORATORY, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 } }),
     LAB_CHAIR("lab_chair", CosmeticSet.LABORATORY, false, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
     STORAGE_CABINET("storage_cabinet", CosmeticSet.LABORATORY, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 0, 1, 0 } }),
-    LAB_TERMINAL("lab_terminal", CosmeticSet.LABORATORY, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
+    LAB_TERMINAL("lab_terminal", CosmeticSet.LABORATORY, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 0, 1, 0 } }),
     EQUIPMENT_CART("equipment_cart", CosmeticSet.LABORATORY, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
     MICROSCOPE("microscope", CosmeticSet.LABORATORY, false, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
     CENTRIFUGE("centrifuge", CosmeticSet.LABORATORY, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
@@ -48,7 +48,13 @@ public enum CosmeticDesign {
     SOFA("sofa", CosmeticSet.HABITAT, false, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 } }),
     REFRIGERATOR("refrigerator", CosmeticSet.HABITAT, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 0, 1, 0 } }),
     CONTROL_DESK(
-        "control_desk", CosmeticSet.HABITAT, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { -1, 0, 0 }, { 1, 0, 0 } }
+        "control_desk", CosmeticSet.HABITAT, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { -1, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 },
+            { -1, 1, 0 },
+            { 1, 1, 0 } }
     ),
     OFFICE_CHAIR("office_chair", CosmeticSet.HABITAT, false, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
     SHELVING_UNIT("shelving_unit", CosmeticSet.HABITAT, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 } }),
@@ -128,7 +134,9 @@ public enum CosmeticDesign {
             { 0, 0, 0 },
             { 1, 0, 0 },
             { 0, 1, 0 },
-            { 1, 1, 0 } }
+            { 1, 1, 0 },
+            { 0, 2, 0 },
+            { 1, 2, 0 } }
     ),
     TURNSTILE("turnstile", CosmeticSet.SECURITY, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
     FIELD_SUPPLY_CASE(
@@ -255,7 +263,10 @@ public enum CosmeticDesign {
         "seed_germination_incubator", CosmeticSet.BOTANICAL, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }
     ),
     BOTANICAL_EXAMINATION_BENCH(
-        "botanical_examination_bench", CosmeticSet.BOTANICAL, true, false, true, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 } }
+        "botanical_examination_bench", CosmeticSet.BOTANICAL, true, false, true, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 } }
     ),
     NUTRIENT_RESERVOIR("nutrient_reservoir", CosmeticSet.BOTANICAL, true, true, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
 
@@ -265,7 +276,11 @@ public enum CosmeticDesign {
     ),
     DNA_SEQUENCER("dna_sequencer", CosmeticSet.GENETICS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 0, 1, 0 } }),
     SPLICING_WORKSTATION(
-        "splicing_workstation", CosmeticSet.GENETICS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 } }
+        "splicing_workstation", CosmeticSet.GENETICS, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 } }
     ),
     PCR_MACHINE("pcr_machine", CosmeticSet.GENETICS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
     GEL_ELECTROPHORESIS_UNIT(
@@ -277,7 +292,9 @@ public enum CosmeticDesign {
     ),
     CLONE_SAMPLE_POD("clone_sample_pod", CosmeticSet.GENETICS, true, true, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 0, 1, 0 } }),
     MICROARRAY_STATION("microarray_station", CosmeticSet.GENETICS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
-    GENE_ANALYSIS_TERMINAL("gene_analysis_terminal", CosmeticSet.GENETICS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
+    GENE_ANALYSIS_TERMINAL(
+        "gene_analysis_terminal", CosmeticSet.GENETICS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 0, 1, 0 } }
+    ),
     SPECIMEN_FREEZER("specimen_freezer", CosmeticSet.GENETICS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 0, 1, 0 } }),
     REAGENT_MIXER("reagent_mixer", CosmeticSet.GENETICS, true, true, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
 
@@ -294,7 +311,11 @@ public enum CosmeticDesign {
     ),
     VIRUS_INCUBATOR("virus_incubator", CosmeticSet.VIROLOGY, true, true, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 0, 1, 0 } }),
     CONTAINMENT_GLOVEBOX(
-        "containment_glovebox", CosmeticSet.VIROLOGY, true, true, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 } }
+        "containment_glovebox", CosmeticSet.VIROLOGY, true, true, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 } }
     ),
     ISOLATION_CHAMBER(
         "isolation_chamber", CosmeticSet.VIROLOGY, true, true, false, Mount.FLOOR, new int[][] {
@@ -371,7 +392,13 @@ public enum CosmeticDesign {
             { 0, 1, 1 },
             { 1, 1, 1 } }
     ),
-    ANATOMY_TABLE("anatomy_table", CosmeticSet.SPECIMENS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 } }),
+    ANATOMY_TABLE(
+        "anatomy_table", CosmeticSet.SPECIMENS, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 } }
+    ),
     PRESERVATION_POD("preservation_pod", CosmeticSet.SPECIMENS, true, true, true, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
     SPECIMEN_SHELF(
         "specimen_shelf", CosmeticSet.SPECIMENS, true, false, false, Mount.FLOOR, new int[][] {
@@ -448,7 +475,9 @@ public enum CosmeticDesign {
             { 0, 0, 0 },
             { 1, 0, 0 },
             { 0, 0, 1 },
-            { 1, 0, 1 } }
+            { 1, 0, 1 },
+            { 0, 1, 1 },
+            { 1, 1, 1 } }
     ),
 
     // ---- OPERATIONS
@@ -459,18 +488,44 @@ public enum CosmeticDesign {
             { 0, 0, 1 },
             { 1, 0, 1 } }
     ),
-    OPS_CONSOLE("ops_console", CosmeticSet.OPERATIONS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 } }),
-    MULTI_MONITOR_STATION(
-        "multi_monitor_station", CosmeticSet.OPERATIONS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 } }
+    OPS_CONSOLE(
+        "ops_console", CosmeticSet.OPERATIONS, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 } }
     ),
-    TACTICAL_CONSOLE("tactical_console", CosmeticSet.OPERATIONS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 } }),
-    SECURITY_CONSOLE("security_console", CosmeticSet.OPERATIONS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
-    COMMS_CONSOLE("comms_console", CosmeticSet.OPERATIONS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 } }),
+    MULTI_MONITOR_STATION(
+        "multi_monitor_station", CosmeticSet.OPERATIONS, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 } }
+    ),
+    TACTICAL_CONSOLE(
+        "tactical_console", CosmeticSet.OPERATIONS, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 } }
+    ),
+    SECURITY_CONSOLE("security_console", CosmeticSet.OPERATIONS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 0, 1, 0 } }),
+    COMMS_CONSOLE(
+        "comms_console", CosmeticSet.OPERATIONS, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 } }
+    ),
     SURVEILLANCE_STATION(
-        "surveillance_station", CosmeticSet.OPERATIONS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 } }
+        "surveillance_station", CosmeticSet.OPERATIONS, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 } }
     ),
     HOLO_PROJECTOR("holo_projector", CosmeticSet.OPERATIONS, true, true, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
-    COMMAND_TERMINAL("command_terminal", CosmeticSet.OPERATIONS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
+    COMMAND_TERMINAL("command_terminal", CosmeticSet.OPERATIONS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 0, 1, 0 } }),
     BRIEFING_TABLE(
         "briefing_table", CosmeticSet.OPERATIONS, true, false, false, Mount.FLOOR, new int[][] {
             { 0, 0, 0 },
@@ -494,7 +549,7 @@ public enum CosmeticDesign {
     COMMS_RACK("comms_rack", CosmeticSet.OPERATIONS, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 0, 1, 0 } }),
 
     // ---- ENGINEERING
-    LATHE("lathe", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 } }),
+    LATHE("lathe", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 }, { 0, 1, 0 } }),
     CNC_MILL(
         "cnc_mill", CosmeticSet.ENGINEERING, true, true, false, Mount.FLOOR, new int[][] {
             { 0, 0, 0 },
@@ -593,7 +648,10 @@ public enum CosmeticDesign {
             { 1, 2, 1 } }
     ),
     SYNTH_REPAIR_STATION(
-        "synth_repair_station", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 } }
+        "synth_repair_station", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 } }
     ),
     ROBOT_ASSEMBLY_BAY(
         "robot_assembly_bay", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {

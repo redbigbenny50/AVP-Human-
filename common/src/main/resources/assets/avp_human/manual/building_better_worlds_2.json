@@ -1,0 +1,2594 @@
+{
+  "sections": [
+    {
+      "title": "Introduction",
+      "pages": [
+        {
+          "title": "Building Better Worlds",
+          "elements": [
+            {
+              "type": "header",
+              "text": "Volume 2",
+              "spacing_after": 2
+            },
+            {
+              "type": "text",
+              "text": "Electronics, Power, and You",
+              "spacing_after": 8
+            },
+            {
+              "type": "text",
+              "text": "A colony without power is a campsite. A colony with power is a facility, and facilities have quotas.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "This volume covers components, generators, storage and the grid. It assumes you have read Volume 1. If you have not, the Company assumes it anyway.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What You Will Need",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:raw_silica",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "minecraft:redstone",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "minecraft:gold_ingot",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:lead_ingot",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:latex_sheet",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Silicon, redstone, gold, lead and latex. Steel, aluminum and copper you already know.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Upgrade cards are covered in Volume 3. Do not ask the Electrician about them. He will tell you anyway.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Electrician",
+      "pages": [
+        {
+          "title": "Meet the Electrician",
+          "elements": [
+            {
+              "type": "cycle_image",
+              "images": [
+                "avp_human:gui/manual/electrician_trades_0",
+                "avp_human:gui/manual/electrician_trades_1",
+                "avp_human:gui/manual/electrician_trades_2",
+                "avp_human:gui/manual/electrician_trades_3"
+              ],
+              "label": "Fig. 1: Colony Electrician, trades",
+              "width": 160,
+              "height": 96,
+              "ticks": 40,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "A colonist who works the Electronics Workstation. Look for the hard hat and the jacket.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Give an unemployed colonist a workstation and he will take the job. He has nothing else to do, and neither do you.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What He Sells",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Components in bulk, for emeralds:",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Resistors and diodes, 16 for 2.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Transistors, LEDs, capacitors, regulators.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Integrated circuits, servos, LED displays.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "CPUs, RAM, motherboards and SSDs.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "The W-Y sentry skin kit, and the W-Y faction license for 32 diamonds.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "His prices are fair. The Company has looked into it.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What He Buys",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Raw stock: redstone, gold, copper and silicon.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "He also takes finished parts back, from integrated circuits up to smart receivers.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "He always buys for less than he sells. That is not greed. That is a business model.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "This Manual",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:building_better_worlds_2",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Every Electrician carries a copy of this volume, at 8 emeralds.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Copies also turn up in mining camp foremen's offices, and now and then in electronics supply crates.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Lost your copy? Buy another. He was expecting you.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Workstation",
+      "pages": [
+        {
+          "title": "Electronics Workstation",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:industrial_glass_pane",
+                "avp_human:industrial_glass_pane",
+                "avp_human:industrial_glass_pane",
+                "avp_human:integrated_circuit",
+                "minecraft:crafting_table",
+                "avp_human:integrated_circuit",
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot"
+              ],
+              "result": "avp_human:electronics_workstation",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Your first integrated circuit has to be made by hand on a crafting table. After that, the workstation makes them for you.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "How It Works",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/workstation_screen",
+              "label": "Fig. 2: Workstation screen",
+              "width": 160,
+              "height": 90,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Pick a component from the list. If the storage holds what it needs, the result slot fills. Take it.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Shift-click builds as many as it can, up to a stack.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Two Tabs",
+          "elements": [
+            {
+              "type": "text",
+              "text": "The tabs down the left of the screen sort the list:",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Electronics: every component, the terminal, the machine block, the wiring tool and the resonator.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Generators: every generator and its parts, the battery, the charging hub and the fuse panel.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Storage and the parts list are shared. Switching tab clears your pick, not your stock.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "The Whole Tree",
+          "elements": [
+            {
+              "type": "text",
+              "text": "This is the reason to own one. Ask for a smart receiver and the workstation builds every circuit, transistor and diode underneath it, all the way down to the raw stock.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "From an empty bench that is 44 silicon, 24 redstone, 21 gold nuggets and 13 lead, among other things. It does the arithmetic. You do the mining.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Anything a recipe makes extra goes back into storage for next time.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A craft either completes or uses nothing. The material list shows what is missing.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Storage",
+          "elements": [
+            {
+              "type": "text",
+              "text": "56 slots. Fill it with raw stock and finished parts alike; it uses finished parts first.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Hoppers may feed it from any side, but nothing can drain it. Its stock is its own.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "It draws no power. It is the last thing on this base that doesn't.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Raw Materials",
+      "pages": [
+        {
+          "title": "Silicon",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:silica_gravel",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:raw_silica",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:raw_silica_block",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Raw silica is silicon, as far as every recipe here is concerned. Sift it from silica gravel. See Volume 1.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Most components need it. Stockpile it.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Redstone and Gold",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "minecraft:redstone",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "minecraft:gold_nugget",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "minecraft:gold_ingot",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Redstone carries the signal. Gold nuggets make the contacts.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Both are vanilla. Both run out faster than you think.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Lead and Copper",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:lead_ingot",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "minecraft:copper_ingot",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:copper_nugget",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Lead goes into every integrated circuit and regulator.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Copper winds every coil, and coils go into cable, motors, power supplies, fuse panels and machine blocks.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Ore locations are in Volume 1.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Lithium",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:lithium_dust",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:lithium_block",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Lithium dust holds charge. Capacitors, LED displays and battery packs all use it.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:lithium_dust",
+                "avp_human:lithium_dust",
+                "avp_human:lithium_dust",
+                "avp_human:lithium_dust",
+                "avp_human:lithium_dust",
+                "avp_human:lithium_dust",
+                "avp_human:lithium_dust",
+                "avp_human:lithium_dust",
+                "avp_human:lithium_dust"
+              ],
+              "result": "avp_human:lithium_block",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Packed into blocks, it is the heart of the battery and the charging hub.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Water ignites it, and a block blasts harder than ore. Store it dry. Store it far from you.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Neodymium",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Monazite smelts straight into neodymium magnets. Motors, servos, speakers, power supplies, batteries and charging hubs all need them.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_monazite",
+              "station": "minecraft:blast_furnace",
+              "result": "avp_human:neodymium_magnet",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Jungles hold the most monazite. Bring a sword.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Latex and Rubber",
+      "pages": [
+        {
+          "title": "The Latex Tap",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "minecraft:iron_ingot",
+                "minecraft:iron_ingot",
+                "",
+                "",
+                "",
+                "minecraft:stick",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_human:latex_tap",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Drive it into a living jungle tree: six trunk logs or more, with leaves. A wall of logs gives nothing. The Company has checked.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Tapping a Tree",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/tapped_tree",
+              "label": "Fig. 3: Tapped jungle tree",
+              "width": 160,
+              "height": 96,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "One tap per tree. A large jungle tree takes up to four.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Latex drips into a cauldron below. A full cauldron cures; right-click it for a latex block.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Latex",
+          "elements": [
+            {
+              "type": "text",
+              "text": "A pool of latex left standing also hardens into a latex block.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:latex_block",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_human:latex_sheet*8",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Latex sheets are what recipes call latex. Eight pack back into a block.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Rubber Without a Press",
+          "elements": [
+            {
+              "type": "text",
+              "text": "The Industrial Furnace cures a latex block into rubber. No power needed.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_human:latex_block",
+              "station": "avp_human:industrial_furnace_block",
+              "result": "avp_human:rubber_block",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:rubber_block",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_human:rubber_globule*9",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "A Soft Landing",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:latex_block",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "A latex block takes the whole of a fall. You come off it with a small hop and settle.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Unlike slime it does not slow you down or keep you bouncing. Crouch as you land and it behaves like any other floor, fall damage included.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Line the bottom of your mine shafts with it. The Company has a policy on falls, and it is not generous.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Liquid Latex",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "It flows slowly, three times slower than lava, and pools about three blocks wide.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Two streams never make a new source. There is no infinite latex.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Left alone, each source hardens into a latex block in about two minutes. The streams vanish.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Wading through it slows you to a crawl.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Land in it from any height and you take no damage, with a slight bounce.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "An Electric Freezer sets it into blocks on demand. See Volume 3.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Rubber",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:rubber_globule",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:rubber_block",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:rubber_globule",
+                "avp_human:rubber_globule",
+                "avp_human:rubber_globule",
+                "avp_human:rubber_globule",
+                "avp_human:rubber_globule",
+                "avp_human:rubber_globule",
+                "avp_human:rubber_globule",
+                "avp_human:rubber_globule",
+                "avp_human:rubber_globule"
+              ],
+              "result": "avp_human:rubber_block",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Cured latex is tougher and no longer bouncy. It muffles footsteps like wool.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What Rubber Is For",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "Cable: rubber gets 16 from a coil, four times what polymer gets.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Cryoconduit: the line from a cryotube controller to its tanks. See the cryogenics manual.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "W-Y floor mats, in herringbone, stud and tread, from the fabricator.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "The lab stool, from the cosmetic crafter.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Most colonies run out of rubber before they run out of ideas. Tap more trees.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Once the Grid Is Up",
+          "elements": [
+            {
+              "type": "text",
+              "text": "An Electric Press squeezes latex straight out of jungle logs, 250 mB a log. No tap, no cauldron, no waiting.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "minecraft:jungle_log",
+              "station": "avp_human:electric_press",
+              "result": "avp_human:latex_bucket",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Tapping is for colonies without power. You are reading this volume so that you will not be one for long.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Basic Components",
+      "pages": [
+        {
+          "title": "The Component Tree",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/component_tree",
+              "label": "Fig. 4: From raw stock to smart receiver",
+              "width": 160,
+              "height": 110,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Work from the bottom. Or let the workstation do it.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Resistor",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "minecraft:gold_nugget",
+                "minecraft:redstone",
+                "",
+                "",
+                "avp_human:raw_silica",
+                "",
+                "minecraft:gold_nugget",
+                "minecraft:redstone",
+                ""
+              ],
+              "result": "avp_human:resistor*8",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Limits current. Integrated circuits, regulators and motherboards all take one. Eight at a time, and you will still run short.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Diode",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "",
+                "minecraft:gold_nugget",
+                "",
+                "minecraft:redstone",
+                "avp_human:raw_silica",
+                "minecraft:redstone",
+                "",
+                "minecraft:gold_nugget",
+                ""
+              ],
+              "result": "avp_human:diode*8",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Lets current through one way only. Integrated circuits, regulators, LEDs, motherboards and the wiring tool need them.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "One way. Like your contract.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Transistor",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:raw_silica",
+                "avp_human:raw_silica",
+                "avp_human:raw_silica",
+                "avp_human:industrial_glass_pane",
+                "minecraft:lever",
+                "avp_human:industrial_glass_pane",
+                "minecraft:redstone",
+                "minecraft:gold_nugget",
+                "minecraft:redstone"
+              ],
+              "result": "avp_human:transistor*2",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The switch inside every chip: integrated circuits, RAM, SSDs and motherboards.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A switch with no moving parts, built from a switch with moving parts.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Capacitor",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "minecraft:gold_nugget",
+                "avp_human:raw_silica",
+                "avp_human:raw_silica",
+                "minecraft:redstone",
+                "avp_human:lithium_dust",
+                "avp_human:lithium_dust",
+                "minecraft:gold_nugget",
+                "avp_human:raw_silica",
+                "avp_human:raw_silica"
+              ],
+              "result": "avp_human:capacitor",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Holds a small charge and gives it back fast. Battery packs, power supplies, SSDs, motherboards and smart receivers use them.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Do not lick it.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Regulator",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "",
+                "avp_human:diode",
+                "",
+                "avp_human:raw_silica",
+                "avp_human:lead_ingot",
+                "avp_human:raw_silica",
+                "",
+                "avp_human:resistor",
+                ""
+              ],
+              "result": "avp_human:regulator*2",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Holds the voltage steady. Integrated circuits, motherboards and speakers need one.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Nothing holds the Electrician steady.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "LED",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "minecraft:gold_nugget",
+                "",
+                "",
+                "minecraft:redstone",
+                "avp_human:diode",
+                "avp_human:industrial_glass_pane",
+                "minecraft:gold_nugget",
+                "",
+                ""
+              ],
+              "result": "avp_human:led*2",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A diode that glows. LED displays, machine blocks and terminals use them, and so does nearly every light fixture on the colony.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Coils and Heat Sinks",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "minecraft:copper_ingot",
+                "minecraft:copper_ingot",
+                "minecraft:copper_ingot",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_human:copper_coil",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "minecraft:copper_ingot",
+                "avp_human:copper_nugget",
+                "minecraft:copper_ingot",
+                "avp_human:copper_nugget",
+                "minecraft:copper_ingot",
+                "avp_human:copper_nugget",
+                "minecraft:copper_ingot",
+                "avp_human:copper_nugget",
+                "minecraft:copper_ingot"
+              ],
+              "result": "avp_human:heat_sink*2",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Coils carry current through cable, motors, power supplies and fuse panels. Heat sinks draw heat out of machine blocks, cryotube controllers and thermal plates.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Integrated Circuit",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:transistor",
+                "avp_human:raw_silica",
+                "avp_human:resistor",
+                "avp_human:lead_ingot",
+                "minecraft:redstone",
+                "avp_human:lead_ingot",
+                "avp_human:regulator",
+                "avp_human:raw_silica",
+                "avp_human:diode"
+              ],
+              "result": "avp_human:integrated_circuit",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The heart of everything that follows: CPUs, servos, LED displays, motherboards and the workstation itself.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Make your first one by hand. Never again.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Servo",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:brass_nugget",
+                "minecraft:copper_ingot",
+                "avp_human:brass_nugget",
+                "avp_human:neodymium_magnet",
+                "avp_human:integrated_circuit",
+                "avp_human:neodymium_magnet",
+                "avp_human:brass_nugget",
+                "minecraft:copper_ingot",
+                "avp_human:brass_nugget"
+              ],
+              "result": "avp_human:servo*8",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A small motor that moves to an exact angle. Fans, solar panels and the resonator are built on them.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Fan",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "",
+                "avp_human:aluminum_ingot",
+                "",
+                "avp_human:aluminum_ingot",
+                "avp_human:servo",
+                "avp_human:aluminum_ingot",
+                "",
+                "avp_human:aluminum_ingot",
+                ""
+              ],
+              "result": "avp_human:fan*2",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Moves air through power supplies, machine blocks, terminals and freezers.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Not the smell.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Speaker",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:polymer",
+                "avp_human:aluminum_ingot",
+                "avp_human:polymer",
+                "avp_human:aluminum_ingot",
+                "avp_human:neodymium_magnet",
+                "avp_human:aluminum_ingot",
+                "avp_human:polymer",
+                "avp_human:regulator",
+                "avp_human:polymer"
+              ],
+              "result": "avp_human:speaker*8",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Eight to a batch. The resonator uses four.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The other four are your problem.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "LED Display",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:led",
+                "avp_human:lithium_dust",
+                "avp_human:led",
+                "avp_human:led",
+                "avp_human:industrial_glass_pane",
+                "avp_human:led",
+                "avp_human:led",
+                "avp_human:integrated_circuit",
+                "avp_human:led"
+              ],
+              "result": "avp_human:led_display",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A screen. The smart receiver, the gene reader and every monitor and console on the colony start here.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Receiver",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:polymer",
+                "avp_human:steel_ingot",
+                "minecraft:tripwire_hook",
+                "avp_human:polymer",
+                "minecraft:stone_button",
+                "avp_human:polymer"
+              ],
+              "result": "avp_human:receiver",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Not a radio. A firearm receiver: the steel frame every gun is built around.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Rifles, shotguns, pistols and flamethrowers all start with one. Its electronic counterpart, the smart receiver, is under Assemblies.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Battery Pack",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_ingot",
+                "avp_human:capacitor",
+                "avp_human:aluminum_ingot",
+                "avp_human:lithium_dust",
+                "avp_human:lithium_dust",
+                "avp_human:lithium_dust",
+                "avp_human:aluminum_ingot",
+                "avp_human:capacitor",
+                "avp_human:lithium_dust"
+              ],
+              "result": "avp_human:battery_pack",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A rechargeable lithium cell holding 100,000 FE. It starts empty.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Charge it on a charging hub's plate, or any charger from another outfit. Drained, it is an empty pack, ready to fill again.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Nuclear Battery",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "minecraft:gold_ingot",
+                "minecraft:diamond",
+                "minecraft:gold_ingot",
+                "avp_human:autunite_dust",
+                "avp_human:autunite_dust",
+                "avp_human:autunite_dust",
+                "minecraft:gold_ingot",
+                "minecraft:diamond",
+                "minecraft:gold_ingot"
+              ],
+              "result": "avp_human:nuclear_battery",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Ten times the pack: 1,000,000 FE, full from the factory.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "It can never be recharged, and it is gone the moment it runs dry.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Pack or Nuclear?",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:battery_pack",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:nuclear_battery",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "bullet",
+              "text": "Battery pack: 100,000 FE. Starts empty, recharges, lasts forever.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Nuclear battery: 1,000,000 FE. Starts full, never recharges, consumed when empty.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Either fits a sentry turret's battery slot or a cryotube controller's backup slots. Other outfits' machines can use them too.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Use a pack for a turret you can reach. Use nuclear for one you would rather not visit.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Computer Parts",
+      "pages": [
+        {
+          "title": "CPU",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:raw_silica",
+                "avp_human:integrated_circuit",
+                "avp_human:raw_silica",
+                "avp_human:integrated_circuit",
+                "minecraft:redstone",
+                "avp_human:integrated_circuit",
+                "avp_human:raw_silica",
+                "avp_human:integrated_circuit",
+                "avp_human:raw_silica"
+              ],
+              "result": "avp_human:cpu",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Four integrated circuits on one die. Desk terminals, smart receivers and network cards each need one.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "It thinks. Not about you.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "RAM",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:integrated_circuit",
+                "avp_human:integrated_circuit",
+                "avp_human:integrated_circuit",
+                "avp_human:raw_silica",
+                "avp_human:transistor",
+                "avp_human:raw_silica",
+                "minecraft:gold_nugget",
+                "minecraft:redstone",
+                "minecraft:gold_nugget"
+              ],
+              "result": "avp_human:ram",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Working memory for desk terminals, and three go into every SSD.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Forgets everything when the power goes. Like most colonists.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "SSD",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:ram",
+                "avp_human:ram",
+                "avp_human:ram",
+                "avp_human:transistor",
+                "avp_human:integrated_circuit",
+                "avp_human:transistor",
+                "minecraft:gold_nugget",
+                "avp_human:capacitor",
+                "minecraft:gold_nugget"
+              ],
+              "result": "avp_human:ssd",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Long-term storage. Every desk terminal has one.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "In a fabricator's drive bay, each SSD opens 16 blueprint slots, up to four for 64.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Motherboard",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:integrated_circuit",
+                "avp_human:regulator",
+                "avp_human:diode",
+                "avp_human:resistor",
+                "avp_human:raw_silica",
+                "avp_human:transistor",
+                "avp_human:capacitor",
+                "avp_human:raw_silica",
+                "avp_human:led"
+              ],
+              "result": "avp_human:motherboard",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Every basic part on one board. Desk terminals, the W-Y fabricator, the quarry terminal and the gene machines are built on one.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Handle by the edges.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Power Supply",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_ingot",
+                "avp_human:fan",
+                "avp_human:aluminum_ingot",
+                "avp_human:capacitor",
+                "avp_human:neodymium_magnet",
+                "avp_human:capacitor",
+                "avp_human:aluminum_ingot",
+                "avp_human:copper_coil",
+                "avp_human:aluminum_ingot"
+              ],
+              "result": "avp_human:power_supply",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Turns grid power into something a machine can use without exploding.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Machine blocks, fuse panels and desk terminals each need one.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Assemblies",
+      "pages": [
+        {
+          "title": "Machine Block",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_ingot",
+                "avp_human:led",
+                "avp_human:steel_ingot",
+                "avp_human:fan",
+                "avp_human:heat_sink",
+                "avp_human:copper_coil",
+                "avp_human:steel_ingot",
+                "avp_human:power_supply",
+                "avp_human:steel_ingot"
+              ],
+              "result": "avp_human:machine_block",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The frame inside nearly every powered machine: furnaces, grinders, presses, freezers, batteries, fabricators and more.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Volume 3 covers what to build around it.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Smart Receiver",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "",
+                "avp_human:receiver",
+                "",
+                "avp_human:cpu",
+                "avp_human:led_display",
+                "avp_human:battery_pack",
+                "avp_human:polymer",
+                "avp_human:capacitor",
+                "avp_human:polymer"
+              ],
+              "result": "avp_human:smart_receiver",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The receiver's electronic counterpart: a firearm frame with its own processor, display and battery pack.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "It goes into the M41A pulse rifle, the M56 smartgun and the M6B rocket launcher. Five levels deep, and the workstation builds it in one click.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Desk Terminal",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:polymer",
+                "avp_human:led",
+                "avp_human:polymer",
+                "avp_human:fan",
+                "avp_human:motherboard",
+                "avp_human:cpu",
+                "avp_human:ram",
+                "avp_human:power_supply",
+                "avp_human:ssd"
+              ],
+              "result": "avp_human:desk_terminal",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A full computer, and the brain inside fabricators, cosmetic crafters, cryotube controllers, gene machines and quarry terminals.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "On a desk it takes no cable: wire it to a fuse panel, or set it on a redstone generator. It draws 16 FE/t, and only while someone is using it.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "It is also your window into MUTHUR, the colony network, which learns new functions by the day. MUTHUR would like you to know it is listening.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Resonator",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:speaker",
+                "avp_human:steel_ingot",
+                "avp_human:speaker",
+                "avp_human:speaker",
+                "avp_human:servo",
+                "avp_human:speaker",
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot"
+              ],
+              "result": "avp_human:resonator",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Powered, it fills a 32-block sphere with a frequency xenomorphs cannot stand. They slow, and after 15 seconds they sleep. Eggs in range stay shut.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "It draws 500 FE/t from a cable underneath or a fuse panel. Cut the power and they wake two seconds later. Plan accordingly.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Generators",
+      "pages": [
+        {
+          "title": "Power Bands",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Every generator shows a light: red, yellow or green, for low, medium and maximum output. No light means nothing.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Power is measured in FE per tick. A tick is a twentieth of a second. So is your break.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Every generator and its parts are made at the workstation, on its Generators tab.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Generator Parts",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:industrial_glass",
+                "avp_human:industrial_glass",
+                "avp_human:industrial_glass",
+                "avp_human:raw_silica",
+                "avp_human:zinc_ingot",
+                "avp_human:raw_silica",
+                "avp_human:raw_silica",
+                "minecraft:copper_ingot",
+                "avp_human:raw_silica"
+              ],
+              "result": "avp_human:photovoltaic_array",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:titanium_ingot",
+                "avp_human:ferroaluminum_ingot",
+                "avp_human:titanium_ingot",
+                "avp_human:titanium_ingot",
+                "",
+                "avp_human:titanium_ingot",
+                "avp_human:titanium_ingot",
+                "avp_human:ferroaluminum_ingot",
+                "avp_human:titanium_ingot"
+              ],
+              "result": "avp_human:turbine",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Generator Parts",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_ingot",
+                "avp_human:neodymium_magnet",
+                "avp_human:aluminum_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:copper_coil",
+                "avp_human:aluminum_ingot",
+                "avp_human:aluminum_ingot",
+                "avp_human:neodymium_magnet",
+                "avp_human:aluminum_ingot"
+              ],
+              "result": "avp_human:electric_motor",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "",
+                "minecraft:terracotta",
+                "minecraft:copper_ingot",
+                "avp_human:titanium_block",
+                "avp_human:raw_silica_block",
+                "avp_human:heat_sink",
+                "",
+                "minecraft:terracotta",
+                "minecraft:copper_ingot"
+              ],
+              "result": "avp_human:thermal_plate*6",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Solar Panel",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_ingot",
+                "avp_human:photovoltaic_array",
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:servo",
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "minecraft:copper_ingot",
+                "avp_human:steel_ingot"
+              ],
+              "result": "avp_human:solar_panel",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "bullet",
+              "text": "Dawn, dusk or rain: 32 FE/t.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Clear day: 64 FE/t.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Clear sky, 10:00 to 15:00: 96 FE/t.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Night, or no open sky: nothing.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Aerokinetic Generator",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_ingot",
+                "avp_human:turbine",
+                "avp_human:steel_ingot",
+                "avp_human:ferroaluminum_ingot",
+                "avp_human:electric_motor",
+                "avp_human:ferroaluminum_ingot",
+                "avp_human:ferroaluminum_ingot",
+                "minecraft:copper_ingot",
+                "avp_human:ferroaluminum_ingot"
+              ],
+              "result": "avp_human:aerokinetic_generator",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "bullet",
+              "text": "Low or sheltered: 48 FE/t.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Above Y 80, or hills, mountains, coasts and oceans: 96 FE/t.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Above Y 160, or a thunderstorm: 160 FE/t.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Buried: nothing.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Hydroelectric Generator",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_ingot",
+                "avp_human:turbine",
+                "avp_human:steel_ingot",
+                "minecraft:copper_ingot",
+                "avp_human:titanium_ingot",
+                "avp_human:ferroaluminum_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:electric_motor",
+                "avp_human:steel_ingot"
+              ],
+              "result": "avp_human:hydroelectric_generator",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Each block is one section of a wheel; line them up on one axle. Each section makes 64, 128 or 256 FE/t.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Water Wheels",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "Water falling onto a section is the strongest.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Flow within two blocks of its source is normal; further out is weak.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Every dry section slows the whole wheel. Only a wheel with every section under falling water runs at maximum.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Water pushing from both sides jams it.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Add a section without water and you lose power. Engineers find this obvious. You will find it out.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Thermoelectric Generator",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_ingot",
+                "avp_human:fan",
+                "avp_human:steel_ingot",
+                "avp_human:thermal_plate",
+                "avp_human:copper_coil",
+                "avp_human:thermal_plate",
+                "avp_human:thermal_plate",
+                "avp_human:heat_sink",
+                "avp_human:thermal_plate"
+              ],
+              "result": "avp_human:thermoelectric_generator",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Heat on its five plated faces becomes power: the four sides and the bottom. The top is for the cable.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Five faces of lava: 1,000 FE/t, day and night, rain or shine. Torches: a trickle.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Redstone Generator",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:white_plastic",
+                "avp_human:integrated_circuit",
+                "avp_human:white_plastic",
+                "avp_human:neodymium_magnet",
+                "avp_human:redstone_crystal",
+                "avp_human:neodymium_magnet",
+                "avp_human:white_plastic",
+                "minecraft:iron_block",
+                "avp_human:white_plastic"
+              ],
+              "result": "avp_human:redstone_generator",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "16 FE/t, forever, with no fuel and no conditions.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Enough for one small device. Not enough for ambition.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Storage",
+      "pages": [
+        {
+          "title": "Battery",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:lithium_block",
+                "avp_human:neodymium_magnet",
+                "avp_human:lithium_block",
+                "avp_human:aluminum_ingot",
+                "avp_human:machine_block",
+                "avp_human:aluminum_ingot"
+              ],
+              "result": "avp_human:battery",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Holds 1,500,000 FE and moves 5,000 FE/t. The gauge on its front shows charge in four bars.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Battery Notes",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "Ports on five faces, none on the front.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Batteries touching each other connect without cable.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Four upgrade slots, opened with an empty hand. See Volume 3.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A grid with no battery wastes every tick it isn't using. The Company does not waste. The Company stores.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Charging Hub",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_ingot",
+                "avp_human:machine_block",
+                "avp_human:aluminum_ingot",
+                "avp_human:neodymium_magnet",
+                "avp_human:copper_coil",
+                "avp_human:neodymium_magnet",
+                "avp_human:ferroaluminum_ingot",
+                "avp_human:lithium_block",
+                "avp_human:ferroaluminum_ingot"
+              ],
+              "result": "avp_human:charging_hub",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A smaller store, 500,000 FE, that also charges whatever rests on its plate: battery packs, wiring tools, gene readers.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Lithium blocks are under Raw Materials.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Grid",
+      "pages": [
+        {
+          "title": "One Cable, Two Jobs",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Company cable carries power, and it carries the network. Every block joined by cable is one grid, and everything on a grid can find everything else on it.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Lay one run and you have done both jobs. The Company calls this efficiency. Accounting calls it a saving.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "The Network",
+          "elements": [
+            {
+              "type": "text",
+              "text": "What finds what over the cable:",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Fabricators print from the blueprints in every drive bay on their grid.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Gene machines share every Gene Storage on their grid, unless a storage is set to isolated.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Other outfits' machines trade power with ours wherever a cable meets them. The flange shows which way it flows.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "No cable between them, no conversation.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Producers and Consumers",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Generators produce. Machines consume. Batteries and charging hubs store. Each tick the grid settles the account:",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Machines are fed from the generators first.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Any shortfall comes out of storage.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Leftover generation charges the stores.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Generation unused is lost. Stored power keeps.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Running Short",
+          "elements": [
+            {
+              "type": "text",
+              "text": "When there is not enough, Critical machines are fed first. Within a band, power is shared in proportion to what each asked for.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A machine that needs its full draw to run takes turns with the others, so no one machine starves.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What It Costs",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Cable has no moving parts and nothing inside it runs. A run of a thousand blocks costs the server nothing.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The grid is mapped once when you build it and again only when you change it. Each tick it does one short tally of what its machines and generators report, and generators check their sun, wind or water only every two seconds.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Build as big as you like. The Company already has.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "A Basic Grid",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/grid_diagram",
+              "label": "Fig. 5: A basic grid",
+              "width": 160,
+              "height": 125,
+              "spacing_after": 4
+            },
+            {
+              "type": "link",
+              "text": "Wireless connections: see the Wiring Tool.",
+              "target": "The Grid/Wiring Tool",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Cable",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "",
+                "avp_human:rubber_globule",
+                "",
+                "avp_human:rubber_globule",
+                "avp_human:copper_coil",
+                "avp_human:rubber_globule",
+                "",
+                "avp_human:rubber_globule",
+                ""
+              ],
+              "result": "avp_human:cable*16",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:copper_coil",
+                "avp_human:polymer",
+                "avp_human:polymer",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_human:cable*4",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Rubber insulation gets 16 cables from one coil; polymer gets 4. Tap the trees.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Flanges",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Where a cable meets a block, it shows a flange in the colour of what that block does:",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Green: puts power into the grid.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Red: takes power out.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Yellow: both, like a battery.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "No flange means no connection. Look before you blame the generator.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Fuse Panel",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_ingot",
+                "avp_human:copper_coil",
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:copper_coil",
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:power_supply",
+                "avp_human:steel_ingot"
+              ],
+              "result": "avp_human:fuse_panel",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A wireless hub. Feed its back with cable and bind up to 16 devices within 32 blocks; capacity cards add 8 each.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Fuse Panel Notes",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "A device belongs to one panel. Binding it to another moves it.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "The panel stores nothing and draws only what its devices use.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Sentry turrets bind like blocks, and are paid first.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Defence before comfort. That is not a slogan. It is in the code.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Wiring Tool",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "",
+                "",
+                "minecraft:copper_ingot",
+                "",
+                "avp_human:diode",
+                "",
+                "avp_human:steel_ingot",
+                "",
+                ""
+              ],
+              "result": "avp_human:wiring_tool",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Reads, switches and wires everything on the grid. It goes first, too: no block swallows its click, not even a cable with a port.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The workstation builds it for you, diode and all.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Charge",
+          "elements": [
+            {
+              "type": "text",
+              "text": "The tool runs on charge: 100,000 FE when full, 500 FE a use. That is 200 uses.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "A readout, a switch, a breaker or a finished connection is one use.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Selecting a panel or device, and clearing it, cost nothing.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Flat, it says so and does nothing. Rest it on a charging hub's plate; a full hub fills five tools. The gene reader works the same way.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "It ships full. What happens after that is your responsibility.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Reading the Grid",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Right-click any machine, cable, generator or store: whether it has power, and what its grid generates, wants and holds.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Right-click a pipe for its whole network: every end, what each is set to, what it is actually doing, which faces are not connected, and why nothing moves.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Finding Breaks",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Hold the tool and the walls stop mattering. Every cable within 24 blocks shows through stone, floors and facades.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Each grid gets its own colour. A run that changes colour partway is cut there.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A cable end boxed in red leads nowhere. A cut leaves one on each side of the gap.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "This costs no charge. The Company would like it noted that the walls were your idea.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Switching",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Shift + right-click a machine to switch it off. It shows its dark front and draws nothing until you switch it back on. Machines start on.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Shift + right-click a face of a battery, charging hub or generator to open or close that face's breaker. A face that can never carry power says so.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Wiring to a Panel",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Right-click the fuse panel, then the device. Or the device first, then the panel. Do it again to disconnect.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "The device must be within the panel's range, and the panel must have room.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A machine needs a hub upgrade in its hub slot. Take it out and the machine drops off the panel.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Sentry turrets wire the same way.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Shift + right-click the air to clear what you selected.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What It Tells You",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Every attempt reports back above your hotbar:",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Green: connected.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Yellow: connected, but the panel has no power to pass on.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Red: why it failed, with the numbers.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Shift + right-click a resonator to see its field through walls for a few seconds.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Priority",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Every machine has a priority, set on the left of its screen: Critical, Normal or Low.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "When the grid runs short, Critical machines are fed first and Low last. Fuse panels pay sentry turrets before anything else.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "An emergency upgrade keeps the last of a battery for Critical machines only.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Troubleshooting",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Machine not running?",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Is the generator's light on?",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Is there a flange where the cable meets each block?",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Is a breaker closed? The wiring tool will say.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Was the machine switched off?",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Is it wired to a fuse panel that is itself fed?",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Any red cable ends with the tool in hand?",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "If all six check out, the problem is you. Please report to your supervisor.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "A Closing Word",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Power is a privilege extended to you by the Company.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Every watt you generate on this world is Company property. So is every watt you waste.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Building better worlds. One grid at a time.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

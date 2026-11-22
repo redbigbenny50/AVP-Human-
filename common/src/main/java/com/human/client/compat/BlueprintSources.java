@@ -70,7 +70,7 @@ public final class BlueprintSources {
         STRUCTURE_CHESTS.put("chests/mining_camp/foreman_chest_jungle", "Jungle Mining Camp - foreman's chest");
         STRUCTURE_CHESTS.put("chests/mining_camp/personal_chest_swamp", "Swamp Mining Camp - personal chest");
         STRUCTURE_CHESTS.put("chests/mining_camp/personal_chest_jungle", "Jungle Mining Camp - personal chest");
-        STRUCTURE_CHESTS.put("chests/supplies", "Supply Outposts & Desert Commissary - supply chest");
+        STRUCTURE_CHESTS.put("chests/supplies", "Supply Outposts & Commissaries - supply chest");
         STRUCTURE_CHESTS.put("chests/lead_chest_radioactive", "Supply Outposts - lead chest");
         STRUCTURE_CHESTS.put("chests/ammo_chest_small", "Camps & Outposts - small ammo chest");
         STRUCTURE_CHESTS.put("chests/ammo_chest_medium", "Outposts - medium ammo chest");

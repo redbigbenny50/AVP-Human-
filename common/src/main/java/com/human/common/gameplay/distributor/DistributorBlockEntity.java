@@ -452,6 +452,45 @@ public class DistributorBlockEntity extends ElectricMachineBlockEntity implement
         tag.putString(NBT_REMOTE, remote.id());
     }
 
+    /** [stated] Nov 16 - a broken distributor keeps its chamber of vapor and its two modes, like every machine. */
+    @Override
+    protected void writeKeptSettings(CompoundTag tag, HolderLookup.Provider registries) {
+        super.writeKeptSettings(tag, registries);
+
+        if (vapor != null && chamber > 0) {
+            tag.putInt(NBT_CHAMBER, chamber);
+            tag.putString(NBT_VAPOR, vapor.id());
+        }
+
+        tag.putString(NBT_MODE, mode.id());
+        tag.putString(NBT_REMOTE, remote.id());
+    }
+
+    @Override
+    protected void writeDefaultKeptSettings(CompoundTag tag) {
+        super.writeDefaultKeptSettings(tag);
+        tag.putString(NBT_MODE, DistributorMode.ALWAYS.id());
+        tag.putString(NBT_REMOTE, DistributorRemote.NONE.id());
+    }
+
+    @Override
+    protected void readKeptSettings(CompoundTag tag, HolderLookup.Provider registries) {
+        super.readKeptSettings(tag, registries);
+
+        if (tag.contains(NBT_VAPOR)) {
+            vapor = VaporKind.byId(tag.getString(NBT_VAPOR));
+            chamber = vapor == null ? 0 : Math.max(0, Math.min(CHAMBER_CAPACITY, tag.getInt(NBT_CHAMBER)));
+        }
+
+        if (tag.contains(NBT_MODE)) {
+            mode = DistributorMode.byId(tag.getString(NBT_MODE));
+        }
+
+        if (tag.contains(NBT_REMOTE)) {
+            remote = DistributorRemote.byId(tag.getString(NBT_REMOTE));
+        }
+    }
+
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         // The client's small update tag: the vapor alone. ⚠ Never fall through to the full load - it would wipe the

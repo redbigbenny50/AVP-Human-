@@ -236,6 +236,19 @@ public abstract class MixinLivingEntity_RadiationDamage extends Entity implement
         ) {
             var state = level.getBlockState(pos);
 
+            if (!state.is(HumanBlockTags.HIGHLY_RADIOACTIVE_BLOCKS) && !state.is(HumanBlockTags.RADIOACTIVE_BLOCKS)) {
+                continue;
+            }
+
+            // Nov 4 - with the radioactiveItems rule off, player-placed radioactive blocks give nothing; natural ore
+            // and nuke trinitite still count (RadiatedBlock.isSilenced). The scan only runs server-side.
+            if (
+                level instanceof net.minecraft.server.level.ServerLevel serverLevel
+                    && com.human.common.gameplay.block.RadiatedBlock.isSilenced(serverLevel, pos, state)
+            ) {
+                continue;
+            }
+
             if (state.is(HumanBlockTags.HIGHLY_RADIOACTIVE_BLOCKS)) {
                 return 4;
             }

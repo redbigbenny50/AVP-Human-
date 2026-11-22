@@ -1,0 +1,20 @@
+{
+  "colors": {
+    "white": "avp_human:white_industrial_glass",
+    "orange": "avp_human:orange_industrial_glass",
+    "magenta": "avp_human:magenta_industrial_glass",
+    "light_blue": "avp_human:light_blue_industrial_glass",
+    "yellow": "avp_human:yellow_industrial_glass",
+    "lime": "avp_human:lime_industrial_glass",
+    "pink": "avp_human:pink_industrial_glass",
+    "gray": "avp_human:gray_industrial_glass",
+    "light_gray": "avp_human:light_gray_industrial_glass",
+    "cyan": "avp_human:cyan_industrial_glass",
+    "purple": "avp_human:purple_industrial_glass",
+    "blue": "avp_human:blue_industrial_glass",
+    "brown": "avp_human:brown_industrial_glass",
+    "green": "avp_human:green_industrial_glass",
+    "red": "avp_human:red_industrial_glass",
+    "black": "avp_human:black_industrial_glass"
+  }
+}

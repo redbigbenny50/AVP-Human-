@@ -1,0 +1,5 @@
+{
+  "entity": "minecraft:rabbit",
+  "shear": { "item": "minecraft:rabbit_hide" },
+  "bowl": { "item": "minecraft:rabbit_stew" }
+}

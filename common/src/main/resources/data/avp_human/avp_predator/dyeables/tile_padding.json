@@ -1,0 +1,20 @@
+{
+  "colors": {
+    "white": "avp_human:white_tile_padding",
+    "orange": "avp_human:orange_tile_padding",
+    "magenta": "avp_human:magenta_tile_padding",
+    "light_blue": "avp_human:light_blue_tile_padding",
+    "yellow": "avp_human:yellow_tile_padding",
+    "lime": "avp_human:lime_tile_padding",
+    "pink": "avp_human:pink_tile_padding",
+    "gray": "avp_human:gray_tile_padding",
+    "light_gray": "avp_human:light_gray_tile_padding",
+    "cyan": "avp_human:cyan_tile_padding",
+    "purple": "avp_human:purple_tile_padding",
+    "blue": "avp_human:blue_tile_padding",
+    "brown": "avp_human:brown_tile_padding",
+    "green": "avp_human:green_tile_padding",
+    "red": "avp_human:red_tile_padding",
+    "black": "avp_human:black_tile_padding"
+  }
+}

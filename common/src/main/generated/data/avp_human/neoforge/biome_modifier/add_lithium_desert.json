@@ -1,9 +1,12 @@
 {
   "type": "neoforge:add_features",
-  "biomes": [
-    "minecraft:desert",
-    "minecraft:badlands"
-  ],
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      "minecraft:desert",
+      "#minecraft:is_badlands"
+    ]
+  },
   "features": "avp_human:lithium_ore_desert",
   "step": "underground_ores"
 }

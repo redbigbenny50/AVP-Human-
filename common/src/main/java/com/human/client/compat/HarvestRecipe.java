@@ -20,6 +20,73 @@ public record HarvestRecipe(
 ) {
 
     public static List<HarvestRecipe> all() {
+        var rows = new java.util.ArrayList<>(general());
+        rows.addAll(perMob());
+        return rows;
+    }
+
+    /**
+     * [stated] Nov 13 - one row per mob product: its spawn egg and the tool in, what it gives out. Read from the
+     * harvest table the server sends with its recipes (HarvestTableRecipe), so data packs' products show up too.
+     */
+    private static List<HarvestRecipe> perMob() {
+        var rows = new java.util.ArrayList<HarvestRecipe>();
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+
+        if (level == null) {
+            return rows;
+        }
+
+        for (var holder : level.getRecipeManager().getAllRecipesFor(com.human.common.registry.init.HumanRecipes.HARVEST_TABLE_TYPE.get())) {
+            for (var entry : holder.value().entries()) {
+                var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(entry.entity()).orElse(null);
+                var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(entry.item()).orElse(null);
+                var tool = toolItem(entry.tool());
+
+                if (type == null || item == null || tool == null) {
+                    continue;
+                }
+
+                var inputs = new java.util.ArrayList<ItemStack>();
+                var egg = net.minecraft.world.item.SpawnEggItem.byId(type);
+                if (egg != null) {
+                    inputs.add(new ItemStack(egg));
+                }
+                inputs.add(new ItemStack(tool));
+
+                rows.add(
+                    new HarvestRecipe(
+                        inputs,
+                        Component.literal(verb(entry.tool()) + " on a ").append(type.getDescription()),
+                        List.of(new ItemStack(item, Math.max(1, entry.max())))
+                    )
+                );
+            }
+        }
+
+        return rows;
+    }
+
+    private static net.minecraft.world.item.@org.jetbrains.annotations.Nullable Item toolItem(String tool) {
+        return switch (tool) {
+            case "brush" -> Items.BRUSH;
+            case "shear" -> Items.SHEARS;
+            case "bowl" -> Items.BOWL;
+            case "milk" -> Items.BUCKET;
+            default -> null;
+        };
+    }
+
+    private static String verb(String tool) {
+        return switch (tool) {
+            case "brush" -> "Brush";
+            case "shear" -> "Shears";
+            case "bowl" -> "Bowl";
+            default -> "Bucket";
+        };
+    }
+
+    private static List<HarvestRecipe> general() {
         var slime = SubstanceBucketItem.of(Items.SLIME_BALL);
         var ink = SubstanceBucketItem.of(Items.INK_SAC);
 
@@ -46,13 +113,18 @@ public record HarvestRecipe(
             ),
             new HarvestRecipe(
                 List.of(new ItemStack(Items.BOWL)),
-                Component.literal("Bowl on a Bowl-feeding mob"),
-                List.of(new ItemStack(Items.MUSHROOM_STEW))
+                Component.literal("Bowl on a Bowl-feeding mob: passive, else suspicious"),
+                List.of(new ItemStack(Items.MUSHROOM_STEW), new ItemStack(Items.SUSPICIOUS_STEW))
             ),
             new HarvestRecipe(
                 List.of(new ItemStack(Items.SHEARS)),
-                Component.literal("Shears on a Shearable mob"),
-                List.of(new ItemStack(Items.WHITE_WOOL, 2))
+                Component.literal("Shears on a Shearable mob: wool if fluffy, else leather"),
+                List.of(new ItemStack(Items.WHITE_WOOL, 2), new ItemStack(Items.LEATHER, 2))
+            ),
+            new HarvestRecipe(
+                List.of(new ItemStack(Items.BRUSH)),
+                Component.literal("Brush on a Brushable mob"),
+                List.of(new ItemStack(Items.ARMADILLO_SCUTE))
             ),
             new HarvestRecipe(List.of(), Component.literal("An Egg-laying mob lays on its own"), List.of(new ItemStack(Items.EGG))),
             new HarvestRecipe(

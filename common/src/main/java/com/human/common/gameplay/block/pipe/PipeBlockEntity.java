@@ -25,7 +25,15 @@ import org.jetbrains.annotations.NotNull;
  * <h2>FILTERS</h2> Each end has a {@link PipeFilter} (Oct 8): any number of entries - exact items or fluids, tags,
  * whole mods - an allow / block switch and a priority. With no entries everything passes, as with the machine filter.
  */
-public abstract class PipeBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware {
+public abstract class PipeBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware, com.blib.api.common.block.v1.facade.FacadeCoverHolder {
+
+    /** Nov 4 - the facade cover this pipe carries, if any (BLib facade covers). */
+    private final com.blib.api.common.block.v1.facade.FacadeCover facadeCover = new com.blib.api.common.block.v1.facade.FacadeCover();
+
+    @Override
+    public com.blib.api.common.block.v1.facade.FacadeCover getFacadeCover() {
+        return facadeCover;
+    }
 
     public static final byte IN = 1;
 
@@ -173,6 +181,8 @@ public abstract class PipeBlockEntity extends BlockEntity implements com.human.c
         move.rotateFaces(modes);
         move.rotateFaces(overrides);
         move.rotateFaces(filters);
+        // Nov 4 - the facade cover turns with the pipe.
+        facadeCover.rotate(move.rotation());
         changed();
     }
 
@@ -203,6 +213,7 @@ public abstract class PipeBlockEntity extends BlockEntity implements com.human.c
         }
 
         tag.put("filters", list);
+        facadeCover.save(tag, registries);
     }
 
     @Override
@@ -221,6 +232,9 @@ public abstract class PipeBlockEntity extends BlockEntity implements com.human.c
             // PipeFilter.load also reads the old nine-slot format, so existing filters survive the update.
             filters[face] = face < list.size() ? PipeFilter.load(list.getCompound(face)) : null;
         }
+
+        // Nov 4 - the facade cover (and, on a client, a re-mesh when its look changed).
+        facadeCover.load(tag, registries, this);
     }
 
     @Override

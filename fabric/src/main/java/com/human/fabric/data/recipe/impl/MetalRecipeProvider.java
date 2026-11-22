@@ -54,15 +54,8 @@ public class MetalRecipeProvider {
             .requires(1, CommonItemTags.RAW_MATERIALS_COPPER)
             .into(2, HumanItems.RAW_BRASS.get());
 
-        builder.shaped()
-            .withCustomName(name -> "uranium_ingot_normal")
-            .withCategory(RecipeCategory.MISC)
-            .define('A', HumanCommonItemTags.DUSTS_AUTUNITE)
-            .define('T', HumanCommonItemTags.INGOTS_TITANIUM)
-            .pattern(" A ")
-            .pattern("ATA")
-            .pattern(" A ")
-            .into(1, HumanItems.URANIUM_INGOT.get());
+        // [stated] Nov 12 - the old crafting-table uranium ingot (four autunite dust round a titanium ingot) was a
+        // placeholder; uranium is now made in the Uranium Processor (data/avp_human/recipe/uranium_processing).
 
         createSmeltAndBlastRecipes(builder, CoreBlocks.BAUXITE_ORE.get(), HumanItems.ALUMINUM_INGOT.get());
         createSmeltAndBlastRecipes(builder, CoreBlocks.GALENA_ORE.get(), HumanItems.LEAD_INGOT.get());
@@ -111,10 +104,13 @@ public class MetalRecipeProvider {
         );
 
         // [stated] Oct 3: composite - 2 polymer and a steel ingot make a composite ingot; 9 make the block (and back).
-        builder.shapeless()
+        // [stated] Nov 2: shaped, not shapeless, "so theres no accidental crafting" - shapeless, these three items also
+        // matched the grip (a steel ingot over two polymer, in a column). A row of polymer, steel, polymer cannot.
+        builder.shaped()
             .withCategory(RecipeCategory.MISC)
-            .requires(2, HumanItems.POLYMER)
-            .requires(1, HumanCommonItemTags.INGOTS_STEEL)
+            .define('P', HumanItems.POLYMER)
+            .define('S', HumanCommonItemTags.INGOTS_STEEL)
+            .pattern("PSP")
             .into(1, HumanItems.COMPOSITE_INGOT);
         RecipeUtil.createCompressedBlockRecipes3x3TagFriendlyWithDiscriminator(
             builder,

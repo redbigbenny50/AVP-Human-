@@ -42,6 +42,23 @@ public class MixinMinecraft_GunControls {
         var minecraft = (Minecraft) (Object) this;
 
         if (minecraft.player != null && SmartTargeting.hasTracker(minecraft.player.getMainHandItem())) {
+            // [stated] Nov 2: "the smartgun wont mount at all" - this cancel swallowed the click before the weapon rack
+            // ever saw it. Aimed at a rack, the click goes through (the gun leaves the hand when it mounts, so there is
+            // no retarget to conflict with); everywhere else the tracker keeps the use button.
+            if (
+                minecraft.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
+                    && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
+                    && minecraft.level != null
+                    && minecraft.level.getBlockState(hit.getBlockPos())
+                        .getBlock() instanceof com.human.common.gameplay.cosmetic.CosmeticBlock rack
+                    && com.human.common.gameplay.cosmetic.CosmeticModelTables.SLOTS.containsKey(rack.design().id())
+            ) {
+                return;
+            }
+
+            // [stated] Nov 18 - the retarget button on a controller: Controllable presses "use" through this request,
+            // never through the key, so the tracker is told the button is down from here.
+            SmartTargetingClient.noteUseRequested();
             callbackInfo.cancel();
         }
     }

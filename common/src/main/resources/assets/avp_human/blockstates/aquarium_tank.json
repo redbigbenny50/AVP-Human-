@@ -1,0 +1,628 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "down": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/base_core"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "down": "false",
+            "north": "false",
+            "facing": "east|south|west"
+          },
+          {
+            "down": "false",
+            "north": "false",
+            "facing": "north",
+            "east": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/base_side_north"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "north": "false",
+        "facing": "north",
+        "east": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/base_front_north"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "down": "false",
+            "east": "false",
+            "facing": "north|south|west"
+          },
+          {
+            "down": "false",
+            "east": "false",
+            "facing": "east",
+            "south": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/base_side_east"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "east": "false",
+        "facing": "east",
+        "south": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/base_front_east"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "down": "false",
+            "south": "false",
+            "facing": "north|east|west"
+          },
+          {
+            "down": "false",
+            "south": "false",
+            "facing": "south",
+            "west": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/base_side_south"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "south": "false",
+        "facing": "south",
+        "west": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/base_front_south"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "down": "false",
+            "west": "false",
+            "facing": "north|east|south"
+          },
+          {
+            "down": "false",
+            "west": "false",
+            "facing": "west",
+            "north": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/base_side_west"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "west": "false",
+        "facing": "west",
+        "north": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/base_front_west"
+      }
+    },
+    {
+      "when": {
+        "down": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/sand_top"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/sand_side_north"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/sand_side_east"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/sand_side_south"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/sand_side_west"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "down": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/glass_north_bt"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "down": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/glass_north_bu"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "down": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/glass_north_dt"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "down": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/glass_north_du"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "down": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/glass_east_bt"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "down": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/glass_east_bu"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "down": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/glass_east_dt"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "down": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/glass_east_du"
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "down": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/glass_south_bt"
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "down": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/glass_south_bu"
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "down": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/glass_south_dt"
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "down": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/glass_south_du"
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "down": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/glass_west_bt"
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "down": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/glass_west_bu"
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "down": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/glass_west_dt"
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "down": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/glass_west_du"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "false",
+        "down": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/post_nw_bt"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "false",
+        "down": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/post_nw_bu"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "false",
+        "down": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/post_nw_dt"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "false",
+        "down": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/post_nw_du"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "down": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/post_ne_bt"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "down": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/post_ne_bu"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "down": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/post_ne_dt"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "down": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/post_ne_du"
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "false",
+        "down": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/post_sw_bt"
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "false",
+        "down": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/post_sw_bu"
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "false",
+        "down": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/post_sw_dt"
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "west": "false",
+        "down": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/post_sw_du"
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "false",
+        "down": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/post_se_bt"
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "false",
+        "down": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/post_se_bu"
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "false",
+        "down": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/post_se_dt"
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "false",
+        "down": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/post_se_du"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/rim_north"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/rim_south"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/rim_west"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/rim_east"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "up": "false",
+            "north": "false"
+          },
+          {
+            "up": "false",
+            "west": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/cap_nw"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "up": "false",
+            "north": "false"
+          },
+          {
+            "up": "false",
+            "east": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/cap_ne"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "up": "false",
+            "south": "false"
+          },
+          {
+            "up": "false",
+            "west": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/cap_sw"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "up": "false",
+            "south": "false"
+          },
+          {
+            "up": "false",
+            "east": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/cap_se"
+      }
+    },
+    {
+      "when": {
+        "up": "false"
+      },
+      "apply": {
+        "model": "avp_human:block/aquarium/lid"
+      }
+    }
+  ]
+}

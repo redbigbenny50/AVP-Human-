@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Guard Duty Log",
+                  "author": "Sgt. K. Halvorsen",
+                  "pages": [
+                    "{\"text\": \"GUARD DUTY LOG. Station G7. Sgt. K. Halvorsen, W-Y Security. Shift reports only.\"}",
+                    "{\"text\": \"Day 2. Perimeter secure. Cpl. Teague on nights. Staff: one doctor, one assistant, one cook. Cook reports morale low. Not my department.\"}",
+                    "{\"text\": \"Day 9. 0200. Dr. Vance exits the perimeter east toward the village with a sealed crate. States \\\"soil sampling.\\\" 0500, returns. Crate empty. Noted.\"}",
+                    "{\"text\": \"Day 12. Same again. Crate out full, back empty, mud to the knees. Noon: a trader from the village asked if we'd seen two of his people. We had not.\"}",
+                    "{\"text\": \"Day 13. 0300. Woke to Miss Park at my bunk with a syringe. She said \\\"vitamins\\\" and smiled. Sleeping with one eye open from now on.\"}",
+                    "{\"text\": \"Day 15. Doc out to the shore with a crate and a villager on a lead. Says the villager volunteered. Back at dawn, soaked, no crate, no villager. Very angry.\"}",
+                    "{\"text\": \"Day 19. Something large moving in the bay at night. Cook says shark. Sharks don't swim against the current. Doubled the shore watch.\"}",
+                    "{\"text\": \"Day 19. Village now missing four people. Requested instructions from the Company. Reply came sealed, eyes only. Copying it here in case I don't get to file it.\"}",
+                    "{\"text\": \"WEYLAND-YUTANI DIRECTIVE. Priority: Dr. Vance's research and all live specimens. Station personnel are secondary. Security will not interfere.\"}",
+                    "{\"text\": \"Day 20. Haven't seen Miss Park today. Doc says she's \\\"on leave.\\\" There is nowhere to go on leave. Sleeping with both eyes open now.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -40,6 +40,16 @@ import java.util.Optional;
  * shaped to the grass, not to the bottom of the file;</li>
  * <li>80 blocks from the centre, enough for the 32 x 38 camp and its colonists.</li>
  * </ul>
+ * <p>
+ * [stated] Nov 21 - the same type now also places the G7 outpost and both junkyards. "We want these locations to spawn
+ * and fill in under them ... not so unlikely to spawn no one ever sees them ... not flooded or placed on a super high
+ * mountain peak." So: the structure files use the {@code beard_box} terrain adaptation (the ground is filled up solid
+ * under the whole footprint, not just thinly at the edges), the ground may rise up to {@value #MAX_RELIEF} blocks
+ * across the footprint because the fill covers the difference, and deep water still refuses the site. [stated] "it can
+ * be on peaks or plateaus if there's enough solid ground we just don't want them teetering on literal peaks" - so there
+ * is no height limit: a plateau or a broad summit passes, while a sharp peak fails the relief check, because the ground
+ * falls away by more than {@value #MAX_RELIEF} blocks across the footprint.
+ * </p>
  */
 public class HumanMiningCampStructure extends JigsawBackedStructure {
 
@@ -85,8 +95,11 @@ public class HumanMiningCampStructure extends JigsawBackedStructure {
             .flatMap(stub -> com.human.common.gameplay.worldgen.structure.util.SiteFit.fit(generationContext, stub, MAX_RELIEF, false));
     }
 
-    /** The most the ground may rise across the footprint before the site is refused, in blocks. */
-    private static final int MAX_RELIEF = 10;
+    /**
+     * The most the ground may rise across the footprint before the site is refused, in blocks. [stated] Nov 21 - raised
+     * from 10 now that the beard_box fill builds the ground up under the low side.
+     */
+    private static final int MAX_RELIEF = 16;
 
     @Override
     public @NotNull StructureType<?> type() {

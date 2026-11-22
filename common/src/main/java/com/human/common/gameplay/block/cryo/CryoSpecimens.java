@@ -215,6 +215,53 @@ public final class CryoSpecimens {
      * @return false if the mob could not be saved (it is riding something the game will not save it apart from)
      */
     public static boolean freeze(CryotankBlockEntity tank, Mob mob, float scale) {
+        return freezeInto(tank, mob, scale);
+    }
+
+    /**
+     * [stated] Nov 13 - "extract genes with a syringe from a mob in a tank", under the donor's usual recovery time
+     * ("donor needs time to recover"). The specimen stays frozen: it is rebuilt from the tank's stored data (never
+     * added to the world), the syringe draws from it by exactly the live-mob rule
+     * ({@link com.human.common.gameplay.item.SyringeItem#extract}), and its data - now with its recovery time - goes
+     * back into the tank. Milking needs a thaw; this does not.
+     */
+    public static void drawSample(
+        net.minecraft.server.level.ServerLevel level,
+        CryotankBlockEntity tank,
+        net.minecraft.world.entity.player.Player player,
+        net.minecraft.world.item.ItemStack syringe,
+        net.minecraft.world.InteractionHand hand
+    ) {
+        var stored = tank.getSpecimen();
+
+        if (stored == null) {
+            return;
+        }
+
+        var rebuilt = net.minecraft.world.entity.EntityType.create(stored.copy(), level).orElse(null);
+
+        if (!(rebuilt instanceof net.minecraft.world.entity.LivingEntity donor)) {
+            player.displayClientMessage(
+                net.minecraft.network.chat.Component.literal("This specimen has no genetic data to extract."),
+                true
+            );
+            return;
+        }
+
+        // Inside the tank, for anything the draw reads from where the donor stands (its loot genes).
+        var centre = net.minecraft.world.phys.Vec3.atCenterOf(tank.getBlockPos());
+        donor.moveTo(centre.x, centre.y, centre.z, donor.getYRot(), donor.getXRot());
+
+        if (com.human.common.gameplay.item.SyringeItem.extract(syringe, player, hand, donor, true)) {
+            var updated = new CompoundTag();
+
+            if (donor.saveAsPassenger(updated)) {
+                tank.replaceSpecimenData(updated);
+            }
+        }
+    }
+
+    private static boolean freezeInto(CryotankBlockEntity tank, Mob mob, float scale) {
         mob.ejectPassengers();
         mob.stopRiding();
 

@@ -179,7 +179,11 @@ public class QuarryTerminalBlock extends HorizontalDirectionalBlock implements E
         return super.updateShape(state, direction, neighbor, level, pos, neighborPos);
     }
 
-    /** Breaking a part breaks the core properly, so the terminal item drops (once - parts drop nothing). */
+    /**
+     * Breaking a part breaks the core properly. The terminal item itself is dropped by the brain when it goes
+     * ({@link QuarryTerminalBlockEntity#dropAsItem}), carrying everything; a creative break is flagged first so an
+     * empty terminal drops nothing.
+     */
     @Override
     public @NotNull BlockState playerWillDestroy(
         @NotNull Level level,
@@ -187,6 +191,14 @@ public class QuarryTerminalBlock extends HorizontalDirectionalBlock implements E
         @NotNull BlockState state,
         @NotNull Player player
     ) {
+        if (
+            !level.isClientSide && player.isCreative() && level.getBlockEntity(
+                brainPos(pos, state)
+            ) instanceof QuarryTerminalBlockEntity terminal
+        ) {
+            terminal.markCreativeBreak();
+        }
+
         if (!level.isClientSide && state.getValue(PART) != QuarryTerminalPart.CORE) {
             var core = corePos(pos, state);
 
@@ -262,6 +274,18 @@ public class QuarryTerminalBlock extends HorizontalDirectionalBlock implements E
     }
 
     /** Breaking the terminal drops everything it holds - nothing is ever deleted. */
+    /** What a carried machine holds (Nov 16). */
+    @Override
+    public void appendHoverText(
+        @NotNull net.minecraft.world.item.ItemStack stack,
+        net.minecraft.world.item.Item.@NotNull TooltipContext context,
+        @NotNull java.util.List<net.minecraft.network.chat.Component> lines,
+        @NotNull net.minecraft.world.item.TooltipFlag flag
+    ) {
+        super.appendHoverText(stack, context, lines, flag);
+        com.human.common.gameplay.machine.MachineContentsTooltip.append(stack, lines);
+    }
+
     @Override
     protected void onRemove(
         @NotNull BlockState state,
@@ -275,7 +299,7 @@ public class QuarryTerminalBlock extends HorizontalDirectionalBlock implements E
                 pos
             ) instanceof QuarryTerminalBlockEntity terminal
         ) {
-            terminal.dropContents(level, pos);
+            terminal.dropAsItem(level, pos);
             terminal.forget(level);
         }
 

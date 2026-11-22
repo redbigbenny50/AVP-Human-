@@ -84,6 +84,7 @@
     "avp_human:wy_floor_rubber_herringbone_slab",
     "avp_human:wy_floor_rubber_herringbone_stairs",
     "avp_human:wy_floor_slat_plate_slab",
-    "avp_human:wy_floor_slat_plate_stairs"
+    "avp_human:wy_floor_slat_plate_stairs",
+    "avp_human:wy_uranium_processor"
   ]
 }

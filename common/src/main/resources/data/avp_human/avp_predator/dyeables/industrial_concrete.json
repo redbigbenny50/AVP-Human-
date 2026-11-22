@@ -1,0 +1,20 @@
+{
+  "colors": {
+    "white": "avp_human:white_industrial_concrete",
+    "orange": "avp_human:orange_industrial_concrete",
+    "magenta": "avp_human:magenta_industrial_concrete",
+    "light_blue": "avp_human:light_blue_industrial_concrete",
+    "yellow": "avp_human:yellow_industrial_concrete",
+    "lime": "avp_human:lime_industrial_concrete",
+    "pink": "avp_human:pink_industrial_concrete",
+    "gray": "avp_human:gray_industrial_concrete",
+    "light_gray": "avp_human:light_gray_industrial_concrete",
+    "cyan": "avp_human:cyan_industrial_concrete",
+    "purple": "avp_human:purple_industrial_concrete",
+    "blue": "avp_human:blue_industrial_concrete",
+    "brown": "avp_human:brown_industrial_concrete",
+    "green": "avp_human:green_industrial_concrete",
+    "red": "avp_human:red_industrial_concrete",
+    "black": "avp_human:black_industrial_concrete"
+  }
+}

@@ -82,6 +82,8 @@ public class VaporizerTopBlock extends Block implements WorldlyContainerHolder {
         @NotNull Player player
     ) {
         if (!level.isClientSide && level.getBlockState(pos.below()).getBlock() instanceof VaporizerBlock) {
+            // Creative skips the machine's loot table; a vaporizer holding anything still drops (Nov 16).
+            com.human.common.gameplay.block.power.machine.ElectricMachineBlock.dropCreativeContents(level, pos.below(), player);
             level.destroyBlock(pos.below(), !player.isCreative(), player);
         }
 

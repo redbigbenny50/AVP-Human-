@@ -54,10 +54,26 @@ public final class SentryCameraClient {
 
     private static void reset(Minecraft minecraft) {
         entityId = S2CSentryViewPayload.END;
+        attackSignal = false;
 
         if (minecraft.player != null) {
             minecraft.setCameraEntity(minecraft.player);
         }
+    }
+
+    /**
+     * ⚠⚠ Nov 18 - the turret's trigger on a controller. {@code keyAttack.isDown()} alone never sees Controllable's
+     * attack button: it presses attack through {@code Minecraft.startAttack} and, while held, changes only the ANSWER
+     * to the key check inside the argument of {@code Minecraft.continueAttack} (Controllable 1.21.1's MinecraftMixin,
+     * ordinal 4) - the same trap as the gun firing fix. So the trigger also takes that resolved argument, handed over
+     * by the sentry camera mixin every tick from {@code continueAttack} (which it cancels while viewing). It is read
+     * here at the start of the NEXT tick, one tick behind - a twentieth of a second.
+     */
+    private static boolean attackSignal;
+
+    /** The resolved attack signal from {@code Minecraft.continueAttack} - keyboard, mouse or controller. */
+    public static void noteAttack(boolean attack) {
+        attackSignal = attack;
     }
 
     /** Called at the start of every client tick, before vanilla reads the key bindings. */
@@ -102,7 +118,7 @@ public final class SentryCameraClient {
         var exit = options.keyShift.isDown();
         options.keyShift.setDown(false);
 
-        var trigger = minecraft.screen == null && options.keyAttack.isDown();
+        var trigger = minecraft.screen == null && (options.keyAttack.isDown() || attackSignal);
         var yaw = minecraft.player.getYRot();
         var pitch = minecraft.player.getXRot();
 

@@ -60,7 +60,36 @@ public final class SmartTargetingClient {
 
     private static final List<LivingEntity> contacts = new ArrayList<>();
 
+    /**
+     * ⚠⚠ Nov 18 - [stated] "an issue controlling switching targets with the mod controllable and steam deck". The
+     * retarget button used to be read ONLY as {@code keyUse.isDown()}, and Controllable never presses that key: its use
+     * trigger calls {@code Minecraft.startUseItem()} on press, and while held it only changes the ANSWER to the
+     * {@code keyUse.isDown()} check inside {@code Minecraft.handleKeybinds} (read from Controllable 1.21.1's
+     * MinecraftMixin, ordinal 3) - our own call to the key still said "not down", so tap and hold did nothing. The same
+     * trap as the gun firing fix (see MixinMinecraft_GunControls.continueAttack).
+     * <p>
+     * So the button also counts as down on any tick the game ASKED to use the held smart weapon. That request passes
+     * through {@code startUseItem}, which the gun-controls mixin cancels while a tracker is held - and because the
+     * cancel happens before vanilla sets its 4-tick right-click delay, a held button asks every tick, from the
+     * keyboard, Controllable or any other input mod alike. {@code handleKeybinds} runs inside {@code Minecraft.tick},
+     * before this method (called at its RETURN), so a request is seen the same tick it is made.
+     * </p>
+     */
+    private static long tickCount;
+
+    private static long useRequestedAt = Long.MIN_VALUE;
+
+    private static boolean useRequestedThisTick;
+
+    /** Called when the game asks to use the held smart weapon (the gun-controls mixin, just before it cancels it). */
+    public static void noteUseRequested() {
+        useRequestedAt = tickCount;
+    }
+
     public static void clientTick(Minecraft minecraft) {
+        useRequestedThisTick = useRequestedAt == tickCount;
+        tickCount++;
+
         var player = minecraft.player;
         var level = minecraft.level;
 
@@ -266,7 +295,11 @@ public final class SmartTargetingClient {
     }
 
     private static boolean isRetargetDown(Minecraft minecraft) {
-        return minecraft.screen == null && minecraft.mouseHandler.isMouseGrabbed() && minecraft.options.keyUse.isDown();
+        if (minecraft.screen != null) {
+            return false;
+        }
+        // The keyboard and mouse, as before - or a use request this tick, which is how a controller presses it.
+        return (minecraft.mouseHandler.isMouseGrabbed() && minecraft.options.keyUse.isDown()) || useRequestedThisTick;
     }
 
     private static void applyTargetChange(Minecraft minecraft, GunTargetingProfile profile, @Nullable LivingEntity previous) {

@@ -95,6 +95,18 @@ public class HumanClient {
         com.human.common.gameplay.block.resonator.ResonatorSphereHook.show =
             com.human.client.render.ResonatorSphereDisplay::show;
 
+        // [stated] Nov 12 - the Building Better Worlds manuals open their pages through this bridge, so the common-side
+        // item never touches a client class.
+        com.human.common.gameplay.manual.ManualScreenOpener.install(
+            volume -> net.minecraft.client.Minecraft.getInstance()
+                .setScreen(
+                    new com.human.client.screen.manual.ManualScreen(
+                        volume.manualJson(),
+                        net.minecraft.network.chat.Component.translatable(volume.screenTitleKey())
+                    )
+                )
+        );
+
         MOD.initialize(HumanClient::runInitialization);
     }
 
@@ -114,6 +126,14 @@ public class HumanClient {
         registerMenuScreens();
         HumanCratesClient.initialize();
         HumanQuarryClient.initialize();
+        HumanFacadeClient.initialize();
+        HumanMuralClient.initialize();
+        // Nov 2 - the aquarium's two-table screen.
+        MOD.registries()
+            .registerMenuScreen(
+                com.human.common.registry.init.HumanAquarium.AQUARIUM_MENU,
+                com.human.client.screen.AquariumScreen::new
+            );
         MOD.registries()
             .registerMenuScreen(
                 com.human.common.registry.init.HumanFabrication.BLUEPRINT_TABLE,
@@ -265,6 +285,34 @@ public class HumanClient {
                 name -> () -> new com.human.client.render.item.VaporizerItemRenderer("uscm_vaporizer")
             );
 
+        // [stated] Nov 12 - the Uranium Processor: its geo model (lid, rotor, screen, state glow), the shared machine
+        // screen on its own art, and the model in the hand for all three editions.
+        MOD.registries()
+            .registerBlockEntityRenderer(
+                com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR_BLOCK_ENTITY,
+                context -> new com.human.client.render.block.UraniumProcessorRenderer()
+            );
+        MOD.registries()
+            .registerMenuScreen(
+                com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR_MENU,
+                com.human.client.screen.ElectricMachineScreen::new
+            );
+        MOD.registries()
+            .registerItemRenderer(
+                com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR_ITEM,
+                name -> () -> new com.human.client.render.item.UraniumProcessorItemRenderer("uranium_processor")
+            );
+        MOD.registries()
+            .registerItemRenderer(
+                com.human.common.registry.init.HumanUraniumProcessor.WY_URANIUM_PROCESSOR_ITEM,
+                name -> () -> new com.human.client.render.item.UraniumProcessorItemRenderer("wy_uranium_processor")
+            );
+        MOD.registries()
+            .registerItemRenderer(
+                com.human.common.registry.init.HumanUraniumProcessor.USCM_URANIUM_PROCESSOR_ITEM,
+                name -> () -> new com.human.client.render.item.UraniumProcessorItemRenderer("uscm_uranium_processor")
+            );
+
         // [stated] Oct 17 - the distributor: the shared machine renderer (its fan strip and LED) and its own screen.
         MOD.registries()
             .registerBlockEntityRenderer(
@@ -308,6 +356,26 @@ public class HumanClient {
             .registerArmorRenderer(
                 com.human.client.render.armor.ElectricianArmorRenderer::new,
                 List.of(HumanArmorItems.ELECTRICIAN_HARD_HAT, HumanArmorItems.ELECTRICIAN_JACKET)
+            );
+        // [stated] Nov 16 - the Machinist's coveralls, tool belt and flipped-up welding mask.
+        MOD.registries()
+            .registerArmorRenderer(
+                com.human.client.render.armor.MachinistArmorRenderer::new,
+                List.of(
+                    com.human.common.registry.init.HumanMachinist.WELDING_MASK,
+                    com.human.common.registry.init.HumanMachinist.COVERALLS,
+                    com.human.common.registry.init.HumanMachinist.COVERALL_LEGS
+                )
+            );
+        // [stated] Nov 17 - the Geologist's hard hat with its headlamp, his coat and his trousers.
+        MOD.registries()
+            .registerArmorRenderer(
+                com.human.client.render.armor.GeologistArmorRenderer::new,
+                List.of(
+                    com.human.common.registry.init.HumanGeologist.HARD_HAT,
+                    com.human.common.registry.init.HumanGeologist.COAT,
+                    com.human.common.registry.init.HumanGeologist.TROUSERS
+                )
             );
         MOD.registries()
             .registerArmorRenderer(
@@ -373,6 +441,12 @@ public class HumanClient {
 
     private static void registerBlockEntityRenderers() {
         MOD.registries().registerBlockEntityRenderer(HumanBlockEntityTypes.AMMO_CHEST, ChestRenderer::new);
+        // Nov 2 - the lab aquarium's fish and decorations.
+        MOD.registries()
+            .registerBlockEntityRenderer(
+                com.human.common.registry.init.HumanAquarium.AQUARIUM_TANK_BLOCK_ENTITY,
+                com.human.client.render.block.AquariumTankRenderer::new
+            );
         MOD.registries()
             .registerBlockEntityRenderer(
                 HumanBlockEntityTypes.CRYOTANK,
@@ -585,6 +659,8 @@ public class HumanClient {
         MOD.registries().registerBlockRenderLayer(HumanTitaniumBlocks.TITANIUM_DOOR, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(HumanFerroaluminumBlocks.FERROALUMINUM_TRAP_DOOR, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(CoreBlocks.TRINITITE_BLOCK, RenderType.translucent());
+        // Nov 2 - the aquarium tank's glass and water tint.
+        MOD.registries().registerBlockRenderLayer(com.human.common.registry.init.HumanAquarium.AQUARIUM_TANK, RenderType.translucent());
         MOD.registries().registerBlockRenderLayer(HumanFerroaluminumBlocks.FERROALUMINUM_GRATE_SLAB, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(HumanFerroaluminumBlocks.FERROALUMINUM_GRATE_STAIRS, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(HumanSteelBlocks.STEEL_GRATE_SLAB, RenderType.cutout());
@@ -746,6 +822,15 @@ public class HumanClient {
         MOD.registries().registerMenuScreen(HumanMenuTypes.ELECTRIC_GRINDER, ElectricMachineScreen::new);
         MOD.registries()
             .registerMenuScreen(HumanMenuTypes.ELECTRONICS_WORKSTATION, com.human.client.screen.ElectronicsWorkstationScreen::new);
+        // [stated] Nov 16 - the Machinist's Workbench: the workstation's screen with Machines and Upgrades tabs.
+        MOD.registries()
+            .registerMenuScreen(
+                com.human.common.registry.init.HumanMachinist.WORKBENCH_MENU,
+                com.human.client.screen.MachinistWorkbenchScreen::new
+            );
+        // [stated] Nov 17 - the Geology Table: the approved vanilla-style screen.
+        MOD.registries()
+            .registerMenuScreen(com.human.common.registry.init.HumanGeologist.TABLE_MENU, com.human.client.screen.GeologyTableScreen::new);
         MOD.registries().registerMenuScreen(HumanMenuTypes.FUSE_PANEL, com.human.client.screen.FusePanelScreen::new);
         MOD.registries()
             .registerMenuScreen(

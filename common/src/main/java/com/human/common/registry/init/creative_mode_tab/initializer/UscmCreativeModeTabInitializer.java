@@ -36,6 +36,7 @@ public class UscmCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, HumanBlocks.USCM_CRYOTUBE_CONTROLLER);
         CreativeModeTabUtil.accept(output, HumanVaporizer.USCM_VAPORIZER);
         CreativeModeTabUtil.accept(output, HumanDistributor.USCM_DISTRIBUTOR);
+        CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanUraniumProcessor.USCM_URANIUM_PROCESSOR);
         CreativeModeTabUtil.accept(output, HumanQuarry.USCM_QUARRY_TERMINAL);
         CreativeModeTabUtil.accept(output, HumanBlocks.USCM_FLUID_TANK);
 

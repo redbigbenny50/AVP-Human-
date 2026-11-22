@@ -1,8 +1,10 @@
 package com.human.client;
 
 import com.human.common.gameplay.cosmetic.CosmeticBlock;
+import com.human.common.gameplay.cosmetic.CosmeticDesign;
 import com.human.common.registry.init.HumanCosmetics;
 import net.minecraft.client.color.block.BlockColors;
+import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,6 +32,9 @@ public final class CosmeticFabricColors {
 
     private static boolean registered;
 
+    /** Vanilla's water colour where no biome applies (Biome default water colour 4159204). */
+    private static final int WATER_DEFAULT = 0x3F76E4;
+
     private CosmeticFabricColors() {}
 
     /**
@@ -40,6 +45,7 @@ public final class CosmeticFabricColors {
             return;
         }
         var dyeable = new ArrayList<Block>();
+        var water = new ArrayList<Block>();
         for (var holder : HumanCosmetics.DECOR_BLOCKS.values()) {
             if (!holder.isBound()) {
                 // Not registered yet - never resolve it (that is the crash). Retried when a world is joined.
@@ -48,8 +54,22 @@ public final class CosmeticFabricColors {
             if (holder.get() instanceof CosmeticBlock block && CosmeticBlock.dyeable(block.design())) {
                 dyeable.add(block);
             }
+            if (holder.get() instanceof CosmeticBlock block && block.design() == CosmeticDesign.SINK_UNIT) {
+                water.add(block);
+            }
         }
         registered = true;
+        // [stated] Nov 20 - "make the water like game water": the sink's basin water is vanilla's still water texture
+        // on
+        // tint index 1, coloured by the biome exactly as real water is (vanilla's default water blue with no level).
+        if (!water.isEmpty()) {
+            colors.register(
+                (state, level, pos, tintIndex) -> tintIndex != 1
+                    ? -1
+                    : level != null && pos != null ? BiomeColors.getAverageWaterColor(level, pos) : WATER_DEFAULT,
+                water.toArray(Block[]::new)
+            );
+        }
         if (dyeable.isEmpty()) {
             return;
         }

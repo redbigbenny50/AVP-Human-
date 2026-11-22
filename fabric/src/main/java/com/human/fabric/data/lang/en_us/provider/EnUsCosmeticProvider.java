@@ -871,6 +871,10 @@ public final class EnUsCosmeticProvider {
         builder.add("tooltip.avp_human.cosmetic.spin_hint", "Right-click to start or stop it");
         builder.add("tooltip.avp_human.cosmetic.mount_hint", "Mounts on walls, floors and ceilings");
         builder.add("tooltip.avp_human.cosmetic.rack_hint", "Right-click a mount to hang or take a weapon");
+        builder.add(
+            "message.avp_human.cosmetic.sidearm_wall_rack_only",
+            "Pistols only fit on the wall weapon rack or the armory display case"
+        );
         builder.add("tooltip.avp_human.cosmetic.storage_hint", "Storage: %s slots");
         builder.add("subtitles.block.cosmetic.door_open", "Cabinet door opens");
         builder.add("subtitles.block.cosmetic.door_close", "Cabinet door closes");
@@ -938,6 +942,84 @@ public final class EnUsCosmeticProvider {
             "info.avp_human.cosmetic.contents",
             "Terrariums, specimen tanks and crystal cases show their contents through the glass. Right-click one with a sapling, mushroom, amethyst shard, prismarine crystals, emerald, redstone, bone, rotten flesh or fermented spider eye to change what is inside. Each piece accepts the contents its model has (listed on its tooltip), and the item is not used up."
         );
+        // Nov 20 - the furniture that does something (CosmeticFunctions): tooltip hints, information pages, messages.
+        builder.add("tooltip.avp_human.cosmetic.water_hint", "Right-click with a bottle or bucket to fill it with water");
+        builder.add(
+            "info.avp_human.cosmetic.water",
+            "Running water that never runs dry. Right-click with a glass bottle for a water bottle, or an empty bucket for a water bucket."
+        );
+        builder.add(
+            "tooltip.avp_human.cosmetic.sink_hint",
+            "Empty hand turns the faucet on or off; fills bottles and buckets; washes dye off leather and banners"
+        );
+        builder.add(
+            "info.avp_human.cosmetic.sink",
+            "A sink with running water that never runs dry. Right-click with an empty hand to turn the faucet on and fill the basin; right-click again to turn it off and drain it. Right-click with a glass bottle or an empty bucket to fill it. Right-click with dyed leather armor to wash the dye out, or with a banner to wash off its top pattern, the same as a cauldron."
+        );
+        builder.add("tooltip.avp_human.cosmetic.quick_cook_hint", "Right-click with raw food to cook it on the spot");
+        builder.add(
+            "info.avp_human.cosmetic.quick_cook",
+            "Cooks one raw food the moment you right-click with it, by the smoker's recipes. The cooked food goes straight into your inventory."
+        );
+        builder.add("tooltip.avp_human.cosmetic.stove_hint", "Right-click with raw food to cook it - 4 burners");
+        builder.add(
+            "info.avp_human.cosmetic.stove",
+            "Right-click with raw food to put it on a burner. Up to four foods cook at once, by the campfire's recipes and times, and pop out on top when done. Breaking the stove drops anything still cooking."
+        );
+        builder.add("tooltip.avp_human.cosmetic.vending_hint", "Right-click with an emerald for a random snack");
+        builder.add(
+            "info.avp_human.cosmetic.vending",
+            "Right-click with an emerald to buy a random snack: a cookie, bread, an apple, dried kelp, a baked potato, a honey bottle, pumpkin pie or sweet berries."
+        );
+        builder.add("tooltip.avp_human.cosmetic.trash_hint", "Anything inside is destroyed when it is closed");
+        builder.add(
+            "info.avp_human.cosmetic.trash",
+            "A bin with 9 slots. Put things in and close it: everything inside is destroyed for good once the last person has closed it."
+        );
+        builder.add("tooltip.avp_human.cosmetic.light_hint", "Right-click to switch the light on or off");
+        builder.add(
+            "info.avp_human.cosmetic.light",
+            "Gives off light like a lamp. Right-click to switch it on or off; it is on when placed."
+        );
+        builder.add("tooltip.avp_human.cosmetic.lever_hint", "A lever: right-click to switch redstone power on or off");
+        builder.add(
+            "info.avp_human.cosmetic.lever",
+            "Works like a lever. Right-click to switch it on or off. It powers the block it is mounted on and the blocks around it."
+        );
+        builder.add("tooltip.avp_human.cosmetic.button_hint", "A button: right-click for a short redstone pulse");
+        builder.add(
+            "info.avp_human.cosmetic.button",
+            "Works like a stone button. Right-click for a one-second redstone pulse into the block it is mounted on and the blocks around it."
+        );
+        builder.add("tooltip.avp_human.cosmetic.crafting_hint", "Right-click to open a crafting grid");
+        builder.add(
+            "info.avp_human.cosmetic.crafting",
+            "Right-click to open a 3x3 crafting grid, the same as a crafting table."
+        );
+        builder.add("tooltip.avp_human.cosmetic.grindstone_hint", "Right-click to open the grindstone; sneak to spin the wheels");
+        builder.add(
+            "info.avp_human.cosmetic.grindstone",
+            "Right-click to open the grindstone screen to repair tools or remove their enchantments. Sneak and right-click to start or stop the wheels."
+        );
+        builder.add("tooltip.avp_human.cosmetic.stonecutter_hint", "Right-click to open the stonecutter; sneak to run the blade");
+        builder.add(
+            "info.avp_human.cosmetic.stonecutter",
+            "Right-click to open the stonecutter screen. Sneak and right-click to start or stop the blade."
+        );
+        builder.add("tooltip.avp_human.cosmetic.decon_hint", "Right-click to wash off radiation");
+        builder.add(
+            "info.avp_human.cosmetic.decon",
+            "Right-click to step under the spray: it clears radiation from you."
+        );
+        builder.add("tooltip.avp_human.cosmetic.clock_hint", "Right-click to read the time");
+        builder.add(
+            "info.avp_human.cosmetic.clock",
+            "Right-click to see the time of day."
+        );
+        builder.add("message.avp_human.cosmetic.stove_full", "All four burners are in use");
+        builder.add("message.avp_human.cosmetic.decon_clean", "Decontaminated: radiation cleared");
+        builder.add("message.avp_human.cosmetic.decon_nothing", "Decontaminated: you were already clean");
+        builder.add("message.avp_human.cosmetic.clock", "The time is %s");
         builder.add("gui.avp_human.cosmetic_crafter.catalogue", "CATALOGUE");
         builder.add("gui.avp_human.cosmetic_crafter.search", "Search...");
         builder.add("gui.avp_human.cosmetic_crafter.designs", "%s DESIGNS");

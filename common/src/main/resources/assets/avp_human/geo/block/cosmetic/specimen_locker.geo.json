@@ -116,7 +116,7 @@
             0,
             0
           ],
-          "parent": "root",
+          "parent": "gDoor",
           "cubes": [
             {
               "origin": [

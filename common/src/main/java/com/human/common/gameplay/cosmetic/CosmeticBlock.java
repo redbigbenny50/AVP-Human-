@@ -84,6 +84,20 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
             state = state.setValue(SPINNING, false);
         }
 
+        // Nov 20 - lamps start switched on (a lamp is placed to light the room); panels start unpowered.
+        if (state.hasProperty(CosmeticFunctions.LIT)) {
+            state = state.setValue(CosmeticFunctions.LIT, true);
+        }
+
+        if (state.hasProperty(CosmeticFunctions.POWERED)) {
+            state = state.setValue(CosmeticFunctions.POWERED, false);
+        }
+
+        // [stated] Nov 21 - a sink starts with an empty basin; the faucet fills it.
+        if (state.hasProperty(CosmeticFunctions.FILLED)) {
+            state = state.setValue(CosmeticFunctions.FILLED, false);
+        }
+
         registerDefaultState(state);
     }
 
@@ -143,6 +157,18 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
 
         if (spins(building)) {
             builder.add(SPINNING);
+        }
+
+        if (CosmeticFunctions.lights(building)) {
+            builder.add(CosmeticFunctions.LIT);
+        }
+
+        if (CosmeticFunctions.isRedstone(building)) {
+            builder.add(CosmeticFunctions.POWERED);
+        }
+
+        if (CosmeticFunctions.fills(building)) {
+            builder.add(CosmeticFunctions.FILLED);
         }
     }
 
@@ -209,6 +235,186 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
     // Interaction - dye the fabric; open doors / start spinners
     // ------------------------------------------------------------------------------------------------------------
 
+    /**
+     * The armor stand: armor (helmet, chestplate, leggings, boots, a head) goes into its slot, swapping with what is
+     * there; an empty hand takes the top-most piece off. Null for anything else, so other items act as usual.
+     * <p>
+     * Nov 7 - [stated] "please do that now": an ARMOR CASE swaps its whole set with the stand at once, exactly as it
+     * does on a vanilla armor stand (ArmorCaseItem.swapArmorSlots) - the case's four pieces go on, the stand's four go
+     * into the case. Empty slots swap too, so an empty case strips the stand and a full one dresses a bare stand.
+     * Nothing is dropped or destroyed.
+     * </p>
+     */
+    private @org.jetbrains.annotations.Nullable ItemInteractionResult useArmorStand(
+        ItemStack stack,
+        BlockState state,
+        Level level,
+        BlockPos pos,
+        Player player,
+        InteractionHand hand
+    ) {
+        if (!(level.getBlockEntity(corePos(pos, state)) instanceof CosmeticBlockEntity stand)) {
+            return null;
+        }
+
+        if (stack.getItem() instanceof com.human.common.gameplay.item.ArmorCaseItem) {
+            if (!level.isClientSide) {
+                var contents = stack.getOrDefault(
+                    com.human.common.registry.init.HumanDataComponents.ARMOR_CASE_CONTAINER.get(),
+                    com.human.common.gameplay.component.ArmorCaseContainerContents.EMPTY
+                );
+                var head = stand.setStandArmor(net.minecraft.world.entity.EquipmentSlot.HEAD, contents.head().copy());
+                var chest = stand.setStandArmor(net.minecraft.world.entity.EquipmentSlot.CHEST, contents.chest().copy());
+                var legs = stand.setStandArmor(net.minecraft.world.entity.EquipmentSlot.LEGS, contents.legs().copy());
+                var feet = stand.setStandArmor(net.minecraft.world.entity.EquipmentSlot.FEET, contents.feet().copy());
+                stack.set(
+                    com.human.common.registry.init.HumanDataComponents.ARMOR_CASE_CONTAINER.get(),
+                    new com.human.common.gameplay.component.ArmorCaseContainerContents(head, chest, legs, feet)
+                );
+                level.playSound(
+                    null,
+                    pos,
+                    net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GENERIC.value(),
+                    net.minecraft.sounds.SoundSource.BLOCKS,
+                    1.0F,
+                    1.0F
+                );
+            }
+
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        if (stack.isEmpty()) {
+            if (stand.allStandArmor().isEmpty()) {
+                return null;
+            }
+
+            if (!level.isClientSide) {
+                player.setItemInHand(hand, stand.takeStandArmor());
+                level.playSound(
+                    null,
+                    pos,
+                    net.minecraft.sounds.SoundEvents.ARMOR_STAND_HIT,
+                    net.minecraft.sounds.SoundSource.BLOCKS,
+                    0.6F,
+                    1.2F
+                );
+            }
+
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        var slot = player.getEquipmentSlotForItem(stack);
+
+        if (slot.getType() != net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR) {
+            return null;
+        }
+
+        if (!level.isClientSide) {
+            var piece = player.getAbilities().instabuild ? stack.copyWithCount(1) : stack.split(1);
+            var old = stand.setStandArmor(slot, piece);
+
+            if (!old.isEmpty()) {
+                if (stack.isEmpty()) {
+                    player.setItemInHand(hand, old);
+                } else if (!player.getInventory().add(old)) {
+                    player.drop(old, false);
+                }
+            }
+
+            level.playSound(
+                null,
+                pos,
+                net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GENERIC.value(),
+                net.minecraft.sounds.SoundSource.BLOCKS,
+                1.0F,
+                1.0F
+            );
+        }
+
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** The old aquarium's fish handling, or null when the item is not a fish or an empty bucket. */
+    private @org.jetbrains.annotations.Nullable ItemInteractionResult useOldAquarium(
+        ItemStack stack,
+        BlockState state,
+        Level level,
+        BlockPos pos,
+        Player player,
+        InteractionHand hand
+    ) {
+        if (!(level.getBlockEntity(corePos(pos, state)) instanceof CosmeticBlockEntity tank)) {
+            return null;
+        }
+
+        if (com.human.common.gameplay.aquarium.AquariumCreatures.isFishBucket(stack)) {
+            if (!level.isClientSide) {
+                var needed = com.human.common.gameplay.aquarium.AquariumCreatures.requiredLength(stack);
+
+                if (needed > CosmeticBlockEntity.OLD_AQUARIUM_LENGTH) {
+                    player.displayClientMessage(
+                        needed > com.human.common.gameplay.aquarium.AquariumSizes.LONGEST_TANK
+                            ? net.minecraft.network.chat.Component.translatable("message.avp_human.aquarium.too_big")
+                            : net.minecraft.network.chat.Component.translatable("message.avp_human.aquarium.too_small", needed),
+                        true
+                    );
+                } else if (tank.tankFish().size() >= CosmeticBlockEntity.OLD_AQUARIUM_FISH) {
+                    player.displayClientMessage(
+                        net.minecraft.network.chat.Component.translatable(
+                            "message.avp_human.aquarium.full_fish",
+                            CosmeticBlockEntity.OLD_AQUARIUM_FISH
+                        ),
+                        true
+                    );
+                } else {
+                    tank.addTankFish(stack.copyWithCount(1));
+                    com.human.common.gameplay.aquarium.AquariumCreatures.spend(player, hand, stack);
+
+                    level.playSound(
+                        null,
+                        pos,
+                        net.minecraft.sounds.SoundEvents.BUCKET_EMPTY_FISH,
+                        net.minecraft.sounds.SoundSource.BLOCKS,
+                        1.0F,
+                        1.0F
+                    );
+                }
+            }
+
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        if (stack.is(net.minecraft.world.item.Items.BUCKET) && !tank.tankFish().isEmpty()) {
+            if (!level.isClientSide) {
+                var fish = tank.removeLastTankFish();
+
+                if (com.human.common.gameplay.aquarium.AquariumCreatures.needsBucket(fish)) {
+                    stack.shrink(1);
+                }
+
+                if (stack.isEmpty()) {
+                    player.setItemInHand(hand, fish);
+                } else if (!player.getInventory().add(fish)) {
+                    player.drop(fish, false);
+                }
+
+                level.playSound(
+                    null,
+                    pos,
+                    net.minecraft.sounds.SoundEvents.BUCKET_FILL_FISH,
+                    net.minecraft.sounds.SoundSource.BLOCKS,
+                    1.0F,
+                    1.0F
+                );
+            }
+
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        return null;
+    }
+
     @Override
     protected @NotNull ItemInteractionResult useItemOn(
         @NotNull ItemStack stack,
@@ -219,6 +425,33 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
         @NotNull InteractionHand hand,
         @NotNull BlockHitResult hit
     ) {
+        // [stated] Nov 2 - "armor stand doesnt show the armor placed on it": armor goes on, and comes off with an empty
+        // hand.
+        if (design == CosmeticDesign.ARMOR_STAND) {
+            var standResult = useArmorStand(stack, state, level, pos, player, hand);
+
+            if (standResult != null) {
+                return standResult;
+            }
+        }
+
+        // [stated] Nov 2 - the old 2-wide aquarium: same fish rules as the lab tank, at most 2, nothing too big for 2
+        // long.
+        if (design == CosmeticDesign.AQUATIC_TERRARIUM) {
+            var tankResult = useOldAquarium(stack, state, level, pos, player, hand);
+
+            if (tankResult != null) {
+                return tankResult;
+            }
+        }
+
+        // Nov 20 - water, the sink's wash, quick cooking, the stove's burners and the vending machines.
+        var function = CosmeticFunctions.useItem(this, stack, state, level, pos, player, hand);
+
+        if (function != null) {
+            return function;
+        }
+
         // Holotable / wall display: a filled map goes onto an empty one.
         if (isMapDisplay(design) && stack.is(net.minecraft.world.item.Items.FILLED_MAP)) {
             var table = level.getBlockEntity(corePos(pos, state));
@@ -287,6 +520,13 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
     ) {
         if (CosmeticBunks.isBunk(design)) {
             return sleep(state, level, pos, player, hit);
+        }
+
+        // Nov 20 - work screens, lamps, switch panels and buttons, the decontamination shower and the clock.
+        var function = CosmeticFunctions.useEmpty(this, state, level, pos, player);
+
+        if (function != null) {
+            return function;
         }
 
         // Holotable: sneak toggles the rotation; otherwise (and on the wall display) an empty hand takes the map back.
@@ -412,6 +652,24 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
 
+            // [stated] Nov 2: pistols go only on the single (wall) rack, refused with a message on the tall racks. The
+            // armory
+            // display case lays guns flat on its shelves, so a pistol fits there too.
+            if (
+                stack.is(com.human.common.registry.tag.HumanItemTags.SIDEARMS)
+                    && design != CosmeticDesign.WALL_WEAPON_RACK
+                    && design != CosmeticDesign.ARMORY_DISPLAY_CASE
+            ) {
+                if (!level.isClientSide) {
+                    player.displayClientMessage(
+                        net.minecraft.network.chat.Component.translatable("message.avp_human.cosmetic.sidearm_wall_rack_only"),
+                        true
+                    );
+                }
+
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            }
+
             if (!level.isClientSide) {
                 rack.setItem(mount, stack.copyWithCount(1));
 
@@ -520,6 +778,26 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
             if (decor.storage() != null) {
                 net.minecraft.world.Containers.dropContents(level, pos, decor.storage());
             }
+
+            // the armor stand's armor drops - never deleted
+            for (var piece : decor.allStandArmor()) {
+                net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, piece.copy());
+            }
+
+            // the old aquarium's fish come out as their buckets (or full nets) - never deleted
+            for (var fish : decor.tankFish()) {
+                net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, fish.copy());
+            }
+
+            // food still on the stove's burners comes off raw - never deleted
+            for (var food : decor.stoveFood()) {
+                net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, food.copy());
+            }
+        }
+
+        // a switched-on panel taken away must switch off whatever it was powering
+        if (!state.is(newState.getBlock()) && CosmeticFunctions.signal(state) > 0) {
+            CosmeticFunctions.updateRedstone(this, level, pos, state);
         }
 
         super.onRemove(state, level, pos, newState, movedByPiston);
@@ -573,7 +851,7 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
 
     /** Sits the player on the free seat nearest the click; null when this piece has no seats (or the player sneaks). */
     private @Nullable InteractionResult sit(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        var seats = CosmeticModelTables.SEATS.get(design.id());
+        var seats = CosmeticFunctions.seats(design);
 
         if (seats == null || player.isShiftKeyDown() || player.isPassenger()) {
             return null;
@@ -642,7 +920,10 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
         CosmeticDesign.SAMPLE_FREEZER,
         CosmeticDesign.CARGO_CRATE,
         CosmeticDesign.FIELD_SUPPLY_CASE,
-        CosmeticDesign.TISSUE_STORAGE
+        CosmeticDesign.TISSUE_STORAGE,
+        CosmeticDesign.TRASH_BIN,
+        CosmeticDesign.RECYCLING_BIN,
+        CosmeticDesign.BIOHAZARD_BIN
     );
 
     /** The opening or closing sound for a piece: a case for lidded pieces, a cabinet door for everything else. */
@@ -706,7 +987,9 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
             tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.door_hint").withStyle(ChatFormatting.GRAY));
         }
 
-        if (spins(design) && design != CosmeticDesign.MAPPING_TABLE) {
+        // the grinder and the saw open their work screens on a right-click; their spin is sneak + right-click (own
+        // hint)
+        if (spins(design) && design != CosmeticDesign.MAPPING_TABLE && !CosmeticFunctions.opensScreen(design)) {
             tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.spin_hint").withStyle(ChatFormatting.GRAY));
         }
 
@@ -716,8 +999,14 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
             tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.rack_hint").withStyle(ChatFormatting.GRAY));
         }
 
-        if (CosmeticModelTables.SEATS.containsKey(design.id())) {
+        if (CosmeticFunctions.hasSeats(design)) {
             tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.seat_hint").withStyle(ChatFormatting.GRAY));
+        }
+
+        var function = CosmeticFunctions.HINTS.get(design);
+
+        if (function != null) {
+            tooltip.add(Component.translatable("tooltip.avp_human.cosmetic." + function + "_hint").withStyle(ChatFormatting.GRAY));
         }
 
         if (CosmeticBunks.isBunk(design)) {
@@ -735,6 +1024,108 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
         if (design.mount() == CosmeticDesign.Mount.WALL) {
             tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.mount_hint").withStyle(ChatFormatting.GRAY));
         }
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Redstone - Nov 20: the switch panel is a lever, the keypad and access panel are buttons
+    // ------------------------------------------------------------------------------------------------------------
+
+    @Override
+    protected boolean isSignalSource(@NotNull BlockState state) {
+        return state.hasProperty(CosmeticFunctions.POWERED);
+    }
+
+    @Override
+    protected int getSignal(
+        @NotNull BlockState state,
+        net.minecraft.world.level.@NotNull BlockGetter level,
+        @NotNull BlockPos pos,
+        @NotNull Direction direction
+    ) {
+        return CosmeticFunctions.signal(state);
+    }
+
+    @Override
+    protected int getDirectSignal(
+        @NotNull BlockState state,
+        net.minecraft.world.level.@NotNull BlockGetter level,
+        @NotNull BlockPos pos,
+        @NotNull Direction direction
+    ) {
+        return CosmeticFunctions.directSignal(state, direction);
+    }
+
+    /**
+     * Nov 20 - [stated] "add the food on top sizzle noises and smoke": while the stove cooks, each loaded burner puffs
+     * smoke and the stove sizzles now and then. Client-side random display ticks only, like a campfire's - no server
+     * cost, and nothing at all while the burners are empty.
+     */
+    @Override
+    public void animateTick(
+        @NotNull BlockState state,
+        @NotNull Level level,
+        @NotNull BlockPos pos,
+        net.minecraft.util.@NotNull RandomSource random
+    ) {
+        if (
+            design != CosmeticDesign.STOVE || state.getValue(CELL) != 0
+                || !(level.getBlockEntity(pos) instanceof CosmeticBlockEntity stove) || !stove.isStoveCooking()
+        ) {
+            return;
+        }
+
+        var facing = state.getValue(FACING);
+
+        for (int i = 0; i < CosmeticBlockEntity.STOVE_BURNERS; i++) {
+            if (stove.stoveFoodAt(i).isEmpty() || random.nextFloat() > 0.35F) {
+                continue;
+            }
+
+            var spot = CosmeticBlockEntity.STOVE_BURNER_SPOTS[i];
+            var at = modelToWorld(pos, facing, spot[0], CosmeticBlockEntity.STOVE_HOB_TOP + 1, spot[1]);
+            level.addParticle(
+                net.minecraft.core.particles.ParticleTypes.SMOKE,
+                at.x + (random.nextDouble() - 0.5) * 0.15,
+                at.y,
+                at.z + (random.nextDouble() - 0.5) * 0.15,
+                0.0,
+                0.03,
+                0.0
+            );
+        }
+
+        if (random.nextInt(4) == 0) {
+            level.playLocalSound(
+                pos,
+                net.minecraft.sounds.SoundEvents.SMOKER_SMOKE,
+                net.minecraft.sounds.SoundSource.BLOCKS,
+                0.5F + random.nextFloat() * 0.3F,
+                0.9F + random.nextFloat() * 0.3F,
+                false
+            );
+        }
+
+        if (random.nextInt(6) == 0) {
+            level.playLocalSound(
+                pos,
+                net.minecraft.sounds.SoundEvents.CAMPFIRE_CRACKLE,
+                net.minecraft.sounds.SoundSource.BLOCKS,
+                0.4F,
+                1.2F + random.nextFloat() * 0.3F,
+                false
+            );
+        }
+    }
+
+    /** A pressed keypad or access panel lets go. */
+    @Override
+    protected void tick(
+        @NotNull BlockState state,
+        net.minecraft.server.level.@NotNull ServerLevel level,
+        @NotNull BlockPos pos,
+        net.minecraft.util.@NotNull RandomSource random
+    ) {
+        CosmeticFunctions.release(this, state, level, pos);
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -772,6 +1163,15 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
             };
         }
 
+        // Nov 20 - the stove cooks on the server; its tick returns at once while the burners are empty.
+        if (design == CosmeticDesign.STOVE) {
+            return (tickLevel, tickPos, tickState, entity) -> {
+                if (entity instanceof CosmeticBlockEntity stove) {
+                    stove.stoveTick();
+                }
+            };
+        }
+
         if (!isMapDisplay(design)) {
             return null;
         }
@@ -786,6 +1186,9 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
     @Override
     public @Nullable BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
         // Animated pieces, and storage on any piece (a baked crate keeps a block entity just for its contents).
-        return (design.animated() || CosmeticStorage.has(design)) && state.getValue(CELL) == 0 ? new CosmeticBlockEntity(pos, state) : null;
+        // Nov 2 - the armor stand keeps the armor put on it, so it needs one too.
+        return (design.animated() || CosmeticStorage.has(design) || design == CosmeticDesign.ARMOR_STAND) && state.getValue(CELL) == 0
+            ? new CosmeticBlockEntity(pos, state)
+            : null;
     }
 }

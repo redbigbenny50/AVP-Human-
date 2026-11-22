@@ -1,5 +1,5 @@
 {
-  "parent": "avp_human:block/cosmetic/sink_unit",
+  "parent": "avp_human:block/cosmetic/sink_unit_dry",
   "display": {
     "gui": {
       "rotation": [

@@ -15,6 +15,21 @@ public class EnUsTooltipProvider {
         builder.add("message.avp_human.port_closed", "%s port closed");
         // [stated] Oct 20 - the creative test blocks.
         builder.add("tooltip.avp_human.creative_only", "Creative only - cannot be crafted");
+        // [stated] Nov 12 - the Building Better Worlds manuals: the subtitle under the item name, and the screen title.
+        builder.add("item.avp_human.building_better_worlds_1.subtitle", "Basic Materials and Processing");
+        builder.add("screen.avp_human.building_better_worlds_1", "Building Better Worlds, Volume 1");
+        builder.add("item.avp_human.building_better_worlds_2.subtitle", "Electronics, Power, and You");
+        builder.add("screen.avp_human.building_better_worlds_2", "Building Better Worlds, Volume 2");
+        builder.add("item.avp_human.building_better_worlds_3.subtitle", "Machines of Industry");
+        builder.add("screen.avp_human.building_better_worlds_3", "Building Better Worlds, Volume 3");
+        // [stated] Nov 20 - the Furnishing Better Worlds furniture catalogues.
+        builder.add("item.avp_human.furnishing_better_worlds_1.subtitle", "Home and Habitat");
+        builder.add("screen.avp_human.furnishing_better_worlds_1", "Furnishing Better Worlds, Volume 1");
+        builder.add("item.avp_human.furnishing_better_worlds_2.subtitle", "Science and Industry");
+        builder.add("screen.avp_human.furnishing_better_worlds_2", "Furnishing Better Worlds, Volume 2");
+        // [stated] Nov 20 - the genetics manual.
+        builder.add("item.avp_human.building_better_life_1.subtitle", "A Field Manual of Applied Genesis");
+        builder.add("screen.avp_human.building_better_life_1", "Building Better Life, Volume 1");
         builder.add("message.avp_human.creative_fluid_tank.set", "Creative Fluid Tank set to %s");
         builder.add("message.avp_human.creative_fluid_tank.cleared", "Creative Fluid Tank cleared");
         builder.add("message.avp_human.soldier.contract_only", "Weyland-Yutani personnel only work under a company contract.");
@@ -158,6 +173,8 @@ public class EnUsTooltipProvider {
             "message.avp_human.cryo.over_capacity",
             "This cryotube controller already serves its maximum of 8 tanks or 3,375 tank blocks"
         );
+        // [stated] Nov 14 - sneak + right-click with empty hands turns a frozen specimen.
+        builder.add("message.avp_human.cryo.turned", "Specimen turned.");
         builder.add("message.avp_human.cryo.too_big", "The specimen does not fit in this cryotank");
         builder.add("message.avp_human.cryo.cannot_freeze", "The specimen could not be frozen");
         builder.add("message.avp_human.cryo.frozen", "Specimen frozen");
@@ -438,6 +455,9 @@ public class EnUsTooltipProvider {
         builder.add("tooltip.avp_human.wiring_tool.selected_device", "Selected device: %s, %s, %s");
         builder.add("tooltip.avp_human.wiring_tool.selected_sentry", "Selected device: a sentry turret");
         builder.add("tooltip.avp_human.battery.charge", "Charge: %s / %s FE");
+        // [stated] Nov 13 - the wiring tool and gene reader run on charge: 500 FE a use, 100,000 FE full.
+        builder.add("tooltip.avp_human.tool.charge", "Charge: %s uses (%s / %s FE)");
+        builder.add("message.avp_human.tool.no_charge", "Out of charge. Recharge it on a charging hub.");
         builder.add("tooltip.avp_human.battery.rechargeable", "Rechargeable");
         builder.add("tooltip.avp_human.battery.single_use", "Not rechargeable - used up when drained");
         builder.add("gui.avp_human.workstation.storage.rows", "STORAGE  ROWS %s-%s OF %s");
@@ -445,6 +465,19 @@ public class EnUsTooltipProvider {
         builder.add("gui.avp_human.workstation.missing", "MISSING MATERIALS.");
         builder.add("gui.avp_human.workstation.full", "STORAGE TOO FULL.");
         builder.add("gui.avp_human.workstation.ready", "READY. TAKE IT.");
+        // [stated] Nov 16 - what a machine broken with something in it carries.
+        builder.add("tooltip.avp_human.machine.kept.items", "Holds %s stacks");
+        builder.add("tooltip.avp_human.machine.kept.fluid", "%s: %s mB");
+        builder.add("tooltip.avp_human.machine.kept.settings", "Settings kept");
+        // [stated] Nov 16 - the workstation's two tabs.
+        builder.add("gui.avp_human.workstation.tab.electronics", "Electronics");
+        builder.add("gui.avp_human.workstation.tab.generators", "Generators");
+        builder.add("gui.avp_human.machinist_workbench.tab.machines", "Machines");
+        builder.add("gui.avp_human.machinist_workbench.tab.upgrades", "Upgrades");
+        // [stated] Nov 17 - the Geology Table's job, under its input slot.
+        builder.add("gui.avp_human.geology_table.assaying", "Assaying");
+        builder.add("gui.avp_human.geology_table.sieving", "Sieving");
+        builder.add("gui.avp_human.geology_table.cracking", "Cracking");
         builder.add("gui.avp_human.workstation.material.uses", "Needs %s in all");
         builder.add("gui.avp_human.workstation.material.missing", "%s short - not enough in storage");
         builder.add("gui.avp_human.machine.keep_items", "Item Output");
@@ -539,6 +572,7 @@ public class EnUsTooltipProvider {
         builder.add("skin.avp_human.weyland_yutani", "Weyland-Yutani");
         builder.add("skin.avp_human.gold", "Gold");
         builder.add("skin.avp_human.xeno", "Xeno");
+        builder.add("skin.avp_human.uscm", "USCM");
         builder.add("gui.avp_human.sentry.side.view", "View Camera");
         builder.add("gui.avp_human.sentry.camera.title", "SENTRY CAM");
         builder.add("gui.avp_human.sentry.camera.controls", "Attack: fire   Sneak: exit");

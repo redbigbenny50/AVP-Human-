@@ -406,14 +406,6 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
 
     void stopViewing() {
         if (viewers > 0 && --viewers == 0) {
-            if (level != null)
-                com.human.Human.LOGGER.info(
-                    "[GENE-DIAG] {} {} t={} ms={}",
-                    "separator",
-                    (level.isClientSide ? "CLIENT menu closed (viewers 0)" : "SERVER last viewer left -> sync"),
-                    level.getGameTime(),
-                    System.currentTimeMillis()
-                );
             sync();
         }
     }
@@ -498,13 +490,6 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
                 LID_OPEN.dispatchForBlockEntity(this);
             } else if (shownLid == 1) {
                 LID_CLOSE.dispatchForBlockEntity(this);
-                com.human.Human.LOGGER.info(
-                    "[GENE-DIAG] {} {} t={} ms={}",
-                    "separator",
-                    "CLIENT lid_close dispatched",
-                    level.getGameTime(),
-                    System.currentTimeMillis()
-                );
             }
             shownLid = lid;
         }
@@ -600,16 +585,7 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
         autoStart = !tag.contains(NBT_AUTO) || tag.getBoolean(NBT_AUTO);
         supplied = tag.getBoolean(NBT_SUPPLIED);
         networkFull = tag.getBoolean(NBT_NETWORK_FULL);
-        var diagLid = tag.getBoolean(NBT_LID);
-        if (level != null && level.isClientSide && diagLid != clientLid)
-            com.human.Human.LOGGER.info(
-                "[GENE-DIAG] {} {} t={} ms={}",
-                "separator",
-                "CLIENT update received lid=" + diagLid,
-                level.getGameTime(),
-                System.currentTimeMillis()
-            );
-        clientLid = diagLid;
+        clientLid = tag.getBoolean(NBT_LID);
     }
 
     /** The client needs the state for the clips; the slots reach the screen through its menu. */
@@ -625,5 +601,26 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
         tag.putBoolean(NBT_NETWORK_FULL, networkFull);
         tag.putBoolean(NBT_LID, isLidOpen());
         return tag;
+    }
+
+    // [stated] Nov 16 - "machines keep storage liquids etc when broken": this machine's slots ride on its dropped item
+    // (minecraft:container, copied by its loot table) instead of spilling. Work in progress is not kept.
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
+        super.collectImplicitComponents(components);
+        com.human.common.gameplay.storage.KeptContents.collect(components, items);
+    }
+
+    @Override
+    protected void applyImplicitComponents(net.minecraft.world.level.block.entity.BlockEntity.@NotNull DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        com.human.common.gameplay.storage.KeptContents.apply(input.get(net.minecraft.core.component.DataComponents.CONTAINER), items);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void removeComponentsFromTag(@NotNull net.minecraft.nbt.CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove(NBT_ITEMS);
     }
 }

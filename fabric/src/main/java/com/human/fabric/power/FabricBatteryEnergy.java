@@ -32,6 +32,8 @@ public final class FabricBatteryEnergy implements EnergyStorage {
             HumanItems.BATTERY_PACK.get(),
             HumanItems.NUCLEAR_BATTERY.get()
         );
+        // [stated] Nov 13 - the charged hand tools, registered here so no entrypoint changes.
+        FabricToolEnergy.register();
     }
 
     @Override

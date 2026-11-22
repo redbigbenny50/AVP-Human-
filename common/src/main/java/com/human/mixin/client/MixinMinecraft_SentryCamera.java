@@ -30,6 +30,8 @@ public class MixinMinecraft_SentryCamera {
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void avp_human$noMiningWhileViewing(boolean attack, CallbackInfo callbackInfo) {
         if (SentryCameraClient.isActive()) {
+            // [stated] Nov 18 - controllers: the resolved attack signal is where Controllable's trigger arrives.
+            SentryCameraClient.noteAttack(attack);
             callbackInfo.cancel();
         }
     }

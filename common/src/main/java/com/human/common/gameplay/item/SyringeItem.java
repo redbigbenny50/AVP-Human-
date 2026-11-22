@@ -264,112 +264,7 @@ public class SyringeItem extends Item {
                 // Assign stack back to player hand to update client-side.
                 player.setItemInHand(usedHand, stack);
             }
-            case EXTRACT -> {
-                // [stated] Oct 27 - a syringe holds one sample. Extracting into a full one used to merge the new mob's
-                // genes over the old ones; now it refuses and says why.
-                if (hasSample(syringeContents)) {
-                    // TODO: Use proper translatable here.
-                    player.displayClientMessage(Component.literal("Syringe already contains a sample, please empty first."), true);
-                    return;
-                }
-
-                // Extract genes from mob.
-                var geneBonusMapData = GeneBonusDataRegistry.getOrDefault(interactionTarget.getType());
-
-                // [stated] Oct 25 - the donor rests 2.5 minutes after a draw.
-                var donorGeneManager = ((GeneCarrier) interactionTarget).getOrCreateGeneManager();
-                var cooldown = donorGeneManager.getSampleCooldownRemaining();
-
-                if (cooldown > 0) {
-                    // TODO: Use proper translatable here.
-                    player.displayClientMessage(
-                        Component.literal("This creature needs to recover first (" + ((cooldown + 19) / 20) + "s)."),
-                        true
-                    );
-                    return;
-                }
-
-                // [stated] Oct 27 - a draw extracts 100% of the donor's species value of each gene: one draw is one
-                // dose, 8 from a Prime donor to reach a cap. Genetic integrity is the line's health, never drawn.
-                var geneBonusDataEntries = new java.util.ArrayList<GeneBonusDataEntry>();
-                geneBonusMapData.forEach((key, value) -> {
-                    if (key.resourceLocation().equals(Genes.GENETIC_INTEGRITY.id()) || value == 0.0) {
-                        return;
-                    }
-                    geneBonusDataEntries.add(new GeneBonusDataEntry(key.resourceLocation(), key.operation(), value));
-                });
-
-                // Loot genes: one per item the donor's loot table can drop, one dose (+10%) each per draw.
-                if (
-                    interactionTarget.level() instanceof net.minecraft.server.level.ServerLevel serverLevel
-                        && com.human.common.gameplay.gene.LootGenes.canDonate(interactionTarget)
-                ) {
-                    for (var item : com.human.common.gameplay.gene.LootGenes.scan(serverLevel, interactionTarget, player)) {
-                        geneBonusDataEntries.add(
-                            new GeneBonusDataEntry(
-                                com.human.common.gameplay.gene.LootGenes.geneFor(item).id(),
-                                GeneOperationType.ADDITIVE,
-                                com.human.common.gameplay.gene.LootGenes.DOSE
-                            )
-                        );
-                    }
-                }
-
-                // [stated] Oct 28 - a draw also takes the donor's ACTIVE mutations (each as its own gene, so the
-                // Separator
-                // can pull it into a tube) and the defects it carries (so the Separator can filter them out).
-                var donorState = donorGeneManager.getAdvancedState();
-                var donorContainer = donorGeneManager.getGeneContainer();
-                for (var definition : com.human.common.gameplay.gene.AdvancedGenes.definitions()) {
-                    if (donorState.isActive(definition.gene())) {
-                        geneBonusDataEntries.add(new GeneBonusDataEntry(definition.gene().id(), GeneOperationType.ADDITIVE, 1.0));
-                    }
-                }
-                for (var defect : com.human.common.gameplay.gene.GeneDefects.all()) {
-                    if (com.human.common.gameplay.gene.GeneDefects.carries(donorContainer, defect)) {
-                        geneBonusDataEntries.add(
-                            new GeneBonusDataEntry(
-                                defect.id(),
-                                GeneOperationType.ADDITIVE,
-                                donorContainer.getActiveGeneMap().getValue(defect)
-                            )
-                        );
-                    }
-                }
-
-                if (geneBonusDataEntries.isEmpty()) {
-                    // TODO: Use proper translatable here.
-                    player.displayClientMessage(Component.literal("This creature has no genetic data to extract."), true);
-                    return;
-                }
-
-                donorGeneManager.startSampleCooldown();
-                // [stated] Nov 1: drawing only counts the draw - the sample has to be analyzed to learn what is in it.
-                if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                    com.human.common.gameplay.gene.discovery.GeneDiscoveries.countDraw(serverPlayer, interactionTarget.getType());
-                }
-                // A fresh draw is a new, unanalyzed, unnamed sample.
-                forgetSample(stack);
-                net.minecraft.world.item.component.CustomData.update(
-                    net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                    stack,
-                    tag -> tag.putString(
-                        DONOR_KEY,
-                        net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(interactionTarget.getType()).toString()
-                    )
-                );
-                // Assign syringe contents back to syringe item stack.
-                stack.set(HumanDataComponents.SYRINGE_CONTENTS.get(), new SyringeContents(geneBonusDataEntries));
-                // [stated] Oct 27 - a filled syringe is ready to inject.
-                stack.set(HumanDataComponents.SYRINGE_MODE.get(), SyringeMode.INJECT);
-                stack.hurtAndBreak(1, player, player.getEquipmentSlotForItem(stack));
-                // Assign stack back to player hand to update client-side.
-                player.setItemInHand(usedHand, stack);
-                // Hurt flash + sound only - no damage, not counted as a hurt (see GeneSamplePrick).
-                GeneSamplePrick.prick(interactionTarget);
-                // TODO: Use proper translatable here.
-                player.displayClientMessage(Component.literal("Extracted genes from target."), true);
-            }
+            case EXTRACT -> extract(stack, player, usedHand, interactionTarget, false);
             case INJECT -> {
                 // An empty syringe used to "inject" nothing and still cost the mob integrity. [stated] Oct 29: a
                 // CLEANSED
@@ -400,6 +295,10 @@ public class SyringeItem extends Item {
                     var gene = com.human.common.gameplay.gene.GeneRegistry.getValueOrNull(entry.id());
                     if (gene != null && com.human.common.gameplay.gene.AdvancedGenes.definition(gene) != null) {
                         targetContainer.lockEngineered(gene);
+                    } else if (gene != null && Genes.category(gene) == Genes.Category.HARVEST) {
+                        // [stated] Nov 13 - harvest genes (actions, substances, products) work on the injected mob
+                        // straight away, instead of sleeping until its offspring.
+                        targetContainer.getActiveGeneMap().add(entry.id(), entry.operation(), entry.value());
                     } else {
                         sleeping.add(entry);
                     }
@@ -495,5 +394,181 @@ public class SyringeItem extends Item {
         } else if (hidden) {
             list.add(Component.literal("Profile the donor with a gene reader to name them").withStyle(ChatFormatting.DARK_GRAY));
         }
+    }
+
+    /**
+     * Draws a sample from {@code interactionTarget} into the syringe in {@code usedHand} - the whole EXTRACT rule in
+     * one place, used for a live mob and ([stated] Nov 13) for a specimen frozen in a cryotank, so both follow exactly
+     * the same rules: one sample per syringe, the donor's 2.5-minute recovery ("Donor needs time to recover"), genes,
+     * loot genes, active mutations and defects, the discovery count and the donor's id on the sample. A frozen specimen
+     * gets no hurt flash or sound.
+     *
+     * @return true if a sample was drawn (so a frozen specimen's new recovery time must be stored back in its tank)
+     */
+    public static boolean extract(
+        ItemStack stack,
+        Player player,
+        InteractionHand usedHand,
+        LivingEntity interactionTarget,
+        boolean frozen
+    ) {
+        var syringeContents = stack.getOrDefault(HumanDataComponents.SYRINGE_CONTENTS.get(), SyringeContents.EMPTY);
+
+        // [stated] Oct 27 - a syringe holds one sample. Extracting into a full one used to merge the new mob's
+        // genes over the old ones; now it refuses and says why.
+        if (hasSample(syringeContents)) {
+            // TODO: Use proper translatable here.
+            player.displayClientMessage(Component.literal("Syringe already contains a sample, please empty first."), true);
+            return false;
+        }
+
+        // Extract genes from mob.
+        var geneBonusMapData = GeneBonusDataRegistry.getOrDefault(interactionTarget.getType());
+
+        // [stated] Oct 25 - the donor rests 2.5 minutes after a draw.
+        var donorGeneManager = ((GeneCarrier) interactionTarget).getOrCreateGeneManager();
+        var cooldown = donorGeneManager.getSampleCooldownRemaining();
+
+        if (cooldown > 0) {
+            // TODO: Use proper translatable here.
+            player.displayClientMessage(
+                Component.literal("Donor needs time to recover (" + ((cooldown + 19) / 20) + "s)."),
+                true
+            );
+            return false;
+        }
+
+        // [stated] Oct 27 - a draw extracts 100% of the donor's species value of each gene: one draw is one
+        // dose, 8 from a Prime donor to reach a cap. Genetic integrity is the line's health, never drawn.
+        var geneBonusDataEntries = new java.util.ArrayList<GeneBonusDataEntry>();
+        geneBonusMapData.forEach((key, value) -> {
+            if (key.resourceLocation().equals(Genes.GENETIC_INTEGRITY.id()) || value == 0.0) {
+                return;
+            }
+            geneBonusDataEntries.add(new GeneBonusDataEntry(key.resourceLocation(), key.operation(), value));
+        });
+
+        // Loot genes: one per item the donor's loot table can drop, one dose (+10%) each per draw.
+        if (
+            interactionTarget.level() instanceof net.minecraft.server.level.ServerLevel serverLevel
+                && com.human.common.gameplay.gene.LootGenes.canDonate(interactionTarget)
+        ) {
+            for (var item : com.human.common.gameplay.gene.LootGenes.scan(serverLevel, interactionTarget, player)) {
+                geneBonusDataEntries.add(
+                    new GeneBonusDataEntry(
+                        com.human.common.gameplay.gene.LootGenes.geneFor(item).id(),
+                        GeneOperationType.ADDITIVE,
+                        com.human.common.gameplay.gene.LootGenes.DOSE
+                    )
+                );
+            }
+        }
+
+        // [stated] Nov 13 - harvest products travel with the gene: a donor that can be brushed, sheared, milked or
+        // bowl-fed gives that action gene AND a product gene saying what comes out (an armadillo's scutes, a sheep's
+        // wool, a modded yeti's fur), so whatever it is injected into gives the same. A tool counts when the species
+        // carries its action gene, or when a harvest_products file lists a product for it (a modded mob needs no gene
+        // data of its own). Undead, constructs, spirits and bosses donate nothing.
+        if (com.human.common.gameplay.gene.LootGenes.canDonate(interactionTarget)) {
+            for (var tool : com.human.common.gameplay.harvest.HarvestGenes.Tool.values()) {
+                if (com.human.common.gameplay.harvest.HarvestProductGenes.name(tool) == null) {
+                    continue;
+                }
+                var product = com.human.common.gameplay.harvest.HarvestProducts.productFor(interactionTarget.getType(), tool);
+                var item = product == null ? null : product.resolve();
+                if (item == null) {
+                    continue;
+                }
+                var speciesDose = geneBonusMapData.getOrDefault(
+                    new com.human.common.gameplay.gene.GeneModifierKey(tool.gene.id(), GeneOperationType.ADDITIVE),
+                    0.0
+                );
+                var listed = com.human.common.gameplay.harvest.HarvestProducts.listedInFile(interactionTarget.getType(), tool);
+                if (speciesDose <= 0.0 && !listed) {
+                    continue;
+                }
+                var dose = speciesDose > 0.0 ? speciesDose : HARVEST_PRODUCT_DOSE;
+                if (speciesDose <= 0.0) {
+                    geneBonusDataEntries.add(new GeneBonusDataEntry(tool.gene.id(), GeneOperationType.ADDITIVE, dose));
+                }
+                geneBonusDataEntries.add(
+                    new GeneBonusDataEntry(
+                        com.human.common.gameplay.harvest.HarvestProductGenes.geneFor(tool, item).id(),
+                        GeneOperationType.ADDITIVE,
+                        dose
+                    )
+                );
+            }
+        }
+
+        // [stated] Oct 28 - a draw also takes the donor's ACTIVE mutations (each as its own gene, so the
+        // Separator
+        // can pull it into a tube) and the defects it carries (so the Separator can filter them out).
+        var donorState = donorGeneManager.getAdvancedState();
+        var donorContainer = donorGeneManager.getGeneContainer();
+        for (var definition : com.human.common.gameplay.gene.AdvancedGenes.definitions()) {
+            if (donorState.isActive(definition.gene())) {
+                geneBonusDataEntries.add(new GeneBonusDataEntry(definition.gene().id(), GeneOperationType.ADDITIVE, 1.0));
+            }
+        }
+        for (var defect : com.human.common.gameplay.gene.GeneDefects.all()) {
+            if (com.human.common.gameplay.gene.GeneDefects.carries(donorContainer, defect)) {
+                geneBonusDataEntries.add(
+                    new GeneBonusDataEntry(
+                        defect.id(),
+                        GeneOperationType.ADDITIVE,
+                        donorContainer.getActiveGeneMap().getValue(defect)
+                    )
+                );
+            }
+        }
+
+        if (geneBonusDataEntries.isEmpty()) {
+            // TODO: Use proper translatable here.
+            player.displayClientMessage(Component.literal("This creature has no genetic data to extract."), true);
+            return false;
+        }
+
+        donorGeneManager.startSampleCooldown();
+        // [stated] Nov 1: drawing only counts the draw - the sample has to be analyzed to learn what is in it.
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            com.human.common.gameplay.gene.discovery.GeneDiscoveries.countDraw(serverPlayer, interactionTarget.getType());
+        }
+        // A fresh draw is a new, unanalyzed, unnamed sample.
+        forgetSample(stack);
+        net.minecraft.world.item.component.CustomData.update(
+            net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+            stack,
+            tag -> tag.putString(
+                DONOR_KEY,
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(interactionTarget.getType()).toString()
+            )
+        );
+        // Assign syringe contents back to syringe item stack.
+        stack.set(HumanDataComponents.SYRINGE_CONTENTS.get(), new SyringeContents(geneBonusDataEntries));
+        // [stated] Oct 27 - a filled syringe is ready to inject.
+        stack.set(HumanDataComponents.SYRINGE_MODE.get(), SyringeMode.INJECT);
+        stack.hurtAndBreak(1, player, player.getEquipmentSlotForItem(stack));
+        // Assign stack back to player hand to update client-side.
+        player.setItemInHand(usedHand, stack);
+        // Hurt flash + sound only - no damage, not counted as a hurt (see GeneSamplePrick). A frozen specimen
+        // feels nothing and makes no sound.
+        if (!frozen) {
+            GeneSamplePrick.prick(interactionTarget);
+        }
+        // TODO: Use proper translatable here.
+        player.displayClientMessage(
+            Component.literal(frozen ? "Extracted genes from the frozen specimen." : "Extracted genes from target."),
+            true
+        );
+        return true;
+    }
+
+    /** One draw's dose of a harvest gene from a donor with no gene data for it - the same dose a cow gives. */
+    public static final double HARVEST_PRODUCT_DOSE = 0.125;
+
+    /** Whether a syringe is set to draw (its mode is EXTRACT, which a fresh syringe is). */
+    public static boolean isExtracting(ItemStack stack) {
+        return stack.getOrDefault(HumanDataComponents.SYRINGE_MODE.get(), DEFAULT_SYRINGE_MODE) == SyringeMode.EXTRACT;
     }
 }

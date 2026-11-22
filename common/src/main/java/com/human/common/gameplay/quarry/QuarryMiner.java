@@ -29,9 +29,13 @@ import java.util.List;
  * <ul>
  * <li><b>A fixed budget per tick.</b> A layer is 256 positions spread evenly over its {@code secondsPerLayer}: 0.64 a
  * tick at the base 20 s, 3.2 at the fastest 4 s. Nothing ever scans a layer or a chunk in one go.</li>
- * <li><b>No neighbour updates.</b> Mined blocks are removed with {@code UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE} - clients
- * see it, but no block-update cascade runs through the pit. Water at the edge of the hole stays put instead of flooding
- * it (the containment field of phase 4b makes that deliberate).</li>
+ * <li><b>Breaks blocks like a player.</b> Nov 5 - [stated] "when the quarry breaks a block anything using that block
+ * would behave as if the player broke the block so anything with gravity falls anything mounted to it pops". Mined
+ * blocks are removed with the normal updates ({@code UPDATE_ALL}): torches, signs and rails on them pop, sand and
+ * gravel fall, portals collapse. Entities mounted on a mined block (item frames, paintings, leash knots, other mods'
+ * block-attached entities) pop at once, their drops into storage. Liquids still cannot pour into the chunk being dug:
+ * QuarryDigSeal holds them, whatever the updates. (It used to skip neighbour updates to keep sand and water still - my
+ * choice, now replaced by his ruling.)</li>
  * <li><b>Air costs one state read.</b> The claim check (a break event) and the loot roll run only for real blocks.</li>
  * <li><b>Structures are looked up once per chunk</b>, from the chunk's own structure references, never per block.</li>
  * <li><b>Clients hear about it once per layer</b> (every 4-20 s), not per block; the renderer glides between.</li>
@@ -268,7 +272,7 @@ final class QuarryMiner {
 
             // [stated] Oct 18: PRESERVE STRUCTURES on = anything inside a structure's box is left alone, and the drill
             // carries on past it to the bottom. Skipped like air: no time spent, nothing removed.
-            if (!isEmpty(state, drain) && !preserved(level, probe, target)) {
+            if (!isEmpty(state, drain) && !preserved(level, probe, target, state)) {
                 if (carry < 1.0D) {
                     break;
                 }
@@ -381,7 +385,7 @@ final class QuarryMiner {
                 }
 
                 // PRESERVE STRUCTURES: a structure standing inside the frame (a village house, a ruin) is left too.
-                if (preserved(level, at, target)) {
+                if (preserved(level, at, target, state)) {
                     continue;
                 }
 
@@ -394,7 +398,8 @@ final class QuarryMiner {
                     break;
                 }
 
-                level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                popAttached(level, at);
+                level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 collapsePortalsAround(level, at, state);
                 zapped++;
 
@@ -521,6 +526,9 @@ final class QuarryMiner {
         // it.
         var removed = level.getBlockState(at);
 
+        // Nov 5 - [stated] broken like a player: whatever is mounted on this block pops now (drops into storage).
+        popAttached(level, at);
+
         // [stated] Oct 15: "Ocean or river chunks should just pass through the water without draining it. Basically
         // treating it like air. Unless the player selects drain or void." So there, with DRAIN OFF, a dug spot that
         // water touches simply becomes water - the sea carries on down the hole as the drill goes, as if it were air
@@ -529,7 +537,7 @@ final class QuarryMiner {
         if (waterChunk && terminal.settings().get(QuarrySettings.Option.DRAIN_LIQUIDS) == DRAIN_OFF) {
             for (var side : POUR_SIDES) {
                 if (level.getFluidState(at.relative(side)).is(net.minecraft.tags.FluidTags.WATER)) {
-                    level.setBlock(at, Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    level.setBlock(at, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
                     collapsePortalsAround(level, at, removed);
                     return;
                 }
@@ -538,10 +546,13 @@ final class QuarryMiner {
 
         for (var side : POUR_SIDES) {
             if (!level.getFluidState(at.relative(side)).isEmpty()) {
+                // Nov 5 - broken like a player first (torches and signs on it pop, as for any mined block), then the
+                // field goes in, in the same tick: liquid only moves on its own later tick, so it never gets through.
+                level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 level.setBlock(
                     at,
                     HumanQuarry.QUARRY_CONTAINMENT_FIELD.get().defaultBlockState(),
-                    Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE
+                    Block.UPDATE_ALL
                 );
 
                 if (fieldCount == fields.length) {
@@ -554,19 +565,97 @@ final class QuarryMiner {
             }
         }
 
-        level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         collapsePortalsAround(level, at, removed);
+    }
+
+    /**
+     * Nov 5 - [stated] "anything mounted to it pops": the block-attached entities on {@code at} - item frames, glow
+     * item frames, paintings, leash knots and any other mod's block-attached entity - come off now, the way vanilla
+     * pops them (discard, then drop), instead of waiting for vanilla's own check every 5 s, which a solid containment
+     * field would also fool. [stated] Their drops go "into the quarry's storage, like mined blocks". A map-art frame
+     * set as fixed stays, as in vanilla. A leash knot's leashed animals let go and their leads go to storage.
+     */
+    private void popAttached(ServerLevel level, BlockPos at) {
+        var block = new net.minecraft.world.phys.AABB(at);
+        var around = block.inflate(1.0D);
+
+        for (var entity : level.getEntitiesOfClass(net.minecraft.world.entity.decoration.BlockAttachedEntity.class, around)) {
+            if (entity.isRemoved() || !mountedOn(entity, at, block)) {
+                continue;
+            }
+
+            if (entity instanceof net.minecraft.world.entity.decoration.ItemFrame frame && isFixed(frame)) {
+                continue;
+            }
+
+            if (entity instanceof net.minecraft.world.entity.decoration.LeashFenceKnotEntity knot) {
+                releaseLeashes(level, knot);
+            }
+
+            var catchment = entity.getBoundingBox().inflate(2.0D);
+            var before = new java.util.HashSet<>(
+                level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, catchment)
+            );
+            entity.discard();
+            entity.dropItem(null);
+
+            for (var item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, catchment)) {
+                if (!item.isRemoved() && !before.contains(item)) {
+                    store(item.getItem().copy());
+                    item.discard();
+                }
+            }
+        }
+    }
+
+    /** A hanging entity is mounted on the block just behind it (a painting on any of the blocks behind it). */
+    private static boolean mountedOn(
+        net.minecraft.world.entity.decoration.BlockAttachedEntity entity,
+        BlockPos at,
+        net.minecraft.world.phys.AABB block
+    ) {
+        if (entity instanceof net.minecraft.world.entity.decoration.HangingEntity hanging) {
+            var back = hanging.getDirection().getOpposite();
+
+            return hanging.getBoundingBox()
+                .move(back.getStepX() * 0.5D, back.getStepY() * 0.5D, back.getStepZ() * 0.5D)
+                .intersects(block);
+        }
+
+        return entity.getPos().equals(at);
+    }
+
+    /** Vanilla never pops a frame set as fixed (map art); it keeps the flag only in its saved data. */
+    private static boolean isFixed(net.minecraft.world.entity.decoration.ItemFrame frame) {
+        return frame.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getBoolean("Fixed");
+    }
+
+    /** The animals tied to a popped leash knot let go; each lead goes to storage, as the knot's drop. */
+    private void releaseLeashes(ServerLevel level, net.minecraft.world.entity.decoration.LeashFenceKnotEntity knot) {
+        for (
+            var tied : level.getEntities(
+                knot,
+                knot.getBoundingBox().inflate(12.0D),
+                candidate -> candidate instanceof net.minecraft.world.entity.Leashable leashable
+                    && leashable.getLeashHolder() == knot
+            )
+        ) {
+            ((net.minecraft.world.entity.Leashable) tied).dropLeash(true, false);
+            store(new ItemStack(net.minecraft.world.item.Items.LEAD));
+        }
     }
 
     /**
      * Oct 31 - player report: the quarry mined a nether portal's obsidian frame and the portal stayed, floating.
      * <p>
-     * The quarry removes blocks WITHOUT telling their neighbours (UPDATE_KNOWN_SHAPE) on purpose: told, sand and gravel
-     * above the dig would start falling in and water would start flowing in. But a portal is unbreakable, so the quarry
-     * never mines it, and it only collapses when told its frame changed. So just portals are told: for each portal
-     * block next to the one removed, the normal "neighbour changed" update runs, the portal sees its frame is broken
-     * and collapses - the whole portal, as when a player breaks the obsidian. Only obsidian (the only block a portal
-     * frame is made of) is checked, so ordinary mining costs nothing extra.
+     * Nov 5: mined blocks now get the normal updates, so a portal collapses on its own; this stays as a harmless second
+     * nudge. Originally: the quarry removed blocks WITHOUT telling their neighbours (UPDATE_KNOWN_SHAPE): told, sand
+     * and gravel above the dig would start falling in and water would start flowing in. But a portal is unbreakable, so
+     * the quarry never mines it, and it only collapses when told its frame changed. So just portals are told: for each
+     * portal block next to the one removed, the normal "neighbour changed" update runs, the portal sees its frame is
+     * broken and collapses - the whole portal, as when a player breaks the obsidian. Only obsidian (the only block a
+     * portal frame is made of) is checked, so ordinary mining costs nothing extra.
      * </p>
      */
     static void collapsePortalsAround(ServerLevel level, BlockPos removed, BlockState removedState) {
@@ -928,7 +1017,7 @@ final class QuarryMiner {
 
     /** Whether the drill should still dig this - the same rules as mine() and drainLiquid(). */
     private boolean isLeftOver(ServerLevel level, BlockPos at, BlockState state, int drain) {
-        if (isEmpty(state, drain) || preserved(level, at, new ChunkPos(at))) {
+        if (isEmpty(state, drain) || preserved(level, at, new ChunkPos(at), state)) {
             return false;
         }
 
@@ -1020,9 +1109,22 @@ final class QuarryMiner {
      * The boxes are rectangular: some plain stone inside a box but outside the build itself is left as well - a
      * mineshaft corridor stays as a tunnel of stone standing in the pit.
      * </p>
+     * <p>
+     * Nov 5 - [stated] "for preserve structures if drain or destroy liquid is selected you are allowed to remove liquid
+     * from the structure box for example sea temples". With DRAIN LIQUIDS on (collect or void), a plain liquid block
+     * inside a structure's box is NOT preserved: it is drained like any other. The structure's own blocks - waterlogged
+     * ones included - stay. With DRAIN LIQUIDS off nothing changes: the box keeps its water too.
+     * </p>
      */
-    private boolean preserved(ServerLevel level, BlockPos at, ChunkPos target) {
+    private boolean preserved(ServerLevel level, BlockPos at, ChunkPos target, BlockState state) {
         if (terminal.settings().get(QuarrySettings.Option.PRESERVE_STRUCTURES) != 0) {
+            return false;
+        }
+
+        if (
+            state.getBlock() instanceof LiquidBlock
+                && terminal.settings().get(QuarrySettings.Option.DRAIN_LIQUIDS) != DRAIN_OFF
+        ) {
             return false;
         }
 

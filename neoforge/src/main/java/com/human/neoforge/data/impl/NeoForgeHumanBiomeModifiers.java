@@ -106,8 +106,12 @@ public class NeoForgeHumanBiomeModifiers {
         bootstrap.register(
             HumanFeatureKeys.ADD_LITHIUM_DESERT,
             new BiomeModifiers.AddFeaturesBiomeModifier(
-                HolderSet.direct(
-                    List.of(biomes.getOrThrow(Biomes.DESERT), biomes.getOrThrow(Biomes.BADLANDS))
+                // Nov 12 - every badlands variant through the tag (eroded and wooded too, and any mod's), matching
+                // Fabric's
+                // BiomeTags.IS_BADLANDS selector. It named plain BADLANDS only, so NeoForge worlds had less lithium.
+                new net.neoforged.neoforge.registries.holdersets.OrHolderSet<>(
+                    HolderSet.direct(biomes.getOrThrow(Biomes.DESERT)),
+                    biomes.getOrThrow(BiomeTags.IS_BADLANDS)
                 ),
                 HolderSet.direct(placedFeatures.getOrThrow(HumanOres.LITHIUM_DESERT.placedFeatureKey())),
                 underGround

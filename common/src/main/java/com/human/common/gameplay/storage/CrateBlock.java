@@ -61,6 +61,21 @@ public class CrateBlock extends Block implements EntityBlock {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
     }
 
+    /**
+     * [stated] Nov 19 - turns with a rotated structure (a jigsaw camp is placed at a random rotation). Plain
+     * {@link Block} keeps FACING as it is, which left a rotated camp's crates facing the way they were saved; the block
+     * entities keep their master offsets in the crate's own frame, so they follow this.
+     */
+    @Override
+    protected @NotNull BlockState rotate(@NotNull BlockState state, @NotNull net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected @NotNull BlockState mirror(@NotNull BlockState state, @NotNull net.minecraft.world.level.block.Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
     @Override
     protected @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
         return RenderShape.ENTITYBLOCK_ANIMATED;

@@ -1,0 +1,2507 @@
+{
+  "sections": [
+    {
+      "title": "Introduction",
+      "pages": [
+        {
+          "title": "Building Better Worlds",
+          "elements": [
+            {
+              "type": "header",
+              "text": "Volume 3",
+              "spacing_after": 2
+            },
+            {
+              "type": "text",
+              "text": "Machines of Industry",
+              "spacing_after": 8
+            },
+            {
+              "type": "text",
+              "text": "A colony that makes things by hand is a hobby. A colony that makes things by machine is an asset.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "This volume covers every machine the Company licenses for colony use, and the cards that make them faster. It assumes you have read Volumes 1 and 2. So does your supervisor.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What You Will Need",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:machine_block",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:desk_terminal",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:copper_coil",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:integrated_circuit",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:cable",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Machine blocks, terminals and electronics from Volume 2, and a grid to run them on.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Every machine here draws power only while it works. An idle machine costs nothing. An idle colonist is another matter.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Machinist",
+      "pages": [
+        {
+          "title": "Meet the Machinist",
+          "elements": [
+            {
+              "type": "cycle_image",
+              "images": [
+                "avp_human:gui/manual/machinist_trades_0",
+                "avp_human:gui/manual/machinist_trades_1",
+                "avp_human:gui/manual/machinist_trades_2"
+              ],
+              "label": "Fig. 1: Colony Machinist, trades",
+              "width": 160,
+              "height": 96,
+              "ticks": 40,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "He works the Machinist's Workbench. An idle colonist near a free bench takes the job.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "His Trades",
+          "elements": [
+            {
+              "type": "header",
+              "text": "Sells",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Copper coils 4 for 6 emeralds, heat sinks 2 for 6, fans 2 for 8, a motor for 10, a machine block for 20.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Two machine cards, 28 each. Each Machinist keeps his two.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "This manual for 10 emeralds, and each Furnishing Better Worlds furniture catalogue for 8.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "The W-Y faction license, for 32 diamonds.",
+              "spacing_after": 4
+            },
+            {
+              "type": "header",
+              "text": "Buys",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Steel ingots 8 for 1, neodymium magnets 2 for 1, raw monazite 4 for 2, motors 6 each, machine blocks 12 each.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "This Manual",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:building_better_worlds_3",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Every Machinist carries a copy of this volume, at 10 emeralds. Copies also turn up in the machinists' chests at junkyards, and now and then in supply crates.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A lost copy crafts from a book and an iron ingot. The Company recommends you keep this one.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Workbench",
+      "pages": [
+        {
+          "title": "Machinist's Workbench",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_ingot",
+                "minecraft:piston",
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "minecraft:crafting_table",
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "minecraft:grindstone",
+                "avp_human:steel_ingot"
+              ],
+              "result": "avp_human:machinist_workbench",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Steel, a piston for the vise, a crafting table and a grindstone. No power. 56 slots of storage that hoppers can fill but never drain, kept when the bench is broken.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "How It Works",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/workbench_screen",
+              "label": "Fig. 2: Workbench screen",
+              "width": 160,
+              "height": 90,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Pick from the list. If storage holds what it needs, the result slot fills. Shift-click builds up to a stack.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Two Tabs",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "Machines: the standard edition of every machine in this volume. W-Y and USCM editions come from the fabricator.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Upgrades: every card, machine cards first, then battery and hub cards, then sentry cards.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A canister with fluid in it, or a machine with something in it, is never used up as a part.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Parts",
+          "elements": [
+            {
+              "type": "header",
+              "text": "Bring your own",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Machine blocks, terminals and electronics.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Tanks, canisters, glass, plastic and other furnace products.",
+              "spacing_after": 4
+            },
+            {
+              "type": "header",
+              "text": "Made for you on the way",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Furnaces of all kinds, pistons, cauldrons, buckets, dispensers, grindstones, crafters, brewing stands.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Nuggets and storage blocks, from ingots.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Machine Basics",
+      "pages": [
+        {
+          "title": "Every Machine",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Every machine is built on a machine block and draws power only while it works. Most take it from the back.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Dark light: no power, or switched off.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Lit: powered and idle.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Moving: working.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Each face can be set for items and for fluids: In, Out, Both or Off.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Power Draw",
+          "elements": [
+            {
+              "type": "text",
+              "text": "While working, in FE per tick:",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Furnace 30. Smoker, Blast, Industrial 45.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Grinder 45. Press 60. Hydrator 30. Freezer 45.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Vaporizer 45. Distributor 30. Uranium Processor 60.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Cosmetic Crafter 80. Quarry 80. Fabricator 200.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Hover over the bolt on its screen to check.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "The Side Panel",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "Four upgrade slots. See Upgrade Cards.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Power Priority. When the grid runs short, Critical is fed first, then Normal, then Low.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Input Filter: only these items may be piped in.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Ports: what each face takes and gives.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Redstone Control, with a redstone card: ignore, run with a signal, or run without one.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Picking Up a Machine",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Break a machine and its items, fluid, upgrade cards and settings come with it. The tooltip says what it carries.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Anything half-finished is lost. Wait for the bolt to fill.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Fluid tanks and cryotubes are built from many blocks and work differently.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Furnaces",
+      "pages": [
+        {
+          "title": "Four Furnaces",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Electric editions of the furnace, smoker, blast furnace and Industrial Furnace. They cook exactly what the originals cook, at the same speed, with no fuel.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "One input, one output. Experience is kept for whoever empties it.",
+              "spacing_after": 4
+            },
+            {
+              "type": "header",
+              "text": "Ports",
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "Items in at the top or the left, out at the bottom or the right. Power at the back.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Electric Furnace",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "minecraft:furnace",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:machine_block",
+                "avp_human:aluminum_nugget"
+              ],
+              "result": "avp_human:electric_furnace",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Every furnace recipe, ten seconds an item, 30 FE/t: 6,000 FE an ingot. Dusts smelt here; see Volume 1.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Electric Smoker",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "minecraft:smoker",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:machine_block",
+                "avp_human:aluminum_nugget"
+              ],
+              "result": "avp_human:electric_smoker",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Every smoker recipe, twice as fast as a furnace, 45 FE/t. Lunch is a Company benefit, not a right.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Electric Blast Furnace",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "minecraft:blast_furnace",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:machine_block",
+                "avp_human:aluminum_nugget"
+              ],
+              "result": "avp_human:electric_blast_furnace",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Every blast furnace recipe: ores, raw metal, dusts and metal gear. Twice as fast as a furnace, 45 FE/t.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Electric Industrial Furnace",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:industrial_furnace_block",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:machine_block",
+                "avp_human:aluminum_nugget"
+              ],
+              "result": "avp_human:electric_industrial_furnace",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "The Industrial Furnace recipes, five seconds an item, 45 FE/t. Built round an Industrial Furnace block: bring one.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "It bulk-smelts a raw ore block into its metal block, and glazes terracotta in every colour. See Volume 1.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What It Cooks",
+          "elements": [
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:black_terracotta",
+                  "minecraft:black_glazed_terracotta"
+                ],
+                [
+                  "minecraft:mud",
+                  "minecraft:clay"
+                ],
+                [
+                  "minecraft:deepslate_bricks",
+                  "minecraft:cracked_deepslate_bricks"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:deepslate_tiles",
+                  "minecraft:cracked_deepslate_tiles"
+                ],
+                [
+                  "minecraft:nether_bricks",
+                  "minecraft:cracked_nether_bricks"
+                ],
+                [
+                  "minecraft:polished_blackstone_bricks",
+                  "minecraft:cracked_polished_blackstone_bricks"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:stone_bricks",
+                  "minecraft:cracked_stone_bricks"
+                ],
+                [
+                  "minecraft:cobbled_deepslate",
+                  "minecraft:deepslate"
+                ],
+                [
+                  "minecraft:red_sand",
+                  "minecraft:glass"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:sand",
+                  "minecraft:glass"
+                ],
+                [
+                  "avp_human:latex_block",
+                  "avp_human:rubber_block"
+                ],
+                [
+                  "minecraft:basalt",
+                  "minecraft:smooth_basalt"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:quartz_block",
+                  "minecraft:smooth_quartz"
+                ],
+                [
+                  "minecraft:red_sandstone",
+                  "minecraft:smooth_red_sandstone"
+                ],
+                [
+                  "minecraft:sandstone",
+                  "minecraft:smooth_sandstone"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:stone",
+                  "minecraft:smooth_stone"
+                ],
+                [
+                  "minecraft:wet_sponge",
+                  "minecraft:sponge"
+                ],
+                [
+                  "minecraft:cobblestone",
+                  "minecraft:stone"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:clay",
+                  "minecraft:terracotta"
+                ],
+                [
+                  "avp_human:kelp_block",
+                  "minecraft:dried_kelp_block"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "avp_alien:resin",
+                  "avp_human:green_plastic"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0,
+              "required_mod": "avp_alien"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Grinder",
+      "pages": [
+        {
+          "title": "Electric Grinder",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:titanium_ingot",
+                "avp_human:titanium_ingot",
+                "avp_human:titanium_ingot",
+                "avp_human:aluminum_nugget",
+                "minecraft:grindstone",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:machine_block",
+                "avp_human:aluminum_nugget"
+              ],
+              "result": "avp_human:electric_grinder",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Grinds ore into dust, stone into sand, and anything crafted back into what it was made from. One input, nine outputs.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Running the Grinder",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Items in at the top or the left, out at the bottom or the right. Power at the back. 45 FE/t, ten seconds a job.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A job only starts when every output it could make has room. Nothing is ground into thin air.",
+              "spacing_after": 4
+            },
+            {
+              "type": "header",
+              "text": "Ore",
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "An ore or raw piece grinds into two dust: twice the metal of a furnace. A raw block gives eighteen.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What It Grinds",
+          "elements": [
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "avp_human:raw_bauxite",
+                  "avp_human:aluminum_dust*2"
+                ],
+                [
+                  "avp_human:autunite_ore",
+                  "avp_human:autunite_dust*9"
+                ],
+                [
+                  "minecraft:bone",
+                  "minecraft:bone_meal*5"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "avp_human:raw_brass",
+                  "avp_human:brass_dust*2"
+                ],
+                [
+                  "minecraft:coal",
+                  "avp_human:carbon_dust*4"
+                ],
+                [
+                  "minecraft:clay",
+                  "minecraft:clay_ball*4"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:raw_copper",
+                  "avp_human:copper_dust*2"
+                ],
+                [
+                  "avp_human:raw_ferrobauxite",
+                  "avp_human:ferroaluminum_dust*2"
+                ],
+                [
+                  "minecraft:raw_gold",
+                  "avp_human:gold_dust*2"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:cobblestone",
+                  "minecraft:gravel"
+                ],
+                [
+                  "minecraft:raw_iron",
+                  "avp_human:iron_dust*2"
+                ],
+                [
+                  "avp_human:raw_galena",
+                  "avp_human:lead_dust*2"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "avp_human:raw_monazite",
+                  "avp_human:magnetic_dust*2"
+                ],
+                [
+                  "minecraft:red_sandstone",
+                  "minecraft:red_sand*4"
+                ],
+                [
+                  "minecraft:gravel",
+                  "minecraft:sand"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:sandstone",
+                  "minecraft:sand*4"
+                ],
+                [
+                  "avp_human:kelp_block",
+                  "minecraft:slime_ball"
+                ],
+                [
+                  "minecraft:white_wool",
+                  "minecraft:string*4"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "avp_human:raw_titanium",
+                  "avp_human:titanium_dust*2"
+                ],
+                [
+                  "avp_human:raw_zinc",
+                  "avp_human:zinc_dust*2"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "space",
+              "height": 3
+            },
+            {
+              "type": "text",
+              "text": "Gravel also gives flint, 10% of the time.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Recycling",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Anything crafted, with no grinding recipe, goes back to what it was made from.",
+              "spacing_after": 4
+            },
+            {
+              "type": "bullet",
+              "text": "Damaged gear returns less; never less than one of its main material.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "The cheapest recipe is reversed; batches reverse whole.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Enchantments and smithing templates are lost.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Pack makers can rule items out with the no_decraft tag.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Press",
+      "pages": [
+        {
+          "title": "Electric Press",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_nugget",
+                "minecraft:cauldron",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "minecraft:piston",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:machine_block",
+                "avp_human:aluminum_nugget"
+              ],
+              "result": "avp_human:electric_press",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Squeezes fluid out of blocks and presses blocks into blocks. One input, one item output, an eight-bucket tank.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Running the Press",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Items in at the top or the left, out at the right. Fluid out of the bottom, or into a bucket or canister in the fill slot.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "60 FE/t. Ten seconds a job.",
+              "spacing_after": 4
+            },
+            {
+              "type": "header",
+              "text": "Keep or Discard",
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "Two switches on its screen throw away the item or the fluid output. A discarded output never fills, so the press never stops for it.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Mud, magma blocks, bee nests and beehives leave a block behind as well. Hover a bucket to name its fluid.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What It Presses",
+          "elements": [
+            {
+              "type": "header",
+              "text": "Gives a bucket of fluid:",
+              "spacing_after": 2
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:bee_nest",
+                  "avp_human:honey_bucket"
+                ],
+                [
+                  "minecraft:beehive",
+                  "avp_human:honey_bucket"
+                ],
+                [
+                  "minecraft:honey_block",
+                  "avp_human:honey_bucket"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:honeycomb_block",
+                  "avp_human:honey_bucket"
+                ],
+                [
+                  "minecraft:ice",
+                  "minecraft:water_bucket"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 4
+            },
+            {
+              "type": "header",
+              "text": "Gives half a bucket of fluid:",
+              "spacing_after": 2
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:snow_block",
+                  "minecraft:water_bucket"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 4
+            },
+            {
+              "type": "header",
+              "text": "Gives a quarter bucket of fluid:",
+              "spacing_after": 2
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "avp_human:cryogel",
+                  "avp_human:cryofluid_bucket"
+                ],
+                [
+                  "minecraft:jungle_log",
+                  "avp_human:latex_bucket"
+                ],
+                [
+                  "minecraft:magma_block",
+                  "minecraft:lava_bucket"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:mud",
+                  "minecraft:water_bucket"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 4
+            }
+          ]
+        },
+        {
+          "title": "What It Presses (cont.)",
+          "elements": [
+            {
+              "type": "header",
+              "text": "Gives 200 mB of fluid:",
+              "spacing_after": 2,
+              "required_mod": "avp_alien"
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "avp_alien:aberrant_chitin",
+                  "avp_human:xeno_acid_bucket"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 4,
+              "required_mod": "avp_alien"
+            },
+            {
+              "type": "header",
+              "text": "Gives 100 mB of fluid:",
+              "spacing_after": 2,
+              "required_mod": "avp_alien"
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "avp_alien:irradiated_chitin",
+                  "avp_human:irradiated_xeno_acid_bucket"
+                ],
+                [
+                  "avp_alien:nether_chitin",
+                  "avp_human:nether_xeno_acid_bucket"
+                ],
+                [
+                  "avp_alien:chitin",
+                  "avp_human:xeno_acid_bucket"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 4,
+              "required_mod": "avp_alien"
+            }
+          ],
+          "required_mod": "avp_alien"
+        },
+        {
+          "title": "Liquid Dye",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Any of the sixteen dyes presses into a quarter bucket of its own liquid dye, in two seconds.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "The yautja use it. Ask them what for. Then run.",
+              "spacing_after": 0
+            }
+          ],
+          "required_mod": "avp_predator"
+        },
+        {
+          "title": "Xeno Acid",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Chitin acid is as dangerous as the blood it came from:",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Xeno acid dissolves what it touches.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Nether xeno acid dissolves and sets it alight.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Irradiated xeno acid freezes and irradiates.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Chitin presses in two seconds. A poured source lasts twenty seconds, then fades. It never makes new sources. Do not drink it.",
+              "spacing_after": 0
+            }
+          ],
+          "required_mod": "avp_alien"
+        }
+      ]
+    },
+    {
+      "title": "Hydrator",
+      "pages": [
+        {
+          "title": "Electric Hydrator",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_nugget",
+                "minecraft:bucket",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "minecraft:dispenser",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:machine_block",
+                "avp_human:aluminum_nugget"
+              ],
+              "result": "avp_human:electric_hydrator",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Makes its own water while powered and floods blocks with it. No water supply needed.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Running the Hydrator",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Items in at the top or the left, out at the right. Water out of the bottom, or into buckets in the fill slot.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "It makes a quarter bucket a second into an eight-bucket tank, 30 FE/t, and stops when full. A flood takes a quarter bucket and five seconds.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "With nothing to flood it is a powered spring: no pump, no source block.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What It Floods",
+          "elements": [
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:black_concrete_powder",
+                  "minecraft:black_concrete"
+                ],
+                [
+                  "minecraft:magma_block",
+                  "minecraft:blackstone"
+                ],
+                [
+                  "minecraft:dead_brain_coral_block",
+                  "minecraft:brain_coral_block"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:dead_brain_coral_fan",
+                  "minecraft:brain_coral_fan"
+                ],
+                [
+                  "minecraft:dead_brain_coral",
+                  "minecraft:brain_coral"
+                ],
+                [
+                  "minecraft:obsidian",
+                  "minecraft:crying_obsidian"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:dirt",
+                  "minecraft:mud"
+                ],
+                [
+                  "minecraft:sponge",
+                  "minecraft:wet_sponge"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "text",
+              "text": "Every colour of concrete powder, and every dead coral, block and fan, comes back.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Freezer",
+      "pages": [
+        {
+          "title": "Electric Freezer",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_nugget",
+                "avp_human:fan",
+                "avp_human:aluminum_nugget",
+                "avp_human:copper_coil",
+                "avp_human:heat_sink",
+                "avp_human:copper_coil",
+                "avp_human:aluminum_nugget",
+                "avp_human:machine_block",
+                "avp_human:aluminum_nugget"
+              ],
+              "result": "avp_human:electric_freezer",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Freezes items, or the fluid in its eight-bucket tank, into blocks. 45 FE/t, ten seconds a job.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Running the Freezer",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Items in at the top, fluid in at the left, results out at the bottom or the right.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A full bucket or canister in the input is poured into the tank, and the empty one handed back. Only fluids it can freeze get in.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "An item in the input is frozen first; the tank waits.",
+              "spacing_after": 0
+            },
+            {
+              "type": "header",
+              "text": "What It Freezes",
+              "spacing_after": 3
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "minecraft:packed_ice*9",
+                  "minecraft:blue_ice"
+                ],
+                [
+                  "avp_human:honey_bucket",
+                  "minecraft:honey_block"
+                ],
+                [
+                  "minecraft:water_bucket",
+                  "minecraft:ice"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "avp_human:latex_bucket",
+                  "avp_human:latex_block"
+                ],
+                [
+                  "minecraft:lava_bucket",
+                  "minecraft:obsidian"
+                ],
+                [
+                  "minecraft:ice*9",
+                  "minecraft:packed_ice"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chem Line",
+      "pages": [
+        {
+          "title": "Vaporizer",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_nugget",
+                "minecraft:bucket",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "minecraft:furnace",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:machine_block",
+                "avp_human:aluminum_nugget"
+              ],
+              "result": "avp_human:vaporizer",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Two blocks tall. A bucket of liquid and an empty aluminum tank make a filled vapor tank, in ten seconds.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Running the Vaporizer",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "Power: the bottom only. 45 FE/t while working.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Liquid in: the front of the bottom block.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Empty tanks in: the top.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Filled tanks out: the left and right of the top.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "It holds eight buckets of one liquid, refuses any it cannot use, and stops when its nine output slots are full.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Aluminum Tank",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget",
+                "avp_human:aluminum_nugget"
+              ],
+              "result": "avp_human:aluminum_tank",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "The empty tank. The vaporizer fills it; the distributor and the chem thrower use it up. Tanks do not stack.",
+              "spacing_after": 0
+            },
+            {
+              "type": "header",
+              "text": "What It Vaporizes",
+              "spacing_after": 3
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "avp_human:cryofluid_bucket",
+                  "avp_human:cryo_tank"
+                ],
+                [
+                  "minecraft:lava_bucket",
+                  "avp_human:infernium_tank"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0
+            },
+            {
+              "type": "pairs",
+              "pairs": [
+                [
+                  "avp_human:xeno_acid_bucket",
+                  "avp_human:acidium_tank"
+                ],
+                [
+                  "avp_human:nether_xeno_acid_bucket",
+                  "avp_human:nether_acidium_tank"
+                ],
+                [
+                  "avp_human:irradiated_xeno_acid_bucket",
+                  "avp_human:irradium_tank"
+                ]
+              ],
+              "columns": 3,
+              "spacing_after": 0,
+              "required_mod": "avp_alien"
+            }
+          ]
+        },
+        {
+          "title": "The Vapors",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "Cryo: freezes what it touches.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Infernium: burns like lava.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Acidium: dissolves. Nether Acidium: dissolves and ignites. Irradium: freezes and irradiates. These three need xenomorph acid.",
+              "spacing_after": 4,
+              "required_mod": "avp_alien"
+            }
+          ]
+        },
+        {
+          "title": "Distributor",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_nugget",
+                "avp_human:fan",
+                "avp_human:aluminum_nugget",
+                "avp_human:copper_coil",
+                "minecraft:furnace",
+                "avp_human:aluminum_tank",
+                "avp_human:aluminum_nugget",
+                "avp_human:machine_block",
+                "avp_human:aluminum_nugget"
+              ],
+              "result": "avp_human:electric_distributor",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "An industrial fog machine. It fills a room with vapor: suppression, a trap, or a defense.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Running the Distributor",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Liquid in at the top, vapor tanks in at the left or right, power at the back. 30 FE/t, only while pouring.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Its chamber holds 1,000 vapor: a bucket or a tank fills it, and a tank is used up. A full chamber is fifty seconds of fog, one vapor at a time.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Modes and Fog",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "Always: pours while it has vapor. Suppression.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Redstone: pours on a signal. A trap.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Sensor: pours while a hostile is in the room. Defense.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "The fog fills the room, up to sixteen blocks every way, and stops at walls. It harms creatures, never blocks. Shut the door.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Uranium Processor",
+      "pages": [
+        {
+          "title": "Uranium Processor",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:lead_ingot",
+                "avp_human:industrial_glass",
+                "avp_human:lead_ingot",
+                "avp_human:copper_coil",
+                "avp_human:machine_block",
+                "avp_human:copper_coil",
+                "avp_human:steel_ingot",
+                "avp_human:integrated_circuit",
+                "avp_human:steel_ingot"
+              ],
+              "result": "avp_human:uranium_processor",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A four-chamber lead centrifuge under a glass lid. It heats and spins uranium dust until it gives up an ingot. 60 FE/t, ten seconds a run.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Running It",
+          "elements": [
+            {
+              "type": "process",
+              "input": "avp_human:autunite_dust*4",
+              "station": "avp_human:uranium_processor",
+              "result": "avp_human:uranium_ingot",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Four autunite dust, one per chamber, make one ingot. Other suppliers' uranium dust works per chamber, at their own rate. One kind at a time.",
+              "spacing_after": 4
+            },
+            {
+              "type": "header",
+              "text": "Handle With Care",
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "The dust, the ingot and a loaded processor are radioactive. See Volume 1. Exposure is not covered by your contract.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Fabrication",
+      "pages": [
+        {
+          "title": "Fabricator",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_block",
+                "avp_human:desk_terminal",
+                "avp_human:steel_block",
+                "avp_human:ferroaluminum_block",
+                "avp_human:machine_block",
+                "avp_human:ferroaluminum_block",
+                "avp_human:industrial_glass",
+                "minecraft:crafter",
+                "avp_human:industrial_glass"
+              ],
+              "result": "avp_human:fabricator",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A printer for anything it has a blueprint for. Craft it, or build it at the Machinist's Workbench. W-Y and USCM fabricators are printed by a standard one, with their license.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Printing",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "Print: pick a blueprint, see the materials, watch it print.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Blueprints: its own 16 slots and every drive bay on its cable.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Storage: its 48 slots, plus anything piped to it or touching it.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "System: upgrade cards, priority, redstone.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Furnace and machine products must be supplied. 200 FE/t while printing.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Blueprint Table",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "minecraft:lapis_lazuli",
+                "",
+                "minecraft:lapis_lazuli",
+                "avp_human:polymer",
+                "",
+                "avp_human:polymer",
+                "minecraft:oak_planks",
+                "",
+                "minecraft:oak_planks"
+              ],
+              "result": "avp_human:blueprint_block",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Turns an item into a blueprint chip. No power. A chip records one item a fabricator may print; put it in a fabricator's or drive bay's blueprint slots. Chips can be traded.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Making a Blueprint",
+          "elements": [
+            {
+              "type": "process",
+              "input": "avp_human:desk_terminal",
+              "station": "avp_human:blueprint_block",
+              "result": "avp_human:blueprint_chip",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Put the item in, one silicon in the silicon slot, and press CONFIRM. The item is destroyed and its chip comes out.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Refused: anything with no recipe, anything holding items or fluid, faction blocks, licenses and furniture. The screen says why.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A chip and two silicon make two copies. A gun's chip stands in for its paper blueprint.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Faction Licenses",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:wy_faction_license",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:uscm_faction_license",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A whole faction's blueprints on one chip: every W-Y or USCM block and machine edition. It goes in blueprint slots and cannot be copied.",
+              "spacing_after": 4
+            },
+            {
+              "type": "bullet",
+              "text": "W-Y: the Electrician sells it, 32 diamonds.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "USCM: the Commissary sells it, 32 diamonds.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "They are never found as loot.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Drive Bay",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_ingot",
+                "avp_human:fan",
+                "avp_human:aluminum_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:heat_sink",
+                "avp_human:steel_ingot",
+                "avp_human:aluminum_ingot",
+                "minecraft:copper_ingot",
+                "avp_human:aluminum_ingot"
+              ],
+              "result": "avp_human:drive_bay",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Blueprint storage for every fabricator on its power cable. Each SSD adds 16 slots, four SSDs at most. SSDs come from the Electronics Workstation.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Using a Drive Bay",
+          "elements": [
+            {
+              "type": "text",
+              "text": "With no SSD, no slot works. Pull an SSD and its slots grey out from the bottom; greyed chips come out but do not print.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Break the bay and its SSDs and blueprints stay inside.",
+              "spacing_after": 4
+            },
+            {
+              "type": "header",
+              "text": "Machines Too Complex",
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "Gene machines print only from chips the Geneticist sells, five diamonds each.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Cosmetic Crafter",
+      "pages": [
+        {
+          "title": "Cosmetic Crafter",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:white_plastic",
+                "avp_human:desk_terminal",
+                "avp_human:white_plastic",
+                "avp_human:steel_block",
+                "avp_human:machine_block",
+                "avp_human:steel_block",
+                "avp_human:steel_block",
+                "minecraft:crafter",
+                "avp_human:steel_block"
+              ],
+              "result": "avp_human:cosmetic_crafter",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Builds colony furniture and fittings from a catalogue of 273 designs. No patterns: pick a piece, supply the materials.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Using the Catalogue",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "Nine input slots, four output slots, a queue of up to 64 pieces.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Materials from its inputs or the item network.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Three seconds a piece, at 80 FE/t.",
+              "spacing_after": 2
+            },
+            {
+              "type": "text",
+              "text": "Power comes in at the back. An item port on its side takes a pipe.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Styles",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Most pieces come in an Industrial style and in W-Y and USCM editions. Pick the style from the style button.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Faction styles need their license: in your inventory, on the network, or in the crafter's own license slots. They cost the faction's own materials on top.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Living With It",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Chairs and sofas can be sat on. Bunks sleep two and set your respawn. Cabinets and lockers hold items.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Dye a cushion to change its colour. Right-click a fan to switch it.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Any of it grinds back into its materials.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "The Catalogue",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Pieces are sorted into sixteen sets, from Laboratory and Habitat to Armory and Engineering. Pick a set on the left of the crafter's screen to browse it.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Every piece and what it costs is on the crafter's own screen.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Quarry",
+      "pages": [
+        {
+          "title": "Quarry Terminal",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "minecraft:diamond",
+                "avp_human:desk_terminal",
+                "minecraft:diamond",
+                "avp_human:machine_block",
+                "avp_human:machine_block",
+                "avp_human:machine_block",
+                "minecraft:piston",
+                "avp_human:canister",
+                "minecraft:piston"
+              ],
+              "result": "avp_human:quarry_terminal",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A vertical bore that mines whole chunks, a layer at a time, to the bottom of the world.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Quarry Frame",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_ingot",
+                "",
+                "avp_human:steel_ingot",
+                "",
+                "avp_human:steel_ingot",
+                "",
+                "avp_human:steel_ingot",
+                "",
+                "avp_human:steel_ingot"
+              ],
+              "result": "avp_human:quarry_frame*16",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "The terminal builds its frame round the chunks you pick, from the frame blocks in its frame slots.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "At Work",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/quarry_at_work",
+              "label": "A quarry six layers down",
+              "width": 160,
+              "height": 96,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "The drill head rides a gantry on the top of the frame and works each chunk in turn, lowering its cutter a layer at a time.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Setting Up",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/quarry_setup",
+              "label": "Terminal, chunks and frame from above",
+              "width": 160,
+              "height": 96,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Place the terminal at a chunk edge, back to the chunks. A hologram shows whether the spot is good.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Picking Chunks",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Pick up to three by three chunks on WORK AREA and start it. The frame goes up round them from the frame blocks in its slots.",
+              "spacing_after": 4
+            },
+            {
+              "type": "bullet",
+              "text": "Quarries must stand at least a chunk apart.",
+              "spacing_after": 4
+            }
+          ]
+        },
+        {
+          "title": "Ports",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/quarry_ports",
+              "label": "The terminal's ports, seen from the front",
+              "width": 160,
+              "height": 96,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Power in at the top middle. Items out at the top left, liquids out at the top right.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Digging",
+          "elements": [
+            {
+              "type": "text",
+              "text": "A laser first sweeps the frame's path and the area inside it. Swept blocks are destroyed. Cables and pipes are spared.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "20 seconds a layer; each speed card takes four off, down to four. Empty layers are skipped. 80 FE/t digging, 20 with the screen open.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Storage and Settings",
+          "elements": [
+            {
+              "type": "text",
+              "text": "128 slots and a 128-bucket tank, used when nothing is connected. One book slot for Fortune or Silk Touch.",
+              "spacing_after": 4
+            },
+            {
+              "type": "bullet",
+              "text": "Redstone, frame when finished, drain liquids.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Preserve structures, preserve spawners, atomizer sweep.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Refill hole: fills the pit back up from its fill slots.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Save and load settings; they follow you between worlds.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Where It Will Not Dig",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Claimed land: \"Mining not authorized by owner.\"",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A hive: \"Mining too dangerous, hostile alien lifeforms detected.\"",
+              "spacing_after": 0,
+              "required_mod": "avp_alien"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Upgrade Cards",
+      "pages": [
+        {
+          "title": "How Cards Work",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Every machine has four upgrade slots, one card in each.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Stacking cards add up: four speed cards are four times one.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Module cards work once. A second copy is refused.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A sentry takes one of each, and one ammo card at a time.",
+              "spacing_after": 2
+            },
+            {
+              "type": "text",
+              "text": "Every card comes from the Machinist's Workbench, Upgrades tab.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Making a Card",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "minecraft:gold_nugget",
+                "avp_human:servo",
+                "minecraft:gold_nugget",
+                "avp_human:raw_silica",
+                "avp_human:integrated_circuit",
+                "avp_human:raw_silica",
+                "minecraft:gold_nugget",
+                "minecraft:diamond",
+                "minecraft:gold_nugget"
+              ],
+              "result": "avp_human:speed_upgrade",
+              "width": 100,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Every card is the same board: gold, silicon and an integrated circuit. The centre part and the corner gem make it what it is: a diamond for machine cards, lithium for battery cards, an emerald for sentry cards.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Machine Cards",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:speed_upgrade",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:efficiency_upgrade",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:hub_upgrade",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:redstone_upgrade",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "bullet",
+              "text": "Speed: 1.5 times faster per card, six times with four. 5% more power per item each. Stacks.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Efficiency: a quarter less power per card, multiplied. Stacks.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Hub: wires a machine to a fuse panel with no cable. See Volume 2.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Redstone: adds Redstone Control. Batteries take it too.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Battery Cards",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:capacity_upgrade",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:transfer_upgrade",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:emergency_upgrade",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:alarm_upgrade",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:armored_upgrade",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "bullet",
+              "text": "Capacity: 1.5M FE more. In a fuse panel, more devices. Stacks.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Transfer: doubles charge and discharge. Stacks.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Emergency: keeps a reserve for Critical machines.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Alarm: warns you when charge runs low.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Armored: obsidian hardness and blast resistance.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Sentry Cards",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:range_upgrade",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:wide_cone_upgrade",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:cooling_upgrade",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:defense_upgrade",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:caseless_ammo_upgrade",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:rocket_ammo_upgrade",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "bullet",
+              "text": "Range: 32 blocks more reach.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Wide Cone: 45 degrees more each side.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Cooling: fires twice as long before overheating.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Defense: immune to explosions, half damage otherwise.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Caseless Ammo: 1.5 times the damage.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Rocket Ammo: rockets that break no blocks.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Closing",
+      "pages": [
+        {
+          "title": "Troubleshooting",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Machine not running?",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Is its light on? If not, check the grid. See Volume 2.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Is the output full?",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Is there room in the tank, or fluid in it?",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Is the filter refusing what you pipe in?",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Is redstone switching it off?",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Is it Low priority on a short grid?",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "If all six check out, file a maintenance request. Then fix it yourself.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "A Closing Word",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Machines do not get tired, do not ask for overtime and do not unionize.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The Company thanks you for operating them, and looks forward to the day it no longer needs to.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Building better worlds. One machine at a time.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

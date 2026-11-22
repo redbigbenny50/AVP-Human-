@@ -3,6 +3,7 @@ package com.human.client.screen;
 import com.human.HumanResources;
 import com.human.common.gameplay.menu.workstation.ElectronicsWorkstationMenu;
 import com.human.common.gameplay.workstation.ElectronicsCrafting;
+import com.human.common.registry.tag.HumanItemTags;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -40,10 +41,49 @@ import java.util.Map;
  * name was cut off in the 72 px window; hovering still names it), short rows turn amber, and the status line sits under
  * the parts window, beside the result. Every text at full size, no shadow. Slot positions and crafting are unchanged.
  * </p>
+ * <p>
+ * [stated] Nov 16: two TABS down the left side of the frame - Electronics and Generators - "to aid in navigation". A
+ * tab only filters the items-to-craft grid (by {@link HumanItemTags#WORKSTATION_GENERATORS}); storage, the parts list
+ * and the result are shared. Switching tab clears the pick. The tab column is inside the screen's width
+ * ({@link ElectronicsWorkstationMenu#FRAME_X}), so recipe-viewer panels never cover it; everything else is drawn from
+ * {@link #frameLeft()}, the frame's own left edge. The last tab used is remembered while the game runs.
+ * </p>
  */
 public class ElectronicsWorkstationScreen extends AbstractContainerScreen<ElectronicsWorkstationMenu> {
 
     private static final ResourceLocation TEXTURE = HumanResources.location("textures/gui/container/electronics_workstation.png");
+
+    /** The frame's own width - the texture - without the tab column. */
+    private static final int FRAME_W = 176;
+
+    private static final int FRAME_X = ElectronicsWorkstationMenu.FRAME_X;
+
+    // The tabs: down the left, beside the green screen. The picked one runs into the frame.
+    private static final int TAB_Y = 8;
+
+    private static final int TAB_H = 26;
+
+    private static final int TAB_STEP = 28;
+
+    private static final int TAB_COUNT = 2;
+
+    private static final int TAB_ELECTRONICS = 0;
+
+    private static final int TAB_GENERATORS = 1;
+
+    // Vanilla's panel greys.
+    private static final int PANEL = 0xFFC6C6C6;
+
+    private static final int PANEL_DARK = 0xFFAAAAAA;
+
+    private static final int LIGHT = 0xFFFFFFFF;
+
+    private static final int LIGHT_DARK = 0xFFD8D8D8;
+
+    private static final int SHADOW = 0xFF555555;
+
+    /** The tab last used, for the next time a workstation is opened. */
+    private static int lastTab = TAB_ELECTRONICS;
 
     /** A scroll area: its bar's x and y, the bar's height, and the rows it shows. */
     private record Bar(
@@ -105,6 +145,11 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
 
     private int craftRow;
 
+    private int tab;
+
+    /** Indexes into the menu's full list that the current tab shows; made again when the tab changes. */
+    private @Nullable List<Integer> shown;
+
     private int partsRow;
 
     private @Nullable Bar dragging;
@@ -124,9 +169,11 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
 
     public ElectronicsWorkstationScreen(ElectronicsWorkstationMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        this.imageWidth = 176;
+        // The tab column is part of the screen, so nothing else draws over it.
+        this.imageWidth = FRAME_X + FRAME_W;
         this.imageHeight = 246;
         this.inventoryLabelY = 154;
+        this.tab = rememberedTab();
     }
 
     @Override
@@ -138,6 +185,9 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
 
     @Override
     protected void renderLabels(@NotNull GuiGraphics graphics, int mouseX, int mouseY) {
+        // Every label is placed on the frame, which starts after the tab column.
+        graphics.pose().pushPose();
+        graphics.pose().translate(FRAME_X, 0.0F, 0.0F);
         // The title on the green screen; the inventory label stays vanilla grey on the grey frame.
         graphics.drawString(font, title.getString().toUpperCase(java.util.Locale.ROOT), 9, 8, MINT, false);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
@@ -158,15 +208,22 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
         var status = status();
 
         graphics.drawString(font, status.text(), STATUS_X, STATUS_Y, status.colour(), false);
+        graphics.pose().popPose();
+    }
+
+    /** The frame's left edge on screen: the screen's own left edge plus the tab column. */
+    private int frameLeft() {
+        return leftPos + FRAME_X;
     }
 
     @Override
     protected void renderBg(@NotNull GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blit(TEXTURE, frameLeft(), topPos, 0, 0, FRAME_W, imageHeight, 256, 256);
+        renderTabs(graphics);
 
         // The green screen over the top of the texture, mint-edged like the blueprint table's.
-        graphics.fill(leftPos + 7, topPos + 5, leftPos + imageWidth - 7, topPos + SCREEN_BOTTOM, MINT);
-        graphics.fill(leftPos + 8, topPos + 6, leftPos + imageWidth - 8, topPos + SCREEN_BOTTOM - 1, SCREEN);
+        graphics.fill(frameLeft() + 7, topPos + 5, frameLeft() + FRAME_W - 7, topPos + SCREEN_BOTTOM, MINT);
+        graphics.fill(frameLeft() + 8, topPos + 6, frameLeft() + FRAME_W - 8, topPos + SCREEN_BOTTOM - 1, SCREEN);
 
         // Wells: the nine make cells, the result, the parts window and the storage rows on screen.
         for (var cell = 0; cell < CRAFT_COLUMNS * CRAFT_ROWS; cell++) {
@@ -193,7 +250,7 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
     /** A green scroll bar in a well, the handle mint (dim when there is nothing to scroll), same travel as before. */
     private void renderBar(GuiGraphics graphics, Bar bar, int row, int maxRow) {
         var knob = maxRow > 0 ? (int) ((bar.height() - 15) * (row / (float) maxRow)) : 0;
-        var x = leftPos + bar.x();
+        var x = frameLeft() + bar.x();
         var y = topPos + bar.y();
 
         graphics.fill(x, y, x + 12, y + bar.height(), EDGE);
@@ -204,7 +261,7 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
 
     /** The blueprint table's slot well: dark edge top and left, mint bottom and right, dark green inside. */
     private void well(GuiGraphics graphics, int x, int y, int width, int height) {
-        var left = leftPos + x;
+        var left = frameLeft() + x;
         var top = topPos + y;
 
         graphics.fill(left - 1, top - 1, left + width + 1, top + height + 1, EDGE);
@@ -222,15 +279,18 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
         }
 
         var craftables = menu.getCraftables();
+        var list = shown();
 
         for (var cell = 0; cell < CRAFT_COLUMNS * CRAFT_ROWS; cell++) {
-            var index = craftRow * CRAFT_COLUMNS + cell;
+            var position = craftRow * CRAFT_COLUMNS + cell;
 
-            if (index >= craftables.size()) {
+            if (position >= list.size()) {
                 break;
             }
 
-            var x = leftPos + CRAFT_X + cell % CRAFT_COLUMNS * 18;
+            var index = list.get(position);
+
+            var x = frameLeft() + CRAFT_X + cell % CRAFT_COLUMNS * 18;
             var y = topPos + CRAFT_Y + cell / CRAFT_COLUMNS * 18;
 
             if (index == menu.getSelected()) {
@@ -247,14 +307,17 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
         }
     }
 
+    /** The index into the menu's full list of the item under the mouse, or -1. */
     private int craftIndexAt(double mouseX, double mouseY) {
+        var list = shown();
+
         for (var cell = 0; cell < CRAFT_COLUMNS * CRAFT_ROWS; cell++) {
-            var index = craftRow * CRAFT_COLUMNS + cell;
-            var x = leftPos + CRAFT_X + cell % CRAFT_COLUMNS * 18;
+            var position = craftRow * CRAFT_COLUMNS + cell;
+            var x = frameLeft() + CRAFT_X + cell % CRAFT_COLUMNS * 18;
             var y = topPos + CRAFT_Y + cell / CRAFT_COLUMNS * 18;
 
-            if (index < menu.getCraftables().size() && mouseX >= x && mouseY >= y && mouseX < x + 16 && mouseY < y + 16) {
-                return index;
+            if (position < list.size() && mouseX >= x && mouseY >= y && mouseX < x + 16 && mouseY < y + 16) {
+                return list.get(position);
             }
         }
 
@@ -262,7 +325,7 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
     }
 
     private int maxCraftRow() {
-        var rows = (menu.getCraftables().size() + CRAFT_COLUMNS - 1) / CRAFT_COLUMNS;
+        var rows = (shown().size() + CRAFT_COLUMNS - 1) / CRAFT_COLUMNS;
 
         return Math.max(0, rows - CRAFT_ROWS);
     }
@@ -319,7 +382,7 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
             }
 
             var part = parts.get(index);
-            var x = leftPos + PARTS_X;
+            var x = frameLeft() + PARTS_X;
             var y = topPos + PARTS_Y + row * 18;
             var stack = new ItemStack(part.item());
             var missing = part.missing() > 0;
@@ -368,6 +431,16 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         dragging = null;
 
+        var clickedTab = tabAt(mouseX, mouseY);
+
+        if (clickedTab >= 0) {
+            if (clickedTab != tab) {
+                selectTab(clickedTab);
+            }
+
+            return true;
+        }
+
         var index = craftIndexAt(mouseX, mouseY);
 
         if (
@@ -408,7 +481,7 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
     }
 
     private boolean overBar(Bar bar, double mouseX, double mouseY) {
-        var x = leftPos + bar.x();
+        var x = frameLeft() + bar.x();
         var y = topPos + bar.y();
 
         return mouseX >= x && mouseX < x + 12 && mouseY >= y && mouseY < y + bar.height();
@@ -449,7 +522,7 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
     }
 
     private boolean inArea(double mouseX, double mouseY, int x0, int y0, int x1, int y1) {
-        return mouseX >= leftPos + x0 && mouseX < leftPos + x1 && mouseY >= topPos + y0 && mouseY < topPos + y1;
+        return mouseX >= frameLeft() + x0 && mouseX < frameLeft() + x1 && mouseY >= topPos + y0 && mouseY < topPos + y1;
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -458,6 +531,13 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
 
     private void renderOwnTooltips(GuiGraphics graphics, int mouseX, int mouseY) {
         if (minecraft == null || minecraft.level == null) {
+            return;
+        }
+
+        var hoveredTab = tabAt(mouseX, mouseY);
+
+        if (hoveredTab >= 0) {
+            graphics.renderTooltip(font, tabName(hoveredTab), mouseX, mouseY);
             return;
         }
 
@@ -487,6 +567,123 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
 
                 com.human.client.screen.widget.GuiText.tooltip(graphics, font, lines, mouseX, mouseY);
                 return;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Tabs
+    // ------------------------------------------------------------------------------------------------------------
+
+    /** The current tab's items, as indexes into the menu's full list, in the list's own order. */
+    private List<Integer> shown() {
+        if (shown == null) {
+            var list = new ArrayList<Integer>();
+            var craftables = menu.getCraftables();
+
+            for (var index = 0; index < craftables.size(); index++) {
+                if (onTab(craftables.get(index).item().getDefaultInstance(), tab)) {
+                    list.add(index);
+                }
+            }
+
+            shown = list;
+        }
+
+        return shown;
+    }
+
+    /**
+     * Whether an item shows on a tab. [stated] Nov 16 - the Machinist's Workbench overrides the tab methods below with
+     * its own two (Machines, Upgrades); the layout, list and drawing are shared.
+     */
+    protected boolean onTab(ItemStack item, int tab) {
+        var generators = item.is(HumanItemTags.WORKSTATION_GENERATORS);
+
+        return tab == TAB_GENERATORS ? generators : !generators;
+    }
+
+    /** The tab to open on: the last one used at this kind of bench while the game runs. */
+    protected int rememberedTab() {
+        return lastTab;
+    }
+
+    protected void rememberTab(int tab) {
+        lastTab = tab;
+    }
+
+    /** Switches tab: the grid starts at its top, and the pick is cleared on both sides. */
+    private void selectTab(int newTab) {
+        tab = newTab;
+        rememberTab(newTab);
+        shown = null;
+        craftRow = 0;
+
+        if (minecraft != null && minecraft.player != null && minecraft.gameMode != null) {
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+
+            if (menu.getSelected() >= 0) {
+                menu.clickMenuButton(minecraft.player, ElectronicsWorkstationMenu.DESELECT_BUTTON);
+                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, ElectronicsWorkstationMenu.DESELECT_BUTTON);
+            }
+        }
+    }
+
+    private int tabTop(int index) {
+        return topPos + TAB_Y + index * TAB_STEP;
+    }
+
+    /** The tab under the mouse, or -1. */
+    private int tabAt(double mouseX, double mouseY) {
+        for (var index = 0; index < TAB_COUNT; index++) {
+            var top = tabTop(index);
+
+            if (mouseX >= leftPos && mouseX < frameLeft() && mouseY >= top && mouseY < top + TAB_H) {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    protected Component tabName(int index) {
+        return Component.translatable(
+            index == TAB_GENERATORS ? "gui.avp_human.workstation.tab.generators" : "gui.avp_human.workstation.tab.electronics"
+        );
+    }
+
+    protected ItemStack tabIcon(int index) {
+        return index == TAB_GENERATORS
+            ? new ItemStack(com.human.common.registry.init.item.HumanBlockItems.SOLAR_PANEL.get())
+            : new ItemStack(com.human.common.registry.init.item.HumanItems.INTEGRATED_CIRCUIT.get());
+    }
+
+    /**
+     * Vanilla-grey tabs against the frame's left edge. The others sit just outside the frame's black border, a shade
+     * darker; the open one is full panel grey and runs three pixels into the frame, over its border, so the two read as
+     * one piece.
+     */
+    private void renderTabs(GuiGraphics graphics) {
+        var left = leftPos;
+        var frame = frameLeft();
+
+        for (var index = 0; index < TAB_COUNT; index++) {
+            var top = tabTop(index);
+
+            if (index == tab) {
+                graphics.fill(left, top, frame, top + TAB_H, 0xFF000000);
+                graphics.fill(left + 1, top + 1, frame + 3, top + TAB_H - 1, PANEL);
+                graphics.fill(left + 1, top + 1, frame + 3, top + 3, LIGHT);
+                graphics.fill(left + 1, top + 1, left + 3, top + TAB_H - 1, LIGHT);
+                graphics.fill(left + 3, top + TAB_H - 3, frame + 3, top + TAB_H - 1, SHADOW);
+                graphics.renderItem(tabIcon(index), left + 6, top + 5);
+            } else {
+                graphics.fill(left + 2, top, frame, top + TAB_H, 0xFF000000);
+                graphics.fill(left + 3, top + 1, frame, top + TAB_H - 1, PANEL_DARK);
+                graphics.fill(left + 3, top + 1, frame, top + 2, LIGHT_DARK);
+                graphics.fill(left + 3, top + 1, left + 4, top + TAB_H - 1, LIGHT_DARK);
+                graphics.fill(left + 4, top + TAB_H - 2, frame, top + TAB_H - 1, SHADOW);
+                graphics.renderItem(tabIcon(index), left + 7, top + 5);
             }
         }
     }

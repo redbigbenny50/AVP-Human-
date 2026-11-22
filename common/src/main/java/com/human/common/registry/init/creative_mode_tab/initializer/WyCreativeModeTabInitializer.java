@@ -34,6 +34,7 @@ public class WyCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, HumanBlocks.WY_CRYOTUBE_CONTROLLER);
         CreativeModeTabUtil.accept(output, HumanVaporizer.WY_VAPORIZER);
         CreativeModeTabUtil.accept(output, HumanDistributor.WY_DISTRIBUTOR);
+        CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanUraniumProcessor.WY_URANIUM_PROCESSOR);
         CreativeModeTabUtil.accept(output, HumanQuarry.WY_QUARRY_TERMINAL);
         CreativeModeTabUtil.accept(output, HumanBlocks.WY_FLUID_TANK);
 

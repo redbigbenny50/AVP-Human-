@@ -1,5 +1,5 @@
 {
-  "parent": "avp_human:block/cosmetic/wy_sink_unit",
+  "parent": "avp_human:block/cosmetic/wy_sink_unit_dry",
   "display": {
     "gui": {
       "rotation": [
@@ -9,13 +9,13 @@
       ],
       "translation": [
         0,
-        -1.665,
+        -1.9,
         -0.962
       ],
       "scale": [
-        0.3846,
-        0.3846,
-        0.3846
+        0.3125,
+        0.3125,
+        0.3125
       ]
     },
     "ground": {

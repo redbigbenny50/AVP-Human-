@@ -26,6 +26,20 @@ public final class StoredContents {
             return container != null && container.nonEmptyStream().findAny().isPresent();
         }
 
+        // [stated] Nov 16 - any of our machines broken with items, cards or fluid in it carries them (KeptContents), so
+        // it is protected too.
+        if (
+            stack.getItem() instanceof net.minecraft.world.item.BlockItem
+                && com.human.Human.MOD_ID.equals(
+                    net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace()
+                )
+        ) {
+            var container = stack.get(DataComponents.CONTAINER);
+            var fluid = stack.get(com.human.common.registry.init.HumanDataComponents.FLUID_CONTENT.get());
+
+            return container != null && container.nonEmptyStream().findAny().isPresent() || fluid != null && !fluid.isEmpty();
+        }
+
         return false;
     }
 }

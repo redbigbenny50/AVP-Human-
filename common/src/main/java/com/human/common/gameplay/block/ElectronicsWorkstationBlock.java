@@ -4,7 +4,6 @@ import com.human.common.gameplay.block.entity.workstation.ElectronicsWorkstation
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -61,6 +60,33 @@ public class ElectronicsWorkstationBlock extends HorizontalDirectionalBlock impl
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    /** Creative mode skips the loot table; a workstation holding stock still drops with it, like a shulker box. */
+    @Override
+    public @NotNull BlockState playerWillDestroy(
+        @NotNull Level level,
+        @NotNull BlockPos pos,
+        @NotNull BlockState state,
+        @NotNull net.minecraft.world.entity.player.Player player
+    ) {
+        if (level.getBlockEntity(pos) instanceof ElectronicsWorkstationBlockEntity workstation) {
+            com.human.common.gameplay.storage.KeptContents.dropCreative(level, pos, player, this, workstation, !workstation.isEmpty());
+        }
+
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    /** How much stock a carried workstation holds. */
+    @Override
+    public void appendHoverText(
+        @NotNull net.minecraft.world.item.ItemStack stack,
+        net.minecraft.world.item.Item.@NotNull TooltipContext context,
+        @NotNull java.util.List<net.minecraft.network.chat.Component> lines,
+        @NotNull net.minecraft.world.item.TooltipFlag flag
+    ) {
+        super.appendHoverText(stack, context, lines, flag);
+        com.human.common.gameplay.machine.MachineContentsTooltip.append(stack, lines);
+    }
+
     @Override
     protected void onRemove(
         @NotNull BlockState state,
@@ -71,7 +97,7 @@ public class ElectronicsWorkstationBlock extends HorizontalDirectionalBlock impl
     ) {
         // ⚠ Only when the block goes - turning it with a wrench-style rotate keeps the stock.
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ElectronicsWorkstationBlockEntity workstation) {
-            Containers.dropContents(level, pos, workstation.getItems());
+            // [stated] Nov 16 - the stock rides on the dropped workstation now (its loot table copies it).
             level.updateNeighbourForOutputSignal(pos, this);
         }
 

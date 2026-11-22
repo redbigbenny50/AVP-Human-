@@ -83,14 +83,19 @@ public final class ElectricianProfession implements ColonistProfession {
         sell(offers, 14, HumanItems.RAM, 1);
         sell(offers, 20, HumanItems.MOTHERBOARD, 1);
         sell(offers, 32, HumanItems.SSD, 1);
-        // [stated] Oct 13: the W-Y faction license - every W-Y fabricator print - for 32 diamonds.
+        // [stated] Nov 13: he always stocks the company's electronics manual.
+        sell(offers, 8, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_2, 1);
+        // [stated] Nov 1: the W-Y sentry turret skin kit comes from a colonist trade.
         offers.add(
             new MerchantOffer(
-                new ItemCost(Items.DIAMOND, 32),
-                new ItemStack(com.human.common.registry.init.HumanFabrication.WY_FACTION_LICENSE.get()),
+                new ItemCost(Items.EMERALD, 12),
+                com.human.common.gameplay.item.SkinKitItem.of(
+                    com.human.common.registry.init.item.HumanItems.SKIN_KIT.get(),
+                    com.human.HumanResources.location("weyland_yutani")
+                ),
                 MAX_USES,
-                30,
-                0.0F
+                10,
+                0.05F
             )
         );
 
@@ -108,6 +113,9 @@ public final class ElectricianProfession implements ColonistProfession {
         buy(offers, HumanItems.MOTHERBOARD::get, 1, 7);
         buy(offers, HumanItems.SSD::get, 1, 11);
         buy(offers, HumanItems.SMART_RECEIVER::get, 1, 12);
+
+        // [stated] Oct 13: the W-Y faction license, 32 diamonds. [stated] Nov 17: every colonist sells it, last.
+        ColonistTrades.addWyLicense(offers);
 
         return offers;
     }

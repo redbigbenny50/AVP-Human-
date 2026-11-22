@@ -255,14 +255,6 @@ public class GeneStorageBlockEntity extends PowerConsumerBlockEntity implements 
 
     void stopViewing() {
         if (viewers > 0 && --viewers == 0) {
-            if (level != null)
-                com.human.Human.LOGGER.info(
-                    "[GENE-DIAG] {} {} t={} ms={}",
-                    "storage",
-                    (level.isClientSide ? "CLIENT menu closed (viewers 0)" : "SERVER last viewer left -> setOpen(false)"),
-                    level.getGameTime(),
-                    System.currentTimeMillis()
-                );
             setOpen(false);
         }
     }
@@ -395,14 +387,6 @@ public class GeneStorageBlockEntity extends PowerConsumerBlockEntity implements 
             } else {
                 var partWay = openStartedAt >= 0 ? liftHeight(clientTicks - openStartedAt) : 16.0D;
                 animationSent = dispatch(partWay >= 16.0D ? CLOSE : clipFrom("close", closeTicksAt(partWay)));
-                if (level != null)
-                    com.human.Human.LOGGER.info(
-                        "[GENE-DIAG] {} {} t={} ms={}",
-                        "storage",
-                        (animationSent ? "CLIENT close dispatched" : "CLIENT close dispatch FAILED (no animator yet)"),
-                        level.getGameTime(),
-                        System.currentTimeMillis()
-                    );
                 if (animationSent) {
                     openStartedAt = -1;
                     clientStageTwo = -1;
@@ -463,13 +447,6 @@ public class GeneStorageBlockEntity extends PowerConsumerBlockEntity implements 
             shownOpen = open;
             clientStageTwo = open ? 1 : -1;
         } else if (level != null && level.isClientSide && open != shownOpen) {
-            com.human.Human.LOGGER.info(
-                "[GENE-DIAG] {} {} t={} ms={}",
-                "storage",
-                "CLIENT update received open=" + open,
-                level.getGameTime(),
-                System.currentTimeMillis()
-            );
             shownOpen = open;
             animationSent = false;
             clientStageTwo = -1;
@@ -485,5 +462,26 @@ public class GeneStorageBlockEntity extends PowerConsumerBlockEntity implements 
         tag.putBoolean(NBT_OPEN, open);
         tag.putIntArray(NBT_CAROUSEL, carousel);
         return tag;
+    }
+
+    // [stated] Nov 16 - "machines keep storage liquids etc when broken": this machine's slots ride on its dropped item
+    // (minecraft:container, copied by its loot table) instead of spilling. Work in progress is not kept.
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
+        super.collectImplicitComponents(components);
+        com.human.common.gameplay.storage.KeptContents.collect(components, rack);
+    }
+
+    @Override
+    protected void applyImplicitComponents(net.minecraft.world.level.block.entity.BlockEntity.@NotNull DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        com.human.common.gameplay.storage.KeptContents.apply(input.get(net.minecraft.core.component.DataComponents.CONTAINER), rack);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void removeComponentsFromTag(@NotNull net.minecraft.nbt.CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove(NBT_RACK);
     }
 }

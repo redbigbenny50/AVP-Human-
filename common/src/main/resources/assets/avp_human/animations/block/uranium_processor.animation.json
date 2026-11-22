@@ -1,0 +1,375 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "idle": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {}
+    },
+    "lid_open": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.75,
+      "bones": {
+        "gLid": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "0.75": {
+              "vector": [
+                -100,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "lid_close": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.75,
+      "bones": {
+        "gLid": {
+          "rotation": {
+            "0": {
+              "vector": [
+                -100,
+                0,
+                0
+              ]
+            },
+            "0.75": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "spin_up": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 2.0,
+      "bones": {
+        "gRotor": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "1": {
+              "vector": [
+                0,
+                180,
+                0
+              ]
+            },
+            "2": {
+              "vector": [
+                0,
+                720,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "spinning": {
+      "loop": true,
+      "animation_length": 0.5,
+      "bones": {
+        "gRotor": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "0.5": {
+              "vector": [
+                0,
+                360,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "spin_down": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 2.0,
+      "bones": {
+        "gRotor": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "1": {
+              "vector": [
+                0,
+                540,
+                0
+              ]
+            },
+            "2": {
+              "vector": [
+                0,
+                720,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "screen_off": {
+      "loop": true,
+      "animation_length": 0.5,
+      "bones": {
+        "gScreenBar0": {
+          "scale": {
+            "vector": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        "gScreenBar1": {
+          "scale": {
+            "vector": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        "gScreenBar2": {
+          "scale": {
+            "vector": [
+              1,
+              0,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "screen_on": {
+      "loop": true,
+      "animation_length": 0.5,
+      "bones": {
+        "gScreenBar0": {
+          "scale": {
+            "vector": [
+              1,
+              0.5,
+              1
+            ]
+          }
+        },
+        "gScreenBar1": {
+          "scale": {
+            "vector": [
+              1,
+              0.5,
+              1
+            ]
+          }
+        },
+        "gScreenBar2": {
+          "scale": {
+            "vector": [
+              1,
+              0.5,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "screen_working": {
+      "loop": true,
+      "animation_length": 1.5,
+      "bones": {
+        "gScreenBar0": {
+          "scale": {
+            "0": {
+              "vector": [
+                1,
+                0.3,
+                1
+              ]
+            },
+            "0.25": {
+              "vector": [
+                1,
+                1,
+                1
+              ]
+            },
+            "0.5": {
+              "vector": [
+                1,
+                0.6,
+                1
+              ]
+            },
+            "0.75": {
+              "vector": [
+                1,
+                0.9,
+                1
+              ]
+            },
+            "1": {
+              "vector": [
+                1,
+                0.4,
+                1
+              ]
+            },
+            "1.25": {
+              "vector": [
+                1,
+                0.8,
+                1
+              ]
+            },
+            "1.5": {
+              "vector": [
+                1,
+                0.3,
+                1
+              ]
+            }
+          }
+        },
+        "gScreenBar1": {
+          "scale": {
+            "0": {
+              "vector": [
+                1,
+                0.9,
+                1
+              ]
+            },
+            "0.25": {
+              "vector": [
+                1,
+                0.5,
+                1
+              ]
+            },
+            "0.5": {
+              "vector": [
+                1,
+                1,
+                1
+              ]
+            },
+            "0.75": {
+              "vector": [
+                1,
+                0.3,
+                1
+              ]
+            },
+            "1": {
+              "vector": [
+                1,
+                0.8,
+                1
+              ]
+            },
+            "1.25": {
+              "vector": [
+                1,
+                0.5,
+                1
+              ]
+            },
+            "1.5": {
+              "vector": [
+                1,
+                0.9,
+                1
+              ]
+            }
+          }
+        },
+        "gScreenBar2": {
+          "scale": {
+            "0": {
+              "vector": [
+                1,
+                0.6,
+                1
+              ]
+            },
+            "0.25": {
+              "vector": [
+                1,
+                0.2,
+                1
+              ]
+            },
+            "0.5": {
+              "vector": [
+                1,
+                0.7,
+                1
+              ]
+            },
+            "0.75": {
+              "vector": [
+                1,
+                1,
+                1
+              ]
+            },
+            "1": {
+              "vector": [
+                1,
+                0.5,
+                1
+              ]
+            },
+            "1.25": {
+              "vector": [
+                1,
+                0.3,
+                1
+              ]
+            },
+            "1.5": {
+              "vector": [
+                1,
+                0.6,
+                1
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

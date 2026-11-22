@@ -93,27 +93,16 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
      * The fabricator: four blocks, one block id. ONLY the core drops, and it carries everything - name, breaker ports
      * and all 35 slots. Without the part check, one fabricator would drop four.
      */
-    /** Only the CORE drops the terminal: the other five blocks are part of the same machine and drop nothing. */
+    /**
+     * [stated] Nov 16 - EMPTY. The terminal drops itself from code when its brain goes
+     * ({@code QuarryTerminalBlockEntity#dropAsItem}), carrying its storage, frames, cards, enchants, fills and
+     * settings: the block entity sits on the brain, not the core, so a loot table on the core could never copy them. A
+     * table here as well would drop the terminal twice.
+     */
     private net.minecraft.world.level.storage.loot.LootTable.Builder createQuarryTerminalTable(
         net.minecraft.world.level.block.Block block
     ) {
-        return net.minecraft.world.level.storage.loot.LootTable.lootTable()
-            .withPool(
-                net.minecraft.world.level.storage.loot.LootPool.lootPool()
-                    .setRolls(net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(1.0F))
-                    .when(
-                        net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-                            .setProperties(
-                                net.minecraft.advancements.critereon.StatePropertiesPredicate.Builder.properties()
-                                    .hasProperty(
-                                        com.human.common.gameplay.quarry.QuarryTerminalBlock.PART,
-                                        com.human.common.gameplay.quarry.QuarryTerminalPart.CORE
-                                    )
-                            )
-                    )
-                    .add(net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(block))
-                    .when(net.minecraft.world.level.storage.loot.predicates.ExplosionCondition.survivesExplosion())
-            );
+        return net.minecraft.world.level.storage.loot.LootTable.lootTable();
     }
 
     private net.minecraft.world.level.storage.loot.LootTable.Builder createFabricatorTable(
@@ -166,6 +155,34 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
                                     .include(com.human.common.registry.init.HumanDataComponents.POWER_PORTS.get())
                                     .include(com.human.common.registry.init.HumanDataComponents.FLUID_CONTENT.get())
                                     .include(net.minecraft.core.component.DataComponents.CONTAINER)
+                            )
+                    )
+            );
+    }
+
+    /**
+     * [stated] Nov 16 - "machines keep storage liquids etc when broken": the machine drops carrying its name, slots and
+     * cards ({@code minecraft:container}), tank and settings. No explosion condition - like the drive bay, a block
+     * holding items must never be destroyed outright by a blast.
+     */
+    private net.minecraft.world.level.storage.loot.LootTable.Builder createKeptMachineTable(
+        net.minecraft.world.level.block.Block block
+    ) {
+        return net.minecraft.world.level.storage.loot.LootTable.lootTable()
+            .withPool(
+                net.minecraft.world.level.storage.loot.LootPool.lootPool()
+                    .setRolls(net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(1.0F))
+                    .add(
+                        net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(block)
+                            .apply(
+                                net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction
+                                    .copyComponents(
+                                        net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction.Source.BLOCK_ENTITY
+                                    )
+                                    .include(net.minecraft.core.component.DataComponents.CUSTOM_NAME)
+                                    .include(net.minecraft.core.component.DataComponents.CONTAINER)
+                                    .include(com.human.common.registry.init.HumanDataComponents.FLUID_CONTENT.get())
+                                    .include(com.human.common.registry.init.HumanDataComponents.MACHINE_SETTINGS.get())
                             )
                     )
             );
@@ -256,6 +273,8 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
         dropSelf(HumanBlocks.CABLE);
         dropSelf(HumanBlocks.CRYOCONDUIT);
         dropSelf(HumanBlocks.CRYOTANK);
+        // Nov 2 - the aquarium tank drops itself; its fish and decorations are handed back by the tank code itself.
+        dropSelf(com.human.common.registry.init.HumanAquarium.AQUARIUM_TANK);
         // The controller keeps its cryofluid, hub chip and breaker on a break, like every power machine.
         add(HumanBlocks.CRYOTUBE_CONTROLLER.get(), this::createCryotubeControllerTable);
         add(HumanBlocks.STEEL_CRYOTUBE_CONTROLLER.get(), this::createCryotubeControllerTable);
@@ -272,6 +291,10 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
         add(com.human.common.registry.init.HumanQuarry.WY_QUARRY_TERMINAL.get(), this::createQuarryTerminalTable);
         add(com.human.common.registry.init.HumanQuarry.USCM_QUARRY_TERMINAL.get(), this::createQuarryTerminalTable);
         dropSelf(com.human.common.registry.init.HumanQuarry.QUARRY_FRAME);
+        // Nov 4 - plastic facades drop themselves.
+        com.human.common.registry.init.HumanFacades.blockList().forEach(this::dropSelf);
+        // Nov 4 - Panel Padding Murals drop themselves.
+        com.human.common.registry.init.block.HumanMuralBlocks.blocks().values().forEach(this::dropSelf);
         dropSelf(HumanBlocks.BLUEPRINT_BLOCK);
         dropSelf(CoreBlocks.BRASS_BLOCK);
         dropSelf(HumanFerroaluminumBlocks.CHISELED_FERROALUMINUM);
@@ -583,29 +606,38 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
         // the intended path - the charge has to survive it.
         add(HumanBlocks.BATTERY.get(), this::createBatteryTable);
         add(HumanBlocks.CHARGING_HUB.get(), this::createPowerStorageTable);
-        // Machines keep their custom name; their contents spill when broken, as a furnace's do.
-        add(HumanBlocks.ELECTRIC_FURNACE, this::createNameableBlockEntityTable);
-        add(HumanBlocks.ELECTRIC_SMOKER, this::createNameableBlockEntityTable);
-        add(HumanBlocks.ELECTRIC_BLAST_FURNACE, this::createNameableBlockEntityTable);
-        add(HumanBlocks.ELECTRIC_INDUSTRIAL_FURNACE, this::createNameableBlockEntityTable);
-        add(HumanBlocks.ELECTRIC_GRINDER, this::createNameableBlockEntityTable);
-        add(HumanBlocks.FUSE_PANEL, this::createNameableBlockEntityTable);
+        // [stated] Nov 16 - machines keep their name, slots, cards, tank and settings when broken (work in progress is
+        // not kept).
+        add(HumanBlocks.ELECTRIC_FURNACE, this::createKeptMachineTable);
+        add(HumanBlocks.ELECTRIC_SMOKER, this::createKeptMachineTable);
+        add(HumanBlocks.ELECTRIC_BLAST_FURNACE, this::createKeptMachineTable);
+        add(HumanBlocks.ELECTRIC_INDUSTRIAL_FURNACE, this::createKeptMachineTable);
+        add(HumanBlocks.ELECTRIC_GRINDER, this::createKeptMachineTable);
+        add(HumanBlocks.FUSE_PANEL, this::createKeptMachineTable);
         dropSelf(HumanBlocks.FLUID_PIPE);
         dropSelf(HumanBlocks.ITEM_PIPE);
-        add(HumanBlocks.ELECTRIC_PRESS, this::createNameableBlockEntityTable);
-        add(HumanBlocks.ELECTRIC_HYDRATOR, this::createNameableBlockEntityTable);
-        add(HumanBlocks.ELECTRIC_FREEZER, this::createNameableBlockEntityTable);
+        add(HumanBlocks.ELECTRIC_PRESS, this::createKeptMachineTable);
+        add(HumanBlocks.ELECTRIC_HYDRATOR, this::createKeptMachineTable);
+        add(HumanBlocks.ELECTRIC_FREEZER, this::createKeptMachineTable);
         // [stated] Oct 17 - the vaporizer, like every machine. Its top block and the acid liquids drop nothing.
-        add(com.human.common.registry.init.HumanVaporizer.VAPORIZER, this::createNameableBlockEntityTable);
-        add(com.human.common.registry.init.HumanVaporizer.WY_VAPORIZER, this::createNameableBlockEntityTable);
-        add(com.human.common.registry.init.HumanVaporizer.USCM_VAPORIZER, this::createNameableBlockEntityTable);
-        // [stated] Oct 17 - the distributor drops itself; its slot, cards and chamber spill/empty like the other
+        add(com.human.common.registry.init.HumanVaporizer.VAPORIZER, this::createKeptMachineTable);
+        add(com.human.common.registry.init.HumanVaporizer.WY_VAPORIZER, this::createKeptMachineTable);
+        add(com.human.common.registry.init.HumanVaporizer.USCM_VAPORIZER, this::createKeptMachineTable);
+        // [stated] Oct 17 - the distributor drops itself; it keeps its slot, cards, chamber and modes like the other
         // machines.
-        add(com.human.common.registry.init.HumanDistributor.DISTRIBUTOR, this::createNameableBlockEntityTable);
-        add(com.human.common.registry.init.HumanDistributor.WY_DISTRIBUTOR, this::createNameableBlockEntityTable);
-        add(com.human.common.registry.init.HumanDistributor.USCM_DISTRIBUTOR, this::createNameableBlockEntityTable);
+        add(com.human.common.registry.init.HumanDistributor.DISTRIBUTOR, this::createKeptMachineTable);
+        add(com.human.common.registry.init.HumanDistributor.WY_DISTRIBUTOR, this::createKeptMachineTable);
+        add(com.human.common.registry.init.HumanDistributor.USCM_DISTRIBUTOR, this::createKeptMachineTable);
+        add(com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR, this::createKeptMachineTable);
+        add(com.human.common.registry.init.HumanUraniumProcessor.WY_URANIUM_PROCESSOR, this::createKeptMachineTable);
+        add(com.human.common.registry.init.HumanUraniumProcessor.USCM_URANIUM_PROCESSOR, this::createKeptMachineTable);
         dropSelf(HumanBlocks.MACHINE_BLOCK);
-        dropSelf(HumanBlocks.ELECTRONICS_WORKSTATION);
+        // [stated] Nov 16 - the workstation keeps its stock when broken.
+        add(HumanBlocks.ELECTRONICS_WORKSTATION, this::createKeptMachineTable);
+        // [stated] Nov 16 - the Machinist's Workbench keeps its storage too.
+        add(com.human.common.registry.init.HumanMachinist.WORKBENCH, this::createKeptMachineTable);
+        // [stated] Nov 17 - the Geology Table drops as itself; what it holds spills out (it has no storage to keep).
+        dropSelf(com.human.common.registry.init.HumanGeologist.TABLE);
 
         // Fluid tanks drop as plain blocks - the item form does not keep fluid, as in Create.
         dropSelf(HumanBlocks.STEEL_FLUID_TANK);

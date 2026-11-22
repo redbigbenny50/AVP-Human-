@@ -8,42 +8,49 @@ import com.human.common.model.GeneCarrier;
 import com.human.common.network.packet.C2SHarvestPickPayload;
 import com.human.common.network.packet.S2COpenHarvestWheelPayload;
 import com.human.common.registry.init.HumanHarvest;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.MushroomCow;
 import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.SuspiciousEffectHolder;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Harvest genes (team-reviewed design, Oct 25/26). Any mob can carry them, xenos included ([stated] "yes because its
- * hilarious").
+ * Harvest genes (team-reviewed design, Oct 25/26; products and brushing [stated] Nov 13). Any mob can carry them, xenos
+ * included ([stated] "yes because its hilarious") - but never undead, constructs, spirits or bosses, which carry no
+ * genes at all.
  * <ul>
- * <li><b>Action genes</b> say HOW: Milkable (bucket), Bowl-feeding (bowl), Shearable (shears), Egg-laying (on its
- * own).</li>
- * <li><b>Substance genes</b> say WHAT comes out of a bucket: Milk, Slime, Honey, Ink. Milkable with no substance gives
- * plain milk. Stew is the bowl's substance.</li>
- * <li>Several bucket substances on one mob: using the bucket opens a selection wheel to pick one.</li>
- * <li><b>Results:</b> milk stays vanilla's milk bucket; honey fills avp_human's honey bucket (our honey fluid); a
- * substance with no fluid comes out as a substance bucket (slime places a slime block, ink can't be placed; both give 9
- * items back in a crafting grid); stew needs a bowl.</li>
+ * <li><b>Action genes</b> say HOW: Milkable (bucket), Bowl-feeding (bowl), Shearable (shears), Brushable (brush),
+ * Egg-laying (on its own).</li>
+ * <li><b>What comes out</b>: a bucket draws the carrier's substance genes (Milk, Slime, Honey, Ink) and any bucket
+ * product genes; shears, brush and bowl give the carrier's PRODUCT genes for that tool (an armadillo's scutes injected
+ * into a pig), and with none, what the carrier's own species gives (its harvest_products file, else the defaults - see
+ * HarvestProducts).</li>
+ * <li>More than one thing for a tool: using it opens a selection wheel to pick one - any tool, not only the
+ * bucket.</li>
  * <li><b>Cooldown:</b> each action gene has its own: 2 minutes at the lowest dose, shrinking to 30 seconds at the cap.
  * Egg-laying uses the same timer as its laying interval.</li>
- * <li>Where vanilla already does exactly the same thing (milking a cow or goat for milk, shearing a sheep, a bowl on a
- * mooshroom for stew, a chicken laying) vanilla is left alone.</li>
+ * <li>Where vanilla already does exactly the same thing (milking a cow or goat, shearing a sheep, a bowl on a
+ * mooshroom, brushing an armadillo, a chicken laying) vanilla is left alone.</li>
  * </ul>
  */
 public final class HarvestGenes {
@@ -55,12 +62,14 @@ public final class HarvestGenes {
     /** How far the player may be from the mob when the wheel's pick arrives. */
     private static final double PICK_RANGE_SQR = 8.0 * 8.0;
 
+    /** ⚠ New tools go at the END: cooldowns are saved by ordinal. */
     public enum Tool {
 
         BUCKET(1, Genes.MILKABLE),
         BOWL(2, Genes.BOWL_FEEDING),
         SHEARS(4, Genes.SHEARABLE),
-        EGGS(8, Genes.EGG_LAYING);
+        EGGS(8, Genes.EGG_LAYING),
+        BRUSH(16, Genes.BRUSHABLE);
 
         public final int bit;
 
@@ -81,7 +90,15 @@ public final class HarvestGenes {
             if (held.is(Items.SHEARS)) {
                 return SHEARS;
             }
+            if (held.is(Items.BRUSH)) {
+                return BRUSH;
+            }
             return null;
+        }
+
+        public static @Nullable Tool byOrdinal(int ordinal) {
+            var values = values();
+            return ordinal >= 0 && ordinal < values.length ? values[ordinal] : null;
         }
     }
 
@@ -115,6 +132,15 @@ public final class HarvestGenes {
         }
     }
 
+    /**
+     * One thing a tool can get from this mob: the item the wheel shows, and how to make the real stack (a count range,
+     * a suspicious stew's random effect).
+     */
+    public record Option(
+        Item shown,
+        java.util.function.Function<RandomSource, ItemStack> make
+    ) {}
+
     private HarvestGenes() {}
 
     // ---------------------------------------------------------------- what a mob carries
@@ -135,6 +161,54 @@ public final class HarvestGenes {
     }
 
     /**
+     * Everything this tool can get from this mob, in a stable order (so the wheel's pick means the same thing on both
+     * ends). Empty when the mob gives nothing for it.
+     */
+    public static List<Option> options(LivingEntity target, GeneContainer container, Tool tool) {
+        var options = new ArrayList<Option>();
+
+        if (tool == Tool.BUCKET) {
+            for (var substance : substances(container)) {
+                options.add(new Option(substance.result().getItem(), $ -> substance.result()));
+            }
+        }
+
+        for (var item : HarvestProductGenes.carried(container, tool)) {
+            options.add(new Option(item, random -> finish(new ItemStack(item, defaultCount(tool, random)), random)));
+        }
+
+        if (options.isEmpty()) {
+            if (tool == Tool.BUCKET) {
+                // Milkable with no substance and no product: plain milk, as before.
+                options.add(new Option(Items.MILK_BUCKET, $ -> new ItemStack(Items.MILK_BUCKET)));
+            } else {
+                var own = HarvestProducts.productFor(target.getType(), tool);
+                var item = own == null ? null : own.resolve();
+                if (item != null) {
+                    options.add(new Option(item, own::roll));
+                }
+            }
+        }
+
+        return options;
+    }
+
+    private static int defaultCount(Tool tool, RandomSource random) {
+        return tool == Tool.SHEARS ? 1 + random.nextInt(2) : 1;
+    }
+
+    /** Last touches on a harvested stack: a suspicious stew gets a random flower's effect, as vanilla's do. */
+    static ItemStack finish(ItemStack stack, RandomSource random) {
+        if (stack.is(Items.SUSPICIOUS_STEW) && !stack.has(DataComponents.SUSPICIOUS_STEW_EFFECTS)) {
+            var holders = SuspiciousEffectHolder.getAllEffectHolders();
+            if (!holders.isEmpty()) {
+                stack.set(DataComponents.SUSPICIOUS_STEW_EFFECTS, holders.get(random.nextInt(holders.size())).getSuspiciousEffects());
+            }
+        }
+        return stack;
+    }
+
+    /**
      * The tools this mob answers to through its genes, as {@link Tool} bits - leaving out what vanilla already does the
      * same way, so a bred cow with Milkable + Milk is still milked by vanilla.
      */
@@ -143,18 +217,33 @@ public final class HarvestGenes {
 
         if (carries(container, Genes.MILKABLE)) {
             var substances = substances(container);
-            var plainMilk = substances.isEmpty() || (substances.size() == 1 && substances.getFirst() == Substance.MILK);
+            var products = HarvestProductGenes.carried(container, Tool.BUCKET);
+            var plainMilk = products.isEmpty() && (substances.isEmpty() || (substances.size() == 1 && substances
+                .getFirst() == Substance.MILK));
             if (!(plainMilk && (entity instanceof Cow || entity instanceof Goat))) {
                 mask |= Tool.BUCKET.bit;
             }
         }
 
-        if (carries(container, Genes.BOWL_FEEDING) && !(entity instanceof MushroomCow)) {
+        if (
+            carries(container, Genes.BOWL_FEEDING) && !(entity instanceof MushroomCow && HarvestProductGenes.carried(container, Tool.BOWL)
+                .isEmpty())
+        ) {
             mask |= Tool.BOWL.bit;
         }
 
-        if (carries(container, Genes.SHEARABLE) && !(entity instanceof Sheep)) {
+        if (
+            carries(container, Genes.SHEARABLE) && !(entity instanceof Sheep && HarvestProductGenes.carried(container, Tool.SHEARS)
+                .isEmpty())
+        ) {
             mask |= Tool.SHEARS.bit;
+        }
+
+        if (
+            carries(container, Genes.BRUSHABLE) && !(entity instanceof Armadillo && HarvestProductGenes.carried(container, Tool.BRUSH)
+                .isEmpty())
+        ) {
+            mask |= Tool.BRUSH.bit;
         }
 
         return mask;
@@ -216,47 +305,67 @@ public final class HarvestGenes {
             return true;
         }
 
-        if (tool == Tool.BUCKET) {
-            var substances = substances(container);
+        var options = options(target, container, tool);
 
-            if (substances.size() > 1 && player instanceof ServerPlayer serverPlayer) {
-                var bits = 0;
-                for (var substance : substances) {
-                    bits |= 1 << substance.ordinal();
+        if (options.isEmpty()) {
+            // TODO: Use proper translatable here.
+            player.displayClientMessage(Component.literal("Nothing to harvest."), true);
+            return true;
+        }
+
+        if (options.size() > 1 && player instanceof ServerPlayer serverPlayer) {
+            var ids = new StringBuilder();
+            for (var option : options) {
+                if (!ids.isEmpty()) {
+                    ids.append(';');
                 }
-                com.human.Human.MOD.networking()
-                    .sendToClient(serverPlayer, new S2COpenHarvestWheelPayload(target.getId(), bits, hand.ordinal()));
-                return true;
+                ids.append(BuiltInRegistries.ITEM.getKey(option.shown()));
             }
-
-            harvestBucket(player, hand, target, substances.isEmpty() ? Substance.MILK : substances.getFirst());
+            com.human.Human.MOD.networking()
+                .sendToClient(serverPlayer, new S2COpenHarvestWheelPayload(target.getId(), tool.ordinal(), hand.ordinal(), ids.toString()));
             return true;
         }
 
-        if (tool == Tool.BOWL) {
-            give(player, hand, new ItemStack(Items.MUSHROOM_STEW));
-            target.playSound(SoundEvents.MOOSHROOM_MILK, 1.0F, 1.0F);
-            manager.startHarvestCooldown(tool, cooldownTicks(container, tool.gene));
-            return true;
-        }
-
-        if (tool == Tool.SHEARS) {
-            var wool = 1 + target.getRandom().nextInt(2);
-            target.spawnAtLocation(new ItemStack(Items.WHITE_WOOL, wool), 1.0F);
-            target.level().playSound(null, target, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
-            player.getItemInHand(hand).hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-            manager.startHarvestCooldown(tool, cooldownTicks(container, tool.gene));
-            return true;
-        }
-
-        return false;
+        harvest(player, hand, target, tool, options.getFirst());
+        return true;
     }
 
-    private static void harvestBucket(Player player, InteractionHand hand, LivingEntity target, Substance substance) {
+    /** Hands one option over, the way its tool does, and starts the tool's cooldown. */
+    private static void harvest(Player player, InteractionHand hand, LivingEntity target, Tool tool, Option option) {
         var manager = ((GeneCarrier) target).getOrCreateGeneManager();
-        give(player, hand, substance.result());
-        target.playSound(substance == Substance.HONEY ? SoundEvents.BEEHIVE_DRIP : SoundEvents.COW_MILK, 1.0F, 1.0F);
-        manager.startHarvestCooldown(Tool.BUCKET, cooldownTicks(manager.getGeneContainer(), Tool.BUCKET.gene));
+        var result = option.make().apply(target.getRandom());
+
+        switch (tool) {
+            case BUCKET -> {
+                give(player, hand, result);
+                target.playSound(
+                    result.is(com.human.common.registry.init.item.HumanItems.HONEY_BUCKET.get())
+                        ? SoundEvents.BEEHIVE_DRIP
+                        : SoundEvents.COW_MILK,
+                    1.0F,
+                    1.0F
+                );
+            }
+            case BOWL -> {
+                give(player, hand, result);
+                target.playSound(SoundEvents.MOOSHROOM_MILK, 1.0F, 1.0F);
+            }
+            case SHEARS -> {
+                target.spawnAtLocation(result, 1.0F);
+                target.level().playSound(null, target, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
+                player.getItemInHand(hand).hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+            }
+            case BRUSH -> {
+                target.spawnAtLocation(result, 1.0F);
+                target.level().playSound(null, target, SoundEvents.ARMADILLO_BRUSH, SoundSource.PLAYERS, 1.0F, 1.0F);
+                player.getItemInHand(hand).hurtAndBreak(16, player, LivingEntity.getSlotForHand(hand));
+            }
+            case EGGS -> {
+                return;
+            }
+        }
+
+        manager.startHarvestCooldown(tool, cooldownTicks(manager.getGeneContainer(), tool.gene));
     }
 
     private static void give(Player player, InteractionHand hand, ItemStack result) {
@@ -264,12 +373,15 @@ public final class HarvestGenes {
         player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, result));
     }
 
-    /** The wheel's pick. ⚠ Re-checks everything: the player, the bucket, the mob, the substance and the cooldown. */
+    /**
+     * The wheel's pick. ⚠ Re-checks everything: the player, the tool in hand, the mob, the option (worked out again, so
+     * a stale or forged index can only ever pick something the mob really gives) and the cooldown.
+     */
     public static void handlePick(C2SHarvestPickPayload payload, Player player) {
-        var substance = Substance.byOrdinal(payload.substance());
+        var tool = Tool.byOrdinal(payload.tool());
         var hand = payload.hand() == 1 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
 
-        if (substance == null || !player.getItemInHand(hand).is(Items.BUCKET)) {
+        if (tool == null || Tool.of(player.getItemInHand(hand)) != tool) {
             return;
         }
 
@@ -284,15 +396,17 @@ public final class HarvestGenes {
         var manager = carrier.getOrCreateGeneManager();
         var container = manager.getGeneContainer();
 
-        if (
-            (toolMask(target, container) & Tool.BUCKET.bit) == 0
-                || !carries(container, substance.gene)
-                || manager.getHarvestCooldownRemaining(Tool.BUCKET) > 0
-        ) {
+        if ((toolMask(target, container) & tool.bit) == 0 || manager.getHarvestCooldownRemaining(tool) > 0) {
             return;
         }
 
-        harvestBucket(player, hand, target, substance);
+        var options = options(target, container, tool);
+
+        if (payload.index() < 0 || payload.index() >= options.size()) {
+            return;
+        }
+
+        harvest(player, hand, target, tool, options.get(payload.index()));
     }
 
     // ---------------------------------------------------------------- egg-laying (once a second, from GeneManager)

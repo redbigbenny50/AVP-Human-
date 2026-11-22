@@ -1,0 +1,39 @@
+{
+  "type": "avp_human:fabricating",
+  "ingredients": [
+    {
+      "ingredient": {
+        "tag": "c:storage_blocks/steel"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:piston"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "avp_human:empty_gene_tube"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "avp_human:machine_block"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "avp_human:motherboard"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "avp_human:gene_separator"
+  }
+}

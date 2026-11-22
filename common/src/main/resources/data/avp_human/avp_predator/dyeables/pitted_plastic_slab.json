@@ -1,0 +1,20 @@
+{
+  "colors": {
+    "white": "avp_human:white_pitted_plastic_slab",
+    "orange": "avp_human:orange_pitted_plastic_slab",
+    "magenta": "avp_human:magenta_pitted_plastic_slab",
+    "light_blue": "avp_human:light_blue_pitted_plastic_slab",
+    "yellow": "avp_human:yellow_pitted_plastic_slab",
+    "lime": "avp_human:lime_pitted_plastic_slab",
+    "pink": "avp_human:pink_pitted_plastic_slab",
+    "gray": "avp_human:gray_pitted_plastic_slab",
+    "light_gray": "avp_human:light_gray_pitted_plastic_slab",
+    "cyan": "avp_human:cyan_pitted_plastic_slab",
+    "purple": "avp_human:purple_pitted_plastic_slab",
+    "blue": "avp_human:blue_pitted_plastic_slab",
+    "brown": "avp_human:brown_pitted_plastic_slab",
+    "green": "avp_human:green_pitted_plastic_slab",
+    "red": "avp_human:red_pitted_plastic_slab",
+    "black": "avp_human:black_pitted_plastic_slab"
+  }
+}

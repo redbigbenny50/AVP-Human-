@@ -42,7 +42,12 @@ public final class CosmeticStorage {
         Map.entry(CosmeticDesign.TOOL_CHEST, 9),
         Map.entry(CosmeticDesign.CARGO_CRATE, 9),
         Map.entry(CosmeticDesign.TISSUE_STORAGE, 9),
-        Map.entry(CosmeticDesign.GEAR_CAGE, 54)
+        Map.entry(CosmeticDesign.GEAR_CAGE, 54),
+        // Nov 20 - the cabinet under the counter, and the three bins (emptied for good on closing, see stopOpen)
+        Map.entry(CosmeticDesign.COUNTER_UNIT, 9),
+        Map.entry(CosmeticDesign.TRASH_BIN, 9),
+        Map.entry(CosmeticDesign.RECYCLING_BIN, 9),
+        Map.entry(CosmeticDesign.BIOHAZARD_BIN, 9)
     );
 
     private CosmeticStorage() {}
@@ -88,7 +93,26 @@ public final class CosmeticStorage {
         public void stopOpen(@NotNull Player player) {
             if (!player.isSpectator() && viewers > 0 && --viewers == 0) {
                 swing(false);
+                empty();
             }
+        }
+
+        /**
+         * Nov 20 - a trash, recycling or biohazard bin destroys what was put in it once the last person closes it. Only
+         * on the server, and only when nobody else is still looking in.
+         */
+        private void empty() {
+            Level level = owner.getLevel();
+
+            if (
+                level == null || level.isClientSide || isEmpty()
+                    || !(owner.getBlockState().getBlock() instanceof CosmeticBlock block) || !CosmeticFunctions.isTrash(block.design())
+            ) {
+                return;
+            }
+
+            clearContent();
+            level.playSound(null, owner.getBlockPos(), net.minecraft.sounds.SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 0.7F, 0.8F);
         }
 
         private void swing(boolean open) {

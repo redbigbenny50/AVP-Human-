@@ -19,6 +19,8 @@ public class HumanCommands {
         REGISTRY.register(
             LiteralArgumentBuilder.<CommandSourceStack>literal(Human.MOD.id())
                 .then(SpawnPatrolCommand.create())
+                // [stated] Nov 13 - /avp_human gene add|remove|clear|list (op level 2).
+                .then(com.human.common.gameplay.command.GeneCommand.create())
                 .then(
                     LiteralArgumentBuilder.<CommandSourceStack>literal("test")
                         .requires(commandSourceStack -> commandSourceStack.hasPermission(Commands.LEVEL_GAMEMASTERS))

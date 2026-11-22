@@ -74,6 +74,51 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
         addAutomatedBlockTags();
         addCommonBlockTags();
         addCompatibilityBlockTags();
+        addCarryOnBlacklist();
+    }
+
+    /**
+     * [stated] Nov 14 - "any of our multiblocks should not be able to get picked up" by Carry On. Carry On reads its
+     * own {@code carryon:block_blacklist} tag (the block twin of the {@code carryon:entity_blacklist} avp_alien fills),
+     * so this is plain data: nothing here depends on Carry On, and without it the tag is never read.
+     * <p>
+     * Picking up one block of these leaves the rest broken: a joined cryotank, fluid tank or aquarium loses its
+     * formation (a frozen specimen would thaw), and a machine spread over several spaces loses its core. Found by TYPE
+     * over every registered block, so new editions are covered by the next datagen with no list to keep up:
+     * </p>
+     * <ul>
+     * <li>joining tanks - cryotank, fluid tank (every material), aquarium;</li>
+     * <li>the cryotube controller, which runs its tanks over conduit;</li>
+     * <li>machines over several spaces - fabricator, quarry terminal and its frame and containment, the gene machines
+     * (anything marked as a machine part), and every cosmetic piece or crafter covering more than one cell.</li>
+     * </ul>
+     * ⚠ NOT {@code c:relocation_not_supported}: ship mods (Sable / Create) read that too, and these blocks are meant to
+     * travel on ships - fuse panels already follow their ship.
+     */
+    private void addCarryOnBlacklist() {
+        var builder = getOrCreateTagBuilder(foreignBlockTag("carryon", "block_blacklist"));
+        BuiltInRegistries.BLOCK.entrySet()
+            .stream()
+            .filter(entry -> entry.getKey().location().getNamespace().equals(Human.MOD_ID))
+            .map(java.util.Map.Entry::getValue)
+            .filter(HumanBlockTagProvider::isMultiblock)
+            .sorted(java.util.Comparator.comparing(block -> BuiltInRegistries.BLOCK.getKey(block).toString()))
+            .forEach(builder::add);
+    }
+
+    private static boolean isMultiblock(Block block) {
+        if (block instanceof com.human.common.gameplay.cosmetic.CosmeticMultiblock multiblock) {
+            return multiblock.cells().length > 1;
+        }
+        return block instanceof com.human.common.gameplay.block.cryo.CryotankBlock
+            || block instanceof com.human.common.gameplay.block.cryo.CryotubeControllerBlock
+            || block instanceof com.human.common.gameplay.block.tank.FluidTankBlock
+            || block instanceof com.human.common.gameplay.aquarium.AquariumTankBlock
+            || block instanceof com.human.common.gameplay.fabrication.FabricatorBlock
+            || block instanceof com.human.common.gameplay.quarry.QuarryTerminalBlock
+            || block instanceof com.human.common.gameplay.quarry.QuarryFrameBlock
+            || block instanceof com.human.common.gameplay.quarry.QuarryContainmentBlock
+            || block instanceof com.human.common.gameplay.power.PowerParts.PartBlock;
     }
 
     private void addRazorWireBlocks() {
@@ -197,7 +242,15 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 com.human.common.registry.init.HumanDistributor.DISTRIBUTOR.get(),
                 com.human.common.registry.init.HumanDistributor.WY_DISTRIBUTOR.get(),
                 com.human.common.registry.init.HumanDistributor.USCM_DISTRIBUTOR.get(),
+                // [stated] Nov 12 - the Uranium Processor, the same family.
+                com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR.get(),
+                com.human.common.registry.init.HumanUraniumProcessor.WY_URANIUM_PROCESSOR.get(),
+                com.human.common.registry.init.HumanUraniumProcessor.USCM_URANIUM_PROCESSOR.get(),
                 HumanBlocks.ELECTRONICS_WORKSTATION.get(),
+                // [stated] Nov 16 - the Machinist's Workbench, like the workstation.
+                com.human.common.registry.init.HumanMachinist.WORKBENCH.get(),
+                // [stated] Nov 17 - the Geology Table, the same steel cabinet.
+                com.human.common.registry.init.HumanGeologist.TABLE.get(),
                 // Faster with a pickaxe; deliberately NOT in needs_*_tool - see CanisterBlock.
                 CoreBlocks.DEEPSLATE_TITANIUM_ORE.get(),
                 HumanBlocks.DESK_TERMINAL_BLOCK.get(),
@@ -294,6 +347,9 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
             }).add(shape.block().get());
         });
 
+        // Nov 2 - the aquarium tank.
+        getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_PICKAXE).add(com.human.common.registry.init.HumanAquarium.AQUARIUM_TANK.get());
+
         getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_PICKAXE)
             .addTag(HumanBlockTags.CONCRETE)
             .addTag(HumanBlockTags.FERROALUMINUM)
@@ -350,7 +406,15 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 com.human.common.registry.init.HumanDistributor.DISTRIBUTOR.get(),
                 com.human.common.registry.init.HumanDistributor.WY_DISTRIBUTOR.get(),
                 com.human.common.registry.init.HumanDistributor.USCM_DISTRIBUTOR.get(),
+                // [stated] Nov 12 - the Uranium Processor, the same family.
+                com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR.get(),
+                com.human.common.registry.init.HumanUraniumProcessor.WY_URANIUM_PROCESSOR.get(),
+                com.human.common.registry.init.HumanUraniumProcessor.USCM_URANIUM_PROCESSOR.get(),
                 HumanBlocks.ELECTRONICS_WORKSTATION.get(),
+                // [stated] Nov 16 - the Machinist's Workbench, like the workstation.
+                com.human.common.registry.init.HumanMachinist.WORKBENCH.get(),
+                // [stated] Nov 17 - the Geology Table, the same steel cabinet.
+                com.human.common.registry.init.HumanGeologist.TABLE.get(),
                 HumanBlocks.HYDROELECTRIC_GENERATOR.get(),
                 HumanBlocks.SOLAR_PANEL.get(),
                 HumanBlocks.THERMOELECTRIC_GENERATOR.get(),
@@ -595,6 +659,10 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
         TagProviderUtil.getPlasticBlockStream()
             .forEach(plasticTagBuilder::add);
+
+        // Nov 4 - facades are plastic: acid-proof and xeno-proof (avp_alien acid_immune / xenomorph_immune include this
+        // tag), Gigeresque acid-resistant, and mined like plastic (pickaxe, stone tier).
+        com.human.common.registry.init.HumanFacades.blockList().forEach(block -> plasticTagBuilder.add(block.get()));
     }
 
     private void addPaddingBlocks() {
@@ -618,6 +686,9 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
             .flatMap(Collection::stream)
             .map(Supplier::get)
             .forEach(paddingTagBuilder::add);
+
+        // Nov 4 - Panel Padding Murals are padding: same mining rules (pickaxe, stone tier).
+        com.human.common.registry.init.block.HumanMuralBlocks.blocks().values().forEach(block -> paddingTagBuilder.add(block.get()));
     }
 
     private void addIndustrialGlassBlocks() {

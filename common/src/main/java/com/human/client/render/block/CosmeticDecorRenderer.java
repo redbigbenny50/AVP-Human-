@@ -80,6 +80,16 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         int packedLight,
         int packedOverlay
     ) {
+        // Nov 2 - the armor on an armor stand, drawn before the baked-piece return below (the stand is baked).
+        if (decor.block().design() == com.human.common.gameplay.cosmetic.CosmeticDesign.ARMOR_STAND) {
+            renderStandArmor(decor, partialTick, poseStack, source, packedLight);
+        }
+
+        // Nov 2 - the old 2-wide aquarium's fish, drawn before the baked-piece return below (its glass may be baked).
+        if (decor.block().design() == com.human.common.gameplay.cosmetic.CosmeticDesign.AQUATIC_TERRARIUM) {
+            renderOldAquariumFish(decor, partialTick, poseStack, source, packedLight);
+        }
+
         // A baked piece (a storage crate, say) has a block entity only for its contents: its model is in the chunk
         // mesh already, so there is nothing to draw here.
         if (!decor.block().design().animated()) {
@@ -95,6 +105,14 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         }
 
         super.render(decor, partialTick, poseStack, source, packedLight, packedOverlay);
+
+        // [stated] Nov 20 - "make the water like game water": vanilla's moving water over the painted water.
+        renderWater(decor, poseStack, source, packedLight);
+
+        // [stated] Nov 20 - the food cooking on the stove, lying on its burners as a campfire shows it.
+        if (decor.block().design() == com.human.common.gameplay.cosmetic.CosmeticDesign.STOVE) {
+            renderStoveFood(decor, poseStack, source, packedLight, packedOverlay);
+        }
 
         if (decor.block().design() == com.human.common.gameplay.cosmetic.CosmeticDesign.WALL_DISPLAY_ARRAY) {
             renderWallMap(decor, poseStack, source);
@@ -151,9 +169,13 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
 
             var m = mounts[i];
             poseStack.pushPose();
-            poseStack.translate(m[0] / 16F, m[1] / 16F, m[2] / 16F);
-            poseStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(m[3]));
-            poseStack.scale(m[4], m[4], m[4]);
+
+            if (!mountGun(decor, stack, m, itemRenderer, poseStack)) {
+                poseStack.translate(m[0] / 16F, m[1] / 16F, m[2] / 16F);
+                poseStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(m[3]));
+                poseStack.scale(m[4], m[4], m[4]);
+            }
+
             itemRenderer.renderStatic(
                 stack,
                 net.minecraft.world.item.ItemDisplayContext.FIXED,
@@ -168,6 +190,114 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         }
 
         poseStack.popPose();
+    }
+
+    /**
+     * [stated] Nov 2: one scale for every gun on a floor rack, so they keep their true sizes; too-long guns shrink to
+     * fit.
+     */
+    private static final float FLOOR_RACK_SCALE = 0.6F;
+
+    /** The wall rack's bays are long and low; guns lie along them at this scale, shrunk to the bay length if longer. */
+    /** Largest size on an armory display case shelf (it is a wide, shallow bay, so most guns fit by height). */
+    private static final float DISPLAY_SHELF_SCALE = 0.8F;
+
+    private static final float WALL_RACK_SCALE = 0.5F;
+
+    /** Wall-rack guns sit this many model pixels along the rack from their mount (his Nov 2 fit). */
+    private static final float WALL_RACK_SHIFT = 1.0F;
+
+    /**
+     * Nov 2 - puts an avp_human gun on its mount from its own measured pose ({@link GunRackPoses}) instead of through
+     * the gun's item-frame (FIXED) display transform. Those were authored per gun at a 45-degree diagonal with their
+     * own offsets and scales - [stated] "mounting it sideways and overlapping", "the battle rifle mounts too low and
+     * the pistol is huge". The FIXED transform the item renderer is about to apply is undone here exactly (vanilla
+     * ItemTransform.apply: translate, rotate XYZ, scale - so scale back, rotate back, translate back), and the rest of
+     * the item pipeline is accounted for: vanilla's -0.5 centring and BLib's +0.5 X/Z (useNewOffset) leave the model's
+     * pixel space shifted 0.5 down, which the +0.5 below restores.
+     *
+     * @return false when this item has no rack pose, so the caller mounts it the old way
+     */
+    private static boolean mountGun(
+        CosmeticBlockEntity decor,
+        net.minecraft.world.item.ItemStack stack,
+        float[] m,
+        net.minecraft.client.renderer.entity.ItemRenderer itemRenderer,
+        com.mojang.blaze3d.vertex.PoseStack poseStack
+    ) {
+        var design = decor.block().design();
+        var wall = design == com.human.common.gameplay.cosmetic.CosmeticDesign.WALL_WEAPON_RACK;
+        // Nov 2 - the armory locker's bays stand guns upright like the racks; the armory display case's shelves lay
+        // them
+        // flat, broadside to the glass. Both used to fall through to the item-frame transform (the 45-degree, per-gun
+        // offset look): [stated] "armory display case weapons position oddly".
+        var floor = design == com.human.common.gameplay.cosmetic.CosmeticDesign.VERTICAL_WEAPON_RACK
+            || design == com.human.common.gameplay.cosmetic.CosmeticDesign.DUAL_WEAPON_RACK
+            || design == com.human.common.gameplay.cosmetic.CosmeticDesign.MODULAR_WEAPON_RACK
+            || design == com.human.common.gameplay.cosmetic.CosmeticDesign.ARMORY_LOCKER;
+        var shelf = design == com.human.common.gameplay.cosmetic.CosmeticDesign.ARMORY_DISPLAY_CASE;
+
+        if (!wall && !floor && !shelf) {
+            return false;
+        }
+
+        var pose = GunRackPoses.of(stack.getItem(), floor);
+
+        if (pose == null) {
+            return false;
+        }
+
+        var e = pose.extent();
+        var a = pose.anchor();
+        var size = pose.size();
+        float scale;
+
+        // mount: {x, y, z, roll, scale, halfWidth, halfHeight}. Floor guns stand on the bay floor; wall guns sit
+        // centred.
+        // The size correction shrinks a gun's model first, then the bay fit works on the corrected length.
+        if (floor) {
+            poseStack.translate(m[0] / 16F, (m[1] - m[6]) / 16F, m[2] / 16F);
+            scale = size * Math.min(FLOOR_RACK_SCALE, e[1] > 0 ? 2 * m[6] / (e[1] * size) : FLOOR_RACK_SCALE);
+        } else if (shelf) {
+            // A display shelf: lying flat, centred, kept 1 px in from each end AND inside the shelf's height, so long
+            // guns
+            // never reach the shelf above.
+            poseStack.translate(m[0] / 16F, m[1] / 16F, m[2] / 16F);
+            var fitWidth = e[0] > 0 ? (2 * m[5] - 2) / (e[0] * size) : DISPLAY_SHELF_SCALE;
+            var fitHeight = e[1] > 0 ? (2 * m[6] - 1) / (e[1] * size) : DISPLAY_SHELF_SCALE;
+            scale = size * Math.min(DISPLAY_SHELF_SCALE, Math.min(fitWidth, fitHeight));
+        } else {
+            // [stated] Nov 2: "shift the weapons to the right by 1 pixel to better fit them" - and long guns are kept 1
+            // px
+            // in from each end of their bay, so the shifted guns stay on the board in both bays.
+            poseStack.translate((m[0] + WALL_RACK_SHIFT) / 16F, m[1] / 16F, m[2] / 16F);
+            scale = size * Math.min(WALL_RACK_SCALE, e[0] > 0 ? (2 * m[5] - 2) / (e[0] * size) : WALL_RACK_SCALE);
+        }
+
+        poseStack.scale(scale, scale, scale);
+        poseStack.translate(-a[0] / 16F, -a[1] / 16F, -a[2] / 16F);
+        var r = pose.rotation();
+        // JOML's Matrix3f takes COLUMNS: m00 m01 m02 is the first column
+        var matrix = new org.joml.Matrix3f(r[0], r[3], r[6], r[1], r[4], r[7], r[2], r[5], r[8]);
+        poseStack.mulPose(new org.joml.Quaternionf().setFromNormalized(matrix));
+        poseStack.translate(0, 0.5F, 0);
+
+        var fixed = itemRenderer.getModel(stack, decor.getLevel(), null, 0).getTransforms().fixed;
+
+        if (fixed != null && fixed != net.minecraft.client.renderer.block.model.ItemTransform.NO_TRANSFORM) {
+            var s = fixed.scale;
+            poseStack.scale(s.x() != 0 ? 1 / s.x() : 1, s.y() != 0 ? 1 / s.y() : 1, s.z() != 0 ? 1 / s.z() : 1);
+            var rot = fixed.rotation;
+            poseStack.mulPose(
+                new org.joml.Quaternionf()
+                    .rotationXYZ((float) Math.toRadians(rot.x()), (float) Math.toRadians(rot.y()), (float) Math.toRadians(rot.z()))
+                    .conjugate()
+            );
+            var t = fixed.translation;
+            poseStack.translate(-t.x(), -t.y(), -t.z());
+        }
+
+        return true;
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -688,5 +818,326 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
 
     private static String name(CosmeticBlockEntity decor) {
         return BuiltInRegistries.BLOCK.getKey(decor.getBlockState().getBlock()).getPath();
+    }
+
+    // ---- the old aquarium's fish
+
+    private final java.util.Map<CosmeticBlockEntity, AquariumFishSwim> oldAquariumSwims = new java.util.WeakHashMap<>();
+
+    /**
+     * The old aquarium's water, measured from aquatic_terrarium.geo.json (gGlass interior x -23..7, y 5..14, z -5..5
+     * px). BLib mirrors model X (its second cell is at +X while the geometry runs to model -X), so in this pose it
+     * spans x -7..23 px from the core block's centre. Shrunk a little so fish keep off the glass.
+     */
+    private void renderOldAquariumFish(
+        CosmeticBlockEntity decor,
+        float partialTick,
+        com.mojang.blaze3d.vertex.PoseStack poseStack,
+        net.minecraft.client.renderer.MultiBufferSource source,
+        int light
+    ) {
+        var fish = decor.tankFish();
+
+        if (fish.isEmpty() || decor.getLevel() == null) {
+            oldAquariumSwims.remove(decor);
+            return;
+        }
+
+        double minX = -7 / 16.0 + 0.12, maxX = 23 / 16.0 - 0.12;
+        double minY = 5 / 16.0 + 0.1, maxY = 14 / 16.0 - 0.12;
+        double minZ = -5 / 16.0 + 0.1, maxZ = 5 / 16.0 - 0.1;
+        var swim = oldAquariumSwims.get(decor);
+
+        if (swim == null || !swim.matches(fish, minX, maxX, minY, maxY, minZ, maxZ)) {
+            swim = new AquariumFishSwim(decor.getLevel(), fish, decor.getBlockPos().asLong(), minX, maxX, minY, maxY, minZ, maxZ);
+            oldAquariumSwims.put(decor, swim);
+        }
+
+        var state = decor.getBlockState();
+        poseStack.pushPose();
+        poseStack.translate(0.5, 0, 0.5);
+        poseStack.mulPose(
+            com.mojang.math.Axis.YP.rotationDegrees(switch (state.getValue(com.human.common.gameplay.cosmetic.CosmeticBlock.FACING)) {
+                case SOUTH -> 180;
+                case WEST -> 90;
+                case EAST -> 270;
+                default -> 0;
+            })
+        );
+        swim.render(decor.getLevel(), partialTick, poseStack, source, light);
+        poseStack.popPose();
+    }
+
+    // ---- the stove's food (Nov 20)
+
+    /** Each food flat on its burner plate, a little over a third of a block across, as vanilla's campfire draws it. */
+    private static void renderStoveFood(
+        CosmeticBlockEntity decor,
+        com.mojang.blaze3d.vertex.PoseStack poseStack,
+        net.minecraft.client.renderer.MultiBufferSource source,
+        int light,
+        int overlay
+    ) {
+        var itemRenderer = net.minecraft.client.Minecraft.getInstance().getItemRenderer();
+        poseStack.pushPose();
+        turnLikeTheModel(decor.getBlockState(), poseStack);
+
+        for (int i = 0; i < CosmeticBlockEntity.STOVE_BURNERS; i++) {
+            var food = decor.stoveFoodAt(i);
+
+            if (food.isEmpty()) {
+                continue;
+            }
+
+            var spot = CosmeticBlockEntity.STOVE_BURNER_SPOTS[i];
+            poseStack.pushPose();
+            poseStack.translate(spot[0] / 16F, (CosmeticBlockEntity.STOVE_HOB_TOP + 0.3F) / 16F, spot[1] / 16F);
+            poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90));
+            poseStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(i * 90));
+            poseStack.scale(0.3F, 0.3F, 0.3F);
+            itemRenderer.renderStatic(
+                food,
+                net.minecraft.world.item.ItemDisplayContext.FIXED,
+                light,
+                overlay,
+                poseStack,
+                source,
+                decor.getLevel(),
+                (int) decor.getBlockPos().asLong() + i
+            );
+            poseStack.popPose();
+        }
+
+        poseStack.popPose();
+    }
+
+    // ---- game water (Nov 20)
+
+    /**
+     * Where each piece's water is, in this pose's pixels (x0, y0, z0, x1, y1, z1): measured from the geo, with BLib's
+     * mirrored model X (pose x = -geo x, as the old aquarium's fish use). The bottle and the tank are solid cubes, so
+     * their water is drawn 0.02 px proud of them; the aquarium's sits just inside its glass.
+     */
+    private static final java.util.Map<com.human.common.gameplay.cosmetic.CosmeticDesign, float[]> WATER_BOXES = java.util.Map.of(
+        // gBottle [-4, 11, -4] size [8, 5, 8]
+        com.human.common.gameplay.cosmetic.CosmeticDesign.WATER_COOLER,
+        new float[] { -4.02F, 10.98F, -4.02F, 4.02F, 16.02F, 4.02F },
+        // gTank [-5, 20, -4] size [10, 10, 9]
+        com.human.common.gameplay.cosmetic.CosmeticDesign.WATER_DISPENSER,
+        new float[] { -5.02F, 19.98F, -4.02F, 5.02F, 30.02F, 5.02F },
+        // gGlass interior [-23, 5, -5] size [30, 9, 10]; the surface sits a little under the lid
+        com.human.common.gameplay.cosmetic.CosmeticDesign.AQUATIC_TERRARIUM,
+        new float[] { -6.9F, 5.05F, -4.9F, 22.9F, 13.6F, 4.9F }
+    );
+
+    /** How opaque each piece's water is: solid over the cooler's bottle and the dispenser's tank, clear in the tank. */
+    private static int waterAlpha(com.human.common.gameplay.cosmetic.CosmeticDesign design) {
+        return design == com.human.common.gameplay.cosmetic.CosmeticDesign.AQUATIC_TERRARIUM ? 120 : 220;
+    }
+
+    private static final ResourceLocation WATER_STILL = ResourceLocation.withDefaultNamespace("block/water_still");
+
+    /**
+     * The water itself: vanilla's animated still-water sprite from the block atlas, tinted with the biome's water
+     * colour as real water is, drawn translucent on all six sides. Nothing is drawn past 48 blocks.
+     */
+    private static void renderWater(
+        CosmeticBlockEntity decor,
+        com.mojang.blaze3d.vertex.PoseStack poseStack,
+        net.minecraft.client.renderer.MultiBufferSource source,
+        int light
+    ) {
+        var box = WATER_BOXES.get(decor.block().design());
+
+        if (box == null || decor.getLevel() == null) {
+            return;
+        }
+
+        var mc = net.minecraft.client.Minecraft.getInstance();
+
+        if (
+            mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(decor.getBlockPos())) > 48
+                * 48
+        ) {
+            return;
+        }
+
+        var sprite = mc.getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS).apply(WATER_STILL);
+        var colour = net.minecraft.client.renderer.BiomeColors.getAverageWaterColor(decor.getLevel(), decor.getBlockPos());
+        int r = colour >> 16 & 0xFF, g = colour >> 8 & 0xFF, b = colour & 0xFF, a = waterAlpha(decor.block().design());
+
+        poseStack.pushPose();
+        turnLikeTheModel(decor.getBlockState(), poseStack);
+        var pose = poseStack.last();
+        var buffer = source.getBuffer(RenderType.translucent());
+        float x0 = box[0] / 16F, y0 = box[1] / 16F, z0 = box[2] / 16F, x1 = box[3] / 16F, y1 = box[4] / 16F, z1 = box[5] / 16F;
+
+        // top, bottom, then the four sides - each face's texture spans its own size, one sprite per block
+        waterFace(buffer, pose, sprite, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0, 0, 1, 0, x1 - x0, z1 - z0, r, g, b, a, light);
+        waterFace(buffer, pose, sprite, x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1, 0, -1, 0, x1 - x0, z1 - z0, r, g, b, a, light);
+        waterFace(buffer, pose, sprite, x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0, 0, 0, -1, x1 - x0, y1 - y0, r, g, b, a, light);
+        waterFace(buffer, pose, sprite, x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1, 0, 0, 1, x1 - x0, y1 - y0, r, g, b, a, light);
+        waterFace(buffer, pose, sprite, x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1, -1, 0, 0, z1 - z0, y1 - y0, r, g, b, a, light);
+        waterFace(buffer, pose, sprite, x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0, 1, 0, 0, z1 - z0, y1 - y0, r, g, b, a, light);
+        poseStack.popPose();
+    }
+
+    /** One outward water face, corners anticlockwise from outside; UVs cover {@code w} x {@code h} blocks of sprite. */
+    private static void waterFace(
+        com.mojang.blaze3d.vertex.VertexConsumer buffer,
+        com.mojang.blaze3d.vertex.PoseStack.Pose pose,
+        net.minecraft.client.renderer.texture.TextureAtlasSprite sprite,
+        float ax,
+        float ay,
+        float az,
+        float bx,
+        float by,
+        float bz,
+        float cx,
+        float cy,
+        float cz,
+        float dx,
+        float dy,
+        float dz,
+        float nx,
+        float ny,
+        float nz,
+        float w,
+        float h,
+        int r,
+        int g,
+        int b,
+        int a,
+        int light
+    ) {
+        float u0 = sprite.getU0(), v0 = sprite.getV0();
+        float u1 = u0 + (sprite.getU1() - u0) * Math.min(1F, w), v1 = v0 + (sprite.getV1() - v0) * Math.min(1F, h);
+        buffer.addVertex(pose, ax, ay, az).setColor(r, g, b, a).setUv(u0, v0).setLight(light).setNormal(pose, nx, ny, nz);
+        buffer.addVertex(pose, bx, by, bz).setColor(r, g, b, a).setUv(u0, v1).setLight(light).setNormal(pose, nx, ny, nz);
+        buffer.addVertex(pose, cx, cy, cz).setColor(r, g, b, a).setUv(u1, v1).setLight(light).setNormal(pose, nx, ny, nz);
+        buffer.addVertex(pose, dx, dy, dz).setColor(r, g, b, a).setUv(u1, v0).setLight(light).setNormal(pose, nx, ny, nz);
+    }
+
+    // ---- the armor stand's armor
+
+    private static final net.minecraft.world.entity.EquipmentSlot[] STAND_SLOTS = {
+        net.minecraft.world.entity.EquipmentSlot.HEAD,
+        net.minecraft.world.entity.EquipmentSlot.CHEST,
+        net.minecraft.world.entity.EquipmentSlot.LEGS,
+        net.minecraft.world.entity.EquipmentSlot.FEET
+    };
+
+    /**
+     * Each piece's fit to the mannequin, as {scaleX, scaleY, scaleZ, liftPx}: a worn armor stand's body plan (legs
+     * 0-12, body 12-24, head 24-32 px) mapped onto this mannequin's (pole and hips to 16, torso 16-25 and 8 wide, a 4
+     * px head at 26-30, measured from armor_stand.json). Helmet: 0.6 about the head's centre, which is 28 on both.
+     * Chestplate: the same width, 9/12 the height, centred on the torso. Leggings and boots: waist-to-feet onto
+     * hips-to-base.
+     */
+    private static final float[][] STAND_FIT = {
+        { 0.6F, 0.6F, 0.6F, 28.0F * (1 - 0.6F) },
+        { 1.0F, 0.75F, 1.0F, 20.5F - 18.0F * 0.75F },
+        { 1.0F, 0.93F, 1.0F, 2.0F },
+        { 1.0F, 0.93F, 1.0F, 2.0F }
+    };
+
+    /**
+     * W-Y stands only: a chestplate's front face sits 3 px in front of the torso's centre (vanilla's worn-armor body, 4
+     * deep plus 1 px each side), the same plane as the W-Y badge's front. 1.2 puts it at 3.6 px - 0.6 px clear.
+     */
+    private static final float WY_CHEST_DEPTH = 1.2F;
+
+    /** One display armor stand per slot, per stand, each wearing only its own piece; rebuilt when the armor changes. */
+    private final java.util.Map<CosmeticBlockEntity, net.minecraft.world.entity.decoration.ArmorStand[]> standDisplays =
+        new java.util.WeakHashMap<>();
+
+    private void renderStandArmor(
+        CosmeticBlockEntity decor,
+        float partialTick,
+        com.mojang.blaze3d.vertex.PoseStack poseStack,
+        net.minecraft.client.renderer.MultiBufferSource source,
+        int light
+    ) {
+        if (decor.getLevel() == null || decor.allStandArmor().isEmpty()) {
+            standDisplays.remove(decor);
+            return;
+        }
+
+        var displays = standDisplays.computeIfAbsent(decor, $ -> new net.minecraft.world.entity.decoration.ArmorStand[STAND_SLOTS.length]);
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        var dispatcher = mc.getEntityRenderDispatcher();
+        var state = decor.getBlockState();
+
+        poseStack.pushPose();
+        poseStack.translate(0.5, 0, 0.5);
+        poseStack.mulPose(
+            com.mojang.math.Axis.YP.rotationDegrees(switch (state.getValue(com.human.common.gameplay.cosmetic.CosmeticBlock.FACING)) {
+                case SOUTH -> 180;
+                case WEST -> 90;
+                case EAST -> 270;
+                default -> 0;
+            })
+        );
+        dispatcher.setRenderShadow(false);
+
+        try {
+            for (int i = 0; i < STAND_SLOTS.length; i++) {
+                var piece = decor.standArmor(STAND_SLOTS[i]);
+
+                if (piece.isEmpty()) {
+                    continue;
+                }
+
+                var display = displays[i];
+
+                if (
+                    display == null || !net.minecraft.world.item.ItemStack.isSameItemSameComponents(
+                        display.getItemBySlot(STAND_SLOTS[i]),
+                        piece
+                    )
+                ) {
+                    // invisible: the stand's own body is skipped, its armor layers are still drawn
+                    display = new net.minecraft.world.entity.decoration.ArmorStand(
+                        net.minecraft.world.entity.EntityType.ARMOR_STAND,
+                        decor.getLevel()
+                    );
+                    display.setInvisible(true);
+                    display.setNoBasePlate(true);
+                    display.setItemSlot(STAND_SLOTS[i], piece.copy());
+                    displays[i] = display;
+                }
+
+                // facing the stand's front (north in this frame)
+                display.setYRot(180.0F);
+                display.yRotO = 180.0F;
+                display.yBodyRot = 180.0F;
+                display.yBodyRotO = 180.0F;
+                display.yHeadRot = 180.0F;
+                display.yHeadRotO = 180.0F;
+
+                var fit = STAND_FIT[i];
+                var depth = fit[2];
+
+                // Nov 7 - [stated] "the wy ones front pokes through some chest plates": the W-Y edition's chest badge
+                // (wy_plate) stands 1 px proud of the torso, to exactly where a worn chestplate's front face sits, so
+                // the two met in one plane. On that edition the chestplate is drawn deeper front-to-back, its front
+                // about half a pixel clear of the badge. The other editions keep their exact fit.
+                if (
+                    STAND_SLOTS[i] == net.minecraft.world.entity.EquipmentSlot.CHEST
+                        && decor.block().style() == com.human.common.gameplay.cosmetic.CosmeticStyle.WY
+                ) {
+                    depth *= WY_CHEST_DEPTH;
+                }
+
+                poseStack.pushPose();
+                poseStack.translate(0, fit[3] / 16F, 0);
+                poseStack.scale(fit[0], fit[1], depth);
+                dispatcher.render(display, 0, 0, 0, 180.0F, partialTick, poseStack, source, light);
+                poseStack.popPose();
+            }
+        } finally {
+            dispatcher.setRenderShadow(mc.options.entityShadows().get());
+            poseStack.popPose();
+        }
     }
 }

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "avp_human:plastic_facade_sources"
+  },
+  "result": {
+    "count": 4,
+    "id": "avp_human:plastic_facade"
+  }
+}

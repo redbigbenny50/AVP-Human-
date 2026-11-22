@@ -57,6 +57,18 @@ public class EnUsBlockProvider {
         addBlock(builder, HumanBlocks.CABLE, "Cable");
         addBlock(builder, HumanBlocks.CRYOCONDUIT, "Cryoconduit");
         addBlock(builder, HumanBlocks.CRYOTANK, "Cryotank");
+        addBlock(builder, com.human.common.registry.init.HumanAquarium.AQUARIUM_TANK, "Aquarium Tank");
+        builder.add("message.avp_human.aquarium.full_fish", "The tank is full - it holds %s fish");
+        builder.add("message.avp_human.aquarium.full_decor", "The tank floor is full - it holds %s decorations");
+        builder.add("container.avp_human.aquarium", "Aquarium  %sx%sx%s");
+        builder.add("container.avp_human.aquarium.decorations", "Decorations");
+        builder.add("container.avp_human.aquarium.fish", "Fish");
+        builder.add("message.avp_human.aquarium.too_small", "This creature needs a tank at least %s blocks long");
+        builder.add("message.avp_human.aquarium.too_big", "This creature is too big for any aquarium");
+        builder.add("item.avp_human.specimen_net", "Specimen Net");
+        builder.add("item.avp_human.specimen_net_full", "Full Specimen Net");
+        builder.add("tooltip.avp_human.specimen_net.holds", "Holds: %s");
+        builder.add("tooltip.avp_human.specimen_net.empty", "Use on a sea creature to catch it");
         addBlock(builder, HumanBlocks.CRYOTUBE_CONTROLLER, "Cryotube Controller");
         addBlock(builder, HumanBlocks.STEEL_CRYOTUBE_CONTROLLER, "Steel Cryotube Controller");
         addBlock(builder, HumanBlocks.WY_CRYOTUBE_CONTROLLER, "Weyland-Yutani Cryotube Controller");
@@ -394,7 +406,13 @@ public class EnUsBlockProvider {
         addBlock(builder, HumanBlocks.ELECTRIC_PRESS, "Electric Press");
         addBlock(builder, HumanBlocks.ELECTRIC_HYDRATOR, "Electric Hydrator");
         addBlock(builder, HumanBlocks.ELECTRIC_FREEZER, "Electric Freezer");
+        // [stated] Nov 12 - the Uranium Processor and its faction editions.
+        addBlock(builder, com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR, "Uranium Processor");
+        addBlock(builder, com.human.common.registry.init.HumanUraniumProcessor.WY_URANIUM_PROCESSOR, "Weyland-Yutani Uranium Processor");
+        addBlock(builder, com.human.common.registry.init.HumanUraniumProcessor.USCM_URANIUM_PROCESSOR, "USCM Uranium Processor");
         addBlock(builder, HumanBlocks.ELECTRONICS_WORKSTATION, "Electronics Workstation");
+        addBlock(builder, com.human.common.registry.init.HumanMachinist.WORKBENCH, "Machinist's Workbench");
+        addBlock(builder, com.human.common.registry.init.HumanGeologist.TABLE, "Geology Table");
         addBlock(builder, HumanBlocks.CANISTER_BLOCK, "Canister");
         addBlock(builder, HumanBlocks.STEEL_FLUID_TANK, "Steel Fluid Tank");
         addBlock(builder, HumanBlocks.FERROALUMINUM_FLUID_TANK, "Ferroaluminum Fluid Tank");

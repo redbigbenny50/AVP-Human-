@@ -1558,11 +1558,67 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
                 EVENT,
                 JOCKEY,
                 PATROL,
-                REINFORCEMENT,
-                STRUCTURE -> { /* NO-OP */ }
+                REINFORCEMENT -> { /* NO-OP */ }
+            // Placed from a structure NBT: keep the saved kit, but forget everything tied to the world the NBT was
+            // saved in - see forgetSavedWorld.
+            case STRUCTURE -> forgetSavedWorld();
         }
 
         return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+    }
+
+    /**
+     * A soldier placed by a structure piece (a jigsaw spawn NBT such as Station G7's guards) arrives with the NBT of
+     * the soldier that was saved into it, in the builder's test world. Its home lookup has already run there
+     * ({@code CampHomeChecked}) and found nothing, so it would never learn the structure it now stands in as home and
+     * would wander off; it may also carry a sentry post, an employer or a squad leader from that world. All of that is
+     * dropped here, before the soldier is added to the world: vanilla loads the NBT, moves the entity into place, then
+     * calls this with {@code STRUCTURE}. A soldier saved on sentry is re-posted where it now stands. Mode and name are
+     * kept.
+     * <p>
+     * [stated] Nov 18 - its looks are re-rolled, as a colonist's are, so one saved NBT gives a different face at every
+     * camp: "reroll when first spawned by the structure right not each login"; and [stated] "they should roll kits too"
+     * - the saved gear is thrown away and the soldier type's own kit rolled, exactly as a spawn egg gives it, so one
+     * NBT per role replaces a pool of hand-made variants. This runs once, when the structure places it; reloading a
+     * world reads the saved NBT and never calls finalizeSpawn, so the face and kit it got stay.
+     * </p>
+     */
+    private void forgetSavedWorld() {
+        rollAppearance();
+        rollKit();
+        campHome = null;
+        campHomeDimension = null;
+        campHomeChecked = false;
+        warpHomePending = false;
+        leaderUUIDOption = Option.none();
+        squadLeaderUUIDOption = Option.none();
+        sentryPosOption = mode == MarineMode.SENTRY ? Option.some(blockPosition()) : Option.none();
+    }
+
+    /**
+     * Empties the saved gear - pack, hands and armour - then applies this soldier type's kit ({@code SoldierProfiles}).
+     * The kit ADDS to the pack, so the pack is cleared first, or every structure soldier would carry its saved loadout
+     * and a new one.
+     */
+    private void rollKit() {
+        inventory.clear();
+        for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+            setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        com.human.common.gameplay.entity.living.human.soldier.SoldierProfiles.of(getType()).kit().decorate(level(), this);
+    }
+
+    /** Sex, beard, hair, eyes and skin, rolled the same way the soldier's entity factory rolls them. */
+    private void rollAppearance() {
+        var random = getRandom();
+        isMale.set(random.nextBoolean());
+        var male = isMale.get();
+        // Set directly: setBeardVariant ignores women, and a saved man's beard must not stay on a rolled woman.
+        beardVariant.set(male ? random.nextInt(3) : 0);
+        eyeColor.set(com.human.common.gameplay.util.EyeColorGenerator.random(random));
+        hairColor.set(com.human.common.gameplay.util.HairColorGenerator.random(random));
+        hairVariant.set(random.nextInt(male ? 5 : 6));
+        skinColor.set(com.human.common.gameplay.util.SkinColorGenerator.random(random));
     }
 
     @Override

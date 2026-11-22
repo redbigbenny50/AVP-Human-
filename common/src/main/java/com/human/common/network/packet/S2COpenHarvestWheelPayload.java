@@ -9,13 +9,15 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * "This mob carries more than one bucket substance" - opens the harvest selection wheel on the player's client.
- * {@code substances} is a bit per {@code HarvestGenes.Substance} ordinal; {@code hand} is the InteractionHand ordinal.
+ * Opens the harvest wheel ([stated] Nov 13 - for any tool, not only the bucket). {@code options} is the items the mob
+ * gives for {@code tool}, as item ids joined by ';', in the server's order - the pick sends back an index into it, and
+ * the server works the list out again before giving anything.
  */
 public record S2COpenHarvestWheelPayload(
     int entityId,
-    int substances,
-    int hand
+    int tool,
+    int hand,
+    String options
 ) implements CustomPacketPayload {
 
     public static final ResourceLocation PAYLOAD_ID = HumanResources.location("open_harvest_wheel");
@@ -26,9 +28,11 @@ public record S2COpenHarvestWheelPayload(
         StreamCodecs.INT,
         S2COpenHarvestWheelPayload::entityId,
         StreamCodecs.INT,
-        S2COpenHarvestWheelPayload::substances,
+        S2COpenHarvestWheelPayload::tool,
         StreamCodecs.INT,
         S2COpenHarvestWheelPayload::hand,
+        StreamCodecs.STRING_UTF8,
+        S2COpenHarvestWheelPayload::options,
         S2COpenHarvestWheelPayload::new
     );
 

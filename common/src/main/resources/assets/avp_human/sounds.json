@@ -523,6 +523,15 @@
     ],
     "subtitle": "subtitles.block.machine.distributor"
   },
+  "block.machine.uranium_processor": {
+    "sounds": [
+      {
+        "name": "avp_human:block/machine/electric_grinder",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.block.machine.uranium_processor"
+  },
   "block.quarry.arms_move": {
     "sounds": [
       {

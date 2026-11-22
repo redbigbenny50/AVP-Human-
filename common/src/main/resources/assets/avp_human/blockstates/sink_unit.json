@@ -1,6 +1,9 @@
 {
   "variants": {
-    "cell=0,facing=north": {
+    "cell=0,facing=north,filled=false": {
+      "model": "avp_human:block/cosmetic/sink_unit_dry"
+    },
+    "cell=0,facing=north,filled=true": {
       "model": "avp_human:block/cosmetic/sink_unit"
     },
     "cell=1,facing=north": {
@@ -36,7 +39,11 @@
     "cell=11,facing=north": {
       "model": "avp_human:block/cosmetic/sink_unit_particle"
     },
-    "cell=0,facing=east": {
+    "cell=0,facing=east,filled=false": {
+      "model": "avp_human:block/cosmetic/sink_unit_dry",
+      "y": 90
+    },
+    "cell=0,facing=east,filled=true": {
       "model": "avp_human:block/cosmetic/sink_unit",
       "y": 90
     },
@@ -73,7 +80,11 @@
     "cell=11,facing=east": {
       "model": "avp_human:block/cosmetic/sink_unit_particle"
     },
-    "cell=0,facing=south": {
+    "cell=0,facing=south,filled=false": {
+      "model": "avp_human:block/cosmetic/sink_unit_dry",
+      "y": 180
+    },
+    "cell=0,facing=south,filled=true": {
       "model": "avp_human:block/cosmetic/sink_unit",
       "y": 180
     },
@@ -110,7 +121,11 @@
     "cell=11,facing=south": {
       "model": "avp_human:block/cosmetic/sink_unit_particle"
     },
-    "cell=0,facing=west": {
+    "cell=0,facing=west,filled=false": {
+      "model": "avp_human:block/cosmetic/sink_unit_dry",
+      "y": 270
+    },
+    "cell=0,facing=west,filled=true": {
       "model": "avp_human:block/cosmetic/sink_unit",
       "y": 270
     },

@@ -33,6 +33,9 @@ public class PowerCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, HumanBlocks.CABLE);
         CreativeModeTabUtil.accept(output, HumanBlocks.CRYOCONDUIT);
         CreativeModeTabUtil.accept(output, HumanBlocks.CRYOTANK);
+        CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanAquarium.AQUARIUM_TANK);
+
+        output.accept(com.human.common.registry.init.HumanAquarium.SPECIMEN_NET.get());
         CreativeModeTabUtil.accept(output, HumanBlocks.CRYOTUBE_CONTROLLER);
         CreativeModeTabUtil.accept(output, HumanBlocks.STEEL_CRYOTUBE_CONTROLLER);
         CreativeModeTabUtil.accept(output, HumanBlocks.BATTERY);
@@ -52,7 +55,7 @@ public class PowerCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, HumanItems.COOLING_UPGRADE);
         CreativeModeTabUtil.accept(output, HumanItems.DEFENSE_UPGRADE);
         // [stated] Oct 2: the built-in skins, as kits.
-        for (var skin : new String[] { "weyland_yutani", "gold", "xeno" }) {
+        for (var skin : new String[] { "uscm", "weyland_yutani", "gold", "xeno" }) {
             output.accept(
                 com.human.common.gameplay.item.SkinKitItem.of(HumanItems.SKIN_KIT.get(), com.human.HumanResources.location(skin))
             );
@@ -86,6 +89,7 @@ public class PowerCreativeModeTabInitializer {
         // faction tabs since Sep 28.
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanVaporizer.VAPORIZER);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanDistributor.DISTRIBUTOR);
+        CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanQuarry.QUARRY_TERMINAL);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanQuarry.QUARRY_FRAME);
         CreativeModeTabUtil.accept(output, HumanBlocks.STEEL_FLUID_TANK);

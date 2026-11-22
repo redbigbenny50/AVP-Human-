@@ -17,14 +17,20 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.ChestLidController;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.entity.LidBlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
-public class LeadChestBlockEntity extends BaseContainerBlockEntity implements LidBlockEntity {
+/**
+ * The lead chest. [stated] Nov 13 - containers must accept loot tables (the crates once could not): this is a
+ * {@link RandomizableContainerBlockEntity}, the same base as the ammo chest and the locker, so a {@code LootTable} set
+ * on it - by command or in a structure - fills it the first time anything reaches inside: a player opening it, a
+ * hopper, a pipe, or breaking it. Saved chests keep their items; only the base class changed.
+ */
+public class LeadChestBlockEntity extends RandomizableContainerBlockEntity implements LidBlockEntity {
 
     private final ChestLidController chestLidController = new ChestLidController();
 
@@ -83,15 +89,18 @@ public class LeadChestBlockEntity extends BaseContainerBlockEntity implements Li
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        ContainerHelper.saveAllItems(tag, this.itemStacks, false, registries);
+        if (!this.trySaveLootTable(tag)) {
+            ContainerHelper.saveAllItems(tag, this.itemStacks, false, registries);
+        }
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.itemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        if (tag.contains("Items", 9))
+        if (!this.tryLoadLootTable(tag) && tag.contains("Items", 9)) {
             ContainerHelper.loadAllItems(tag, this.itemStacks, registries);
+        }
     }
 
     public static void lidAnimateTick(Level level, BlockPos pos, BlockState state, LeadChestBlockEntity blockEntity) {

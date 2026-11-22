@@ -66,7 +66,7 @@ public class VaporizerBlock extends ElectricMachineBlock implements WorldlyConta
         }
     }
 
-    /** When the machine goes, its top block goes with it - after the contents have been spilled by the machine base. */
+    /** When the machine goes, its top block goes with it. Its contents ride on the dropped machine (Nov 16). */
     @Override
     protected void onRemove(
         @NotNull BlockState state,

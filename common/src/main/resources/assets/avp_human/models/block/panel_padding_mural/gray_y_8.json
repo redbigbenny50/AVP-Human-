@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "mural": "avp_human:block/gray_panel_padding_mural",
+    "plain": "avp_human:block/gray_panel_padding",
+    "particle": "avp_human:block/gray_panel_padding"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5.3333,
+            10.6667,
+            10.6667,
+            16.0
+          ],
+          "texture": "#mural",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            5.3333,
+            0.0,
+            10.6667,
+            5.3333
+          ],
+          "texture": "#mural",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

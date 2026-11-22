@@ -3,6 +3,6 @@
   "biomes": "#avp_human:has_mining_camp_swamp",
   "step": "top_layer_modification",
   "spawn_overrides": {},
-  "terrain_adaptation": "beard_thin",
+  "terrain_adaptation": "beard_box",
   "start_pool": "avp_human:mining_camp/swamp"
 }

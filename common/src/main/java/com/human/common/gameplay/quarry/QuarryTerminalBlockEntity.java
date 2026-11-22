@@ -8,7 +8,6 @@ import com.human.common.registry.init.HumanQuarry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -1707,13 +1706,73 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
         return count;
     }
 
-    /** Drops everything the terminal holds - called when the terminal is broken. */
-    public void dropContents(Level level, BlockPos at) {
-        Containers.dropContents(level, at, storage);
-        Containers.dropContents(level, at, frames);
-        Containers.dropContents(level, at, upgrades);
-        Containers.dropContents(level, at, enchants);
-        Containers.dropContents(level, at, fills);
+    /**
+     * [stated] Nov 16 - the terminal no longer spills: it drops as ONE item carrying its five containers and its
+     * settings. Called when the brain goes, which happens however the terminal is removed - broken, blown up or
+     * destroyed by a part - so this is the terminal's only drop (its loot table is empty). A creative player breaking
+     * an EMPTY terminal gets nothing, as vanilla creative breaking does. The dig in progress is not kept.
+     */
+    public void dropAsItem(Level level, BlockPos at) {
+        if (creativeBreak && !com.human.common.gameplay.storage.KeptContents.any(storage, frames, upgrades, enchants, fills)) {
+            return;
+        }
+
+        var stack = new net.minecraft.world.item.ItemStack(getBlockState().getBlock());
+
+        stack.applyComponents(collectComponents());
+        net.minecraft.world.level.block.Block.popResource(level, at, stack);
+    }
+
+    /** Set by the block when a creative player breaks it - see {@link #dropAsItem}. */
+    private boolean creativeBreak;
+
+    public void markCreativeBreak() {
+        creativeBreak = true;
+    }
+
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
+        super.collectImplicitComponents(components);
+        com.human.common.gameplay.storage.KeptContents.collect(components, storage, frames, upgrades, enchants, fills);
+
+        var saved = settings.save();
+
+        if (!saved.equals(new QuarrySettings().save())) {
+            components.set(
+                com.human.common.registry.init.HumanDataComponents.MACHINE_SETTINGS.get(),
+                net.minecraft.world.item.component.CustomData.of(saved)
+            );
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(net.minecraft.world.level.block.entity.BlockEntity.@NotNull DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        com.human.common.gameplay.storage.KeptContents.apply(
+            input.get(net.minecraft.core.component.DataComponents.CONTAINER),
+            storage,
+            frames,
+            upgrades,
+            enchants,
+            fills
+        );
+
+        var saved = input.get(com.human.common.registry.init.HumanDataComponents.MACHINE_SETTINGS.get());
+
+        if (saved != null) {
+            settings.load(saved.copyTag());
+        }
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void removeComponentsFromTag(@NotNull net.minecraft.nbt.CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove("Storage");
+        tag.remove("Frames");
+        tag.remove("Upgrades");
+        tag.remove("Enchants");
+        tag.remove("Fills");
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -1853,6 +1912,113 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
             }
         }
     };
+
+    /**
+     * Nov 1 - this machine's ITEM PORT as a plain sided container, for other mods' item transport (NeoForge item
+     * handler, Fabric item storage). It gives exactly what our own pipes get through {@link #pipePort()} - the same
+     * slots, the same in/out rules - so Refined Storage, hoppers and other mods' pipes see this machine the way our
+     * pipes do. The loaders' own wrappers do the moving (and Fabric's its rollback); the face rules are checked where
+     * it is looked up ({@code PortViews}).
+     */
+    private final net.minecraft.world.WorldlyContainer portView = new net.minecraft.world.WorldlyContainer() {
+
+        private final int[] all = java.util.stream.IntStream.range(0, STORAGE_SLOTS + FRAME_SLOTS + FILL_SLOTS).toArray();
+
+        /** Which inner container a view slot is, and that container's own slot. */
+        private net.minecraft.world.Container part(int slot) {
+            return slot < STORAGE_SLOTS ? storage : slot < STORAGE_SLOTS + FRAME_SLOTS ? frames : fills;
+        }
+
+        private int local(int slot) {
+            return slot < STORAGE_SLOTS
+                ? slot
+                : slot < STORAGE_SLOTS + FRAME_SLOTS ? slot - STORAGE_SLOTS : slot - STORAGE_SLOTS - FRAME_SLOTS;
+        }
+
+        private boolean inRange(int slot) {
+            return slot >= 0 && slot < all.length;
+        }
+
+        @Override
+        public int @NotNull [] getSlotsForFace(@NotNull net.minecraft.core.Direction side) {
+            return all;
+        }
+
+        @Override
+        public boolean canPlaceItemThroughFace(
+            int slot,
+            @NotNull ItemStack stack,
+            @org.jetbrains.annotations.Nullable net.minecraft.core.Direction side
+        ) {
+            return canPlaceItem(slot, stack);
+        }
+
+        @Override
+        public boolean canTakeItemThroughFace(int slot, @NotNull ItemStack stack, @NotNull net.minecraft.core.Direction side) {
+            return slot >= 0 && slot < STORAGE_SLOTS;
+        }
+
+        /** As the pipe port inserts: a frame goes to the frames; a fill block to the fills only while refill is on. */
+        @Override
+        public boolean canPlaceItem(int slot, @NotNull ItemStack stack) {
+            if (slot >= STORAGE_SLOTS && slot < STORAGE_SLOTS + FRAME_SLOTS) {
+                return isFrame(stack) && frames.canPlaceItem(local(slot), stack);
+            }
+            if (slot >= STORAGE_SLOTS + FRAME_SLOTS && inRange(slot)) {
+                return !isFrame(stack) && refillEnabled() && QuarryFiller.isFill(stack) && fills.canPlaceItem(local(slot), stack);
+            }
+            return false;
+        }
+
+        @Override
+        public int getContainerSize() {
+            return all.length;
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return storage.isEmpty() && frames.isEmpty() && fills.isEmpty();
+        }
+
+        @Override
+        public @NotNull ItemStack getItem(int slot) {
+            return inRange(slot) ? part(slot).getItem(local(slot)) : ItemStack.EMPTY;
+        }
+
+        @Override
+        public @NotNull ItemStack removeItem(int slot, int amount) {
+            return inRange(slot) ? part(slot).removeItem(local(slot), amount) : ItemStack.EMPTY;
+        }
+
+        @Override
+        public @NotNull ItemStack removeItemNoUpdate(int slot) {
+            return inRange(slot) ? part(slot).removeItemNoUpdate(local(slot)) : ItemStack.EMPTY;
+        }
+
+        @Override
+        public void setItem(int slot, @NotNull ItemStack stack) {
+            if (inRange(slot)) {
+                part(slot).setItem(local(slot), stack);
+            }
+        }
+
+        @Override
+        public void setChanged() {
+            QuarryTerminalBlockEntity.this.setChanged();
+        }
+
+        @Override
+        public boolean stillValid(@NotNull net.minecraft.world.entity.player.Player player) {
+            return false;
+        }
+
+        @Override
+        public void clearContent() {}
+    };
+
+    public net.minecraft.world.WorldlyContainer portView() {
+        return portView;
+    }
 
     public PipeItemAccess.Port pipePort() {
         return pipePort;

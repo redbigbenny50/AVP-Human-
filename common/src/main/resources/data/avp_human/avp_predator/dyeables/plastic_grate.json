@@ -1,0 +1,20 @@
+{
+  "colors": {
+    "white": "avp_human:white_plastic_grate",
+    "orange": "avp_human:orange_plastic_grate",
+    "magenta": "avp_human:magenta_plastic_grate",
+    "light_blue": "avp_human:light_blue_plastic_grate",
+    "yellow": "avp_human:yellow_plastic_grate",
+    "lime": "avp_human:lime_plastic_grate",
+    "pink": "avp_human:pink_plastic_grate",
+    "gray": "avp_human:gray_plastic_grate",
+    "light_gray": "avp_human:light_gray_plastic_grate",
+    "cyan": "avp_human:cyan_plastic_grate",
+    "purple": "avp_human:purple_plastic_grate",
+    "blue": "avp_human:blue_plastic_grate",
+    "brown": "avp_human:brown_plastic_grate",
+    "green": "avp_human:green_plastic_grate",
+    "red": "avp_human:red_plastic_grate",
+    "black": "avp_human:black_plastic_grate"
+  }
+}

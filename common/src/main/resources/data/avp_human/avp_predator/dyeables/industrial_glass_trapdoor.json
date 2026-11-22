@@ -1,0 +1,20 @@
+{
+  "colors": {
+    "white": "avp_human:white_industrial_glass_trapdoor",
+    "orange": "avp_human:orange_industrial_glass_trapdoor",
+    "magenta": "avp_human:magenta_industrial_glass_trapdoor",
+    "light_blue": "avp_human:light_blue_industrial_glass_trapdoor",
+    "yellow": "avp_human:yellow_industrial_glass_trapdoor",
+    "lime": "avp_human:lime_industrial_glass_trapdoor",
+    "pink": "avp_human:pink_industrial_glass_trapdoor",
+    "gray": "avp_human:gray_industrial_glass_trapdoor",
+    "light_gray": "avp_human:light_gray_industrial_glass_trapdoor",
+    "cyan": "avp_human:cyan_industrial_glass_trapdoor",
+    "purple": "avp_human:purple_industrial_glass_trapdoor",
+    "blue": "avp_human:blue_industrial_glass_trapdoor",
+    "brown": "avp_human:brown_industrial_glass_trapdoor",
+    "green": "avp_human:green_industrial_glass_trapdoor",
+    "red": "avp_human:red_industrial_glass_trapdoor",
+    "black": "avp_human:black_industrial_glass_trapdoor"
+  }
+}

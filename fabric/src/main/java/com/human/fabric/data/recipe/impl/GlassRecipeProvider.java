@@ -3,7 +3,6 @@ package com.human.fabric.data.recipe.impl;
 import com.blib.fabric.data.recipe.RecipeConstants;
 import com.blib.fabric.data.recipe.RecipeTemplates;
 import com.blib.fabric.data.recipe.builder.RecipeBuilder;
-import com.blib.fabric.data.recipe.util.RecipeUtil;
 import com.human.common.registry.init.block.HumanIndustrialGlassBlocks;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.world.item.DyeItem;
@@ -48,11 +47,12 @@ public class GlassRecipeProvider {
             HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS.get(),
             HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS_STAIRS.get()
         );
-        RecipeUtil.createWallBlockManualAndStonecutterRecipes(
-            builder,
-            HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS.get(),
-            HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS_WALL.get()
-        );
+        // [stated] Nov 13 - industrial glass walls are stonecutter-only: the crafting-table wall shape (six glass in a
+        // 3 x 2)
+        // is exactly the pane recipe, so one of the two could never be crafted. Same stonecutter recipe as before.
+        builder.stonecut(HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS.get())
+            .withCategory(RecipeCategory.BUILDING_BLOCKS)
+            .into(1, HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS_WALL.get());
 
         createIndustrialGlassBlockVariantRecipes(builder);
 
@@ -87,11 +87,10 @@ public class GlassRecipeProvider {
                 block,
                 HumanIndustrialGlassBlocks.DYE_COLOR_TO_INDUSTRIAL_GLASS_STAIRS.get(dyeColor).get()
             );
-            RecipeUtil.createWallBlockManualAndStonecutterRecipes(
-                builder,
-                block,
-                HumanIndustrialGlassBlocks.DYE_COLOR_TO_INDUSTRIAL_GLASS_WALL.get(dyeColor).get()
-            );
+            // Stonecutter-only, as for clear industrial glass above - the 3 x 2 crafting shape is the pane recipe.
+            builder.stonecut(block)
+                .withCategory(RecipeCategory.BUILDING_BLOCKS)
+                .into(1, HumanIndustrialGlassBlocks.DYE_COLOR_TO_INDUSTRIAL_GLASS_WALL.get(dyeColor).get());
 
             builder.shaped()
                 .withCategory(RecipeCategory.REDSTONE)

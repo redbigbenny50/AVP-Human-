@@ -107,9 +107,8 @@ public class PowerRecipeProvider {
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('C', CommonItemTags.INGOTS_COPPER)
-            .pattern(" C ")
-            .pattern(" C ")
-            .pattern(" C ")
+            // [stated] Nov 2: three in a row, not a column - the column is vanilla's lightning rod
+            .pattern("CCC")
             .into(1, HumanItems.COPPER_COIL);
 
         // Fan (makes 2)
@@ -185,6 +184,17 @@ public class PowerRecipeProvider {
             .pattern("GGG")
             .pattern("SSS")
             .into(8, HumanBlocks.CRYOTANK);
+
+        // Nov 2 - the lab aquarium tank: a steel frame, industrial glass, a sand floor.
+        builder.shaped()
+            .withCategory(RecipeCategory.MISC)
+            .define('S', HumanCommonItemTags.INGOTS_STEEL)
+            .define('G', HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS)
+            .define('B', net.minecraft.world.item.Items.SAND)
+            .pattern("SGS")
+            .pattern("GBG")
+            .pattern("SGS")
+            .into(4, com.human.common.registry.init.HumanAquarium.AQUARIUM_TANK);
 
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
@@ -506,6 +516,22 @@ public class PowerRecipeProvider {
             .pattern("NFN")
             .pattern("NMN")
             .into(1, com.human.common.registry.init.HumanVaporizer.VAPORIZER_ITEM);
+
+        // [stated] Nov 12 - the Uranium Processor, as approved: lead for the four chambers and industrial glass for the
+        // lid across the top, copper coils for the rotor motor either side of the machine block, steel and an
+        // integrated circuit (the controller) underneath. Its W-Y and USCM editions come from the fabricator.
+        builder.shaped()
+            .withCategory(RecipeCategory.MISC)
+            .define('L', HumanCommonItemTags.INGOTS_LEAD)
+            .define('G', HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS)
+            .define('C', com.human.common.registry.init.item.HumanItems.COPPER_COIL)
+            .define('M', com.human.common.registry.init.HumanBlocks.MACHINE_BLOCK)
+            .define('S', HumanCommonItemTags.INGOTS_STEEL)
+            .define('I', com.human.common.registry.init.item.HumanItems.INTEGRATED_CIRCUIT)
+            .pattern("LGL")
+            .pattern("CMC")
+            .pattern("SIS")
+            .into(1, com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR_ITEM);
 
         // [stated] Oct 18 - the distributor: a machine block, a fan, a furnace and an empty (aluminum) tank, the rest
         // filled in the tier-1 way - aluminum nuggets round the sides, the machine block at the bottom. The fan sits on

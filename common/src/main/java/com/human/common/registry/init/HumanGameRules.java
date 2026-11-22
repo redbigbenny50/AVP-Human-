@@ -55,6 +55,23 @@ public final class HumanGameRules {
             MixinGameRulesBooleanValueAccessor.blib$create(true)
         );
 
+    /**
+     * [stated] Nov 4: "a gamerule called radioactiveitems, on by default; it turns off radiation from items but not
+     * from attacks or environment." Then: "make placed radioactive blocks also not give off radiation with the rule -
+     * only player-placed blocks stop (natural ore and nuke trinitite still radiate)." {@code true}: as before.
+     * {@code false}: carried items give no radiation (MixinItem_GiveRads, the only item route), and neither do
+     * player-placed radioactive blocks (RadiatedBlock.isSilenced: uranium and autunite blocks always, autunite ore and
+     * trinitite where a player placed them). Untouched: natural autunite ore, nuke trinitite, nuke fallout, irradiated
+     * resin, and acid, vapour, grenade and irradiated-xenomorph attacks. Exposure already built up decays as normal.
+     * Read every tick, so it takes effect at once. Named as asked rather than with the "human" prefix used above.
+     */
+    public static final GameRules.Key<GameRules.BooleanValue> RADIOACTIVE_ITEMS = MixinGameRulesAccessor
+        .blib$register(
+            "radioactiveItems",
+            GameRules.Category.PLAYER,
+            MixinGameRulesBooleanValueAccessor.blib$create(true)
+        );
+
     private HumanGameRules() {
         throw new UnsupportedOperationException();
     }

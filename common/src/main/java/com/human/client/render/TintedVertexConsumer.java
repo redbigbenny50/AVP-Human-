@@ -1,7 +1,11 @@
 package com.human.client.render;
 
+import com.human.mixin.client.BufferBuilderAccessor;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 
 /**
  * A vertex consumer that blends every colour it is given toward a highlight tint.
@@ -18,7 +22,28 @@ import net.minecraft.client.renderer.LightTexture;
  */
 public class TintedVertexConsumer implements VertexConsumer {
 
-    private final VertexConsumer delegate;
+    /**
+     * ⚠⚠ Nov 18 - NOT FINAL: THE BUFFER UNDERNEATH CAN BE CLOSED MID-MODEL, AND THEN IT IS FETCHED AGAIN.
+     * <p>
+     * [tester crash, shooting a yautja with the smartgun] {@code IllegalStateException: Not building!} from
+     * {@code BufferBuilder.addVertex}, under this class, under BLib's {@code AzModelRenderer}. Vanilla's buffer source
+     * shares ONE builder between every render type that is not in its fixed set, so asking it for a second type ends
+     * the first type's batch. A BLib model asks for other types partway through - the yautja's armour and held items
+     * draw per bone, avp_alien's molt, tie and cocoon layers switch type the same way - and BLib then refreshes the
+     * model's buffer before the next bone. It can only see inside the wrappers it knows (a bare builder, the glowing
+     * outline, a glint pair); this one it does not, so it kept drawing the closed builder and the game crashed on the
+     * first vertex after the armour.
+     * <p>
+     * So the tint fetches its own buffer again: at the start of each vertex, if the builder it writes to is no longer
+     * building, it asks the same source for the same render type, exactly as BLib would. A batch only ends between
+     * draws, never inside a quad, so nothing already written is lost.
+     * </p>
+     */
+    private VertexConsumer delegate;
+
+    private final MultiBufferSource source;
+
+    private final RenderType renderType;
 
     private final int tintRed;
 
@@ -30,8 +55,16 @@ public class TintedVertexConsumer implements VertexConsumer {
 
     private final int overlayPacked;
 
-    public TintedVertexConsumer(VertexConsumer delegate, int tintColor, float strength, int overlayPacked) {
-        this.delegate = delegate;
+    public TintedVertexConsumer(
+        MultiBufferSource source,
+        RenderType renderType,
+        int tintColor,
+        float strength,
+        int overlayPacked
+    ) {
+        this.source = source;
+        this.renderType = renderType;
+        this.delegate = source.getBuffer(renderType);
         this.tintRed = (tintColor >> 16) & 0xFF;
         this.tintGreen = (tintColor >> 8) & 0xFF;
         this.tintBlue = tintColor & 0xFF;
@@ -53,8 +86,27 @@ public class TintedVertexConsumer implements VertexConsumer {
 
     @Override
     public VertexConsumer addVertex(float x, float y, float z) {
+        if (isClosed(delegate)) {
+            delegate = source.getBuffer(renderType);
+        }
+
         delegate.addVertex(x, y, z);
         return this;
+    }
+
+    /**
+     * Whether the buffer underneath has had its batch ended - the test BLib's {@code AzModelRenderer.isBufferInactive}
+     * makes, so the two agree on when a refresh is due.
+     * <p>
+     * ⚠ ONLY A BARE BUILDER IS CHECKED. That is what a model body is drawn into in the world: the highlight is never
+     * stacked on vanilla's glowing outline (the dispatcher mixin's notes), and enchantment glint only wraps armour and
+     * items, which fetch their own buffer through this source and finish with it before the batch can end. Looking
+     * inside vanilla's wrappers would need their private fields opened in avp_human's access widener and transformer
+     * for no case that happens.
+     * </p>
+     */
+    private static boolean isClosed(VertexConsumer buffer) {
+        return buffer instanceof BufferBuilder builder && !((BufferBuilderAccessor) builder).avp_human$isBuilding();
     }
 
     @Override

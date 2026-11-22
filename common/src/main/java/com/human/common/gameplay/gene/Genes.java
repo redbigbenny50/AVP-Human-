@@ -314,6 +314,9 @@ public class Genes {
 
     public static final Gene SHEARABLE = harvest("shearable");
 
+    /** [stated] Nov 13 - brushed with a brush, like an armadillo (which vanilla keeps doing its own way). */
+    public static final Gene BRUSHABLE = harvest("brushable");
+
     public static final Gene EGG_LAYING = harvest("egg_laying");
 
     public static final Gene MILK = harvest("milk");
@@ -371,7 +374,7 @@ public class Genes {
     }
 
     /** Records the spec of a gene made at runtime (loot genes). */
-    static void putSpec(Gene gene, Spec spec) {
+    public static void putSpec(Gene gene, Spec spec) {
         SPECS.put(gene, spec);
     }
 

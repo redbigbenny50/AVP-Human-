@@ -4,7 +4,6 @@ import com.human.common.gameplay.power.fuse.FusePanelBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -78,6 +77,49 @@ public class FusePanelBlock extends PowerNodeEntityBlock<FusePanelBlockEntity> {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    /** Creative mode skips the loot table; a panel holding cards still drops with them, like a shulker box. */
+    @Override
+    public @NotNull BlockState playerWillDestroy(
+        @NotNull Level level,
+        @NotNull BlockPos pos,
+        @NotNull BlockState state,
+        @NotNull Player player
+    ) {
+        if (
+            !level.isClientSide && player.isCreative() && level.getBlockEntity(pos) instanceof FusePanelBlockEntity panel
+                && !panel.getUpgrades().isEmpty()
+        ) {
+            var stack = new net.minecraft.world.item.ItemStack(this);
+
+            stack.applyComponents(panel.collectComponents());
+
+            var drop = new net.minecraft.world.entity.item.ItemEntity(
+                level,
+                pos.getX() + 0.5D,
+                pos.getY() + 0.5D,
+                pos.getZ() + 0.5D,
+                stack
+            );
+
+            drop.setDefaultPickUpDelay();
+            level.addFreshEntity(drop);
+        }
+
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    /** The cards a carried panel holds. */
+    @Override
+    public void appendHoverText(
+        @NotNull net.minecraft.world.item.ItemStack stack,
+        net.minecraft.world.item.Item.@NotNull TooltipContext context,
+        @NotNull java.util.List<net.minecraft.network.chat.Component> lines,
+        @NotNull net.minecraft.world.item.TooltipFlag flag
+    ) {
+        super.appendHoverText(stack, context, lines, flag);
+        com.human.common.gameplay.machine.MachineContentsTooltip.append(stack, lines);
+    }
+
     @Override
     protected void onRemove(
         @NotNull BlockState state,
@@ -92,7 +134,7 @@ public class FusePanelBlock extends PowerNodeEntityBlock<FusePanelBlockEntity> {
                 panel.releaseAll();
             }
 
-            Containers.dropContents(level, pos, panel.getUpgrades());
+            // [stated] Nov 16 - the cards no longer spill: they ride on the dropped panel (its loot table copies them).
         }
 
         super.onRemove(state, level, pos, newState, movedByPiston);

@@ -1,0 +1,25 @@
+{
+  "type": "avp_human:pressing",
+  "ingredient": {
+    "item": "minecraft:light_blue_dye"
+  },
+  "fluid": {
+    "fluid": "avp_predator:light_blue_dye",
+    "amount": 250
+  },
+  "time": 40,
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "avp_predator"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "avp_predator"
+    }
+  ]
+}

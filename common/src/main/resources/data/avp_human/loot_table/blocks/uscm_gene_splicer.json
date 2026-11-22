@@ -6,13 +6,20 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "avp_human:uscm_gene_splicer"
+          "name": "avp_human:uscm_gene_splicer",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "minecraft:custom_name",
+                "minecraft:container"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        },
         {
           "condition": "minecraft:block_state_property",
           "block": "avp_human:uscm_gene_splicer",

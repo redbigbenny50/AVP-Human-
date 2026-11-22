@@ -23,6 +23,7 @@ public class EnUsSoundEventProvider {
         addSound(builder, HumanSoundEvents.MACHINE_ELECTRIC_FREEZER, "Freezer hums");
         addSound(builder, HumanSoundEvents.MACHINE_VAPORIZER, "Vaporizer vents steam");
         addSound(builder, HumanSoundEvents.MACHINE_DISTRIBUTOR, "Distributor pumps vapor");
+        addSound(builder, HumanSoundEvents.MACHINE_URANIUM_PROCESSOR, "Uranium processor spins");
         addSound(builder, HumanSoundEvents.ITEM_ARMOR_EQUIP_MK50, "MK50 armor rustles");
         addSound(builder, HumanSoundEvents.ITEM_ARMOR_EQUIP_PRESSURE, "Pressure armor rustles");
         addSound(builder, HumanSoundEvents.ITEM_ARMOR_EQUIP_STEEL, "Steel armor clanks");

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "minecraft:custom_name",
+                "minecraft:container",
+                "avp_human:fluid_content",
+                "avp_human:machine_settings"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "avp_human:wy_uranium_processor"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

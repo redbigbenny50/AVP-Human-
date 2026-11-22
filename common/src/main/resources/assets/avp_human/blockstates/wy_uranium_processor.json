@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "facing=north,state=off": {
+      "model": "avp_human:block/wy_uranium_processor"
+    },
+    "facing=north,state=on": {
+      "model": "avp_human:block/wy_uranium_processor"
+    },
+    "facing=north,state=working": {
+      "model": "avp_human:block/wy_uranium_processor"
+    },
+    "facing=east,state=off": {
+      "model": "avp_human:block/wy_uranium_processor"
+    },
+    "facing=east,state=on": {
+      "model": "avp_human:block/wy_uranium_processor"
+    },
+    "facing=east,state=working": {
+      "model": "avp_human:block/wy_uranium_processor"
+    },
+    "facing=south,state=off": {
+      "model": "avp_human:block/wy_uranium_processor"
+    },
+    "facing=south,state=on": {
+      "model": "avp_human:block/wy_uranium_processor"
+    },
+    "facing=south,state=working": {
+      "model": "avp_human:block/wy_uranium_processor"
+    },
+    "facing=west,state=off": {
+      "model": "avp_human:block/wy_uranium_processor"
+    },
+    "facing=west,state=on": {
+      "model": "avp_human:block/wy_uranium_processor"
+    },
+    "facing=west,state=working": {
+      "model": "avp_human:block/wy_uranium_processor"
+    }
+  }
+}

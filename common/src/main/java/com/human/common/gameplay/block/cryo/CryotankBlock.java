@@ -380,6 +380,24 @@ public class CryotankBlock extends BaseEntityBlock implements CryoConduitEndpoin
         // [stated] Oct 19 - a lead, the titanium cord or a capture chain used on a tank that holds a specimen, with no
         // mob already in tow, pulls the specimen OUT. Both sides can see the item and whether the tank is occupied (the
         // tank syncs its specimen for the renderer), so they agree on the click.
+        // [stated] Nov 13 - a syringe set to draw, used on an occupied tank, samples the frozen specimen (no thaw).
+        if (
+            captive(level, player) == null
+                && stack.getItem() instanceof com.human.common.gameplay.item.SyringeItem
+                && com.human.common.gameplay.item.SyringeItem.isExtracting(stack)
+                && occupied(level, pos)
+        ) {
+            if (
+                level instanceof ServerLevel serverLevel
+                    && level.getBlockEntity(pos) instanceof CryotankBlockEntity block
+                    && level.getBlockEntity(block.getMasterPos()) instanceof CryotankBlockEntity master
+            ) {
+                CryoSpecimens.drawSample(serverLevel, master, player, stack, hand);
+            }
+
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+
         if (captive(level, player) == null && isTether(stack) && occupied(level, pos)) {
             if (level instanceof ServerLevel serverLevel) {
                 tryExtract(serverLevel, pos, player, stack, hitResult);
@@ -410,8 +428,34 @@ public class CryotankBlock extends BaseEntityBlock implements CryoConduitEndpoin
         @NotNull BlockHitResult hitResult
     ) {
         if (captive(level, player) == null) {
+            // [stated] Nov 14 - "shift right clicking a cryotank with a specimen inside rotates the specimen. Some
+            // players
+            // want them to face different ways." Sneaking with BOTH hands empty is the only way here: vanilla skips the
+            // block entirely for a sneaking player holding anything. Both sides know the tank is occupied (it syncs its
+            // specimen for the renderer), so they agree on the click.
+            if (player.isSecondaryUseActive() && occupied(level, pos)) {
+                if (
+                    level instanceof ServerLevel
+                        && level.getBlockEntity(pos) instanceof CryotankBlockEntity block
+                        && level.getBlockEntity(block.getMasterPos()) instanceof CryotankBlockEntity master
+                ) {
+                    master.turnSpecimen(TURN_STEP_DEGREES);
+                    level.playSound(
+                        null,
+                        pos,
+                        net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(),
+                        net.minecraft.sounds.SoundSource.BLOCKS,
+                        0.4F,
+                        0.8F
+                    );
+                    tell(player, "turned");
+                }
+
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
+
             // Nothing on a leash: an empty-handed click reads the tank out instead - its size, what is in it, and
-            // whether a controller is looking after it. Nothing else on a tank is ever clickable.
+            // whether a controller is looking after it.
             if (level instanceof ServerLevel serverLevel) {
                 describe(serverLevel, pos, player);
             }
@@ -697,6 +741,9 @@ public class CryotankBlock extends BaseEntityBlock implements CryoConduitEndpoin
             true
         );
     }
+
+    /** One sneak-click turns the specimen this far, clockwise seen from above: eight steps go all the way round. */
+    public static final float TURN_STEP_DEGREES = 45.0F;
 
     private static void tell(Player player, String key) {
         player.displayClientMessage(Component.translatable("message.avp_human.cryo." + key), true);

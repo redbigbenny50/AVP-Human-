@@ -109,6 +109,11 @@ public class ElectricMachineScreen extends AbstractContainerScreen<ElectricMachi
     protected void init() {
         super.init();
         titleLabelX = (imageWidth - font.width(title)) / 2;
+
+        // [stated] Nov 12 - the Uranium Processor's title sits 2 px lower, giving the name room above the rotor.
+        if (isUraniumProcessor()) {
+            titleLabelY = 8;
+        }
         controls = new com.human.client.screen.widget.MachineSideControls(menu, font);
     }
 
@@ -120,6 +125,60 @@ public class ElectricMachineScreen extends AbstractContainerScreen<ElectricMachi
     @Override
     protected void renderLabels(@NotNull GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, titleLabelX, titleLabelY, SCREEN_MINT, false);
+
+        if (isUraniumProcessor()) {
+            drawProcessorReadouts(graphics);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // [stated] Nov 12 - the Uranium Processor's HEAT / PRES / SPIN readouts (the approved mockup)
+    // ------------------------------------------------------------------------------------------------------------
+
+    /** The readouts' label colour - the screen's mid green; the values are the screen's mint. */
+    private static final int READOUT_LABEL = 0xFF33974F;
+
+    /** Left edge of the readout column; "PRES 12 bar" (62 px) ends at 166, inside the screen border at 167. */
+    private static final int READOUT_X = 104;
+
+    private static final int[] READOUT_Y = { 20, 30, 64 };
+
+    /** At rest: room temperature, one atmosphere, rotor still. Working: 850 C, 12 bar, full speed. */
+    private static final float[] READOUT_REST = { 20.0F, 1.0F, 0.0F };
+
+    private static final float[] READOUT_WORKING = { 850.0F, 12.0F, 100.0F };
+
+    /** How much of the gap each value closes per tick - about two seconds to settle, as the rotor spins up. */
+    private static final float READOUT_EASE = 0.08F;
+
+    private final float[] readouts = READOUT_REST.clone();
+
+    private boolean isUraniumProcessor() {
+        return menu.getKind() == com.human.common.gameplay.machine.ElectricMachineKind.URANIUM_PROCESSOR;
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+
+        if (isUraniumProcessor()) {
+            var target = menu.getStatus() == ElectricMachineBlockEntity.STATUS_WORKING ? READOUT_WORKING : READOUT_REST;
+
+            for (var index = 0; index < readouts.length; index++) {
+                readouts[index] += (target[index] - readouts[index]) * READOUT_EASE;
+            }
+        }
+    }
+
+    private void drawProcessorReadouts(GuiGraphics graphics) {
+        drawReadout(graphics, "HEAT", " " + Math.round(readouts[0]) + "\u00B0C", READOUT_Y[0]);
+        drawReadout(graphics, "PRES", " " + Math.round(readouts[1]) + " bar", READOUT_Y[1]);
+        drawReadout(graphics, "SPIN", " " + Math.round(readouts[2]) + "%", READOUT_Y[2]);
+    }
+
+    private void drawReadout(GuiGraphics graphics, String label, String value, int y) {
+        var end = graphics.drawString(font, label, READOUT_X, y, READOUT_LABEL, false);
+        graphics.drawString(font, value, end, y, SCREEN_MINT, false);
     }
 
     @Override

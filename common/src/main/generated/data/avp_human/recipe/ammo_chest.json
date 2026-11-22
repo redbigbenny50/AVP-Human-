@@ -5,14 +5,17 @@
     "#": {
       "tag": "c:ingots/steel"
     },
+    "A": {
+      "tag": "c:ingots/aluminum"
+    },
     "C": {
       "item": "minecraft:chest"
     }
   },
   "pattern": [
-    "###",
+    "A#A",
     "#C#",
-    "###"
+    "A#A"
   ],
   "result": {
     "count": 1,

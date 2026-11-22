@@ -1,0 +1,48 @@
+{
+  "textures": {
+    "frame": "avp_human:block/aquarium/aquarium_frame",
+    "base": "avp_human:block/aquarium/aquarium_base",
+    "front": "avp_human:block/aquarium/aquarium_base_front",
+    "lid": "avp_human:block/aquarium/aquarium_lid",
+    "light": "avp_human:block/aquarium/aquarium_light",
+    "glass": "avp_human:block/aquarium/aquarium_glass",
+    "sand": "minecraft:block/sand",
+    "particle": "avp_human:block/aquarium/aquarium_frame",
+    "post": "avp_human:block/aquarium/aquarium_post",
+    "rim": "avp_human:block/aquarium/aquarium_rim"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        4,
+        0.01
+      ],
+      "to": [
+        16,
+        13,
+        0.01
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass",
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#glass",
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

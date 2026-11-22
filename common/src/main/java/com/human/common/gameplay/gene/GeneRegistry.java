@@ -23,7 +23,17 @@ public class GeneRegistry {
             gene = LootGenes.resolve(resourceLocation);
         }
 
+        // [stated] Nov 13 - a harvest product gene not seen yet this session (see HarvestProductGenes).
+        if (gene == null) {
+            gene = com.human.common.gameplay.harvest.HarvestProductGenes.resolve(resourceLocation);
+        }
+
         return gene;
+    }
+
+    /** Only what is already registered - never makes a gene. For other packages (product genes). */
+    public static @Nullable Gene getRegisteredOrNullPublic(ResourceLocation resourceLocation) {
+        return GENES_BY_RESOURCE_LOCATION.get(resourceLocation);
     }
 
     /** Only what is already registered - never makes a loot gene. */
@@ -41,6 +51,11 @@ public class GeneRegistry {
 
     public static Option<ResourceLocation> getResourceLocation(BLibHolder<Gene> geneHolder) {
         return Option.ofNullable(getResourceLocationOrNull(geneHolder));
+    }
+
+    /** Every gene id registered so far, for command suggestions. Loot genes appear once they have been seen. */
+    public static java.util.Set<ResourceLocation> registeredIds() {
+        return java.util.Set.copyOf(GENES_BY_RESOURCE_LOCATION.keySet());
     }
 
     public static Gene register(Supplier<Gene> geneSupplier) {

@@ -34,4 +34,13 @@ public interface MachineLogic {
     default boolean acceptsFluid(ElectricMachineBlockEntity machine, Level level, Fluid fluid) {
         return false;
     }
+
+    /**
+     * How many times the machine's normal draw the CURRENT job costs. 1 for almost everything; the Electric Industrial
+     * Furnace returns 8 while a raw ore block cooks ([stated] Nov 12: eight items' worth for a block that yields nine).
+     * Called whenever the grid asks for the draw, so it must be cheap.
+     */
+    default double drawMultiplier(ElectricMachineBlockEntity machine, Level level) {
+        return 1.0D;
+    }
 }

@@ -84,6 +84,7 @@
     "avp_human:uscm_floor_grate_slab",
     "avp_human:uscm_floor_grate_stairs",
     "avp_human:uscm_floor_hazard_slab",
-    "avp_human:uscm_floor_hazard_stairs"
+    "avp_human:uscm_floor_hazard_stairs",
+    "avp_human:uscm_uranium_processor"
   ]
 }

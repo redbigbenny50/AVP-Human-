@@ -17,7 +17,15 @@ import org.jetbrains.annotations.NotNull;
  * colour so {@link com.human.client.render.block.CableFlangeRenderer} can draw it: [stated] green = power into our
  * system, red = out of it, yellow = both. Plain cable-to-cable runs have no block entity at all.
  */
-public class CableBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware {
+public class CableBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware, com.blib.api.common.block.v1.facade.FacadeCoverHolder {
+
+    /** Nov 4 - the facade cover this cable carries, if any (BLib facade covers). */
+    private final com.blib.api.common.block.v1.facade.FacadeCover facadeCover = new com.blib.api.common.block.v1.facade.FacadeCover();
+
+    @Override
+    public com.blib.api.common.block.v1.facade.FacadeCover getFacadeCover() {
+        return facadeCover;
+    }
 
     public static final byte IN = 1;
 
@@ -39,6 +47,8 @@ public class CableBlockEntity extends BlockEntity implements com.human.common.ga
         }
 
         move.rotateFaces(modes);
+        // Nov 4 - the facade cover turns with the cable.
+        facadeCover.rotate(move.rotation());
         setChanged();
 
         if (level != null && !level.isClientSide) {
@@ -67,6 +77,7 @@ public class CableBlockEntity extends BlockEntity implements com.human.common.ga
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putByteArray("modes", modes);
+        facadeCover.save(tag, registries);
     }
 
     @Override
@@ -76,6 +87,8 @@ public class CableBlockEntity extends BlockEntity implements com.human.common.ga
         var saved = tag.getByteArray("modes");
 
         System.arraycopy(saved, 0, modes, 0, Math.min(saved.length, modes.length));
+        // Nov 4 - the facade cover (and, on a client, a re-mesh when its look changed).
+        facadeCover.load(tag, registries, this);
     }
 
     @Override

@@ -1,0 +1,268 @@
+package com.human.common.gameplay.aquarium;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Nov 2 - one block of a lab aquarium tank. Only the MASTER (the tank's lowest north-west block) holds the fish and
+ * decorations; every block knows its master and the tank's size.
+ * <p>
+ * [stated] Nov 2 capacities: fish about 1 1/3 per block, at least 2 and at most 24 (12 in a 3x3x1); decorations 6 per
+ * floor block. Data rule (as the cryo chambers): every change is saved (setChanged) and sent to clients, nothing is
+ * ever deleted on unload, and a re-form puts everything back or drops it - see {@link AquariumFormation}.
+ * </p>
+ */
+public class AquariumTankBlockEntity extends BlockEntity {
+
+    public static final int MAX_FISH = 24;
+
+    private BlockPos master;
+
+    private int sx = 1, sy = 1, sz = 1;
+
+    private final List<ItemStack> fish = new ArrayList<>();
+
+    private final List<ItemStack> decor = new ArrayList<>();
+
+    public AquariumTankBlockEntity(BlockPos pos, BlockState state) {
+        super(com.human.common.registry.init.HumanAquarium.AQUARIUM_TANK_BLOCK_ENTITY.get(), pos, state);
+        this.master = pos;
+    }
+
+    // ---- shape
+
+    public boolean isMaster() {
+        return master.equals(worldPosition);
+    }
+
+    public BlockPos masterPos() {
+        return master;
+    }
+
+    /** The master block entity of this block's tank, or null if it is not loaded. */
+    public @Nullable AquariumTankBlockEntity master() {
+        if (isMaster()) {
+            return this;
+        }
+
+        return level != null && level.isLoaded(master) && level.getBlockEntity(master) instanceof AquariumTankBlockEntity tank
+            ? tank
+            : null;
+    }
+
+    public int sizeX() {
+        return sx;
+    }
+
+    public int sizeY() {
+        return sy;
+    }
+
+    public int sizeZ() {
+        return sz;
+    }
+
+    /** @return whether anything changed */
+    public boolean setShape(BlockPos master, int sx, int sy, int sz) {
+        var changed = !master.equals(this.master) || this.sx != sx || this.sy != sy || this.sz != sz;
+        this.master = master.immutable();
+        this.sx = sx;
+        this.sy = sy;
+        this.sz = sz;
+
+        if (changed) {
+            setChanged();
+        }
+
+        return changed;
+    }
+
+    public static int fishCapacity(int blocks) {
+        return Math.max(2, Math.min(MAX_FISH, (int) Math.ceil(blocks * 4.0 / 3.0)));
+    }
+
+    public static int decorCapacity(int floorBlocks) {
+        return 6 * floorBlocks;
+    }
+
+    public int fishCapacity() {
+        return fishCapacity(sx * sy * sz);
+    }
+
+    public int decorCapacity() {
+        return decorCapacity(sx * sz);
+    }
+
+    // ---- contents (master only)
+
+    public int fishCount() {
+        return fish.size();
+    }
+
+    public int decorCount() {
+        return decor.size();
+    }
+
+    public List<ItemStack> fish() {
+        return java.util.Collections.unmodifiableList(fish);
+    }
+
+    public List<ItemStack> decor() {
+        return java.util.Collections.unmodifiableList(decor);
+    }
+
+    public void addFish(ItemStack bucket) {
+        fish.add(bucket);
+        markUpdated();
+    }
+
+    public ItemStack removeLastFish() {
+        var out = fish.isEmpty() ? ItemStack.EMPTY : fish.remove(fish.size() - 1);
+        markUpdated();
+        return out;
+    }
+
+    public void addDecor(ItemStack item) {
+        decor.add(item);
+        markUpdated();
+    }
+
+    /** True when this tank is long enough for the item's creature ([stated] Nov 2: 1.5 x its in-tank length). */
+    public boolean fits(ItemStack item) {
+        return AquariumCreatures.fits(item, Math.max(sizeX(), sizeZ()));
+    }
+
+    /** Takes out the fish at {@code index} (the list closes up), or EMPTY. */
+    public ItemStack removeFishAt(int index) {
+        if (index < 0 || index >= fish.size()) {
+            return ItemStack.EMPTY;
+        }
+        var out = fish.remove(index);
+        markUpdated();
+        return out;
+    }
+
+    /** Takes out the decoration at {@code index} (the list closes up), or EMPTY. */
+    public ItemStack removeDecorAt(int index) {
+        if (index < 0 || index >= decor.size()) {
+            return ItemStack.EMPTY;
+        }
+        var out = decor.remove(index);
+        markUpdated();
+        return out;
+    }
+
+    /** Everything this tank holds, removed - for a re-form or a break. Fish first, then decorations. */
+    public List<ItemStack> takeAll() {
+        var out = new ArrayList<ItemStack>(fish);
+        out.addAll(decor);
+        fish.clear();
+        decor.clear();
+        setChanged();
+        return out;
+    }
+
+    /**
+     * Puts held items back after a re-form, as far as capacity allows.
+     *
+     * @return what did not fit (to be dropped, never deleted)
+     */
+    public List<ItemStack> putBack(List<ItemStack> items) {
+        var rest = new ArrayList<ItemStack>();
+
+        for (var item : items) {
+            if (item.isEmpty()) {
+                continue;
+            }
+
+            // a creature too big for what the tank is now (it shrank on a re-form) is handed back, never lost
+            if (AquariumCreatures.isFishBucket(item) && fish.size() < fishCapacity() && fits(item)) {
+                fish.add(item);
+            } else if (!AquariumCreatures.isFishBucket(item) && decor.size() < decorCapacity()) {
+                decor.add(item);
+            } else {
+                rest.add(item);
+            }
+        }
+
+        markUpdated();
+        return rest;
+    }
+
+    // ---- saving and sync
+
+    public void markUpdated() {
+        setChanged();
+
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putLong("Master", master.asLong());
+        tag.putInt("SizeX", sx);
+        tag.putInt("SizeY", sy);
+        tag.putInt("SizeZ", sz);
+        tag.put("Fish", save(fish, registries));
+        tag.put("Decor", save(decor, registries));
+    }
+
+    @Override
+    protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
+        super.loadAdditional(tag, registries);
+        master = tag.contains("Master") ? BlockPos.of(tag.getLong("Master")) : worldPosition;
+        sx = Math.max(1, tag.getInt("SizeX"));
+        sy = Math.max(1, tag.getInt("SizeY"));
+        sz = Math.max(1, tag.getInt("SizeZ"));
+        load(tag.getList("Fish", Tag.TAG_COMPOUND), fish, registries);
+        load(tag.getList("Decor", Tag.TAG_COMPOUND), decor, registries);
+    }
+
+    private static ListTag save(List<ItemStack> items, HolderLookup.Provider registries) {
+        var list = new ListTag();
+
+        for (var item : items) {
+            if (!item.isEmpty()) {
+                list.add(item.save(registries));
+            }
+        }
+
+        return list;
+    }
+
+    private static void load(ListTag list, List<ItemStack> into, HolderLookup.Provider registries) {
+        into.clear();
+
+        for (int i = 0; i < list.size(); i++) {
+            ItemStack.parse(registries, list.getCompound(i)).ifPresent(into::add);
+        }
+    }
+
+    @Override
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+}

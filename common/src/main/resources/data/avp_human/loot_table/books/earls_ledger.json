@@ -1,0 +1,40 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Earl's Ledger",
+                  "author": "Earl Pruitt",
+                  "pages": [
+                    "{\"text\": \"PRUITT SALVAGE & RECLAMATION. Est. on whatever dirt we're parked on. Earl Pruitt, Owner, Machinist, Head of Accounting. Accounting is this book.\"}",
+                    "{\"text\": \"Staff: me, my brother-uncle Jeb, and my nephew-cousin Dwayne. Come out from Earth together on a freighter. Don't ask. Family tree's more of a family wreath.\"}",
+                    "{\"text\": \"Week 1. Company truck dumped a load of busted lab gear at the fence again. They pay us to haul it off. Then they pay us to sell it back. I love these people.\"}",
+                    "{\"text\": \"Ground up three Company workbenches into scrap. Sold the scrap to the Company procurement fella for twice what they paid us to take the benches. He shook my hand.\"}",
+                    "{\"text\": \"Week 3. Found a perfectly good power cell in the Company trash. Sold it back to the Company as \\\"refurbished.\\\" It was not refurbished. I wiped it with my sleeve.\"}",
+                    "{\"text\": \"Week 5. Dwayne asked why we don't keep the good stuff for ourselves. Son, we DO keep the good stuff. We just don't keep it for the COMPANY.\"}",
+                    "{\"text\": \"The good stuff goes in Container Four. The UPP boys pay in hard cash and don't ask for no paperwork. The Company asks for paperwork on the paperwork.\"}",
+                    "{\"text\": \"Week 6. UPP buyer came by at night. Bought every scrap of Company tech we had, plus a stuffed armadillo. Didn't ask about the armadillo. I respect that.\"}",
+                    "{\"text\": \"Week 8. Company audit man asked where the missing gear went. I told him \\\"recycling.\\\" Technically true. It got recycled into UPP money.\"}",
+                    "{\"text\": \"Week 9. Company sent us a \\\"Valued Partner\\\" plaque. Ground it into scrap. Sold it back to 'em. They bought it.\"}",
+                    "{\"text\": \"Rule of the yard: if the Company throws it out, it's ours. If the Company wants it back, it's for sale. If the Company finds out, it was Dwayne.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

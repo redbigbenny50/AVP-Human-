@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "avp_human:blue_panel_padding_mural"
+  },
+  "result": {
+    "count": 1,
+    "id": "avp_human:blue_panel_padding"
+  }
+}

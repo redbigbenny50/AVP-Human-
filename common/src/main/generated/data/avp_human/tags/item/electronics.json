@@ -15,6 +15,8 @@
     "avp_human:led",
     "avp_human:led_display",
     "avp_human:neodymium_magnet",
+    "avp_human:nuclear_battery",
+    "avp_human:wiring_tool",
     "avp_human:receiver",
     "avp_human:regulator",
     "avp_human:resistor",
@@ -24,6 +26,18 @@
     "avp_human:smart_receiver",
     "avp_human:transistor",
     "avp_human:desk_terminal",
-    "avp_human:machine_block"
+    "avp_human:machine_block",
+    "avp_human:solar_panel",
+    "avp_human:aerokinetic_generator",
+    "avp_human:hydroelectric_generator",
+    "avp_human:thermoelectric_generator",
+    "avp_human:redstone_generator",
+    "avp_human:turbine",
+    "avp_human:electric_motor",
+    "avp_human:photovoltaic_array",
+    "avp_human:thermal_plate",
+    "avp_human:battery",
+    "avp_human:charging_hub",
+    "avp_human:fuse_panel"
   ]
 }

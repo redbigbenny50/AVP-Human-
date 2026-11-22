@@ -6,7 +6,6 @@ import com.human.common.registry.init.HumanGeneSeparator;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -169,6 +168,23 @@ public class GeneSeparatorBlock extends HorizontalDirectionalBlock implements En
         @NotNull BlockState state,
         @NotNull Player player
     ) {
+        // Creative skips the loot table; a machine holding anything still drops with it (Nov 16).
+        if (!level.isClientSide) {
+            var corePos = state.getValue(PART) == GeneStoragePart.CORE ? pos : corePos(pos, state);
+            var entity = level.getBlockEntity(corePos);
+
+            if (entity != null && level.getBlockState(corePos).is(this)) {
+                com.human.common.gameplay.storage.KeptContents.dropCreative(
+                    level,
+                    corePos,
+                    player,
+                    this,
+                    entity,
+                    entity.collectComponents().has(net.minecraft.core.component.DataComponents.CONTAINER)
+                );
+            }
+        }
+
         if (!level.isClientSide && state.getValue(PART) != GeneStoragePart.CORE) {
             var core = corePos(pos, state);
             if (level.getBlockState(core).is(this)) {
@@ -179,6 +195,18 @@ public class GeneSeparatorBlock extends HorizontalDirectionalBlock implements En
     }
 
     /** Everything inside drops when the core goes. */
+    /** What a carried machine holds (Nov 16). */
+    @Override
+    public void appendHoverText(
+        @NotNull net.minecraft.world.item.ItemStack stack,
+        net.minecraft.world.item.Item.@NotNull TooltipContext context,
+        @NotNull java.util.List<net.minecraft.network.chat.Component> lines,
+        @NotNull net.minecraft.world.item.TooltipFlag flag
+    ) {
+        super.appendHoverText(stack, context, lines, flag);
+        com.human.common.gameplay.machine.MachineContentsTooltip.append(stack, lines);
+    }
+
     @Override
     protected void onRemove(
         @NotNull BlockState state,
@@ -192,7 +220,7 @@ public class GeneSeparatorBlock extends HorizontalDirectionalBlock implements En
                 pos
             ) instanceof GeneSeparatorBlockEntity separator
         ) {
-            Containers.dropContents(level, pos, separator.items());
+            // [stated] Nov 16 - the contents ride on the dropped machine now; nothing spills.
         }
         super.onRemove(state, level, pos, newState, moved);
     }

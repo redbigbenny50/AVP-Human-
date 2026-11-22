@@ -34,6 +34,8 @@ public class HumanFabric implements ModInitializer {
         com.human.fabric.power.FabricCableEnergy.register();
         // Storage crates as item storage, for hoppers and other mods.
         com.human.fabric.storage.FabricCrateItemStorage.register();
+        // Nov 1 - the fabricator, cosmetic crafter and quarry terminal: their pipe ports, for other mods.
+        com.human.fabric.storage.FabricPortItemStorage.register();
         // Fluid endpoints as blocks: the placed canister and all six tanks. Each face's rule comes from the endpoint.
         net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.registerForBlockEntity(
             com.human.fabric.fluid.FabricFluidEndpointStorage::forSide,
@@ -89,6 +91,11 @@ public class HumanFabric implements ModInitializer {
                 pos,
                 direction
             ) ? net.minecraft.world.InteractionResult.SUCCESS : net.minecraft.world.InteractionResult.PASS
+        );
+
+        // [stated] Nov 12 - every player gets Building Better Worlds Volume 1 once, existing players included.
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register(
+            (handler, sender, server) -> com.human.common.gameplay.manual.ManualGrant.grantIfNeeded(handler.getPlayer())
         );
 
         // Core

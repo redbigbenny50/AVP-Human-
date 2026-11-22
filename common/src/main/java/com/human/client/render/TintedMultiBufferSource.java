@@ -45,6 +45,6 @@ public record TintedMultiBufferSource(
             return delegate.getBuffer(renderType);
         }
 
-        return new TintedVertexConsumer(delegate.getBuffer(renderType), tintColor, strength, overlayPacked);
+        return new TintedVertexConsumer(delegate, renderType, tintColor, strength, overlayPacked);
     }
 }

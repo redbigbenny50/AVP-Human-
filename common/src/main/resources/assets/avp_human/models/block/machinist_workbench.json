@@ -1,0 +1,735 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "avp_human:block/machinist_workbench_front",
+    "side": "avp_human:block/machinist_workbench_side",
+    "top": "avp_human:block/machinist_workbench_top",
+    "props": "avp_human:block/machinist_workbench_props",
+    "back": "avp_human:block/electronics_workstation_back",
+    "bottom": "avp_human:block/electronics_workstation_bottom",
+    "particle": "avp_human:block/machinist_workbench_front"
+  },
+  "elements": [
+    {
+      "name": "cabinet",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "texture": "#back"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#bottom"
+        }
+      }
+    },
+    {
+      "name": "vise_base",
+      "from": [
+        9,
+        16,
+        9
+      ],
+      "to": [
+        15,
+        17,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#props",
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#props",
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#props",
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#props",
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#props",
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#props",
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "vise_body",
+      "from": [
+        10,
+        17,
+        10
+      ],
+      "to": [
+        14,
+        19,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#props",
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#props",
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#props",
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#props",
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#props",
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#props",
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "vise_jaw_fixed",
+      "from": [
+        10,
+        19,
+        10
+      ],
+      "to": [
+        14,
+        21,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#props",
+          "uv": [
+            0,
+            4,
+            8,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#props",
+          "uv": [
+            0,
+            4,
+            8,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#props",
+          "uv": [
+            0,
+            4,
+            8,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#props",
+          "uv": [
+            0,
+            4,
+            8,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#props",
+          "uv": [
+            0,
+            4,
+            8,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#props",
+          "uv": [
+            0,
+            4,
+            8,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "name": "vise_jaw_moving",
+      "from": [
+        10,
+        19,
+        13
+      ],
+      "to": [
+        14,
+        21,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#props",
+          "uv": [
+            0,
+            4,
+            8,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#props",
+          "uv": [
+            0,
+            4,
+            8,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#props",
+          "uv": [
+            0,
+            4,
+            8,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#props",
+          "uv": [
+            0,
+            4,
+            8,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#props",
+          "uv": [
+            0,
+            4,
+            8,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#props",
+          "uv": [
+            0,
+            4,
+            8,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "name": "vise_screw",
+      "from": [
+        11,
+        18,
+        14
+      ],
+      "to": [
+        13,
+        19,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#props",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#props",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#props",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#props",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#props",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#props",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "name": "vise_handle",
+      "from": [
+        9,
+        18,
+        15
+      ],
+      "to": [
+        15,
+        19,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#props",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#props",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#props",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#props",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#props",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#props",
+          "uv": [
+            0,
+            8,
+            16,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "name": "wrench_handle",
+      "from": [
+        2,
+        16,
+        3
+      ],
+      "to": [
+        8,
+        17,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#props",
+          "uv": [
+            0,
+            10,
+            16,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#props",
+          "uv": [
+            0,
+            10,
+            16,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#props",
+          "uv": [
+            0,
+            10,
+            16,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#props",
+          "uv": [
+            0,
+            10,
+            16,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#props",
+          "uv": [
+            0,
+            10,
+            16,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#props",
+          "uv": [
+            0,
+            10,
+            16,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "name": "wrench_head",
+      "from": [
+        8,
+        16,
+        2
+      ],
+      "to": [
+        10,
+        17,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#props",
+          "uv": [
+            0,
+            10,
+            16,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#props",
+          "uv": [
+            0,
+            10,
+            16,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#props",
+          "uv": [
+            0,
+            10,
+            16,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#props",
+          "uv": [
+            0,
+            10,
+            16,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#props",
+          "uv": [
+            0,
+            10,
+            16,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#props",
+          "uv": [
+            0,
+            10,
+            16,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "name": "hex_nut",
+      "from": [
+        3,
+        16,
+        10
+      ],
+      "to": [
+        6,
+        17,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#props",
+          "uv": [
+            0,
+            12,
+            8,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#props",
+          "uv": [
+            0,
+            12,
+            8,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#props",
+          "uv": [
+            0,
+            12,
+            8,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#props",
+          "uv": [
+            0,
+            12,
+            8,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#props",
+          "uv": [
+            0,
+            12,
+            8,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#props",
+          "uv": [
+            0,
+            12,
+            8,
+            16
+          ]
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "root",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "color": 0,
+      "children": [
+        {
+          "name": "gCabinet",
+          "origin": [
+            8,
+            8,
+            8
+          ],
+          "color": 0,
+          "children": [
+            0
+          ]
+        },
+        {
+          "name": "gVise",
+          "origin": [
+            8,
+            8,
+            8
+          ],
+          "color": 0,
+          "children": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "gWrench",
+          "origin": [
+            8,
+            8,
+            8
+          ],
+          "color": 0,
+          "children": [
+            7,
+            8
+          ]
+        },
+        {
+          "name": "gHexNut",
+          "origin": [
+            8,
+            8,
+            8
+          ],
+          "color": 0,
+          "children": [
+            9
+          ]
+        }
+      ]
+    }
+  ]
+}

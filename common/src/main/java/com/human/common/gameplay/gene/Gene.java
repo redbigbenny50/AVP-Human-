@@ -57,6 +57,28 @@ public sealed interface Gene {
     ) implements Gene {}
 
     /**
+     * [stated] Nov 13 - a harvest PRODUCT gene: what one tool gets from the carrier ({@code tool} is brush, shear, bowl
+     * or milk). Created on demand (see HarvestProductGenes), one per tool and item, so it is named after its item.
+     */
+    record Product(
+        ResourceLocation id,
+        String tool,
+        ResourceLocation itemId,
+        Function2<Double, GeneOperationType, Double> transformer
+    ) implements Gene {
+
+        @Override
+        public String getTranslationKey() {
+            return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(itemId).getDescriptionId();
+        }
+
+        @Override
+        public String getDescriptionKey() {
+            return "gene.avp.product." + tool + ".desc";
+        }
+    }
+
+    /**
      * A loot gene: the carrier drops extra of one item when it dies. Created on demand from loot tables (see
      * LootGenes), one per item, so it is named after its item.
      */

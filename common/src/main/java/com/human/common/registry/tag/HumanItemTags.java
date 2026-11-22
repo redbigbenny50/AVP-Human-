@@ -20,6 +20,12 @@ public class HumanItemTags {
 
     public static final TagKey<Item> DAGGERS = create("daggers");
 
+    /** [stated] Nov 2: sidearms fit only the wall weapon rack (refused on the tall floor racks). */
+    public static final TagKey<Item> SIDEARMS = create("sidearms");
+
+    /** [stated] Nov 2: what dresses an aquarium floor - coral, coral fans, kelp, seagrass and the like. */
+    public static final TagKey<Item> AQUARIUM_DECORATIONS = create("aquarium_decorations");
+
     /**
      * Oct 7 - helmets a Gigeresque facehugger will not go for: a sealed face mask leaves nothing to grip. See
      * {@code MixinGigEntityUtils_FacehuggerProofMask}. Filled with the APE helmet; packs can add more.
@@ -37,6 +43,29 @@ public class HumanItemTags {
      * ever CRAFTS a member of this tag (see ElectronicsCrafting), so adding an item here is how a pack teaches it more.
      */
     public static final TagKey<Item> ELECTRONICS = create("electronics");
+
+    /**
+     * [stated] Nov 16: the workstation's GENERATORS tab - generators, their parts, batteries, charging hubs and fuse
+     * panels. A member must also be in {@link #ELECTRONICS} to be made at all; this tag only decides which tab shows
+     * it. Everything else the workstation makes is on its ELECTRONICS tab.
+     */
+    public static final TagKey<Item> WORKSTATION_GENERATORS = create("workstation_generators");
+
+    /**
+     * [stated] Nov 16: what the Machinist's Workbench makes - the BASE edition of each machine (faction editions come
+     * from the fabricator) and the upgrade cards. Machine blocks, desk terminals, electronics and other complex parts
+     * are never made here; they must be in its storage.
+     */
+    public static final TagKey<Item> MACHINIST = create("machinist");
+
+    /** [stated] Nov 16: which of the workbench's items show on its UPGRADES tab. Everything else is on MACHINES. */
+    public static final TagKey<Item> MACHINIST_UPGRADES = create("machinist_upgrades");
+
+    /**
+     * [stated] Nov 16: the basic parts the workbench crafts on the way when storage lacks them - vanilla furnaces,
+     * pistons, buckets and the like, plus nuggets and storage blocks from ingots. Never listed on its screen.
+     */
+    public static final TagKey<Item> MACHINIST_PARTS = create("machinist_parts");
 
     /** [stated] Sep 30: items the grinder will NOT decraft - empty by default, for pack makers to fill. */
     public static final TagKey<Item> NO_DECRAFT = create("no_decraft");

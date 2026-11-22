@@ -60,7 +60,9 @@
     "MixinVillager_CommissaryTrades",
     "MixinWolf_Accessor",
     "WoodTypeInvoker",
-    "compat.MixinLostCitiesConfig_KeepOurStructures"
+    "compat.MixinLostCitiesConfig_KeepOurStructures",
+    "MobBucketItemAccessor",
+    "EntityWaterAccessor"
   ],
   "client": [
     "client.MixinGigFacehuggerModelRenderer_HumanFace",
@@ -71,6 +73,7 @@
     "client.MixinEntityRenderer_CaptureCordRope",
     "client.MixinAzLayerRenderer_CryoFrost",
     "client.AzAnimationTimerAccessor",
+    "client.BufferBuilderAccessor",
     "client.MixinAzModelRenderer_FrozenSolid",
     "client.MixinAzModelRenderer_FrostPass",
     "client.MixinLivingEntity_FrozenWalk",
@@ -101,6 +104,7 @@
     "client.MixinGameRenderer_SentryCamera",
     "client.MixinItemInHandRenderer_SentryCamera",
     "client.MixinLevelRenderer_ResonatorSphere",
+    "client.MixinLevelRenderer_CableHighlight",
     "client.MixinMinecraft_GeneEcholocation"
   ],
   "server": [],

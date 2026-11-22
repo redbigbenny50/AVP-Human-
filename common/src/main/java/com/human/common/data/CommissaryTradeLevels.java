@@ -141,6 +141,18 @@ public class CommissaryTradeLevels {
             12,
             0.09f
         ),
+        // [stated] Nov 1: the USCM sentry turret skin kit is sold by the commissary (it also turns a reskinned turret
+        // back).
+        (entity, randomSource) -> new MerchantOffer(
+            new ItemCost(Items.EMERALD, 12),
+            com.human.common.gameplay.item.SkinKitItem.of(
+                com.human.common.registry.init.item.HumanItems.SKIN_KIT.get(),
+                com.human.HumanResources.location("uscm")
+            ),
+            4,
+            7,
+            0.05f
+        ),
         // [stated] Oct 13: the USCM faction license - every USCM fabricator print - for 32 diamonds.
         (entity, randomSource) -> new MerchantOffer(
             new ItemCost(Items.DIAMOND, 32),

@@ -1,0 +1,20 @@
+{
+  "colors": {
+    "white": "avp_human:white_concrete_slab",
+    "orange": "avp_human:orange_concrete_slab",
+    "magenta": "avp_human:magenta_concrete_slab",
+    "light_blue": "avp_human:light_blue_concrete_slab",
+    "yellow": "avp_human:yellow_concrete_slab",
+    "lime": "avp_human:lime_concrete_slab",
+    "pink": "avp_human:pink_concrete_slab",
+    "gray": "avp_human:gray_concrete_slab",
+    "light_gray": "avp_human:light_gray_concrete_slab",
+    "cyan": "avp_human:cyan_concrete_slab",
+    "purple": "avp_human:purple_concrete_slab",
+    "blue": "avp_human:blue_concrete_slab",
+    "brown": "avp_human:brown_concrete_slab",
+    "green": "avp_human:green_concrete_slab",
+    "red": "avp_human:red_concrete_slab",
+    "black": "avp_human:black_concrete_slab"
+  }
+}

@@ -1,0 +1,2321 @@
+{
+  "sections": [
+    {
+      "title": "Introduction",
+      "pages": [
+        {
+          "title": "Building Better Worlds",
+          "elements": [
+            {
+              "type": "header",
+              "text": "Volume 1",
+              "spacing_after": 2
+            },
+            {
+              "type": "text",
+              "text": "Basic Materials and Processing",
+              "spacing_after": 8
+            },
+            {
+              "type": "text",
+              "text": "Building better worlds starts with what's under your boots. This manual covers prospecting, refining and alloying for frontier personnel.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Read it before you lose a hand. The Company will not replace it.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "The Processing Chain",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Ore becomes raw material, raw material becomes dust, and dust becomes an ingot. Ingots combine into alloys.",
+              "spacing_after": 5
+            },
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:deepslate_titanium_ore",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:raw_titanium",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:titanium_dust",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:titanium_ingot",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Every step past raw is optional, but each one pays.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Geologist",
+      "pages": [
+        {
+          "title": "Meet the Geologist",
+          "elements": [
+            {
+              "type": "cycle_image",
+              "images": [
+                "avp_human:gui/manual/geologist_trades_0",
+                "avp_human:gui/manual/geologist_trades_1"
+              ],
+              "label": "Fig. 1: Colony Geologist, trades",
+              "width": 160,
+              "height": 96,
+              "ticks": 40,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "He works the Geology Table. An idle colonist near a free table takes the job.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "His Trades",
+          "elements": [
+            {
+              "type": "header",
+              "text": "Sells",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "This volume for 6 emeralds.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Raw bauxite, galena and zinc 8 for 4; raw monazite 4 for 6; raw titanium 4 for 8; a geode for 5.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "The W-Y faction license, for 32 diamonds.",
+              "spacing_after": 4
+            },
+            {
+              "type": "header",
+              "text": "Buys",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Coal 16 for 1, raw iron 8 for 1, raw copper 16 for 1, raw gold 4 for 1, amethyst shards 8 for 1.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Geology Table",
+      "pages": [
+        {
+          "title": "Geology Table",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "minecraft:iron_ingot",
+                "minecraft:spyglass",
+                "minecraft:iron_ingot",
+                "minecraft:iron_ingot",
+                "minecraft:crafting_table",
+                "minecraft:iron_ingot",
+                "minecraft:iron_ingot",
+                "minecraft:barrel",
+                "minecraft:iron_ingot"
+              ],
+              "result": "avp_human:geology_table",
+              "width": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "No power. It picks its job from what you put in: ore is assayed, gravel and sand are sieved, a geode is cracked.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Assaying",
+          "elements": [
+            {
+              "type": "process",
+              "input": "minecraft:iron_ore",
+              "station": "avp_human:geology_table",
+              "result": "minecraft:raw_iron*3",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "An ore gives its own drop as if mined with Fortune III, never fewer than two. About one job in four adds an impurity: another ore, a gem, rarely a diamond.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Works with any mod's ores. An ore that drops itself is refused.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Sieving and Cracking",
+          "elements": [
+            {
+              "type": "process",
+              "input": "minecraft:gravel",
+              "station": "avp_human:geology_table",
+              "result": "minecraft:flint",
+              "spacing_after": 2
+            },
+            {
+              "type": "process",
+              "input": "avp_human:geode",
+              "station": "avp_human:geology_table",
+              "result": "minecraft:amethyst_shard*3",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Gravel and sand give flint, nuggets and silica, and now and then a geode. A geode cracks into amethyst and quartz, and rarely a gem.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "About ten seconds an ore. Hoppers feed it from the top and sides, and empty it from the bottom.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Prospecting",
+      "pages": [
+        {
+          "title": "Ore Depth Chart",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/ore_map",
+              "label": "Fig. 1: Ore depth map",
+              "width": 160,
+              "height": 147,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Wider shapes mean richer ground at that depth. Hatched shapes are biome bonuses.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Bauxite",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:bauxite_ore",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:raw_bauxite",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:aluminum_ingot",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Found in every Overworld biome, in two layers.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "A steady band from Y 9 to Y 79.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A larger spread that grows richer the higher you climb. Mountain peaks hold the most.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_bauxite",
+              "station": "minecraft:furnace",
+              "result": "avp_human:aluminum_ingot",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Galena",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:galena_ore",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:raw_galena",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:lead_ingot",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Found everywhere from Y 9 to Y 96.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Swamps and mangrove swamps carry extra veins from Y -64 to Y 64, densest around Y 0.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_galena",
+              "station": "minecraft:furnace",
+              "result": "avp_human:lead_ingot",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Titanium",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:deepslate_titanium_ore",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:raw_titanium",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:titanium_ingot",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Deepslate only, below Y 0.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The deeper you dig, the more you find. It is richest near bedrock.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_titanium",
+              "station": "minecraft:furnace",
+              "result": "avp_human:titanium_ingot",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Copper and Zinc",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "minecraft:copper_ore",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:zinc_ore",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:deepslate_zinc_ore",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Where you find copper, you'll find zinc.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Both run through stone and deepslate from Y -16 to Y 112, most common around Y 48. Dripstone caves hold veins twice the normal size.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Together they make brass. See Alloys & Materials.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_zinc",
+              "station": "minecraft:furnace",
+              "result": "avp_human:zinc_ingot",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Monazite",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:monazite_ore",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:raw_monazite",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:neodymium_magnet",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Scarce everywhere between Y 0 and Y 16, and almost always buried, so it rarely shows in cave walls.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Jungles are the real source: plentiful from Y -48 to Y 48, densest around Y 0.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_monazite",
+              "station": "minecraft:furnace",
+              "result": "avp_human:neodymium_magnet",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Lithium",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:lithium_ore",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:lithium_dust",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Sparse everywhere from Y 9 to Y 40. Deserts and badlands are rich in it from Y 9 to Y 64.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Drops lithium dust directly.",
+              "spacing_after": 5
+            },
+            {
+              "type": "header",
+              "text": "Reactive. See Hazards.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Autunite",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:autunite_ore",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:autunite_dust",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Found only inside autunite geodes, about one in every 12 chunks, between near-bedrock and Y 30.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Look for a shell of smooth basalt and calcite. The ore studs the granite lining inside.",
+              "spacing_after": 5
+            },
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/autunite_geode",
+              "label": "Fig. 2: Autunite geode cross-section",
+              "width": 160,
+              "height": 85,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Drops autunite dust directly.",
+              "spacing_after": 5
+            },
+            {
+              "type": "header",
+              "text": "Radioactive. See Hazards.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Silica Gravel",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:silica_gravel",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:raw_silica",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Replaces patches of ordinary gravel from Y 0 to Y 80. River beds and ocean floors are the easiest places to find it, so check what you scoop up from the bottom.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_human:silica_gravel",
+              "station": "minecraft:blast_furnace",
+              "result": "avp_human:raw_silica",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Sand",
+          "elements": [
+            {
+              "type": "text",
+              "text": "The base of all Company glazing. Smelt sand into glass, then blast the glass into clear Industrial Glass.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "minecraft:sand",
+              "station": "minecraft:furnace",
+              "result": "minecraft:glass",
+              "spacing_after": 4
+            },
+            {
+              "type": "process",
+              "input": "minecraft:glass",
+              "station": "minecraft:blast_furnace",
+              "result": "avp_human:industrial_glass",
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Out of sand? Gravel and sandstone grind down into it.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "minecraft:gravel",
+              "station": "avp_human:electric_grinder",
+              "result": "minecraft:sand",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Storage",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Nine raw pieces pack into a raw block, the same as vanilla.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:raw_bauxite",
+                "avp_human:raw_bauxite",
+                "avp_human:raw_bauxite",
+                "avp_human:raw_bauxite",
+                "avp_human:raw_bauxite",
+                "avp_human:raw_bauxite",
+                "avp_human:raw_bauxite",
+                "avp_human:raw_bauxite",
+                "avp_human:raw_bauxite"
+              ],
+              "result": "avp_human:raw_bauxite_block",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Smelting",
+      "pages": [
+        {
+          "title": "Furnace or Blast Furnace",
+          "elements": [
+            {
+              "type": "text",
+              "text": "One raw or ore gives one ingot.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_bauxite",
+              "station": "minecraft:furnace",
+              "result": "avp_human:aluminum_ingot",
+              "spacing_after": 4
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_galena",
+              "station": "minecraft:furnace",
+              "result": "avp_human:lead_ingot",
+              "spacing_after": 4
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_titanium",
+              "station": "minecraft:furnace",
+              "result": "avp_human:titanium_ingot",
+              "spacing_after": 4
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_zinc",
+              "station": "minecraft:furnace",
+              "result": "avp_human:zinc_ingot",
+              "spacing_after": 4
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_brass",
+              "station": "minecraft:furnace",
+              "result": "avp_human:brass_ingot",
+              "spacing_after": 4
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_ferrobauxite",
+              "station": "minecraft:furnace",
+              "result": "avp_human:ferroaluminum_ingot",
+              "spacing_after": 4
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_monazite",
+              "station": "minecraft:furnace",
+              "result": "avp_human:neodymium_magnet",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Blast Furnace Only",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Three products need the heat of a blast furnace.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_crude_iron",
+              "station": "minecraft:blast_furnace",
+              "result": "avp_human:steel_ingot",
+              "spacing_after": 4
+            },
+            {
+              "type": "process",
+              "input": "avp_human:silica_gravel",
+              "station": "minecraft:blast_furnace",
+              "result": "avp_human:raw_silica",
+              "spacing_after": 4
+            },
+            {
+              "type": "process",
+              "input": "minecraft:redstone_block",
+              "station": "minecraft:blast_furnace",
+              "result": "avp_human:redstone_crystal",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Alloys & Materials",
+      "pages": [
+        {
+          "title": "Steel",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Craft raw iron with carbon dust to make raw crude iron, then blast it.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "minecraft:raw_iron",
+                "avp_human:carbon_dust",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_human:raw_crude_iron",
+              "width": 100,
+              "spacing_after": 6
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_crude_iron",
+              "station": "minecraft:blast_furnace",
+              "result": "avp_human:steel_ingot",
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Or mix iron dust with carbon dust for steel dust, and blast that.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:iron_dust",
+                "avp_human:carbon_dust",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_human:steel_dust",
+              "width": 100,
+              "spacing_after": 6
+            },
+            {
+              "type": "process",
+              "input": "avp_human:steel_dust",
+              "station": "minecraft:blast_furnace",
+              "result": "avp_human:steel_ingot",
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Carbon dust comes from grinding coal. See Advanced Processing.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Ferroaluminum",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Craft raw bauxite, raw iron and carbon dust together for two raw ferrobauxite.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:raw_bauxite",
+                "minecraft:raw_iron",
+                "avp_human:carbon_dust",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_human:raw_ferrobauxite*2",
+              "width": 100,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Or raw bauxite with raw crude iron.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:raw_bauxite",
+                "avp_human:raw_crude_iron",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_human:raw_ferrobauxite*2",
+              "width": 100,
+              "spacing_after": 6
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_ferrobauxite",
+              "station": "minecraft:furnace",
+              "result": "avp_human:ferroaluminum_ingot",
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "From dust: iron dust, aluminum dust and carbon dust make two ferroaluminum dust.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:iron_dust",
+                "avp_human:aluminum_dust",
+                "avp_human:carbon_dust",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_human:ferroaluminum_dust*2",
+              "width": 100,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Or steel dust with aluminum dust.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:steel_dust",
+                "avp_human:aluminum_dust",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_human:ferroaluminum_dust*2",
+              "width": 100,
+              "spacing_after": 6
+            },
+            {
+              "type": "process",
+              "input": "avp_human:ferroaluminum_dust",
+              "station": "minecraft:furnace",
+              "result": "avp_human:ferroaluminum_ingot",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Brass",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Craft raw zinc with raw copper for two raw brass, then smelt it.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:raw_zinc",
+                "minecraft:raw_copper",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_human:raw_brass*2",
+              "width": 100,
+              "spacing_after": 6
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_brass",
+              "station": "minecraft:furnace",
+              "result": "avp_human:brass_ingot",
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "From dust: copper dust and zinc dust make two brass dust.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:copper_dust",
+                "avp_human:zinc_dust",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_human:brass_dust*2",
+              "width": 100,
+              "spacing_after": 6
+            },
+            {
+              "type": "process",
+              "input": "avp_human:brass_dust",
+              "station": "minecraft:furnace",
+              "result": "avp_human:brass_ingot",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Polymer",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Polymer is the base of every Company plastic and composite. Smelt slime balls to get it.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "minecraft:slime_ball",
+              "station": "minecraft:furnace",
+              "result": "avp_human:polymer",
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "No slimes on your world? Pack kelp into kelp blocks and grind them for slime balls.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "minecraft:kelp",
+                "minecraft:kelp",
+                "minecraft:kelp",
+                "minecraft:kelp",
+                "minecraft:kelp",
+                "minecraft:kelp",
+                "minecraft:kelp",
+                "minecraft:kelp",
+                "minecraft:kelp"
+              ],
+              "result": "avp_human:kelp_block",
+              "width": 100,
+              "spacing_after": 6
+            },
+            {
+              "type": "process",
+              "input": "avp_human:kelp_block",
+              "station": "avp_human:electric_grinder",
+              "result": "minecraft:slime_ball",
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Hive resin also works: break it into resin balls and smelt them into slime balls.",
+              "spacing_after": 5,
+              "required_mod": "avp_alien"
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_alien:resin",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_alien:resin_ball*4",
+              "width": 100,
+              "spacing_after": 6,
+              "required_mod": "avp_alien"
+            },
+            {
+              "type": "process",
+              "input": "avp_alien:resin_ball",
+              "station": "minecraft:furnace",
+              "result": "minecraft:slime_ball",
+              "spacing_after": 0,
+              "required_mod": "avp_alien"
+            }
+          ]
+        },
+        {
+          "title": "Composite",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Lay polymer, steel and polymer in a row.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "",
+                "",
+                "",
+                "avp_human:polymer",
+                "avp_human:steel_ingot",
+                "avp_human:polymer",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_human:composite_ingot",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Plastic",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Four polymer make plastic.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:polymer",
+                "avp_human:polymer",
+                "",
+                "avp_human:polymer",
+                "avp_human:polymer",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_human:green_plastic",
+              "width": 100,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Recolor eight plastic around one dye.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:green_plastic",
+                "avp_human:green_plastic",
+                "avp_human:green_plastic",
+                "avp_human:green_plastic",
+                "minecraft:white_dye",
+                "avp_human:green_plastic",
+                "avp_human:green_plastic",
+                "avp_human:green_plastic",
+                "avp_human:green_plastic"
+              ],
+              "result": "avp_human:white_plastic*8",
+              "width": 100,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "The Industrial Furnace also melts hive resin into green plastic.",
+              "spacing_after": 0,
+              "required_mod": "avp_alien"
+            }
+          ]
+        },
+        {
+          "title": "Uranium",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Uranium is refined in the Uranium Processor, a powered centrifuge with four lead-lined chambers.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_human:autunite_dust*4",
+              "station": "avp_human:uranium_processor",
+              "result": "avp_human:uranium_ingot",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Put one autunite dust in each chamber. All four chambers spin, heat and pressurise together to make one ingot.",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Uranium dust from other suppliers works too, at their own rate.",
+              "spacing_after": 4
+            },
+            {
+              "type": "header",
+              "text": "Safe inside the processor. Hazardous in your pack. See Hazards.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Steel Properties",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:steel_block",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:steel_ingot",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Hardness 6, blast resistance 7. The workhorse of every Company colony, tougher than iron in every application.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Tools: 500 uses, twice iron. Faster than iron, and they hit harder.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Armor: 19 points for a full set against iron's 15, and more durable.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Acid eats through steel slower than iron, but it does eat through.",
+              "spacing_after": 0,
+              "required_mod": "avp_alien"
+            }
+          ]
+        },
+        {
+          "title": "Titanium Properties",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:titanium_block",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:titanium_ingot",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Hardness 7, blast resistance 8. The strongest structural metal you can refine.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Tools: 1000 uses, four times iron, at steel's speed and damage.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Armor: 20 points for a full set, plus armor toughness so heavy hits hurt less. Outlasts steel.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The slowest of the metals to dissolve.",
+              "spacing_after": 0,
+              "required_mod": "avp_alien"
+            }
+          ]
+        },
+        {
+          "title": "Composite Properties",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:composite_block",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:composite_ingot",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Hardness 6, blast resistance 7. Steel bonded in polymer: as strong as steel, and the standard USCM construction material.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Acid-resistant. Composite and the USCM wall, floor and ceiling set take three times as long to dissolve. Recommended wherever the walls may bleed.",
+              "spacing_after": 0,
+              "required_mod": "avp_alien"
+            }
+          ]
+        },
+        {
+          "title": "Ferroaluminum Properties",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:ferroaluminum_block",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:ferroaluminum_ingot",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Hardness 5.5, blast resistance 5.5. Nearly as strong as iron at a fraction of the weight.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The Company's choice for frames, catwalks and anything that has to be carried up a ladder.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Dissolves a little faster than steel.",
+              "spacing_after": 0,
+              "required_mod": "avp_alien"
+            }
+          ]
+        },
+        {
+          "title": "Industrial Glass",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:industrial_glass",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Hardness 5, blast resistance 5. Over fifteen times stronger than ordinary glass, roughly a match for an iron block.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Rated for viewing windows on anything you'd rather keep on the other side.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Acid-proof. The blood runs off it like rain.",
+              "spacing_after": 0,
+              "required_mod": "avp_alien"
+            }
+          ]
+        },
+        {
+          "title": "Plastic Properties",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:white_plastic",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:green_plastic",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Hardness 4, blast resistance 4. Tougher than stone, cheap to dye, and the clean white face of every Weyland-Yutani facility.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Acid-proof. Nothing the hive bleeds will eat through it. Every containment cell the Company owns is lined with it, and now you know why.",
+              "spacing_after": 0,
+              "required_mod": "avp_alien"
+            }
+          ]
+        },
+        {
+          "title": "Comparison",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/material_strength_chart",
+              "label": "Fig. 3: Material strength chart",
+              "width": 160,
+              "height": 85,
+              "spacing_after": 6
+            },
+            {
+              "type": "table",
+              "column_widths": [
+                72,
+                48,
+                48
+              ],
+              "rows": [
+                [
+                  "Material",
+                  "Hardness",
+                  "Blast"
+                ],
+                [
+                  "Titanium",
+                  "7",
+                  "8"
+                ],
+                [
+                  "Steel",
+                  "6",
+                  "7"
+                ],
+                [
+                  "Composite",
+                  "6",
+                  "7"
+                ],
+                [
+                  "Ferroaluminum",
+                  "5.5",
+                  "5.5"
+                ],
+                [
+                  "Industrial Glass",
+                  "5",
+                  "5"
+                ],
+                [
+                  "Iron",
+                  "5",
+                  "6"
+                ],
+                [
+                  "Plastic",
+                  "4",
+                  "4"
+                ],
+                [
+                  "Glass",
+                  "0.3",
+                  "0.3"
+                ]
+              ],
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Plastic and Industrial Glass are acid-proof. Composite resists acid three times longer. Everything else dissolves, slower the harder it is.",
+              "spacing_after": 0,
+              "required_mod": "avp_alien"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Advanced Processing",
+      "pages": [
+        {
+          "title": "More From Your Ore",
+          "elements": [
+            {
+              "type": "text",
+              "text": "A furnace gives you one ingot per ore. A Company processing line gives you two.",
+              "spacing_after": 5
+            },
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/processing_chain",
+              "label": "Fig. 4: Processing chain",
+              "width": 160,
+              "height": 85,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Every machine in this section runs on power. See Volume 2, Basic Electronics.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Electric Grinder",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:electric_grinder",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "45 FE/t, nine output slots. One ore or raw piece grinds into two dust, and each dust smelts into one ingot.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_titanium",
+              "station": "avp_human:electric_grinder",
+              "result": "avp_human:titanium_dust*2",
+              "spacing_after": 4
+            },
+            {
+              "type": "process",
+              "input": "avp_human:titanium_dust",
+              "station": "minecraft:furnace",
+              "result": "avp_human:titanium_ingot",
+              "spacing_after": 6
+            },
+            {
+              "type": "bullet",
+              "text": "Titanium, zinc, bauxite, galena, copper, iron and gold all grind to dust.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Monazite grinds to magnetic dust, which smelts into neodymium magnets.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Autunite ore, raw brass and raw ferrobauxite grind to their own dust.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "One coal grinds into four carbon dust.",
+              "spacing_after": 4
+            },
+            {
+              "type": "process",
+              "input": "minecraft:coal",
+              "station": "avp_human:electric_grinder",
+              "result": "avp_human:carbon_dust*4",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Grinder Utility",
+          "elements": [
+            {
+              "type": "text",
+              "text": "The grinder also feeds your glass and plastic lines.",
+              "spacing_after": 5
+            },
+            {
+              "type": "header",
+              "text": "Sand for glass",
+              "spacing_after": 3
+            },
+            {
+              "type": "process",
+              "input": "minecraft:gravel",
+              "station": "avp_human:electric_grinder",
+              "result": "minecraft:sand",
+              "spacing_after": 4
+            },
+            {
+              "type": "process",
+              "input": "minecraft:sandstone",
+              "station": "avp_human:electric_grinder",
+              "result": "minecraft:sand",
+              "spacing_after": 6
+            },
+            {
+              "type": "header",
+              "text": "Slime balls for polymer",
+              "spacing_after": 3
+            },
+            {
+              "type": "process",
+              "input": "avp_human:kelp_block",
+              "station": "avp_human:electric_grinder",
+              "result": "minecraft:slime_ball",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Electric Furnaces",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:electric_furnace",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:electric_blast_furnace",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:electric_industrial_furnace",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "bullet",
+              "text": "Electric Furnace (30 FE/t) smelts like a furnace.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Electric Blast Furnace (45 FE/t) blasts like a blast furnace.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Electric Industrial Furnace (45 FE/t) runs the Industrial Furnace recipes.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "None of them need fuel. Feed your dusts straight in.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Industrial Furnace",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:industrial_furnace_block",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Smelts sand straight into glass, four times as fast as a furnace, for the same fuel per item.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "minecraft:sand",
+              "station": "avp_human:industrial_furnace_block",
+              "result": "minecraft:glass",
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Hive resin melts down into green plastic.",
+              "spacing_after": 4,
+              "required_mod": "avp_alien"
+            },
+            {
+              "type": "process",
+              "input": "avp_alien:resin",
+              "station": "avp_human:industrial_furnace_block",
+              "result": "avp_human:green_plastic",
+              "spacing_after": 6,
+              "required_mod": "avp_alien"
+            },
+            {
+              "type": "text",
+              "text": "Blasting any stained glass gives clear Industrial Glass.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Bulk Smelting",
+          "elements": [
+            {
+              "type": "text",
+              "text": "The Industrial Furnace cooks a raw ore block straight into its metal block, at the normal speed.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "minecraft:raw_iron_block",
+              "station": "avp_human:industrial_furnace_block",
+              "result": "minecraft:iron_block",
+              "spacing_after": 4
+            },
+            {
+              "type": "process",
+              "input": "avp_human:raw_titanium_block",
+              "station": "avp_human:industrial_furnace_block",
+              "result": "avp_human:titanium_block",
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "It works for any ore whose metal block is made from nine ingots, other suppliers' ores included.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Each block burns eight items' worth of fuel - one coal - or eight times the power in the electric model. You save a little. The Company has approved the rounding.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hazards",
+      "pages": [
+        {
+          "title": "Hazard Overview",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Frontier materials are not forgiving.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Two families on this world can kill you before you finish reading this sentence: reactive metals and radioactive minerals. Learn the signs.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Lithium: Reactive",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:lithium_ore",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:lithium_dust",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:lithium_block",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "header",
+              "text": "Water ignites lithium.",
+              "spacing_after": 3
+            },
+            {
+              "type": "bullet",
+              "text": "Dropped lithium explodes the moment it touches water.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Left on open ground in the rain, dropped lithium goes off within seconds.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "If water reaches placed lithium ore or a lithium block, the block explodes, hard enough to crater the area. A block blasts harder than the ore.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Mine lithium dry. Never route water near your stockpile. Never drop it near a river.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "\"Many promising careers have ended at the shoreline.\"",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Radioactive Materials",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:autunite_ore",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:autunite_dust",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:uranium_ingot",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:uranium_block",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Standing within three blocks of autunite ore irradiates you. Walking across a geode's lining or mining through it doses you every second you're there.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Radioactive: autunite dust, uranium nuggets.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Highly radioactive: autunite ore, uranium ingots.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Extremely radioactive: autunite and uranium blocks.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The more you carry, the faster you're dosed. Sickness rises the longer you stay near a source and fades once you move away or drop it.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Radiation Protection",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:mk50_helmet",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:mk50_chestplate",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:mk50_leggings",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:mk50_boots",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "bullet",
+              "text": "A full MK50 suit makes you immune. A partial suit gives nothing.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A full MekaSuit also protects.",
+              "spacing_after": 2,
+              "required_mod": "mekanism"
+            },
+            {
+              "type": "bullet",
+              "text": "Carry a Lead Chest. Radioactive items you pick up go straight into it, and nothing inside can reach you.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Move away from the ore and drop what's hot.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:lead_ingot",
+                "avp_human:lead_ingot",
+                "avp_human:lead_ingot",
+                "avp_human:lead_ingot",
+                "minecraft:chest",
+                "avp_human:lead_ingot",
+                "avp_human:lead_ingot",
+                "avp_human:lead_ingot",
+                "avp_human:lead_ingot"
+              ],
+              "result": "avp_human:lead_chest",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Radiation Treatment",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "minecraft:golden_apple",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "minecraft:enchanted_golden_apple",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "A golden apple or an enchanted golden apple cures radiation sickness.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Get clear of the source first, or eating one only buys you time.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "\"The Company reminds you that exposure is not covered by your contract. Any cleanup will be billed to next of kin.\"",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Closing",
+      "pages": [
+        {
+          "title": "A Word From the Company",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Remember: a refined colonist is a productive colonist.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Report all workplace injuries to your supervisor within 24 hours of the injury, or the day of your death, whichever comes first.",
+              "spacing_after": 8
+            },
+            {
+              "type": "header",
+              "text": "Building Better Worlds.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Xeno Materials",
+      "required_mod": "avp_alien",
+      "pages": [
+        {
+          "title": "From the Contributor",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Contributed by Dr. H. Sølvberg, Xenobiology (contract). Added at the Company's request, and at the Company's rate.",
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "I was asked to \"add the useful parts.\" I have tried, but you must understand that all of it is useful.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "These organisms are the most remarkable engineers I have ever studied, and I have been asked to summarize them in a manual about smelting. I will do my best.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Expert Diggers",
+          "elements": [
+            {
+              "type": "text",
+              "text": "A hive does not find a home. It makes one.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The workers carve through stone, deepslate and soil at a rate no Company drill crew could match, shaping chambers and halls as they go.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Whatever stands in the way is removed: rock, ore, even our own buried supply caches.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "The Caches",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Here is the part I cannot explain. What they dig out, they do not discard.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Ore is kept whole, still in its stone. A vein of deepslate iron is stored as deepslate iron ore, untouched. Any chest they tunnel through is emptied and its contents carried off.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "All of it ends up in resin containers in the queen's own chamber. They do not eat it or build with it. They simply keep it.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Queen Chamber Plan",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/queen_chamber_cutaway",
+              "label": "Fig. 5: Queen chamber, plan view",
+              "width": 160,
+              "height": 85,
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Specimen hive, core chamber, cut at floor level. Eight containers, paired at the four corners. The purple mark is the queen.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "If the caches fill, the surplus is lost. I have never seen a hive stop digging because it ran out of room.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "To the prospector: a cleared hive is the richest ore deposit on this world. To the Company: you're welcome.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Chitin",
+          "elements": [
+            {
+              "type": "text",
+              "text": "The exoskeleton is a composite I would give a decade to understand. It is recovered from slain specimens.",
+              "spacing_after": 5
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_alien:plated_chitin",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_alien:chitin*3",
+              "width": 100,
+              "spacing_after": 6
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "avp_alien:chitin",
+                "avp_alien:chitin",
+                "",
+                "avp_alien:chitin",
+                "avp_alien:chitin",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "result": "avp_alien:chitin_block",
+              "width": 100,
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Strains",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_alien:chitin",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_alien:nether_chitin",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_alien:irradiated_chitin",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Hives in the Nether and in irradiated ground produce their own chitin.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Irradiated chitin can be blasted back into the ordinary kind. I recommend you do. I recommend it strongly.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_alien:irradiated_chitin",
+              "station": "minecraft:blast_furnace",
+              "result": "avp_alien:chitin",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Resin",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Hive resin from all four strains melts down into green plastic in the Industrial Furnace.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_alien:resin",
+              "station": "avp_human:industrial_furnace_block",
+              "result": "avp_human:green_plastic",
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "One resin block breaks into four resin balls, which smelt into slime balls, which the Company smelts into polymer.",
+              "spacing_after": 5
+            },
+            {
+              "type": "process",
+              "input": "avp_alien:resin_ball",
+              "station": "minecraft:furnace",
+              "result": "minecraft:slime_ball",
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "That we make chairs out of it says more about us than about them.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What Acid Won't Touch",
+          "elements": [
+            {
+              "type": "text",
+              "text": "In all my tests, the blood refuses their own resin, their own chitin and the resin caches. Of everything we build, it refuses only Company plastic and Industrial Glass. The rest, it eats.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The Nether strain will not burn netherrack, and the irradiated strain will not eat blue ice.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "I have no explanation for either, and the Company has not asked for one.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "A Closing Note",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Specimens are Company property. Materials recovered from specimens are also Company property.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "I have been asked to add that this includes the contributor's notes.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

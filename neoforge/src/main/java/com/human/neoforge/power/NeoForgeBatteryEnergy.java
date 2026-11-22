@@ -33,6 +33,8 @@ public final class NeoForgeBatteryEnergy implements IEnergyStorage {
             HumanItems.BATTERY_PACK.get(),
             HumanItems.NUCLEAR_BATTERY.get()
         );
+        // [stated] Nov 13 - the charged hand tools, registered here so no entrypoint changes.
+        NeoForgeToolEnergy.register(event);
     }
 
     @Override

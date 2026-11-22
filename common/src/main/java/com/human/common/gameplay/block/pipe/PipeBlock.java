@@ -49,7 +49,7 @@ import java.util.Map;
  * BEHIND it (west / north / down), so a change re-numbers the run through ordinary neighbour updates, and the model
  * draws every joiner without any renderer: a fitting on its pipe arms, a straight pipe at 4 on its forward face.
  */
-public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft.world.level.block.SimpleWaterloggedBlock {
+public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft.world.level.block.SimpleWaterloggedBlock, com.blib.api.common.block.v1.facade.FacadeCoverable {
 
     public static final net.minecraft.world.level.block.state.properties.BooleanProperty WATERLOGGED =
         net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
@@ -145,7 +145,10 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
     protected PipeBlock(Properties properties) {
         super(properties);
 
-        var state = stateDefinition.any().setValue(RUN, 0).setValue(WATERLOGGED, false);
+        var state = stateDefinition.any()
+            .setValue(RUN, 0)
+            .setValue(WATERLOGGED, false)
+            .setValue(com.blib.api.common.block.v1.facade.FacadeCover.COVER, com.blib.api.common.block.v1.facade.FacadeCover.State.NONE);
 
         for (var property : SIDES.values()) {
             state = state.setValue(property, Side.NONE);
@@ -158,6 +161,10 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(RUN, WATERLOGGED);
         SIDES.values().forEach(builder::add);
+        // ⭐ Nov 4 - facade covers. [stated] "a disguised facade over a pipe blocks light like a real wall": lighting
+        // and
+        // mob pathfinding only see the block state, so it records none / frame / disguised.
+        builder.add(com.blib.api.common.block.v1.facade.FacadeCover.COVER);
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -362,6 +369,8 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
             invalidate((ServerLevel) level, pos);
         }
 
+        // Nov 4 - the pipe itself is gone (exploded, replaced): drop its facade cover and the cover's disguise block.
+        com.blib.api.common.block.v1.facade.FacadeCover.dropContents(level, pos, state, newState);
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
@@ -477,6 +486,11 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
         @NotNull BlockPos pos,
         @NotNull CollisionContext context
     ) {
+        // Nov 4 - a covered pipe is also its facade's shape (outline, clicks and collision).
+        if (com.blib.api.common.block.v1.facade.FacadeCover.state(state) != com.blib.api.common.block.v1.facade.FacadeCover.State.NONE) {
+            return Shapes.or(SHAPES[mask(state)], com.blib.api.common.block.v1.facade.FacadeCover.coverShape(state, level, pos));
+        }
+
         return SHAPES[mask(state)];
     }
 
@@ -502,8 +516,10 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
         @NotNull BlockPos pos,
         @NotNull CollisionContext context
     ) {
+        // Nov 4 - only a bare pipe can be squeezed past; a covered one is as solid as its facade.
         if (
-            context instanceof net.minecraft.world.phys.shapes.EntityCollisionContext entityContext
+            com.blib.api.common.block.v1.facade.FacadeCover.state(state) == com.blib.api.common.block.v1.facade.FacadeCover.State.NONE
+                && context instanceof net.minecraft.world.phys.shapes.EntityCollisionContext entityContext
                 && com.human.common.gameplay.block.pipe.PipePassage.passes(entityContext.getEntity())
         ) {
             return Shapes.empty();
@@ -528,7 +544,8 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
         super.entityInside(state, level, pos, entity);
 
         if (
-            !com.human.common.gameplay.block.pipe.PipePassage.passes(entity)
+            com.blib.api.common.block.v1.facade.FacadeCover.state(state) != com.blib.api.common.block.v1.facade.FacadeCover.State.NONE
+                || !com.human.common.gameplay.block.pipe.PipePassage.passes(entity)
                 || !com.human.common.gameplay.block.pipe.PipePassage.slowed(entity)
         ) {
             return;
@@ -548,6 +565,13 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
     /** Only a pipe that touches a port needs one - for its coloured flanges and for the network to find it. */
     @Override
     public @Nullable BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
+        // Nov 4 - a covered pipe keeps its facade cover in this block entity. A mid-run pipe has no port, so it still
+        // never opens a port screen or shows a flange (both look for a PORT side), and the networks only read the
+        // block entities of the ends they found from block states.
+        if (com.blib.api.common.block.v1.facade.FacadeCover.state(state) != com.blib.api.common.block.v1.facade.FacadeCover.State.NONE) {
+            return newPortEntity(pos, state);
+        }
+
         for (var direction : Direction.values()) {
             if (side(state, direction) == Side.PORT) {
                 return newPortEntity(pos, state);
@@ -573,6 +597,14 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
         @NotNull Player player,
         @NotNull BlockHitResult hitResult
     ) {
+        // Nov 4 - sneak + both hands empty takes a cover's disguise back first; with no disguise the port screen opens
+        // as before.
+        var undisguised = com.blib.api.common.block.v1.facade.FacadeCover.tryUndisguise(state, level, pos, player);
+
+        if (undisguised != InteractionResult.PASS) {
+            return undisguised;
+        }
+
         var face = portNearest(state, pos, hitResult);
 
         if (face == null) {
@@ -617,6 +649,50 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
         }
 
         return InteractionResult.CONSUME;
+    }
+
+    /** Nov 4 - a facade in hand adds a cover; a solid full block disguises a cover. Everything else as before. */
+    @Override
+    protected @NotNull net.minecraft.world.ItemInteractionResult useItemOn(
+        @NotNull net.minecraft.world.item.ItemStack stack,
+        @NotNull BlockState state,
+        @NotNull Level level,
+        @NotNull BlockPos pos,
+        @NotNull Player player,
+        @NotNull net.minecraft.world.InteractionHand hand,
+        @NotNull BlockHitResult hitResult
+    ) {
+        var covered = com.blib.api.common.block.v1.facade.FacadeCover.tryUseItem(stack, state, level, pos, player, hand, hitResult);
+
+        if (covered != net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
+            return covered;
+        }
+
+        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+    }
+
+    /** Nov 4 - a disguised cover blocks light like a real wall; a bare frame lets it through. */
+    @Override
+    protected int getLightBlock(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos) {
+        return com.blib.api.common.block.v1.facade.FacadeCover.blocksLight(state)
+            ? level.getMaxLightLevel()
+            : super.getLightBlock(state, level, pos);
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos) {
+        var cover = com.blib.api.common.block.v1.facade.FacadeCover.state(state);
+
+        if (cover == com.blib.api.common.block.v1.facade.FacadeCover.State.DISGUISED) {
+            return false;
+        }
+
+        // A bare frame is see-through. (The default would read the cover as a full block and darken below it.)
+        if (cover == com.blib.api.common.block.v1.facade.FacadeCover.State.FRAME) {
+            return state.getFluidState().isEmpty();
+        }
+
+        return super.propagatesSkylightDown(state, level, pos);
     }
 
     private static @Nullable Direction portNearest(BlockState state, BlockPos pos, BlockHitResult hit) {

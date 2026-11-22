@@ -107,7 +107,69 @@ public class CosmeticBlockEntity extends BlockEntity {
     }
 
     public CosmeticStorage.@org.jetbrains.annotations.Nullable Contents storage() {
+        // Every way in - opening the piece, breaking it - goes through here, so this is the one place a pending loot
+        // table is rolled (the crates' rule).
+        unpackLootTable();
         return storage;
+    }
+
+    /**
+     * A loot table still waiting to fill this piece's storage, or null. [stated] Nov 13 - storage cosmetics must accept
+     * loot tables like any chest: set {@code LootTable} (and optionally {@code LootTableSeed}) on the piece - by
+     * command or in a structure - and it fills the first time it is opened or broken. A seed of 0 (what a structure
+     * leaves) rolls fresh loot for every copy of the structure. Ignored on pieces with no storage.
+     */
+    private net.minecraft.resources.@org.jetbrains.annotations.Nullable ResourceKey<net.minecraft.world.level.storage.loot.LootTable> lootTable;
+
+    private long lootTableSeed;
+
+    /** Sets (or clears, with null) the loot table this piece's storage fills from. */
+    public void setLootTable(
+        net.minecraft.resources.@org.jetbrains.annotations.Nullable ResourceKey<net.minecraft.world.level.storage.loot.LootTable> table,
+        long seed
+    ) {
+        lootTable = table;
+        lootTableSeed = seed;
+        setChanged();
+    }
+
+    /**
+     * Rolls the pending table into the storage, once, on the server. Cleared BEFORE rolling, so the insert cannot come
+     * back here for a second pass. Anything that will not fit is dropped on the ground rather than lost.
+     */
+    private void unpackLootTable() {
+        if (lootTable == null || storage == null || !(level instanceof net.minecraft.server.level.ServerLevel server)) {
+            return;
+        }
+
+        var key = lootTable;
+        var seed = lootTableSeed;
+        lootTable = null;
+        lootTableSeed = 0L;
+
+        var table = server.getServer().reloadableRegistries().getLootTable(key);
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(server)
+            .withParameter(
+                net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,
+                net.minecraft.world.phys.Vec3.atCenterOf(worldPosition)
+            )
+            .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+
+        for (var stack : table.getRandomItems(params, seed)) {
+            var left = storage.addItem(stack);
+
+            if (!left.isEmpty()) {
+                net.minecraft.world.Containers.dropItemStack(
+                    server,
+                    worldPosition.getX() + 0.5,
+                    worldPosition.getY() + 1.0,
+                    worldPosition.getZ() + 0.5,
+                    left
+                );
+            }
+        }
+
+        setChanged();
     }
 
     public boolean isHolotable() {
@@ -210,9 +272,25 @@ public class CosmeticBlockEntity extends BlockEntity {
         return !items.isEmpty();
     }
 
-    /** Whether there is anything to sync to clients (a rack's guns, a holotable's map and projection). */
+    /**
+     * Whether there is anything to sync to clients: a rack's guns, a holotable's map and projection, the armor on an
+     * armor stand, and the fish in the old aquarium.
+     * <p>
+     * Nov 7 - [stated] "the wy armor stand doesnt show armor placed on it". The armor was saved and put in the update
+     * data, but this gate only let racks and holotables send updates, so placing or removing armor never reached any
+     * player (it only appeared after a relog, when chunk loading sends everything). The old aquarium's fish had the
+     * same gap. Both designs now sync - by design, not by contents, so taking the LAST piece off is sent too.
+     * </p>
+     */
     private boolean syncs() {
-        return hasMounts() || holotable;
+        var design = block().design();
+
+        return hasMounts()
+            || holotable
+            || design == CosmeticDesign.ARMOR_STAND
+            || design == CosmeticDesign.AQUATIC_TERRARIUM
+            // Nov 20 - the food on the stove's burners is drawn, so its contents reach the client
+            || design == CosmeticDesign.STOVE;
     }
 
     public NonNullList<ItemStack> items() {
@@ -221,6 +299,294 @@ public class CosmeticBlockEntity extends BlockEntity {
 
     public ItemStack getItem(int mount) {
         return mount >= 0 && mount < items.size() ? items.get(mount) : ItemStack.EMPTY;
+    }
+
+    // ---- the armor stand's armor ([stated] Nov 2: "armor stand doesnt show the armor placed on it")
+
+    /** Head, chest, legs, feet - what is on the armor stand, as worn. Empty on every other design. */
+    private final ItemStack[] standArmor = { ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY };
+
+    private static final java.util.List<net.minecraft.world.entity.EquipmentSlot> STAND_SLOTS = java.util.List.of(
+        net.minecraft.world.entity.EquipmentSlot.HEAD,
+        net.minecraft.world.entity.EquipmentSlot.CHEST,
+        net.minecraft.world.entity.EquipmentSlot.LEGS,
+        net.minecraft.world.entity.EquipmentSlot.FEET
+    );
+
+    public ItemStack standArmor(net.minecraft.world.entity.EquipmentSlot slot) {
+        int i = STAND_SLOTS.indexOf(slot);
+        return i < 0 ? ItemStack.EMPTY : standArmor[i];
+    }
+
+    /** Puts a piece in its slot and hands back what was there (EMPTY if nothing). */
+    public ItemStack setStandArmor(net.minecraft.world.entity.EquipmentSlot slot, ItemStack stack) {
+        int i = STAND_SLOTS.indexOf(slot);
+        if (i < 0) {
+            return stack;
+        }
+        var old = standArmor[i];
+        standArmor[i] = stack;
+        syncToClients();
+        return old;
+    }
+
+    /** Takes off the top-most piece (head first), or EMPTY when it is bare. */
+    public ItemStack takeStandArmor() {
+        for (int i = 0; i < standArmor.length; i++) {
+            if (!standArmor[i].isEmpty()) {
+                var out = standArmor[i];
+                standArmor[i] = ItemStack.EMPTY;
+                syncToClients();
+                return out;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** Everything on the stand, for dropping when it breaks. */
+    public java.util.List<ItemStack> allStandArmor() {
+        return java.util.Arrays.stream(standArmor).filter(s -> !s.isEmpty()).toList();
+    }
+
+    private void saveStandArmor(CompoundTag tag, HolderLookup.Provider registries) {
+        var list = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < standArmor.length; i++) {
+            if (!standArmor[i].isEmpty()) {
+                var entry = new CompoundTag();
+                entry.putString("Slot", STAND_SLOTS.get(i).getName());
+                entry.put("Item", standArmor[i].save(registries));
+                list.add(entry);
+            }
+        }
+        if (!list.isEmpty()) {
+            tag.put("ArmorStand", list);
+        }
+    }
+
+    private void loadStandArmor(CompoundTag tag, HolderLookup.Provider registries) {
+        java.util.Arrays.fill(standArmor, ItemStack.EMPTY);
+
+        // absent on every block saved before this existed - those simply have no armor
+        for (var raw : tag.getList("ArmorStand", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            var entry = (CompoundTag) raw;
+            int i = STAND_SLOTS.indexOf(net.minecraft.world.entity.EquipmentSlot.byName(entry.getString("Slot")));
+            if (i >= 0) {
+                standArmor[i] = ItemStack.parse(registries, entry.getCompound("Item")).orElse(ItemStack.EMPTY);
+            }
+        }
+    }
+
+    // ---- the old 2-wide aquarium's fish ([stated] Nov 2: "same fish logic, max 2 fish, no joining")
+
+    /** [stated] Nov 2: the old aquarium holds at most 2 fish. */
+    public static final int OLD_AQUARIUM_FISH = 2;
+
+    /** [stated] Nov 2: the old aquarium is 2 blocks long, so its creatures must fit a tank of 2. */
+    public static final int OLD_AQUARIUM_LENGTH = 2;
+
+    private final java.util.List<ItemStack> tankFish = new java.util.ArrayList<>();
+
+    /** The old aquarium's fish, as their buckets (or full nets). Empty on every other design. */
+    public java.util.List<ItemStack> tankFish() {
+        return java.util.Collections.unmodifiableList(tankFish);
+    }
+
+    public void addTankFish(ItemStack stack) {
+        tankFish.add(stack);
+        syncToClients();
+    }
+
+    public ItemStack removeLastTankFish() {
+        if (tankFish.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        var out = tankFish.remove(tankFish.size() - 1);
+        syncToClients();
+        return out;
+    }
+
+    private void syncToClients() {
+        setChanged();
+
+        if (level != null) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private void saveTankFish(CompoundTag tag, HolderLookup.Provider registries) {
+        if (!tankFish.isEmpty()) {
+            var list = new net.minecraft.nbt.ListTag();
+            for (var fish : tankFish)
+                list.add(fish.save(registries));
+            tag.put("AquariumFish", list);
+        }
+    }
+
+    private void loadTankFish(CompoundTag tag, HolderLookup.Provider registries) {
+        tankFish.clear();
+
+        // absent on every block saved before this existed - those simply have no fish
+        for (var entry : tag.getList("AquariumFish", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            ItemStack.parse(registries, entry).filter(s -> !s.isEmpty()).ifPresent(tankFish::add);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // The stove - Nov 20: four burners that cook like a campfire and pop the food out done
+    // ------------------------------------------------------------------------------------------------------------
+
+    public static final int STOVE_BURNERS = 4;
+
+    /**
+     * Each burner's middle in the drawn pose's pixels (x, z), measured from the gHob burner plates of stove.geo.json
+     * with BLib's mirrored model X; the plates' tops are at 15 px.
+     */
+    public static final float[][] STOVE_BURNER_SPOTS = { { -3F, -2F }, { 3F, -2F }, { -3F, 3F }, { 3F, 3F } };
+
+    public static final float STOVE_HOB_TOP = 15F;
+
+    private final ItemStack[] stoveFood = { ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY };
+
+    private final int[] stoveTime = new int[STOVE_BURNERS];
+
+    private final int[] stoveTotal = new int[STOVE_BURNERS];
+
+    /** True while any burner has food on it - the tick's early-out. */
+    private boolean stoveCooking;
+
+    /** Puts one raw food on a free burner for {@code cookTicks}; false when all four are taken. */
+    public boolean placeStoveFood(ItemStack food, int cookTicks) {
+        for (int i = 0; i < STOVE_BURNERS; i++) {
+            if (stoveFood[i].isEmpty()) {
+                stoveFood[i] = food;
+                stoveTime[i] = 0;
+                stoveTotal[i] = Math.max(1, cookTicks);
+                stoveCooking = true;
+                syncToClients();
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** The food on one burner (EMPTY when it is free) - read by the renderer. */
+    public ItemStack stoveFoodAt(int burner) {
+        return burner >= 0 && burner < STOVE_BURNERS ? stoveFood[burner] : ItemStack.EMPTY;
+    }
+
+    /** True while anything is cooking - the client's smoke and sizzle read this. */
+    public boolean isStoveCooking() {
+        return stoveCooking;
+    }
+
+    /** What is on the burners, for dropping when the stove is broken. */
+    public java.util.List<ItemStack> stoveFood() {
+        var out = new java.util.ArrayList<ItemStack>();
+
+        for (var food : stoveFood) {
+            if (!food.isEmpty()) {
+                out.add(food);
+            }
+        }
+
+        return out;
+    }
+
+    /**
+     * Server tick: returns at once with nothing on the burners. Each food cooks for its campfire recipe's time, then
+     * pops out above the stove as its cooked result; a food whose recipe has since gone comes back out raw.
+     */
+    public void stoveTick() {
+        if (!stoveCooking || !(level instanceof net.minecraft.server.level.ServerLevel server)) {
+            return;
+        }
+
+        var any = false;
+
+        for (int i = 0; i < STOVE_BURNERS; i++) {
+            if (stoveFood[i].isEmpty()) {
+                continue;
+            }
+
+            any = true;
+
+            if (++stoveTime[i] < stoveTotal[i]) {
+                continue;
+            }
+
+            var input = new net.minecraft.world.item.crafting.SingleRecipeInput(stoveFood[i]);
+            var out = server.getRecipeManager()
+                .getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CAMPFIRE_COOKING, input, server)
+                .map(recipe -> recipe.value().assemble(input, server.registryAccess()))
+                .orElse(stoveFood[i]);
+
+            stoveFood[i] = ItemStack.EMPTY;
+            stoveTime[i] = 0;
+            net.minecraft.world.Containers.dropItemStack(
+                server,
+                worldPosition.getX() + 0.5,
+                worldPosition.getY() + 1.0,
+                worldPosition.getZ() + 0.5,
+                out
+            );
+            server.playSound(
+                null,
+                worldPosition,
+                net.minecraft.sounds.SoundEvents.CAMPFIRE_CRACKLE,
+                net.minecraft.sounds.SoundSource.BLOCKS,
+                0.8F,
+                1.3F
+            );
+            syncToClients();
+        }
+
+        stoveCooking = any;
+    }
+
+    private void saveStove(CompoundTag tag, HolderLookup.Provider registries) {
+        if (!stoveCooking) {
+            return;
+        }
+
+        var list = new net.minecraft.nbt.ListTag();
+
+        for (int i = 0; i < STOVE_BURNERS; i++) {
+            if (!stoveFood[i].isEmpty()) {
+                var entry = new CompoundTag();
+                entry.putInt("Burner", i);
+                entry.putInt("Time", stoveTime[i]);
+                entry.putInt("Total", stoveTotal[i]);
+                entry.put("Food", stoveFood[i].save(registries));
+                list.add(entry);
+            }
+        }
+
+        tag.put("StoveFood", list);
+    }
+
+    private void loadStove(CompoundTag tag, HolderLookup.Provider registries) {
+        java.util.Arrays.fill(stoveFood, ItemStack.EMPTY);
+        stoveCooking = false;
+
+        // absent on every block saved before this existed, and on any stove with nothing cooking
+        for (var raw : tag.getList("StoveFood", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            var entry = (CompoundTag) raw;
+            var i = entry.getInt("Burner");
+
+            if (i < 0 || i >= STOVE_BURNERS) {
+                continue;
+            }
+
+            var food = ItemStack.parse(registries, entry.getCompound("Food")).orElse(ItemStack.EMPTY);
+
+            if (!food.isEmpty()) {
+                stoveFood[i] = food;
+                stoveTime[i] = entry.getInt("Time");
+                stoveTotal[i] = Math.max(1, entry.getInt("Total"));
+                stoveCooking = true;
+            }
+        }
     }
 
     /** Puts {@code stack} on a mount and tells every client. */
@@ -245,9 +611,21 @@ public class CosmeticBlockEntity extends BlockEntity {
             ContainerHelper.saveAllItems(tag, items, true, registries);
         }
 
+        if (storage != null && lootTable != null) {
+            // Not rolled yet: keep the table (and seed) instead of an empty inventory.
+            tag.putString("LootTable", lootTable.location().toString());
+            if (lootTableSeed != 0L) {
+                tag.putLong("LootTableSeed", lootTableSeed);
+            }
+        }
+
         if (storage != null) {
             tag.put("Storage", storage.createTag(registries));
         }
+
+        saveTankFish(tag, registries);
+        saveStandArmor(tag, registries);
+        saveStove(tag, registries);
 
         if (holotable && !holoMap.isEmpty()) {
             tag.put("HoloMap", holoMap.save(registries));
@@ -266,6 +644,18 @@ public class CosmeticBlockEntity extends BlockEntity {
             }
 
             ContainerHelper.loadAllItems(tag, items, registries);
+        }
+
+        loadTankFish(tag, registries);
+        loadStandArmor(tag, registries);
+        loadStove(tag, registries);
+
+        if (storage != null && tag.contains("LootTable", net.minecraft.nbt.Tag.TAG_STRING)) {
+            var location = net.minecraft.resources.ResourceLocation.tryParse(tag.getString("LootTable"));
+            lootTable = location == null
+                ? null
+                : net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, location);
+            lootTableSeed = tag.getLong("LootTableSeed");
         }
 
         if (storage != null && tag.contains("Storage")) {
@@ -299,6 +689,10 @@ public class CosmeticBlockEntity extends BlockEntity {
         if (hasMounts()) {
             ContainerHelper.saveAllItems(tag, items, true, registries);
         }
+
+        saveTankFish(tag, registries);
+        saveStandArmor(tag, registries);
+        saveStove(tag, registries);
 
         if (holotable && !holoMap.isEmpty()) {
             tag.put("HoloMap", holoMap.save(registries));

@@ -1,0 +1,48 @@
+{
+  "type": "avp_human:geology",
+  "kind": "assay",
+  "ingredient": {
+    "tag": "c:ores/quartz"
+  },
+  "results": [
+    {
+      "result": {
+        "id": "minecraft:gold_nugget"
+      },
+      "chance": 0.12,
+      "min": 1,
+      "max": 5
+    },
+    {
+      "result": {
+        "id": "minecraft:glowstone_dust"
+      },
+      "chance": 0.08,
+      "min": 1,
+      "max": 5
+    },
+    {
+      "result": {
+        "id": "minecraft:magma_cream"
+      },
+      "chance": 0.06,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "result": {
+        "id": "minecraft:blaze_powder"
+      },
+      "chance": 0.01,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "result": {
+        "id": "minecraft:netherite_scrap"
+      },
+      "chance": 0.005
+    }
+  ],
+  "time": 200
+}

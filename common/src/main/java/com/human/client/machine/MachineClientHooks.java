@@ -47,6 +47,11 @@ public final class MachineClientHooks {
             VaporizerClientHooks.tick(machine, working);
         }
 
+        // [stated] Nov 12: the Uranium Processor's lid, rotor and screen clips on its geo model.
+        if (machine.getKind() == com.human.common.gameplay.machine.ElectricMachineKind.URANIUM_PROCESSOR) {
+            UraniumProcessorClientHooks.tick(machine, working);
+        }
+
         // [stated] Oct 17: the distributor's fog - placeholder particles in the vapor's colour.
         if (machine instanceof com.human.common.gameplay.distributor.DistributorBlockEntity distributor) {
             DistributorClientHooks.tick(distributor, working);

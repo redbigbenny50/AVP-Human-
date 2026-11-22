@@ -165,7 +165,9 @@ public class ElectricMachineMenu extends AbstractContainerMenu {
         addSlot(
             kind == ElectricMachineKind.DISTRIBUTOR
                 ? new VaporTankSlot(machine, ElectricMachineBlockEntity.SLOT_INPUT, layout.inputX(), layout.inputY())
-                : new Slot(machine, ElectricMachineBlockEntity.SLOT_INPUT, layout.inputX(), layout.inputY())
+                : layout.extraInputs().length > 0
+                    ? new ChamberSlot(machine, ElectricMachineBlockEntity.SLOT_INPUT, layout.inputX(), layout.inputY())
+                    : new Slot(machine, ElectricMachineBlockEntity.SLOT_INPUT, layout.inputX(), layout.inputY())
         );
 
         for (var output = 0; output < layout.outputs().length; output++) {
@@ -183,6 +185,14 @@ public class ElectricMachineMenu extends AbstractContainerMenu {
         // [stated] Sep 30: the press and hydrator's fill slot, under the bucket icon. Menu index = container index.
         if (layout.hasFillSlot()) {
             addSlot(new FillSlot(machine, layout.fillSlot(), layout.fillX(), layout.fillY()));
+        }
+
+        // [stated] Nov 12 - extra input slots (the Uranium Processor's other three chambers) come after everything
+        // else in the container, and are added here in the same order, so menu index = container index still holds.
+        for (var extra = 0; extra < layout.extraInputs().length; extra++) {
+            addSlot(
+                new ChamberSlot(machine, layout.firstExtraInput() + extra, layout.extraInputs()[extra][0], layout.extraInputs()[extra][1])
+            );
         }
 
         for (var index = 0; index < ElectricMachineBlockEntity.FILTER_SIZE; index++) {
@@ -479,7 +489,61 @@ public class ElectricMachineMenu extends AbstractContainerMenu {
             return moveItemStackTo(stack, layout.fillSlot(), layout.fillSlot() + 1, false);
         }
 
+        if (layout.extraInputs().length > 0) {
+            return spreadIntoInputs(stack);
+        }
+
         return moveItemStackTo(stack, ElectricMachineBlockEntity.SLOT_INPUT, ElectricMachineBlockEntity.SLOT_INPUT + 1, false);
+    }
+
+    /**
+     * [stated] Nov 12 - shift-clicking dust into the Uranium Processor shares it across the four chambers, one at a
+     * time round them, rather than stacking the first chamber full - each run takes one item from each chamber.
+     */
+    private boolean spreadIntoInputs(ItemStack stack) {
+        var layout = kind.layout();
+        var inputs = new int[layout.inputCount()];
+        inputs[0] = ElectricMachineBlockEntity.SLOT_INPUT;
+
+        for (var extra = 1; extra < inputs.length; extra++) {
+            inputs[extra] = layout.firstExtraInput() + extra - 1;
+        }
+
+        var moved = false;
+        var placedThisRound = true;
+
+        while (!stack.isEmpty() && placedThisRound) {
+            placedThisRound = false;
+
+            for (var index : inputs) {
+                if (stack.isEmpty()) {
+                    break;
+                }
+
+                var slot = slots.get(index);
+
+                if (!slot.mayPlace(stack)) {
+                    continue;
+                }
+
+                var held = slot.getItem();
+
+                if (held.isEmpty()) {
+                    slot.setByPlayer(stack.split(1));
+                } else if (ItemStack.isSameItemSameComponents(held, stack) && held.getCount() < slot.getMaxStackSize(held)) {
+                    held.grow(1);
+                    stack.shrink(1);
+                    slot.setChanged();
+                } else {
+                    continue;
+                }
+
+                moved = true;
+                placedThisRound = true;
+            }
+        }
+
+        return moved;
     }
 
     @Override
@@ -491,6 +555,36 @@ public class ElectricMachineMenu extends AbstractContainerMenu {
     public void removed(@NotNull Player player) {
         super.removed(player);
         machine.stopOpen(player);
+    }
+
+    /**
+     * [stated] Nov 12 - one of the Uranium Processor's chambers: "only one mods dusts go in at a time", so a chamber
+     * takes an item only when every other chamber is empty or holds exactly that item. Checked against the menu's own
+     * slots, which both sides have, so the client agrees with the server instead of the item bouncing back.
+     */
+    private class ChamberSlot extends Slot {
+
+        ChamberSlot(Container container, int slot, int x, int y) {
+            super(container, slot, x, y);
+        }
+
+        @Override
+        public boolean mayPlace(@NotNull ItemStack stack) {
+            var layout = kind.layout();
+            var first = layout.firstExtraInput();
+
+            for (var other : slots) {
+                var index = other.getContainerSlot();
+                var isChamber = other.container == container
+                    && (index == ElectricMachineBlockEntity.SLOT_INPUT || index >= first && index < first + layout.extraInputs().length);
+
+                if (isChamber && other != this && other.hasItem() && !ItemStack.isSameItemSameComponents(other.getItem(), stack)) {
+                    return false;
+                }
+            }
+
+            return super.mayPlace(stack);
+        }
     }
 
     /** The output: take only, and taking pays out the experience the machine has banked. */

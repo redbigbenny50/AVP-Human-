@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Project Log - Station G7",
+                  "author": "Dr. I. Vance",
+                  "pages": [
+                    "{\"text\": \"STATION G7. PROJECT LOG. Dr. I. Vance, Senior Geneticist. Weyland-Yutani Bio-Division.\"}",
+                    "{\"text\": \"Day 1. Laboratory assigned. Living quarters assigned. They are the same room. I am to share it with my assistant, Miss Park. She hums.\"}",
+                    "{\"text\": \"Day 3. First sequencing run complete. Lost: one pen. Pens are not made on this world. Every pen I own crossed forty light years in my luggage. I have explained this to Miss Park.\"}",
+                    "{\"text\": \"Day 6. Climbing sequence has taken in poultry. Subjects now scale the laboratory walls. Excellent result. Lost: one pen.\"}",
+                    "{\"text\": \"Day 9. The cook reports staff morale as \\\"low.\\\" I fail to see the relevance. Morale is not a variable in my work. Lost: two pens.\"}",
+                    "{\"text\": \"Day 12. Miss Park now handles disposal of trial animals. Efficient. I did not ask where they go. I do not need to know where they go.\"}",
+                    "{\"text\": \"Day 15. Serum Z-01 water trial and night sampling proceeding as instructed. Staff remain unaware. Miss Park is discreet. It is her only quality. Lost: one pen. My last good pen.\"}",
+                    "{\"text\": \"Day 16. Writing this in pencil. Pencil. Like a child.\"}",
+                    "{\"text\": \"Day 18. She labels sample jars with little faces. She hums in her sleep. Tonight she borrowed my pencil. I have reviewed the Milkable and Ink sequences.\"}",
+                    "{\"text\": \"Day 19. Called Miss Park in privately. She brought me tea. It is the last thing she will spill on my desk.\"}",
+                    "{\"text\": \"Day 20. Procedure complete. Subject stable, stored in cryotank for convenience. One bucket per draw. Yield is excellent.\"}",
+                    "{\"text\": \"I have not lost a pen since. I no longer need one. Miss Park has finally made herself useful.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

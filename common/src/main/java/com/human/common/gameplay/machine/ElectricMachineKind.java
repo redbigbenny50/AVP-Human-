@@ -34,7 +34,7 @@ public enum ElectricMachineKind {
             return new CookingMachineLogic(() -> RecipeType.SMELTING);
         }
     },
-    SMOKER("electric_smoker", 30L, HumanSoundEvents.MACHINE_ELECTRIC_SMOKER, Layout.FURNACE, Animations.FURNACE_FLICKER) {
+    SMOKER("electric_smoker", 45L, HumanSoundEvents.MACHINE_ELECTRIC_SMOKER, Layout.FURNACE, Animations.FURNACE_FLICKER) {
 
         @Override
         public MachineLogic createLogic() {
@@ -51,7 +51,7 @@ public enum ElectricMachineKind {
         }
     },
     INDUSTRIAL_FURNACE(
-        "electric_industrial_furnace", 60L, HumanSoundEvents.MACHINE_ELECTRIC_INDUSTRIAL_FURNACE, Layout.FURNACE, Animations.FURNACE_FLICKER
+        "electric_industrial_furnace", 45L, HumanSoundEvents.MACHINE_ELECTRIC_INDUSTRIAL_FURNACE, Layout.FURNACE, Animations.FURNACE_FLICKER
     ) {
 
         @Override
@@ -121,6 +121,22 @@ public enum ElectricMachineKind {
         }
     },
     /**
+     * [stated] Nov 12 - the Uranium Processor: a four-chamber lead centrifuge that heats and pressurises uranium dust
+     * into ingots, replacing the old crafting-table uranium recipe. One dust per chamber per run: our autunite needs
+     * all four chambers for one ingot (its {@code avp_human:uranium_processing} recipe), any other mod's
+     * {@code c:dusts/uranium} makes whatever that mod's own smelting makes, per chamber. 60 FE/t, power on the back
+     * like every machine.
+     */
+    URANIUM_PROCESSOR(
+        "uranium_processor", 60L, HumanSoundEvents.MACHINE_URANIUM_PROCESSOR, Layout.URANIUM_PROCESSOR, Animations.NONE
+    ) {
+
+        @Override
+        public MachineLogic createLogic() {
+            return new UraniumProcessorMachineLogic();
+        }
+    },
+    /**
      * [stated] Oct 17 - the distributor, an industrial fog machine (DISTRIBUTOR_SPEC.md). 30 FE/t, only while pouring.
      * The 1,000-vapor chamber, the modes and the room scan live in
      * {@link com.human.common.gameplay.distributor.DistributorBlockEntity}; this logic only says "pour this tick". Fan
@@ -148,15 +164,40 @@ public enum ElectricMachineKind {
         int indicatorX,
         int indicatorY,
         int fillX,
-        int fillY
+        int fillY,
+        int[][] extraInputs
     ) {
 
         /** No fill slot. */
         private static final int NONE = Integer.MIN_VALUE;
 
+        private static final int[][] NO_EXTRA_INPUTS = new int[0][];
+
         public Layout(int inputX, int inputY, int[][] outputs, int indicatorX, int indicatorY) {
-            this(inputX, inputY, outputs, indicatorX, indicatorY, NONE, NONE);
+            this(inputX, inputY, outputs, indicatorX, indicatorY, NONE, NONE, NO_EXTRA_INPUTS);
         }
+
+        public Layout(int inputX, int inputY, int[][] outputs, int indicatorX, int indicatorY, int fillX, int fillY) {
+            this(inputX, inputY, outputs, indicatorX, indicatorY, fillX, fillY, NO_EXTRA_INPUTS);
+        }
+
+        /**
+         * [stated] Nov 12 - the Uranium Processor's approved GUI: four chamber wells round the rotor (top, left, right,
+         * bottom), the bolt, then one output. The top chamber is the ordinary input slot; the other three are EXTRA
+         * inputs, which come after every other slot - so no existing machine's slot numbers (and no saved inventory)
+         * move. Item positions are one pixel inside each well: wells at (44, 20), (25, 39), (63, 39), (44, 58); bolt at
+         * (98, 41); output well at (116, 40).
+         */
+        public static final Layout URANIUM_PROCESSOR = new Layout(
+            45,
+            21,
+            new int[][] { { 117, 41 } },
+            98,
+            41,
+            NONE,
+            NONE,
+            new int[][] { { 26, 40 }, { 64, 40 }, { 45, 59 } }
+        );
 
         /** The four furnace types: input and output wells either side of the bolt. */
         public static final Layout FURNACE = new Layout(44, 35, new int[][] { { 116, 35 } }, 83, 35);
@@ -238,7 +279,17 @@ public enum ElectricMachineKind {
         }
 
         public int slotCount() {
+            return 1 + outputs.length + (hasFillSlot() ? 1 : 0) + extraInputs.length;
+        }
+
+        /** The first extra input's slot index: straight after the outputs and the fill slot. */
+        public int firstExtraInput() {
             return 1 + outputs.length + (hasFillSlot() ? 1 : 0);
+        }
+
+        /** Every input slot: the ordinary one, then any extras. */
+        public int inputCount() {
+            return 1 + extraInputs.length;
         }
     }
 
@@ -487,6 +538,7 @@ public enum ElectricMachineKind {
             case HYDRATOR -> HumanBlockEntityTypes.ELECTRIC_HYDRATOR;
             case FREEZER -> HumanBlockEntityTypes.ELECTRIC_FREEZER;
             case VAPORIZER -> com.human.common.registry.init.HumanVaporizer.VAPORIZER_BLOCK_ENTITY;
+            case URANIUM_PROCESSOR -> com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR_BLOCK_ENTITY;
             case DISTRIBUTOR -> com.human.common.registry.init.HumanDistributor.DISTRIBUTOR_BLOCK_ENTITY;
         };
     }
@@ -502,6 +554,7 @@ public enum ElectricMachineKind {
             case HYDRATOR -> HumanMenuTypes.ELECTRIC_HYDRATOR;
             case FREEZER -> HumanMenuTypes.ELECTRIC_FREEZER;
             case VAPORIZER -> com.human.common.registry.init.HumanVaporizer.VAPORIZER_MENU;
+            case URANIUM_PROCESSOR -> com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR_MENU;
             case DISTRIBUTOR -> com.human.common.registry.init.HumanDistributor.DISTRIBUTOR_MENU;
         };
     }

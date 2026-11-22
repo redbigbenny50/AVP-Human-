@@ -92,9 +92,11 @@ public class CryotankRenderer implements BlockEntityRenderer<CryotankBlockEntity
                 var keepX = shown.getX();
                 var keepY = shown.getY();
                 var keepZ = shown.getZ();
-                var keepYaw = shown.getYRot();
-
                 shown.load(tag);
+                // [stated] Nov 14 - the facing comes from the NEW data, so a specimen turned in its tank turns on
+                // screen
+                // (the copy's animator and held pose still carry on - only the copy's position is kept).
+                var keepYaw = shown.getYRot();
                 shown.moveTo(keepX, keepY, keepZ, keepYaw, 0.0F);
 
                 if (shown instanceof net.minecraft.world.entity.LivingEntity living) {

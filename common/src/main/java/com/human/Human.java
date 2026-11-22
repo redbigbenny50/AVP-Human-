@@ -138,6 +138,12 @@ public class Human {
         com.human.common.registry.init.HumanCosmetics.initialize();
         // Quarry: the terminal (three editions) and the frame block.
         com.human.common.registry.init.HumanQuarry.initialize();
+        // Nov 4 - plastic facades (BLib facade shapes).
+        com.human.common.registry.init.HumanFacades.initialize();
+        // Nov 4 - Panel Padding Murals (3x3 self-joining).
+        com.human.common.registry.init.block.HumanMuralBlocks.initialize();
+        // Nov 2 - the lab aquarium.
+        com.human.common.registry.init.HumanAquarium.initialize();
         // [stated] Oct 17 - the chem line: the xeno acids (fluids, liquid blocks, buckets) and the gas tanks. Fluids
         // first inside it; the vaporizer after it (its logic names the tanks).
         com.human.common.registry.init.HumanChemicals.initialize();
@@ -145,12 +151,20 @@ public class Human {
         // [stated] Oct 17 - the distributor (fog machine). After the vaporizer: it reads the same liquid-to-vapor
         // table.
         com.human.common.registry.init.HumanDistributor.initialize();
+        // [stated] Nov 12 - the Uranium Processor (and its W-Y / USCM editions).
+        com.human.common.registry.init.HumanUraniumProcessor.initialize();
+        // [stated] Nov 16 - the Machinist: his workbench, outfit and profession.
+        com.human.common.registry.init.HumanMachinist.initialize();
+        // [stated] Nov 17 - the Geologist: his Geology Table, its recipes, the geode, outfit and profession.
+        com.human.common.registry.init.HumanGeologist.initialize();
         // [stated] Sep 28 - the USCM base building set (50 blocks, their items, the locker block entity).
         com.human.common.registry.init.block.HumanUscmBlocks.initialize();
         // [stated] Oct 20 - the W-Y building set (51 blocks, their items, the W-Y locker block entity).
         com.human.common.registry.init.block.HumanWyBlocks.initialize();
         // [stated] Oct 20 - the creative test blocks (battery, fluid tank).
         com.human.common.registry.init.HumanCreativeBlocks.initialize();
+        // [stated] Nov 12 - the Building Better Worlds manuals (Volume 1: Basic Materials and Processing).
+        com.human.common.registry.init.HumanManuals.initialize();
         com.human.common.registry.init.HumanMetalFixtures.initialize();
         // [stated] Oct 23 - metal signs and hanging signs for the five chain metals.
         com.human.common.registry.init.HumanSigns.initialize();
@@ -196,6 +210,9 @@ public class Human {
         MOD.events().postLevelTick().register(com.human.common.gameplay.freeze.FrozenSolid::tickLevel);
         MOD.events().onEntityTick().register(Human::applyFullArmorSetBonuses);
         MOD.events().onTagsUpdated().register(($1, $2) -> GeneBonusDataRegistry.rebuildLookupMappings());
+        // Harvest products can name mob tags and item tags; their per-mob answers are worked out again when tags
+        // change.
+        MOD.events().onTagsUpdated().register(($1, $2) -> com.human.common.gameplay.harvest.HarvestProducts.clearCache());
         // ⚠⚠ COMMON SETUP, NOT runInitialization. BLib's Fabric service DEFERS every registration -
         // BLibFabricRegistryServiceImpl.register calls deferRegistration, and nothing is bound until the container
         // runs them later. So a holder resolved anywhere inside runInitialization is unbound NO MATTER HOW LATE in

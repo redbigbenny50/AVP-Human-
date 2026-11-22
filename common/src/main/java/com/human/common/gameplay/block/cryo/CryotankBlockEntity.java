@@ -44,6 +44,12 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
 
     private @Nullable BlockPos master;
 
+    /**
+     * Whether this block has checked, once since it was loaded, that its master is really part of its tank. Not saved:
+     * every load checks again. See {@link #hasStaleMaster()}.
+     */
+    private boolean placementChecked;
+
     private int sizeX = 1;
 
     private int sizeY = 1;
@@ -111,7 +117,22 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
         net.minecraft.world.level.block.state.BlockState state,
         CryotankBlockEntity tank
     ) {
-        if (!(level instanceof net.minecraft.server.level.ServerLevel serverLevel) || !tank.isMaster() || !tank.hasSpecimen()) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
+            return;
+        }
+
+        // [stated] Nov 19 - a tank placed by a structure (Station G7's, with Penny in it) arrives with the master and
+        // owner positions of the world it was saved in. Once per load, a block whose master is not inside its own tank
+        // has the whole tank re-formed from the blocks as they stand - before anything below trusts isMaster().
+        if (!tank.placementChecked) {
+            tank.placementChecked = true;
+
+            if (tank.hasStaleMaster()) {
+                CryotankFormation.repairStale(serverLevel, pos);
+            }
+        }
+
+        if (!tank.isMaster() || !tank.hasSpecimen()) {
             return;
         }
 
@@ -231,6 +252,33 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
         return true;
     }
 
+    /**
+     * True when the saved master cannot be this block's master: a master is the tank's lowest corner, so this block
+     * must lie inside the box that starts there and is the tank's size. A structure saves ABSOLUTE positions (vanilla
+     * never moves block entity data with a template), so a tank placed anywhere but where it was built - or turned with
+     * its structure - fails this. Pure arithmetic: never reads the world, so it is safe to ask with the old master far
+     * away and unloaded.
+     */
+    boolean hasStaleMaster() {
+        if (master == null) {
+            return false;
+        }
+
+        var dx = worldPosition.getX() - master.getX();
+        var dy = worldPosition.getY() - master.getY();
+        var dz = worldPosition.getZ() - master.getZ();
+        return dx < 0 || dy < 0 || dz < 0 || dx >= sizeX || dy >= sizeY || dz >= sizeZ;
+    }
+
+    /** Makes this block its own master again, so a re-form finds the specimen it holds (see CryotankFormation). */
+    void forgetStaleMaster() {
+        master = null;
+        owner = null;
+        sizeX = 1;
+        sizeY = 1;
+        sizeZ = 1;
+    }
+
     public int sizeX() {
         return sizeX;
     }
@@ -269,6 +317,39 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
 
     public float specimenHeight() {
         return specimenHeight;
+    }
+
+    /**
+     * Replaces the stored specimen's data and NOTHING else - [stated] Nov 13, a syringe draw from a frozen specimen
+     * stores its new recovery time. Unlike {@link #setSpecimen} it keeps the frost, the thaw timer and the tank's
+     * state, so sampling never makes the tank clear and re-frost.
+     */
+    void replaceSpecimenData(CompoundTag tag) {
+        if (specimen != null) {
+            specimen = tag;
+            setChanged();
+        }
+    }
+
+    /**
+     * [stated] Nov 14 - turns the frozen specimen to face another way. Only its saved facing changes (the "Rotation" a
+     * mob loads with), so it also comes out of the tank facing the new way. The frost, thaw timer and tank state are
+     * kept, and the change is sent to clients so the tank redraws it.
+     */
+    void turnSpecimen(float degrees) {
+        if (specimen == null) {
+            return;
+        }
+        var tag = specimen.copy();
+        var rotation = tag.getList("Rotation", net.minecraft.nbt.Tag.TAG_FLOAT);
+        var yaw = rotation.size() >= 1 ? rotation.getFloat(0) : 0.0F;
+        var turned = net.minecraft.util.Mth.wrapDegrees(yaw + degrees);
+        var list = new net.minecraft.nbt.ListTag();
+        list.add(net.minecraft.nbt.FloatTag.valueOf(turned));
+        list.add(net.minecraft.nbt.FloatTag.valueOf(0.0F));
+        tag.put("Rotation", list);
+        specimen = tag;
+        markUpdated();
     }
 
     void setSpecimen(@Nullable CompoundTag tag, float scale, float width, float height) {

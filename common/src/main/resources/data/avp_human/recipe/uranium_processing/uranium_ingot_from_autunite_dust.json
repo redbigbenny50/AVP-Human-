@@ -1,0 +1,12 @@
+{
+  "type": "avp_human:uranium_processing",
+  "ingredient": {
+    "tag": "c:dusts/autunite"
+  },
+  "chambers": 4,
+  "result": {
+    "count": 1,
+    "id": "avp_human:uranium_ingot"
+  },
+  "time": 200
+}

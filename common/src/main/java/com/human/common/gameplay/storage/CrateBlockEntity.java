@@ -24,7 +24,18 @@ import java.util.List;
  */
 public class CrateBlockEntity extends BlockEntity {
 
-    private BlockPos masterOffset = BlockPos.ZERO;
+    /**
+     * Where the master is, measured in the CRATE'S OWN FRAME: blocks to its right, up, and forward along its facing
+     * (the frame {@link CrateFootprint} lays the blocks out in). [stated] Nov 19 - a crate inside a structure must
+     * survive the structure being rotated: vanilla turns the block's FACING with the structure but never touches block
+     * entity data, so an offset saved in world directions pointed every non-master block of a rotated 2x2 crate or
+     * container at the wrong block. Measured against the facing, the offset turns with it.
+     */
+    private int masterRight;
+
+    private int masterUp;
+
+    private int masterForward;
 
     private @Nullable CrateInventory inventory;
 
@@ -66,16 +77,34 @@ public class CrateBlockEntity extends BlockEntity {
     }
 
     public boolean isMaster() {
-        return masterOffset.equals(BlockPos.ZERO);
+        return masterRight == 0 && masterUp == 0 && masterForward == 0;
     }
 
     public BlockPos masterPos() {
-        return worldPosition.offset(masterOffset);
+        return worldPosition.offset(worldOffset(facing()));
     }
 
     public void setMasterPos(BlockPos master) {
-        masterOffset = master.subtract(worldPosition);
+        setWorldOffset(master.subtract(worldPosition), facing());
         setChanged();
+    }
+
+    /** The master offset in world directions, for a crate facing {@code facing}. */
+    private BlockPos worldOffset(Direction facing) {
+        var right = facing.getClockWise();
+        return new BlockPos(
+            right.getStepX() * masterRight + facing.getStepX() * masterForward,
+            masterUp,
+            right.getStepZ() * masterRight + facing.getStepZ() * masterForward
+        );
+    }
+
+    /** Stores a world-direction offset in the crate's own frame. */
+    private void setWorldOffset(BlockPos offset, Direction facing) {
+        var right = facing.getClockWise();
+        masterRight = offset.getX() * right.getStepX() + offset.getZ() * right.getStepZ();
+        masterUp = offset.getY();
+        masterForward = offset.getX() * facing.getStepX() + offset.getZ() * facing.getStepZ();
     }
 
     public @Nullable CrateBlockEntity master() {
@@ -226,7 +255,14 @@ public class CrateBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
-        masterOffset = new BlockPos(tag.getInt("MasterX"), tag.getInt("MasterY"), tag.getInt("MasterZ"));
+        if (tag.contains("MasterRight")) {
+            masterRight = tag.getInt("MasterRight");
+            masterUp = tag.getInt("MasterUp");
+            masterForward = tag.getInt("MasterForward");
+        } else {
+            // Saved before Nov 19: a world-direction offset, still valid for the facing the block has now.
+            setWorldOffset(new BlockPos(tag.getInt("MasterX"), tag.getInt("MasterY"), tag.getInt("MasterZ")), facing());
+        }
 
         if (tag.contains("Items")) {
             inventory().load(CrateInventory.readList(tag, "Items"), registries);
@@ -263,8 +299,13 @@ public class CrateBlockEntity extends BlockEntity {
     }
 
     private void writeMaster(CompoundTag tag) {
-        tag.putInt("MasterX", masterOffset.getX());
-        tag.putInt("MasterY", masterOffset.getY());
-        tag.putInt("MasterZ", masterOffset.getZ());
+        tag.putInt("MasterRight", masterRight);
+        tag.putInt("MasterUp", masterUp);
+        tag.putInt("MasterForward", masterForward);
+        // The world-direction form too, so a save opened by an older build still finds its master.
+        var offset = worldOffset(facing());
+        tag.putInt("MasterX", offset.getX());
+        tag.putInt("MasterY", offset.getY());
+        tag.putInt("MasterZ", offset.getZ());
     }
 }

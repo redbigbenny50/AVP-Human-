@@ -33,7 +33,15 @@ public final class CosmeticViewerInfo {
     public static void register() {
         page("cosmetic_contents", CosmeticCatalog::specimenStacks, "contents");
         page("cosmetic_dye", designs(CosmeticBlock::dyeable), "dye");
-        page("cosmetic_motion", designs(design -> CosmeticBlock.hasDoors(design) || CosmeticBlock.spins(design)), "motion");
+        // the grinder and the saw are not on this page: right-click opens their work screens (their own pages)
+        page(
+            "cosmetic_motion",
+            designs(
+                design -> (CosmeticBlock.hasDoors(design) || CosmeticBlock.spins(design))
+                    && !com.human.common.gameplay.cosmetic.CosmeticFunctions.opensScreen(design)
+            ),
+            "motion"
+        );
         page("cosmetic_mount", designs(design -> design.mount() == CosmeticDesign.Mount.WALL), "mount");
         page(
             "cosmetic_rack",
@@ -44,12 +52,21 @@ public final class CosmeticViewerInfo {
             "rack"
         );
         page("cosmetic_shelf", designs(design -> CosmeticModelTables.SLOT_BONES.containsKey(design.id())), "shelf");
-        page("cosmetic_seat", designs(design -> CosmeticModelTables.SEATS.containsKey(design.id())), "seat");
+        page("cosmetic_seat", designs(com.human.common.gameplay.cosmetic.CosmeticFunctions::hasSeats), "seat");
         page("cosmetic_bunk", designs(CosmeticBunks::isBunk), "bunk");
         page("cosmetic_holo", designs(design -> design == CosmeticDesign.MAPPING_TABLE), "holo");
         page("cosmetic_wall_map", designs(design -> design == CosmeticDesign.WALL_DISPLAY_ARRAY), "wall_map");
         page("cosmetic_table_map", designs(design -> design == CosmeticDesign.BRIEFING_TABLE), "table_map");
         page("cosmetic_storage", designs(CosmeticStorage::has), "storage");
+
+        // Nov 20 - the furniture that does something: one page per function (water, cooking, lights, switches...).
+        for (var key : new java.util.LinkedHashSet<>(com.human.common.gameplay.cosmetic.CosmeticFunctions.HINTS.values())) {
+            page(
+                "cosmetic_" + key,
+                designs(design -> key.equals(com.human.common.gameplay.cosmetic.CosmeticFunctions.HINTS.get(design))),
+                key
+            );
+        }
     }
 
     private static Supplier<List<ItemStack>> designs(Predicate<CosmeticDesign> test) {

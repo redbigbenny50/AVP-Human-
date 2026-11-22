@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "has_manual": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "avp_human:furnishing_better_worlds_1"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_manual"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "avp_human:cosmetic_crafter",
+      "avp_human:crafting/furnishing_better_worlds_1"
+    ]
+  }
+}
