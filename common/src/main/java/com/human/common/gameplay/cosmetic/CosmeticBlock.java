@@ -49,8 +49,12 @@ import java.util.List;
  * <li>{@link #SPINNING} - fans and rotors, toggled by right-clicking ([stated] Oct 31);</li>
  * <li>contents - see {@link CosmeticSpecimenBlock}.</li>
  * </ul>
- * Vanilla builds a block's state definition inside the Block constructor, before any field is set - so the design is
- * handed over through {@link #BUILDING} by {@link #create}, the one way these blocks are made.
+ * Vanilla builds a block's state definition inside the Block constructor, before any field is set - so the design and
+ * edition are handed over through {@link #BUILDING} by {@link #create}, the one way these blocks are made.
+ * <p>
+ * Nov 22 - the {@code cell} state is sized to the design's footprint (see {@link CosmeticMultiblock}), and a specimen
+ * piece's {@code contents} state lists only the interiors its own model has (see {@link CosmeticSpecimenBlock}).
+ * </p>
  */
 public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
 
@@ -62,8 +66,20 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
 
     public static final BooleanProperty SPINNING = BooleanProperty.create("spinning");
 
-    /** The design whose block is being constructed on this thread - read by {@link #createBlockStateDefinition}. */
-    private static final ThreadLocal<CosmeticDesign> BUILDING = new ThreadLocal<>();
+    /** The design + edition being constructed on this thread - read by {@link #createBlockStateDefinition}. */
+    private record Building(
+        CosmeticDesign design,
+        CosmeticStyle style
+    ) {}
+
+    private static final ThreadLocal<Building> BUILDING = new ThreadLocal<>();
+
+    /** The registry name of the block being constructed on this thread, or null outside {@link #create}. */
+    protected static @Nullable String buildingName() {
+        var building = BUILDING.get();
+
+        return building == null ? null : building.design().blockName(building.style());
+    }
 
     private final CosmeticDesign design;
 
@@ -105,7 +121,7 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
      * Makes the block for a design: the only way these blocks are created, so the state definition knows the design.
      */
     public static CosmeticBlock create(Properties properties, CosmeticDesign design, CosmeticStyle style) {
-        BUILDING.set(design);
+        BUILDING.set(new Building(design, style));
 
         try {
             return design.hasContents()
@@ -137,11 +153,13 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.@NotNull Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        var building = BUILDING.get();
+        var constructing = BUILDING.get();
 
-        if (building == null) {
+        if (constructing == null) {
             return;
         }
+
+        var building = constructing.design();
 
         if (dyeable(building)) {
             builder.add(FABRIC);
@@ -183,6 +201,21 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
     @Override
     public int[][] cells() {
         return design.cells();
+    }
+
+    /**
+     * ⚠ Asked for during construction too (the state definition is built before {@link #design} is set), so it falls
+     * back to the design handed over through {@link #BUILDING}.
+     */
+    @Override
+    protected int cellCount() {
+        if (design != null) {
+            return design.cells().length;
+        }
+
+        var constructing = BUILDING.get();
+
+        return constructing == null ? MAX_CELLS : constructing.design().cells().length;
     }
 
     @Override
@@ -1068,7 +1101,7 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
         net.minecraft.util.@NotNull RandomSource random
     ) {
         if (
-            design != CosmeticDesign.STOVE || state.getValue(CELL) != 0
+            design != CosmeticDesign.STOVE || cell(state) != 0
                 || !(level.getBlockEntity(pos) instanceof CosmeticBlockEntity stove) || !stove.isStoveCooking()
         ) {
             return;
@@ -1134,7 +1167,7 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
 
     @Override
     protected @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
-        if (state.getValue(CELL) != 0) {
+        if (cell(state) != 0) {
             return RenderShape.INVISIBLE;
         }
 
@@ -1187,7 +1220,7 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
     public @Nullable BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
         // Animated pieces, and storage on any piece (a baked crate keeps a block entity just for its contents).
         // Nov 2 - the armor stand keeps the armor put on it, so it needs one too.
-        return (design.animated() || CosmeticStorage.has(design) || design == CosmeticDesign.ARMOR_STAND) && state.getValue(CELL) == 0
+        return (design.animated() || CosmeticStorage.has(design) || design == CosmeticDesign.ARMOR_STAND) && cell(state) == 0
             ? new CosmeticBlockEntity(pos, state)
             : null;
     }

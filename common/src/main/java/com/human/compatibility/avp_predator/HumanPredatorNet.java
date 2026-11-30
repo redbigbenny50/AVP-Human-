@@ -30,6 +30,18 @@ public final class HumanPredatorNet {
     }
 
     /**
+     * Nov 29 - whether the mob is bound in avp_predator's Veritanium Shackles. They hold a mob the way the net does -
+     * the same GOAP agent switched off - so a marine has to ask for the same reason.
+     */
+    public static boolean isShackled(Entity entity) {
+        if (!AVPPredator.MOD.isLoaded()) {
+            return false;
+        }
+
+        return Compatibility.isShackled(entity);
+    }
+
+    /**
      * The CLIENT's view: whether avp_predator has told this game the entity is netted. ⚠ Client only - the class it
      * reads is never loaded on a dedicated server. Used so a netted mob's net pose wins over the frozen-solid pose
      * hold.
@@ -62,6 +74,10 @@ public final class HumanPredatorNet {
 
         private static boolean isNetted(Entity entity) {
             return com.predator.common.gameplay.net.PredatorNet.isNetted(entity);
+        }
+
+        private static boolean isShackled(Entity entity) {
+            return com.predator.common.gameplay.shackle.Shackles.isShackled(entity);
         }
 
         private static void release(LivingEntity livingEntity) {

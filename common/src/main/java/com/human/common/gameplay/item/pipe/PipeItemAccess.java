@@ -164,6 +164,24 @@ public interface PipeItemAccess {
             return NONE;
         }
 
+        // [stated] Nov 24 - an item pipe UNDER a cauldron, to take the latex block once it hardens. Only the bottom
+        // face
+        // is a port. An empty vanilla cauldron is a port too (with nothing to give yet), so the pipe joins it before
+        // the
+        // tap fills it; the latex cauldron itself answers below as a container (LatexCauldronBlock.getContainer).
+        if (
+            state.getBlock() instanceof com.human.common.gameplay.block.LatexCauldronBlock || state.is(
+                net.minecraft.world.level.block.Blocks.CAULDRON
+            )
+        ) {
+            if (side != Direction.DOWN) {
+                return NONE;
+            }
+            if (state.is(net.minecraft.world.level.block.Blocks.CAULDRON)) {
+                return emptyOutlet(pos.immutable());
+            }
+        }
+
         if (level.getBlockEntity(pos) instanceof com.human.common.gameplay.storage.CrateBlockEntity crate) {
             var port = crate.pipePort(side);
 
@@ -211,6 +229,42 @@ public interface PipeItemAccess {
         }
 
         return pos.immutable();
+    }
+
+    /** A port that is there but has nothing to give and takes nothing - an empty cauldron, waiting for latex. */
+    private static Port emptyOutlet(Object storage) {
+        return new Port() {
+
+            @Override
+            public boolean present() {
+                return true;
+            }
+
+            @Override
+            public boolean canInsert() {
+                return false;
+            }
+
+            @Override
+            public boolean canExtract() {
+                return true;
+            }
+
+            @Override
+            public @Nullable Offer peek(int max, java.util.function.Predicate<ItemStack> allowed) {
+                return null;
+            }
+
+            @Override
+            public int insert(ItemStack stack) {
+                return 0;
+            }
+
+            @Override
+            public Object storage() {
+                return storage;
+            }
+        };
     }
 
     Port NONE = new Port() {

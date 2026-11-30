@@ -375,18 +375,45 @@ public final class HitScanGunAttackAction implements GunAttackAction {
         @Nullable LimbHitboxRegistry.Hit limbHit
     ) {}
 
+    /**
+     * How far from an impact a player can be and still be sent its effect, in blocks.
+     * <p>
+     * Nov 28 - this limit is what stops a server hang. The sight test below is a block ray from the VIEWER to the
+     * impact, and a block ray reads every block on its way through {@code Level.getBlockState}, which LOADS (or
+     * generates) any chunk that is not in memory. It ran for every player in the dimension, so one shot with players
+     * thousands of blocks apart loaded hundreds of chunks per player on the server thread: long freezes, chunks piling
+     * up in memory, and the watchdog crash of Nov 28 (22:02), whose stack ends in this method. Nobody can see a bullet
+     * strike from further than this anyway.
+     * </p>
+     */
+    private static final double IMPACT_EFFECT_RANGE = 96.0D;
+
     private static boolean canSeeImpact(ServerLevel level, ServerPlayer viewer, Impact impact) {
         if (!impact.entityImpact() && impact.impactNormal().equals(Vec3.ZERO)) {
             return false;
         }
 
+        var eye = viewer.getEyePosition();
         var visiblePoint = impact.position().add(impact.impactNormal().scale(0.015D));
-        var obstruction = level.clip(
-            new ClipContext(viewer.getEyePosition(), visiblePoint, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, viewer)
-        );
+
+        // Never further than the chunks the server keeps around this player, whatever its view distance is set to.
+        var range = Math.min(IMPACT_EFFECT_RANGE, Math.max(16.0D, (level.getServer().getPlayerList().getViewDistance() - 1) * 16.0D));
+        if (eye.distanceToSqr(visiblePoint) > range * range) {
+            return false;
+        }
+
+        // Belt and braces: the ray must start and end in chunks that are already in memory.
+        if (
+            !level.hasChunkAt(net.minecraft.core.BlockPos.containing(eye)) || !level.hasChunkAt(
+                net.minecraft.core.BlockPos.containing(visiblePoint)
+            )
+        ) {
+            return false;
+        }
+
+        var obstruction = level.clip(new ClipContext(eye, visiblePoint, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, viewer));
         return obstruction.getType() != HitResult.Type.BLOCK
-            || obstruction.getLocation().distanceToSqr(viewer.getEyePosition()) >= visiblePoint.distanceToSqr(viewer.getEyePosition())
-                - 0.001D;
+            || obstruction.getLocation().distanceToSqr(eye) >= visiblePoint.distanceToSqr(eye) - 0.001D;
     }
 
     private static GunAttackConfig withDamageFalloff(GunAttackConfig config, double distance) {

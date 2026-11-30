@@ -111,6 +111,8 @@ public class HumanClient {
     }
 
     private static void runInitialization() {
+        // Nov 30 - the player's own options on the settings screen (MY SETTINGS).
+        com.blib.api.common.settings.v1.BLibSettings.registerClient("human", com.human.client.config.HumanClientSettings::sections);
         registerArmorRenderers();
         registerBlockEntityRenderers();
         registerBlockRenderLayers();
@@ -128,6 +130,10 @@ public class HumanClient {
         HumanQuarryClient.initialize();
         HumanFacadeClient.initialize();
         HumanMuralClient.initialize();
+        // Nov 29 - the human head.
+        HumanHeadClient.initialize();
+        // Nov 29 - the human page of BLib's faction hub.
+        HumanFactionHub.register(MOD);
         // Nov 2 - the aquarium's two-table screen.
         MOD.registries()
             .registerMenuScreen(

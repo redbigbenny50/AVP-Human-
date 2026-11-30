@@ -19,9 +19,12 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A cosmetic piece with a swappable interior - terrariums, specimen tanks, crystal cases. [stated] Oct 31: right-click
@@ -29,20 +32,59 @@ import java.util.List;
  * spider eye to change what is inside. Only the contents its model has are accepted; anything else does nothing. The
  * item is not used up.
  * <p>
- * The choice lives in the {@link #CONTENTS} state of every cell, so it saves with the world and the renderer reads it
+ * The choice lives in the {@code contents} state of every cell, so it saves with the world and the renderer reads it
  * from the core without any block-entity data.
+ * </p>
+ * <p>
+ * Nov 22 - the {@code contents} state lists only the interiors this piece's own model has, instead of all nine. A piece
+ * with a single interior has no {@code contents} state at all. Read it through {@link #contents(BlockState)}.
  * </p>
  */
 public class CosmeticSpecimenBlock extends CosmeticBlock {
 
-    public static final EnumProperty<CosmeticContents> CONTENTS = EnumProperty.create("contents", CosmeticContents.class);
+    /** One {@code contents} property per distinct list of interiors, shared by the blocks that have that list. */
+    private static final Map<List<CosmeticContents>, EnumProperty<CosmeticContents>> PROPERTIES = new ConcurrentHashMap<>();
 
     private final List<CosmeticContents> accepted;
 
     protected CosmeticSpecimenBlock(Properties properties, CosmeticDesign design, CosmeticStyle style) {
         super(properties, design, style);
         this.accepted = accepted(design.blockName(style));
-        registerDefaultState(defaultBlockState().setValue(CONTENTS, accepted.isEmpty() ? CosmeticContents.PLANT : accepted.getFirst()));
+        var property = contentsProperty();
+
+        if (property != null) {
+            registerDefaultState(defaultBlockState().setValue(property, accepted.getFirst()));
+        }
+    }
+
+    /**
+     * This block's {@code contents} property, or null when it has fewer than two interiors (vanilla refuses a state
+     * property with a single value). ⚠ Asked for during construction too, before {@link #accepted} is set.
+     */
+    private @Nullable EnumProperty<CosmeticContents> contentsProperty() {
+        var list = accepted;
+
+        if (list == null) {
+            var name = buildingName();
+            list = name == null ? List.of() : accepted(name);
+        }
+
+        if (list.size() < 2) {
+            return null;
+        }
+
+        return PROPERTIES.computeIfAbsent(List.copyOf(list), key -> EnumProperty.create("contents", CosmeticContents.class, key));
+    }
+
+    /** What is inside the piece in {@code state}. */
+    public CosmeticContents contents(BlockState state) {
+        var property = contentsProperty();
+
+        if (property != null && state.hasProperty(property)) {
+            return state.getValue(property);
+        }
+
+        return accepted.isEmpty() ? CosmeticContents.PLANT : accepted.getFirst();
     }
 
     private static List<CosmeticContents> accepted(String name) {
@@ -62,7 +104,11 @@ public class CosmeticSpecimenBlock extends CosmeticBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.@NotNull Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(CONTENTS);
+        var property = contentsProperty();
+
+        if (property != null) {
+            builder.add(property);
+        }
     }
 
     @Override
@@ -89,7 +135,9 @@ public class CosmeticSpecimenBlock extends CosmeticBlock {
         var core = corePos(pos, state);
         var coreState = level.getBlockState(core);
 
-        if (!coreState.is(this) || coreState.getValue(CONTENTS) == contents) {
+        var property = contentsProperty();
+
+        if (property == null || !coreState.is(this) || contents(coreState) == contents) {
             return ItemInteractionResult.CONSUME;
         }
 
@@ -100,7 +148,7 @@ public class CosmeticSpecimenBlock extends CosmeticBlock {
                 var cellState = level.getBlockState(cellPos);
 
                 if (cellState.is(this)) {
-                    level.setBlock(cellPos, cellState.setValue(CONTENTS, contents), Block.UPDATE_CLIENTS);
+                    level.setBlock(cellPos, cellState.setValue(property, contents), Block.UPDATE_CLIENTS);
                 }
             }
 

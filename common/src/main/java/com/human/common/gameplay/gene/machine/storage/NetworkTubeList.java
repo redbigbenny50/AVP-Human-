@@ -35,6 +35,19 @@ public final class NetworkTubeList {
 
     /** Rebuilds the list and sends it to {@code player} if it changed. */
     public void refresh(ServerLevel level, BlockPos machine, ServerPlayer player) {
+        refresh(level, machine, player, contents -> true);
+    }
+
+    /**
+     * As above, listing only the tubes {@code listed} accepts. A tube that is left out is not counted against
+     * {@link #MAX_LISTED} either, so tubes a machine cannot use never crowd out ones it can.
+     */
+    public void refresh(
+        ServerLevel level,
+        BlockPos machine,
+        ServerPlayer player,
+        java.util.function.Predicate<GeneTubeItem.Contents> listed
+    ) {
         storages.clear();
         slots.clear();
         var text = new StringBuilder();
@@ -45,7 +58,7 @@ public final class NetworkTubeList {
             var rack = member.rack();
             for (int slot = 0; slot < rack.getContainerSize(); slot++) {
                 var contents = GeneTubeItem.read(rack.getItem(slot));
-                if (contents == null) {
+                if (contents == null || !listed.test(contents)) {
                     continue;
                 }
                 if (slots.size() >= MAX_LISTED) {

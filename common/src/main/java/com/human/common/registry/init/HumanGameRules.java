@@ -72,6 +72,23 @@ public final class HumanGameRules {
             MixinGameRulesBooleanValueAccessor.blib$create(true)
         );
 
+    /**
+     * [stated] Nov 26: "we want this locked behind a gamerule gun enchantment control. Its on by default and uses a
+     * json list what it does is block enchantments on that list from applying to guns. Now if its off infinity and
+     * mending are not allowed on the same weapon like vanilla bow rules." {@code true}: every enchantment in
+     * {@code #avp_human:gun_blocked} (Infinity and Mending, out of the box) is refused by guns and stripped from any
+     * gun that has one. {@code false}: guns take Infinity and Mending, but never both at once - vanilla's bow rule
+     * keeps them apart in the anvil and enchanting table, and a gun that somehow has both loses Infinity. Infinity on a
+     * gun: a reload fills it without using up ammo, as long as at least one of its ammo is carried. Read as guns tick
+     * in a player's inventory, so it takes effect at once. See GunEnchantmentControl.
+     */
+    public static final GameRules.Key<GameRules.BooleanValue> GUN_ENCHANTMENT_CONTROL = MixinGameRulesAccessor
+        .blib$register(
+            "gunEnchantmentControl",
+            GameRules.Category.PLAYER,
+            MixinGameRulesBooleanValueAccessor.blib$create(true)
+        );
+
     private HumanGameRules() {
         throw new UnsupportedOperationException();
     }

@@ -209,7 +209,16 @@ public abstract class PowerNodeBlockEntity extends BlockEntity implements com.hu
 
         // The breaker layout is part of how a player set the machine up - losing it on every break would make
         // rebuilding a wired room tedious for no reason.
-        components.set(HumanDataComponents.POWER_PORTS.get(), ports.toNames());
+        //
+        // 🚨 Nov 24 BUG FIX - [stated] "when breaking a machine like say a grinder it no longer stacks with the other
+        // grinders even if inventory is empty". This was written EVERY time, so an untouched machine still carried an
+        // empty breaker list and no longer matched a new one. Only a layout with a breaker actually closed is kept now
+        // (all open is what a new machine has, and what an absent component loads as).
+        var closedPorts = ports.toNames();
+
+        if (!closedPorts.isEmpty()) {
+            components.set(HumanDataComponents.POWER_PORTS.get(), closedPorts);
+        }
     }
 
     @Override

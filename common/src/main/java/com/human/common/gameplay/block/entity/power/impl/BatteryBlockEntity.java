@@ -454,7 +454,11 @@ public class BatteryBlockEntity extends PowerStorageBlockEntity implements MenuP
     protected void collectImplicitComponents(DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);
 
-        components.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(upgrades));
+        // Nov 24 - only when an upgrade is fitted, so an empty battery still stacks with a new one (the same fix as the
+        // breaker layout in PowerNodeBlockEntity).
+        if (upgrades.stream().anyMatch(stack -> !stack.isEmpty())) {
+            components.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(upgrades));
+        }
     }
 
     /**

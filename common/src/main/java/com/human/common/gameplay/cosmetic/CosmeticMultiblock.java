@@ -31,13 +31,24 @@ import org.jetbrains.annotations.Nullable;
  * <li><b>BREAKING</b> any cell breaks the core properly, so its one item drops. Cells whose core is gone tidy
  * themselves away; the core never removes itself on a neighbour change.</li>
  * </ul>
- * {@link #CELL} is shared by every cosmetic block (0-11), so every blockstate file lists the same 48 states.
+ * <h2>The cell state is sized to the footprint</h2> Nov 22 - a block carries a {@code cell} state only as large as its
+ * own footprint: a 2-cell piece has {@code cell=0..1}, a 12-cell piece {@code cell=0..11}, and a single-cell piece has
+ * no {@code cell} state at all. Before, every piece carried all 12 values, which multiplied its block states by up to
+ * twelve for nothing. Read the cell through {@link #cell(BlockState)} / {@link #cellOf(BlockState)}, never through a
+ * property directly.
  */
 public abstract class CosmeticMultiblock extends HorizontalDirectionalBlock {
 
     public static final int MAX_CELLS = 12;
 
-    public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, MAX_CELLS - 1);
+    /** One {@code cell} property per footprint size: index n holds {@code cell=0..n-1}. Sizes 0 and 1 have none. */
+    private static final IntegerProperty[] CELL_BY_COUNT = new IntegerProperty[MAX_CELLS + 1];
+
+    static {
+        for (int count = 2; count <= MAX_CELLS; count++) {
+            CELL_BY_COUNT[count] = IntegerProperty.create("cell", 0, count - 1);
+        }
+    }
 
     /** The per-cell boxes, facing north, in cell-local pixels; null cells have no geometry of their own. */
     private final int[][] boxes;
@@ -49,7 +60,43 @@ public abstract class CosmeticMultiblock extends HorizontalDirectionalBlock {
         super(properties);
         this.boxes = CosmeticModelTables.BOXES.get(tableName);
         this.shapes = new VoxelShape[3 * 4][MAX_CELLS];
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(CELL, 0));
+        registerDefaultState(withCell(stateDefinition.any().setValue(FACING, Direction.NORTH), 0));
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // The cell state
+    // ------------------------------------------------------------------------------------------------------------
+
+    /**
+     * How many cells this block's footprint has. ⚠ Vanilla builds the state definition inside the Block constructor,
+     * before any subclass field is set - so this must answer correctly even then.
+     */
+    protected abstract int cellCount();
+
+    /** This block's {@code cell} property, or null for a single-cell block (which has no such state). */
+    protected final @Nullable IntegerProperty cellProperty() {
+        var count = Math.min(cellCount(), MAX_CELLS);
+
+        return count < 2 ? null : CELL_BY_COUNT[count];
+    }
+
+    /** Which cell of this block {@code state} is; 0 (the core) for a single-cell block. */
+    public final int cell(BlockState state) {
+        var property = cellProperty();
+
+        return property != null && state.hasProperty(property) ? state.getValue(property) : 0;
+    }
+
+    /** Which cell {@code state} is, for any state: 0 when it is not a cosmetic multiblock. */
+    public static int cellOf(BlockState state) {
+        return state.getBlock() instanceof CosmeticMultiblock block ? block.cell(state) : 0;
+    }
+
+    /** {@code state} as cell {@code cell}; unchanged for a single-cell block. */
+    protected final BlockState withCell(BlockState state, int cell) {
+        var property = cellProperty();
+
+        return property != null && state.hasProperty(property) ? state.setValue(property, cell) : state;
     }
 
     /** {cx, cy, cz} per cell from the core (core first): +x clockwise of the facing, +y up, +z back. */
@@ -62,7 +109,12 @@ public abstract class CosmeticMultiblock extends HorizontalDirectionalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.@NotNull Builder<Block, BlockState> builder) {
-        builder.add(FACING, CELL);
+        builder.add(FACING);
+        var cell = cellProperty();
+
+        if (cell != null) {
+            builder.add(cell);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -78,7 +130,7 @@ public abstract class CosmeticMultiblock extends HorizontalDirectionalBlock {
     }
 
     public BlockPos corePos(BlockPos pos, BlockState state) {
-        var cell = Math.min(state.getValue(CELL), cells().length - 1);
+        var cell = Math.min(cell(state), cells().length - 1);
 
         return fromCell(pos, state.getValue(FACING), cells()[cell]);
     }
@@ -142,7 +194,7 @@ public abstract class CosmeticMultiblock extends HorizontalDirectionalBlock {
             }
         }
 
-        return defaultBlockState().setValue(FACING, facing).setValue(CELL, anchorCell());
+        return withCell(defaultBlockState().setValue(FACING, facing), anchorCell());
     }
 
     @Override
@@ -166,7 +218,7 @@ public abstract class CosmeticMultiblock extends HorizontalDirectionalBlock {
         // The CORE first, so every other cell finds its core the moment it is placed.
         for (int index = 0; index < cells.length; index++) {
             if (index != anchorCell()) {
-                level.setBlock(cellPos(core, facing, cells[index]), state.setValue(CELL, index), Block.UPDATE_ALL);
+                level.setBlock(cellPos(core, facing, cells[index]), withCell(state, index), Block.UPDATE_ALL);
             }
         }
 
@@ -192,10 +244,10 @@ public abstract class CosmeticMultiblock extends HorizontalDirectionalBlock {
         @NotNull BlockPos pos,
         @NotNull BlockPos neighborPos
     ) {
-        if (state.getValue(CELL) != 0) {
+        if (cell(state) != 0) {
             var core = level.getBlockState(corePos(pos, state));
 
-            if (!core.is(this) || core.getValue(CELL) != 0 || core.getValue(FACING) != state.getValue(FACING)) {
+            if (!core.is(this) || cell(core) != 0 || core.getValue(FACING) != state.getValue(FACING)) {
                 return Blocks.AIR.defaultBlockState();
             }
         }
@@ -216,7 +268,7 @@ public abstract class CosmeticMultiblock extends HorizontalDirectionalBlock {
 
             beforeCoreBroken(level, core, player);
 
-            if (state.getValue(CELL) != 0 && level.getBlockState(core).is(this)) {
+            if (cell(state) != 0 && level.getBlockState(core).is(this)) {
                 level.destroyBlock(core, !player.isCreative(), player);
             }
         }
@@ -244,7 +296,7 @@ public abstract class CosmeticMultiblock extends HorizontalDirectionalBlock {
         @NotNull CollisionContext context
     ) {
         var facing = state.getValue(FACING);
-        var cell = state.getValue(CELL);
+        var cell = cell(state);
         var mount = mountIndex(state);
         var slot = mount * 4 + facing.get2DDataValue();
         var cached = shapes[slot][cell];

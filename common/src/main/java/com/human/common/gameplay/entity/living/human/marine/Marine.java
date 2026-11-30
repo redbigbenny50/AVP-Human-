@@ -1394,7 +1394,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
             // captured host's agent off and this re-assertion switched it back on, so a marine on a drone's back kept
             // sensing - and once marines hunted xenos on sight, it shot the xeno carrying it. See AlienCaptives.
             var agent = blib$getGOAPAgentOrNull();
-            var netted = HumanPredatorNet.isNetted(this);
+            // Nov 29 - Veritanium Shackles hold the agent the same way, so a bound marine counts too.
+            var netted = HumanPredatorNet.isNetted(this) || HumanPredatorNet.isShackled(this);
             var carriedOff = com.human.compatibility.avp_alien.AlienCaptives.isCarriedOff(this);
 
             if (agent != null) {

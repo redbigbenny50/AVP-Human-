@@ -30,9 +30,9 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Nov 2 - the joinable lab aquarium tank. [stated] Nov 2: tank blocks placed together form one tank when they fill a
- * solid box, up to 7 wide x 5 deep x 5 tall; the frame, glass and housings show only on the OUTSIDE (no bars on the
- * glass); "make it look more industrial like a labs tank"; a LOW light source (light level 5 from the top row, where
- * the light strip is).
+ * solid box, up to 20 wide x 20 deep x 18 tall (Nov 28; it was 7 x 5 x 5); the frame, glass and housings show only on
+ * the OUTSIDE (no bars on the glass); "make it look more industrial like a labs tank"; a LOW light source (light level
+ * 5 from the top row, where the light strip is).
  * <p>
  * The six booleans say which faces join another block of the same tank (set by {@link AquariumFormation}); the block
  * model draws frame, glass, base housing and top housing only on faces that do not. {@link #FACING} - one value for the

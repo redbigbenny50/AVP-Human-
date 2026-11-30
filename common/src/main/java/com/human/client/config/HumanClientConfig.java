@@ -49,6 +49,12 @@ public final class HumanClientConfig {
         return smartHudOverheatFlicker;
     }
 
+    /** Nov 30 - reads the file again, after the settings screen changed it. */
+    public static synchronized void reload() {
+        loaded = false;
+        load();
+    }
+
     private static synchronized void load() {
         if (loaded) {
             return;

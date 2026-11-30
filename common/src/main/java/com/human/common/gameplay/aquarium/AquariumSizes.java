@@ -8,8 +8,8 @@ import java.util.Map;
 
 /**
  * Nov 2 - how long a tank a creature needs. [stated] Nov 2: a creature fits when the tank's longest side is at least
- * one and a half times its length in the tank, where it is drawn at 65%; the largest tank is 7 long, so whale sharks
- * and giant squid never fit.
+ * one and a half times its length in the tank, where it is drawn at 65%. [stated] Nov 28: the largest tank is now 20
+ * long (it was 7), so whale sharks and giant squid fit the big tanks.
  * <p>
  * The lengths below are each creature's in-tank length in blocks (65% of its model's longest horizontal extent),
  * MEASURED from the model each entity's renderer actually loads in Hybrid Aquatic 1.7.4 and Ben's Sharks 1.2.6 - not
@@ -19,8 +19,8 @@ import java.util.Map;
  */
 public final class AquariumSizes {
 
-    /** [stated] Nov 2: tanks are at most 7 long. */
-    public static final int LONGEST_TANK = 7;
+    /** [stated] Nov 28: tanks are at most 20 long (7 before). Follows {@link AquariumFormation#MAX_LONG}. */
+    public static final int LONGEST_TANK = AquariumFormation.MAX_LONG;
 
     private static final Map<String, Float> LENGTHS = build();
 

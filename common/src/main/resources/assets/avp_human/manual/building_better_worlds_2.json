@@ -925,7 +925,7 @@
                 "minecraft:gold_nugget",
                 "minecraft:redstone"
               ],
-              "result": "avp_human:transistor*2",
+              "result": "avp_human:transistor*4",
               "width": 100,
               "spacing_after": 5
             },
@@ -957,7 +957,7 @@
                 "avp_human:raw_silica",
                 "avp_human:raw_silica"
               ],
-              "result": "avp_human:capacitor",
+              "result": "avp_human:capacitor*2",
               "width": 100,
               "spacing_after": 5
             },
@@ -989,7 +989,7 @@
                 "avp_human:resistor",
                 ""
               ],
-              "result": "avp_human:regulator*2",
+              "result": "avp_human:regulator*4",
               "width": 100,
               "spacing_after": 5
             },
@@ -1021,7 +1021,7 @@
                 "",
                 ""
               ],
-              "result": "avp_human:led*2",
+              "result": "avp_human:led*4",
               "width": 100,
               "spacing_after": 5
             },
@@ -1092,7 +1092,7 @@
                 "avp_human:raw_silica",
                 "avp_human:diode"
               ],
-              "result": "avp_human:integrated_circuit",
+              "result": "avp_human:integrated_circuit*2",
               "width": 100,
               "spacing_after": 5
             },
@@ -1151,7 +1151,7 @@
                 "avp_human:aluminum_ingot",
                 ""
               ],
-              "result": "avp_human:fan*2",
+              "result": "avp_human:fan*4",
               "width": 100,
               "spacing_after": 5
             },
@@ -1419,13 +1419,13 @@
                 "minecraft:redstone",
                 "minecraft:gold_nugget"
               ],
-              "result": "avp_human:ram",
+              "result": "avp_human:ram*2",
               "width": 100,
               "spacing_after": 5
             },
             {
               "type": "text",
-              "text": "Working memory for desk terminals, and three go into every SSD.",
+              "text": "Working memory for desk terminals, and one goes into every SSD.",
               "spacing_after": 5
             },
             {
@@ -1441,9 +1441,9 @@
             {
               "type": "recipe",
               "items": [
+                "minecraft:gold_nugget",
                 "avp_human:ram",
-                "avp_human:ram",
-                "avp_human:ram",
+                "minecraft:gold_nugget",
                 "avp_human:transistor",
                 "avp_human:integrated_circuit",
                 "avp_human:transistor",

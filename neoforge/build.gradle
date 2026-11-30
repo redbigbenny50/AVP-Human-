@@ -76,6 +76,9 @@ dependencies {
     // [stated] Oct 21 - Create Aeronautics ships. Compiled against Sable ONLY: not bundled, not required at runtime -
     // the Sable hook applies only when Sable is installed. Put the jar in libs/ at the root of the avp_human project.
     compileOnly files("${rootDir}/libs/sable-neoforge-1.21.1-2.0.6.jar")
+    // Nov 23 - the split-crash guard reads isRemoved() on a sub-level, which comes from Sable Companion (bundled inside
+    // the Sable jar). javac needs it to compile that one call. Same rule: compile only, never shipped.
+    compileOnly files("${rootDir}/libs/sable-companion-common-1.21.1-1.6.0.jar")
 
     // Oct 24 - the Create converters. Compiled against Create 6.0.10 and the Flywheel and Ponder it bundles - all in
     // libs/, never shipped inside avp_human; the converters only register when Create is installed.

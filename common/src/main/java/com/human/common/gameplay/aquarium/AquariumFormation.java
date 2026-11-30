@@ -14,21 +14,23 @@ import java.util.Set;
 
 /**
  * Nov 2 - forms lab aquarium tanks. Adapted from the cryotank's formation (Oct 1-2), which settled the data rules.
- * <h2>Shape</h2> [stated] Nov 2: tank blocks form one tank when they fill a SOLID box "up to 5 deep 7 wide 5 tall" -
- * the longer horizontal side at most 7, the shorter at most 5, the height at most 5. Any other cluster (an L, a hole,
- * too big) is not one tank: every block in it is its own 1x1x1 tank until the player finishes the shape.
+ * <h2>Shape</h2> [stated] Nov 2: tank blocks form one tank when they fill a SOLID box. [stated] Nov 28: the limit was
+ * raised from 7 x 5 x 5, and then to 20 x 18 x 20 - each horizontal side at most 20, the height at most 18 - "so it can
+ * accomodate larger mobs". Any other cluster (an L, a hole, too big) is not one tank: every block in it is its own
+ * 1x1x1 tank until the player finishes the shape.
  * <h2>When it runs</h2> On every place and break, never from a tick - and it never skips, so no block is left pointing
- * at a master that is gone. A 7x5x5 box spans at most 4 chunks.
+ * at a master that is gone. A 20x18x20 box spans at most 9 chunks; its 7,200 blocks are walked once per place or break,
+ * which is the whole cost of the larger limit.
  * <h2>Nothing is lost</h2> Every master's fish and decorations are lifted out first and put back into whichever new
  * tank now covers their old master; only what no longer fits is dropped there as items.
  */
 public final class AquariumFormation {
 
-    public static final int MAX_LONG = 7;
+    public static final int MAX_LONG = 20;
 
-    public static final int MAX_SHORT = 5;
+    public static final int MAX_SHORT = 20;
 
-    public static final int MAX_HEIGHT = 5;
+    public static final int MAX_HEIGHT = 18;
 
     /** One more than the largest legal tank, so an over-size cluster is noticed instead of walked forever. */
     private static final int MAX_WALK = MAX_LONG * MAX_SHORT * MAX_HEIGHT + 1;

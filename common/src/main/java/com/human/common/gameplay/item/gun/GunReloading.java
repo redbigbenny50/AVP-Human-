@@ -72,9 +72,13 @@ public class GunReloading {
         var neededAmmunition = (int) Math.ceil((maximumAmmunition - currentAmmunition) / ((float) reloadAmount));
 
         var isPlayerImmortal = BLibEntityPredicates.isInvulnerable(player);
+        // [stated] Nov 26 - Infinity, as on a bow: carrying at least one of the gun's ammo is enough for a full reload,
+        // and nothing is used up. Only while the gunEnchantmentControl rule allows it on guns.
+        var infinite = !isPlayerImmortal && GunEnchantmentControl.hasWorkingInfinity(level, itemStack)
+            && consumeItemAmountFromInventory(player, ammunitionItem, 1, false) != ItemConsumptionResult.None.INSTANCE;
         // Result is how much we DIDN'T consume.
-        var result = isPlayerImmortal
-            // If the player is immortal, then assume they can get a full reload.
+        var result = isPlayerImmortal || infinite
+            // If the player is immortal (or the gun has Infinity and some ammo is carried), assume a full reload.
             ? ItemConsumptionResult.Full.INSTANCE
             // Otherwise, the player needs to use actual ammunition.
             : consumeItemAmountFromInventory(player, ammunitionItem, neededAmmunition, true);

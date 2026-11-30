@@ -194,7 +194,14 @@ public final class HumanViewers {
                     ViewerSlot.of(new ItemStack(Items.CAULDRON))
                         .withTooltip(Component.literal("Up to 8 blocks below the tap").withStyle(ChatFormatting.GOLD))
                 ),
-                List.of(ViewerSlot.fluid(com.human.common.registry.init.HumanFluids.LATEX.get(), 1000L)),
+                // Nov 24 - the bucket as well as the fluid, so looking up the Latex Bucket finds the tree too.
+                List.of(
+                    ViewerSlot.fluid(com.human.common.registry.init.HumanFluids.LATEX.get(), 1000L),
+                    ViewerSlot.of(new ItemStack(com.human.common.registry.init.item.HumanItems.LATEX_BUCKET.get()))
+                        .withTooltip(
+                            Component.literal("Use an empty bucket on the full cauldron before it dries").withStyle(ChatFormatting.GOLD)
+                        )
+                ),
                 List.of(
                     Component.literal("Latex tap"),
                     Component.literal("A level every 2 min - a full cauldron in 6").withStyle(ChatFormatting.DARK_GRAY)

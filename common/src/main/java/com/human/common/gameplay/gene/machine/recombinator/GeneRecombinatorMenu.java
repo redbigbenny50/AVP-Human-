@@ -178,7 +178,13 @@ public class GeneRecombinatorMenu extends AbstractContainerMenu implements com.h
 
     private void sendNetwork() {
         if (machine != null && machine.getLevel() instanceof ServerLevel level && player instanceof ServerPlayer serverPlayer) {
-            network.refresh(level, machine.getBlockPos(), serverPlayer);
+            // Nov 28: genes already at their cap are not offered - there is nothing to combine them into.
+            network.refresh(
+                level,
+                machine.getBlockPos(),
+                serverPlayer,
+                contents -> !com.human.common.gameplay.gene.machine.GeneRecombination.atCap(contents)
+            );
         }
     }
 

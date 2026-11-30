@@ -34,7 +34,15 @@ public class ColonistSleepGoal extends Goal {
 
     private final ColonistEntity colonist;
 
+    /** A bed that cannot be reached is asked for less and less often: up to this many extra intervals between tries. */
+    private static final int MAX_STALLED_BACKOFF = 4;
+
     private int repathCooldown;
+
+    /** Tries in a row that did not bring the colonist at least a block closer to the bed. */
+    private int stalledRepaths;
+
+    private double lastRepathDistanceSqr;
 
     public ColonistSleepGoal(ColonistEntity colonist) {
         this.colonist = colonist;
@@ -54,6 +62,8 @@ public class ColonistSleepGoal extends Goal {
     @Override
     public void start() {
         repathCooldown = 0;
+        stalledRepaths = 0;
+        lastRepathDistanceSqr = Double.MAX_VALUE;
     }
 
     @Override
@@ -91,8 +101,13 @@ public class ColonistSleepGoal extends Goal {
             return;
         }
 
-        if (--repathCooldown <= 0 || colonist.getNavigation().isDone()) {
-            repathCooldown = REPATH_INTERVAL_TICKS;
+        // Nov 28 - on the timer ONLY. This used to also re-path whenever the navigation was idle, and a bed that
+        // cannot be reached leaves it idle every tick: one colonist was measured running 20 path searches a second
+        // all night. No progress since the last try stretches the wait instead (2 s, 4 s ... 10 s).
+        if (--repathCooldown <= 0) {
+            stalledRepaths = distance < lastRepathDistanceSqr - 1.0D ? 0 : Math.min(stalledRepaths + 1, MAX_STALLED_BACKOFF);
+            lastRepathDistanceSqr = distance;
+            repathCooldown = REPATH_INTERVAL_TICKS * (1 + stalledRepaths);
             colonist.getNavigation().moveTo(bed.getX() + 0.5D, bed.getY(), bed.getZ() + 0.5D, WALK_SPEED);
         }
     }

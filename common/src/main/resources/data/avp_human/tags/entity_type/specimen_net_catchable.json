@@ -8,6 +8,242 @@
     "minecraft:guardian",
     "minecraft:elder_guardian",
     {
+      "id": "abyssia:abyssal_grenadier",
+      "required": false
+    },
+    {
+      "id": "abyssia:alfonsino",
+      "required": false
+    },
+    {
+      "id": "abyssia:anglerfish",
+      "required": false
+    },
+    {
+      "id": "abyssia:atolla_jelly",
+      "required": false
+    },
+    {
+      "id": "abyssia:barreleye",
+      "required": false
+    },
+    {
+      "id": "abyssia:black_dragonfish",
+      "required": false
+    },
+    {
+      "id": "abyssia:black_scabbardfish",
+      "required": false
+    },
+    {
+      "id": "abyssia:black_swallower",
+      "required": false
+    },
+    {
+      "id": "abyssia:blind_lobster",
+      "required": false
+    },
+    {
+      "id": "abyssia:blobfish",
+      "required": false
+    },
+    {
+      "id": "abyssia:blue_ling",
+      "required": false
+    },
+    {
+      "id": "abyssia:bluntnose_sixgill_shark",
+      "required": false
+    },
+    {
+      "id": "abyssia:brittle_star",
+      "required": false
+    },
+    {
+      "id": "abyssia:chimaera",
+      "required": false
+    },
+    {
+      "id": "abyssia:cookiecutter_shark",
+      "required": false
+    },
+    {
+      "id": "abyssia:deep_sea_shrimp",
+      "required": false
+    },
+    {
+      "id": "abyssia:deepstaria",
+      "required": false
+    },
+    {
+      "id": "abyssia:deepwater_redfish",
+      "required": false
+    },
+    {
+      "id": "abyssia:dumbo_octopus",
+      "required": false
+    },
+    {
+      "id": "abyssia:fangtooth",
+      "required": false
+    },
+    {
+      "id": "abyssia:firefly_squid",
+      "required": false
+    },
+    {
+      "id": "abyssia:giant_isopod",
+      "required": false
+    },
+    {
+      "id": "abyssia:giant_phantom_jelly",
+      "required": false
+    },
+    {
+      "id": "abyssia:giant_sea_spider",
+      "required": false
+    },
+    {
+      "id": "abyssia:giant_squid",
+      "required": false
+    },
+    {
+      "id": "abyssia:goemon_squat_lobster",
+      "required": false
+    },
+    {
+      "id": "abyssia:greenland_halibut",
+      "required": false
+    },
+    {
+      "id": "abyssia:gulper_eel",
+      "required": false
+    },
+    {
+      "id": "abyssia:hagfish",
+      "required": false
+    },
+    {
+      "id": "abyssia:hatchetfish",
+      "required": false
+    },
+    {
+      "id": "abyssia:helmet_jelly",
+      "required": false
+    },
+    {
+      "id": "abyssia:hush_whale",
+      "required": false
+    },
+    {
+      "id": "abyssia:japanese_spider_crab",
+      "required": false
+    },
+    {
+      "id": "abyssia:lantern_grazer",
+      "required": false
+    },
+    {
+      "id": "abyssia:lanternfish",
+      "required": false
+    },
+    {
+      "id": "abyssia:lumenwing",
+      "required": false
+    },
+    {
+      "id": "abyssia:mariana_snailfish",
+      "required": false
+    },
+    {
+      "id": "abyssia:oarfish",
+      "required": false
+    },
+    {
+      "id": "abyssia:ohara_shrimp",
+      "required": false
+    },
+    {
+      "id": "abyssia:orange_roughy",
+      "required": false
+    },
+    {
+      "id": "abyssia:pacific_sleeper_shark",
+      "required": false
+    },
+    {
+      "id": "abyssia:patagonian_toothfish",
+      "required": false
+    },
+    {
+      "id": "abyssia:sablefish",
+      "required": false
+    },
+    {
+      "id": "abyssia:satsuma_tubeworm",
+      "required": false
+    },
+    {
+      "id": "abyssia:scaly_foot_snail",
+      "required": false
+    },
+    {
+      "id": "abyssia:sea_lily",
+      "required": false
+    },
+    {
+      "id": "abyssia:sea_pig",
+      "required": false
+    },
+    {
+      "id": "abyssia:silky_medusa",
+      "required": false
+    },
+    {
+      "id": "abyssia:snipe_eel",
+      "required": false
+    },
+    {
+      "id": "abyssia:stoplight_loosejaw",
+      "required": false
+    },
+    {
+      "id": "abyssia:supergiant_amphipod",
+      "required": false
+    },
+    {
+      "id": "abyssia:tripod_fish",
+      "required": false
+    },
+    {
+      "id": "abyssia:tubeworm",
+      "required": false
+    },
+    {
+      "id": "abyssia:vampire_squid",
+      "required": false
+    },
+    {
+      "id": "abyssia:vent_eelpout",
+      "required": false
+    },
+    {
+      "id": "abyssia:venus_flower_basket",
+      "required": false
+    },
+    {
+      "id": "abyssia:viperfish",
+      "required": false
+    },
+    {
+      "id": "abyssia:yumenamako",
+      "required": false
+    },
+    {
+      "id": "abyssia:yunohana_crab",
+      "required": false
+    },
+    {
       "id": "hybrid_aquatic:african_butterflyfish",
       "required": false
     },
@@ -200,6 +436,10 @@
       "required": false
     },
     {
+      "id": "hybrid_aquatic:giant_squid",
+      "required": false
+    },
+    {
       "id": "hybrid_aquatic:goblin_shark",
       "required": false
     },
@@ -333,6 +573,10 @@
     },
     {
       "id": "hybrid_aquatic:otter",
+      "required": false
+    },
+    {
+      "id": "hybrid_aquatic:oyster",
       "required": false
     },
     {
@@ -504,11 +748,79 @@
       "required": false
     },
     {
+      "id": "hybrid_aquatic:whale_shark",
+      "required": false
+    },
+    {
       "id": "hybrid_aquatic:wrasse",
       "required": false
     },
     {
       "id": "hybrid_aquatic:yeti_crab",
+      "required": false
+    },
+    {
+      "id": "jurassicsaga:bonito",
+      "required": false
+    },
+    {
+      "id": "jurassicsaga:guapote",
+      "required": false
+    },
+    {
+      "id": "myths_of_the_sea:bake_kujira",
+      "required": false
+    },
+    {
+      "id": "myths_of_the_sea:kraken",
+      "required": false
+    },
+    {
+      "id": "myths_of_the_sea:leviathan",
+      "required": false
+    },
+    {
+      "id": "naturalist:anglerfish",
+      "required": false
+    },
+    {
+      "id": "naturalist:bass",
+      "required": false
+    },
+    {
+      "id": "naturalist:blobfish",
+      "required": false
+    },
+    {
+      "id": "naturalist:clam",
+      "required": false
+    },
+    {
+      "id": "naturalist:crab",
+      "required": false
+    },
+    {
+      "id": "naturalist:great_white_shark",
+      "required": false
+    },
+    {
+      "id": "naturalist:jellyfish",
+      "required": false
+    },
+    {
+      "id": "naturalist:piranha",
+      "required": false
+    },
+    {
+      "id": "naturalist:ray",
+      "required": false
+    },
+    {
+      "id": "naturalist:starfish",
+      "required": false
+    },
+    {
+      "id": "naturalist:whale",
       "required": false
     }
   ]

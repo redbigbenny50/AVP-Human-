@@ -40,7 +40,7 @@ public final class CosmeticBunks {
         var state = level.getBlockState(pos);
 
         if (state.getBlock() instanceof CosmeticBlock block && isBunk(block.design())) {
-            var cell = state.getValue(CosmeticMultiblock.CELL);
+            var cell = CosmeticMultiblock.cellOf(state);
 
             if (cell == BOTTOM_CELL || cell == TOP_CELL) {
                 return block;
@@ -65,7 +65,7 @@ public final class CosmeticBunks {
 
     /** Where a sleeper's body lies above {@code pos}: the mattress top + 2 px. */
     public static double lyingHeight(BlockGetter level, BlockPos pos) {
-        var top = level.getBlockState(pos).getValue(CosmeticMultiblock.CELL) == TOP_CELL;
+        var top = CosmeticMultiblock.cellOf(level.getBlockState(pos)) == TOP_CELL;
 
         return pos.getY() + (top ? 6.0 : 9.0) / 16.0;
     }
@@ -113,7 +113,7 @@ public final class CosmeticBunks {
 
     private static boolean isSleepingCell(net.minecraft.world.level.block.state.BlockState state) {
         if (state.getBlock() instanceof CosmeticBlock block && isBunk(block.design())) {
-            var cell = state.getValue(CosmeticMultiblock.CELL);
+            var cell = CosmeticMultiblock.cellOf(state);
             return cell == BOTTOM_CELL || cell == TOP_CELL;
         }
 

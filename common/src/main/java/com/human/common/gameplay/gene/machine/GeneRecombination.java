@@ -49,6 +49,16 @@ public final class GeneRecombination {
 
     private GeneRecombination() {}
 
+    /**
+     * [stated] Nov 28: "the gene recombinator is for combining genes so max genes shouldnt show in its inventory as an
+     * option." True for a tube whose gene is already at its cap: the machine can add nothing to it, so its NETWORK
+     * STORAGE list leaves it out. (A tube put in by hand is still refused with AT_CAP, as before.)
+     */
+    public static boolean atCap(GeneTubeItem.Contents contents) {
+        var gene = GeneRegistry.getValueOrNull(contents.gene());
+        return gene != null && Math.abs(contents.value()) >= Genes.cap(gene) - 1.0E-6;
+    }
+
     public static Outcome combine(ItemStack sample, ItemStack vialA, ItemStack vialB) {
         var s = GeneTubeItem.read(sample);
         var a = GeneTubeItem.read(vialA);

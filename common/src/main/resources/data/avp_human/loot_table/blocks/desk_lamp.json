@@ -3,15 +3,6 @@
   "pools": [
     {
       "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "block": "avp_human:desk_lamp",
-          "condition": "minecraft:block_state_property",
-          "properties": {
-            "cell": "0"
-          }
-        }
-      ],
       "entries": [
         {
           "type": "minecraft:item",

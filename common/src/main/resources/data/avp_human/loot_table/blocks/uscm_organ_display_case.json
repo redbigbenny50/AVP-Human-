@@ -3,15 +3,6 @@
   "pools": [
     {
       "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "block": "avp_human:uscm_organ_display_case",
-          "condition": "minecraft:block_state_property",
-          "properties": {
-            "cell": "0"
-          }
-        }
-      ],
       "entries": [
         {
           "type": "minecraft:item",

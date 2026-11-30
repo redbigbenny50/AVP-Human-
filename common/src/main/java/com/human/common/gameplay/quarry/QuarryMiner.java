@@ -150,6 +150,7 @@ final class QuarryMiner {
         verifying = false;
         rechecks = 0;
         sectionSkips = 0;
+        bedrockFloorY = Integer.MIN_VALUE;
         refusedBlocks = 0;
         carry = 0.0D;
         travelTicks = 0;
@@ -256,7 +257,7 @@ final class QuarryMiner {
             if (cursor == 0 && skipEmptySection(level, target)) {
                 sectionSkips++;
 
-                if (layerY < terminal.bottomY()) {
+                if (layerY < floorY()) {
                     startVerify();
                     break;
                 }
@@ -269,6 +270,12 @@ final class QuarryMiner {
             probe.set(target.getMinBlockX() + (cursor & 15), layerY, target.getMinBlockZ() + (cursor >> 4));
 
             var state = level.getBlockState(probe);
+
+            // [stated] Nov 28: "whenever the layer has bedrock the drill cant go any lower" - see bedrockFloorY.
+            if (state.is(net.minecraft.world.level.block.Blocks.BEDROCK) && layerY > bedrockFloorY) {
+                bedrockFloorY = layerY;
+                terminal.setChanged();
+            }
 
             // [stated] Oct 18: PRESERVE STRUCTURES on = anything inside a structure's box is left alone, and the drill
             // carries on past it to the bottom. Skipped like air: no time spent, nothing removed.
@@ -300,7 +307,7 @@ final class QuarryMiner {
                 cursor = 0;
                 layerY--;
 
-                if (layerY < terminal.bottomY()) {
+                if (layerY < floorY()) {
                     startVerify();
                     break;
                 }
@@ -960,6 +967,25 @@ final class QuarryMiner {
     /** How many all-air sections were skipped in this chunk - for the log line. */
     private int sectionSkips;
 
+    /**
+     * [stated] Nov 28: "the server has abyssia which seems to make the world lower than bedrock so the drill needs to
+     * stop mining once it hits bedrock even if it thinks theres more blocks under it. whenever the layer has bedrock
+     * the drill cant go any lower."
+     * <p>
+     * The highest layer of THIS chunk in which the drill has met bedrock, or MIN_VALUE if it has met none. That layer
+     * is finished (everything in it that can be dug is dug), and then the chunk is done: the drill never starts a layer
+     * under it, and the completion check stops there too, so blocks under the bedrock never send it back down. Kept per
+     * chunk, cleared when the drill moves to the next one, and saved, so a restart in the middle of the layer does not
+     * forget it.
+     * </p>
+     */
+    private int bedrockFloorY = Integer.MIN_VALUE;
+
+    /** The lowest layer the drill may work in this chunk: the set bottom, or the bedrock layer if that is higher. */
+    private int floorY() {
+        return Math.max(terminal.bottomY(), bedrockFloorY);
+    }
+
     private void startVerify() {
         verifying = true;
         verifyY = terminal.startY();
@@ -971,9 +997,14 @@ final class QuarryMiner {
         var at = new BlockPos.MutableBlockPos();
 
         for (int reads = 0; reads < VERIFY_READS_PER_TICK; reads++) {
-            if (verifyY < terminal.bottomY()) {
+            if (verifyY < floorY()) {
                 verifying = false;
-                logMove(target, "finished: reached the bottom and the check found nothing left");
+                logMove(
+                    target,
+                    bedrockFloorY > terminal.bottomY()
+                        ? "finished: stopped at the bedrock layer (y " + bedrockFloorY + ") and the check found nothing left above it"
+                        : "finished: reached the bottom and the check found nothing left"
+                );
                 nextChunk(chunks);
                 return QuarryTerminalBlockEntity.Status.MINING;
             }
@@ -1069,6 +1100,7 @@ final class QuarryMiner {
         verifying = false;
         rechecks = 0;
         sectionSkips = 0;
+        bedrockFloorY = Integer.MIN_VALUE;
         refusedBlocks = 0;
         carry = 0.0D;
         travelTicks = (int) Math.ceil(Math.max(0.0D, depth) / RISE_PER_TICK) + (int) Math.ceil(16.0D / TRAVEL_PER_TICK);
@@ -1185,6 +1217,7 @@ final class QuarryMiner {
         tag.putBoolean("AreaCleared", areaCleared);
         tag.putBoolean("Verifying", verifying);
         tag.putInt("VerifyY", verifyY);
+        tag.putInt("BedrockFloorY", bedrockFloorY);
         tag.putInt("VerifyCursor", verifyCursor);
         tag.putInt("Rechecks", rechecks);
         tag.putInt("ClearChunk", clearChunk);
@@ -1216,6 +1249,7 @@ final class QuarryMiner {
         areaCleared = tag.getBoolean("AreaCleared");
         verifying = tag.getBoolean("Verifying");
         verifyY = tag.getInt("VerifyY");
+        bedrockFloorY = tag.contains("BedrockFloorY") ? tag.getInt("BedrockFloorY") : Integer.MIN_VALUE;
         verifyCursor = Math.clamp(tag.getInt("VerifyCursor"), 0, LAYER - 1);
         rechecks = tag.getInt("Rechecks");
         clearChunk = Math.max(0, tag.getInt("ClearChunk"));

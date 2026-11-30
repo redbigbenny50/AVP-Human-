@@ -58,6 +58,17 @@ public class EnUsBlockProvider {
         addBlock(builder, HumanBlocks.CRYOCONDUIT, "Cryoconduit");
         addBlock(builder, HumanBlocks.CRYOTANK, "Cryotank");
         addBlock(builder, com.human.common.registry.init.HumanAquarium.AQUARIUM_TANK, "Aquarium Tank");
+        // Nov 29 - the human head (the wall head uses this name too).
+        addBlock(builder, com.human.common.registry.init.HumanHeads.HUMAN_HEAD, "Human Head");
+        builder.add("info.avp_human.human_head.title", "Human Head");
+        builder.add(
+            "info.avp_human.human_head.drop",
+            "Colonists, marines and W-Y soldiers drop their head, with their own face and hair, 2.5% of the time when a player kills them, or 30% on a melee kill with a Trophy Hunter weapon."
+        );
+        builder.add(
+            "info.avp_human.human_head.use",
+            "Place it on the floor or a wall, or wear it. Cook it in a furnace or blast furnace into a Skeleton Skull."
+        );
         builder.add("message.avp_human.aquarium.full_fish", "The tank is full - it holds %s fish");
         builder.add("message.avp_human.aquarium.full_decor", "The tank floor is full - it holds %s decorations");
         builder.add("container.avp_human.aquarium", "Aquarium  %sx%sx%s");

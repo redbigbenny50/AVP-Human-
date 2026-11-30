@@ -231,6 +231,8 @@ public class BlocksCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, CoreBlocks.RUBBER_BLOCK);
         CreativeModeTabUtil.accept(output, HumanBlocks.DESK_TERMINAL_BLOCK);
         CreativeModeTabUtil.accept(output, HumanBlocks.RESONATOR_BLOCK);
+        // Nov 29 - the human head (the default face; real ones drop from humans with their own look).
+        output.accept(com.human.common.registry.init.HumanHeads.HUMAN_HEAD_ITEM.get());
 
         // [stated] Oct 31 - cosmetic furniture, Industrial editions (W-Y and USCM editions are in their faction tabs).
         com.human.common.registry.init.HumanCosmetics.decorItems(com.human.common.gameplay.cosmetic.CosmeticStyle.INDUSTRIAL)

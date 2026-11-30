@@ -275,6 +275,15 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
         dropSelf(HumanBlocks.CRYOTANK);
         // Nov 2 - the aquarium tank drops itself; its fish and decorations are handed back by the tank code itself.
         dropSelf(com.human.common.registry.init.HumanAquarium.AQUARIUM_TANK);
+        // Nov 29 - a human head keeps its look; the wall head drops through this table (dropsLike).
+        add(
+            com.human.common.registry.init.HumanHeads.HUMAN_HEAD.get(),
+            block -> createSingleItemTable(block).apply(
+                net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction
+                    .copyComponents(net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction.Source.BLOCK_ENTITY)
+                    .include(com.human.common.registry.init.HumanDataComponents.HUMAN_HEAD_LOOK.get())
+            )
+        );
         // The controller keeps its cryofluid, hub chip and breaker on a break, like every power machine.
         add(HumanBlocks.CRYOTUBE_CONTROLLER.get(), this::createCryotubeControllerTable);
         add(HumanBlocks.STEEL_CRYOTUBE_CONTROLLER.get(), this::createCryotubeControllerTable);

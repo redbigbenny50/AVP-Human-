@@ -34,7 +34,17 @@ public class BunkSleepGoal extends Goal {
 
     private final AbstractHuman human;
 
+    /**
+     * A bunk that cannot be reached is asked for less and less often: up to this many extra intervals between tries.
+     */
+    private static final int MAX_STALLED_BACKOFF = 4;
+
     private int repathCooldown;
+
+    /** Tries in a row that did not bring the human at least a block closer to the bunk. */
+    private int stalledRepaths;
+
+    private double lastRepathDistanceSqr;
 
     private int dangerCheckCooldown;
 
@@ -59,6 +69,8 @@ public class BunkSleepGoal extends Goal {
     @Override
     public void start() {
         repathCooldown = 0;
+        stalledRepaths = 0;
+        lastRepathDistanceSqr = Double.MAX_VALUE;
         dangerCheckCooldown = 0;
         human.setBunking(true);
     }
@@ -119,8 +131,13 @@ public class BunkSleepGoal extends Goal {
             return;
         }
 
-        if (--repathCooldown <= 0 || human.getNavigation().isDone()) {
-            repathCooldown = REPATH_INTERVAL_TICKS;
+        // Nov 28 - on the timer ONLY (see ColonistSleepGoal): re-pathing whenever the navigation was idle meant a
+        // bunk that cannot be reached cost a path search every tick. No progress since the last try stretches the wait.
+        if (--repathCooldown <= 0) {
+            var distanceSqr = dx * dx + dz * dz;
+            stalledRepaths = distanceSqr < lastRepathDistanceSqr - 1.0D ? 0 : Math.min(stalledRepaths + 1, MAX_STALLED_BACKOFF);
+            lastRepathDistanceSqr = distanceSqr;
+            repathCooldown = REPATH_INTERVAL_TICKS * (1 + stalledRepaths);
             human.getNavigation().moveTo(stand.getX() + 0.5D, stand.getY(), stand.getZ() + 0.5D, WALK_SPEED);
         }
     }

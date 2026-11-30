@@ -18,24 +18,6 @@
     "cell=5,facing=north": {
       "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
     },
-    "cell=6,facing=north": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=7,facing=north": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=8,facing=north": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=9,facing=north": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=10,facing=north": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=11,facing=north": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
     "cell=0,facing=east": {
       "model": "avp_human:block/cosmetic/wy_gear_cage",
       "y": 90
@@ -53,24 +35,6 @@
       "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
     },
     "cell=5,facing=east": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=6,facing=east": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=7,facing=east": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=8,facing=east": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=9,facing=east": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=10,facing=east": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=11,facing=east": {
       "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
     },
     "cell=0,facing=south": {
@@ -92,24 +56,6 @@
     "cell=5,facing=south": {
       "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
     },
-    "cell=6,facing=south": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=7,facing=south": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=8,facing=south": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=9,facing=south": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=10,facing=south": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=11,facing=south": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
     "cell=0,facing=west": {
       "model": "avp_human:block/cosmetic/wy_gear_cage",
       "y": 270
@@ -127,24 +73,6 @@
       "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
     },
     "cell=5,facing=west": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=6,facing=west": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=7,facing=west": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=8,facing=west": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=9,facing=west": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=10,facing=west": {
-      "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
-    },
-    "cell=11,facing=west": {
       "model": "avp_human:block/cosmetic/wy_gear_cage_particle"
     }
   }

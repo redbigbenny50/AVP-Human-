@@ -8,7 +8,6 @@ import com.human.common.gameplay.item.gun.pipeline.GunShootContext;
 import com.human.common.registry.init.HumanDataComponents;
 import com.human.compatibility.HumanCommonItemTags;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -25,8 +24,6 @@ import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -145,7 +142,11 @@ public class GunItem extends Item {
         int slotId,
         boolean selected
     ) {
-        removeBlockedEnchantments(itemStack);
+        // Nov 26 - server only: the rule is the server's, and stripping on the client would flicker the tooltip.
+        if (!level.isClientSide) {
+            com.human.common.gameplay.item.gun.GunEnchantmentControl.update(level);
+            com.human.common.gameplay.item.gun.GunEnchantmentControl.sanitize(itemStack);
+        }
 
         tickMuzzleFlash(itemStack, level);
 
@@ -212,28 +213,17 @@ public class GunItem extends Item {
         }
     }
 
-    private static void removeBlockedEnchantments(ItemStack itemStack) {
-        var enchantments = itemStack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
-
-        if (enchantments.isEmpty()) {
-            return;
-        }
-
-        var mutableEnchantments = new ItemEnchantments.Mutable(enchantments);
-        mutableEnchantments.removeIf(enchantment -> enchantment.is(Enchantments.INFINITY) || enchantment.is(Enchantments.MENDING));
-        var sanitizedEnchantments = mutableEnchantments.toImmutable();
-
-        if (!sanitizedEnchantments.equals(enchantments)) {
-            itemStack.set(DataComponents.ENCHANTMENTS, sanitizedEnchantments);
-        }
-    }
-
     public GunConfig getGunConfig() {
         return gunConfig;
     }
 
+    /**
+     * Whether guns refuse this enchantment right now - see
+     * {@link com.human.common.gameplay.item.gun.GunEnchantmentControl} ([stated] Nov 26: the gunEnchantmentControl game
+     * rule and its {@code #avp_human:gun_blocked} list).
+     */
     public static boolean isBlockedGunEnchantment(Holder<Enchantment> enchantment) {
-        return enchantment.is(Enchantments.INFINITY) || enchantment.is(Enchantments.MENDING);
+        return com.human.common.gameplay.item.gun.GunEnchantmentControl.isBlocked(enchantment);
     }
 
     @Override

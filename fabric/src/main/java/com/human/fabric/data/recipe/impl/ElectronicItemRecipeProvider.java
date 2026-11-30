@@ -67,7 +67,8 @@ public class ElectronicItemRecipeProvider {
             .pattern("SSS")
             .pattern("ILI")
             .pattern("RGR")
-            .into(2, HumanItems.TRANSISTOR);
+            // [stated] Nov 26 - "we want to make electronics easier to make": makes 4 (was 2).
+            .into(4, HumanItems.TRANSISTOR);
 
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
@@ -78,7 +79,8 @@ public class ElectronicItemRecipeProvider {
             .pattern(" D ")
             .pattern("SLS")
             .pattern(" R ")
-            .into(2, HumanItems.REGULATOR);
+            // [stated] Nov 26 - "we want to make electronics easier to make": makes 4 (was 2).
+            .into(4, HumanItems.REGULATOR);
 
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
@@ -89,7 +91,8 @@ public class ElectronicItemRecipeProvider {
             .pattern("GSS")
             .pattern("RLL")
             .pattern("GSS")
-            .into(1, HumanItems.CAPACITOR);
+            // [stated] Nov 26 - "we want to make electronics easier to make": makes 2 (was 1).
+            .into(2, HumanItems.CAPACITOR);
 
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
@@ -103,7 +106,8 @@ public class ElectronicItemRecipeProvider {
             .pattern("TSR")
             .pattern("LOL")
             .pattern("GSD")
-            .into(1, HumanItems.INTEGRATED_CIRCUIT);
+            // [stated] Nov 26 - "we want to make electronics easier to make": makes 2 (was 1).
+            .into(2, HumanItems.INTEGRATED_CIRCUIT);
 
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
@@ -114,7 +118,8 @@ public class ElectronicItemRecipeProvider {
             .pattern("G  ")
             .pattern("RDI")
             .pattern("G  ")
-            .into(2, HumanItems.LED);
+            // [stated] Nov 26 - "we want to make electronics easier to make": makes 4 (was 2).
+            .into(4, HumanItems.LED);
 
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
@@ -148,7 +153,8 @@ public class ElectronicItemRecipeProvider {
             .pattern("III")
             .pattern("STS")
             .pattern("GRG")
-            .into(1, HumanItems.RAM);
+            // [stated] Nov 26 - "we want to make electronics easier to make": makes 2 (was 1).
+            .into(2, HumanItems.RAM);
 
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
@@ -157,7 +163,9 @@ public class ElectronicItemRecipeProvider {
             .define('I', HumanItems.INTEGRATED_CIRCUIT)
             .define('G', CommonItemTags.NUGGETS_GOLD)
             .define('C', HumanItems.CAPACITOR)
-            .pattern("RRR")
+            // [stated] Nov 26 - "we want to make electronics easier to make": ONE stick of RAM (was three); the two
+            // freed slots take gold nuggets.
+            .pattern("GRG")
             .pattern("TIT")
             .pattern("GCG")
             .into(1, HumanItems.SSD);

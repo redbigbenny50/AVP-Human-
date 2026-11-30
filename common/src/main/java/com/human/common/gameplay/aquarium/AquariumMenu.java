@@ -23,7 +23,7 @@ import org.jetbrains.annotations.NotNull;
  */
 public class AquariumMenu extends AbstractContainerMenu {
 
-    public static final int DECOR_MAX = 6 * 7 * 5;
+    public static final int DECOR_MAX = 6 * AquariumFormation.MAX_LONG * AquariumFormation.MAX_SHORT;
 
     public static final int FISH_MAX = AquariumTankBlockEntity.MAX_FISH;
 

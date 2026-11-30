@@ -371,7 +371,14 @@ public class GeneManager implements NBTSerializable {
 
     /** Ticks left before this mob can be drawn from again (0 = ready). */
     public long getSampleCooldownRemaining() {
-        return Math.max(0, sampleCooldownUntil - entity.level().getGameTime());
+        var remaining = sampleCooldownUntil - entity.level().getGameTime();
+        // A time saved in another world (a structure file) can sit far in the future here; no real cooldown is
+        // longer than SAMPLE_COOLDOWN_TICKS, so anything past that is stale and counts as ready.
+        if (remaining > SAMPLE_COOLDOWN_TICKS) {
+            sampleCooldownUntil = 0L;
+            return 0L;
+        }
+        return Math.max(0, remaining);
     }
 
     public void startSampleCooldown() {
@@ -380,7 +387,14 @@ public class GeneManager implements NBTSerializable {
 
     /** Ticks before this harvest action works again (0 = ready). */
     public long getHarvestCooldownRemaining(com.human.common.gameplay.harvest.HarvestGenes.Tool tool) {
-        return Math.max(0, harvestReadyAt[tool.ordinal()] - entity.level().getGameTime());
+        var remaining = harvestReadyAt[tool.ordinal()] - entity.level().getGameTime();
+        // Same guard: Penny's structure file carried a ready time from the build world, ~300 days ahead of a new
+        // world. No harvest cooldown is ever longer than COOLDOWN_BASE_TICKS, so a longer one is stale: clear it.
+        if (remaining > com.human.common.gameplay.harvest.HarvestGenes.COOLDOWN_BASE_TICKS) {
+            harvestReadyAt[tool.ordinal()] = 0L;
+            return 0L;
+        }
+        return Math.max(0, remaining);
     }
 
     public void startHarvestCooldown(com.human.common.gameplay.harvest.HarvestGenes.Tool tool, int ticks) {

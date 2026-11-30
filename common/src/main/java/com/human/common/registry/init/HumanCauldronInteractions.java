@@ -38,12 +38,15 @@ public final class HumanCauldronInteractions {
             if (!level.isClientSide) {
                 var item = stack.getItem();
 
-                player.setItemInHand(
-                    hand,
-                    ItemStack.isSameItem(stack, new ItemStack(item)) && !player.isCreative()
-                        ? new ItemStack(Items.BUCKET)
-                        : stack
-                );
+                // Nov 24 - ItemUtils, like vanilla's buckets: one bucket of latex becomes one empty bucket, whatever
+                // else
+                // is in the hand, and creative keeps its bucket.
+                if (!player.isCreative() && ItemStack.isSameItem(stack, new ItemStack(item))) {
+                    player.setItemInHand(
+                        hand,
+                        net.minecraft.world.item.ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET))
+                    );
+                }
                 player.awardStat(net.minecraft.stats.Stats.FILL_CAULDRON);
                 level.setBlockAndUpdate(
                     pos,
@@ -68,9 +71,14 @@ public final class HumanCauldronInteractions {
             }
 
             if (!level.isClientSide) {
-                if (!player.isCreative()) {
-                    player.setItemInHand(hand, new ItemStack(HumanItems.LATEX_BUCKET.get()));
-                }
+                // 🚨 Nov 24 BUG FIX - [stated] "when picking up latex out of a couldron ... it eats a full stack of
+                // buckets." The whole stack in the hand was REPLACED by one latex bucket. ItemUtils takes one empty
+                // bucket, puts the latex bucket in the inventory (or drops it if full), and leaves the rest - exactly
+                // what vanilla does for water and lava. In creative it adds a latex bucket and keeps the empty one.
+                player.setItemInHand(
+                    hand,
+                    net.minecraft.world.item.ItemUtils.createFilledResult(stack, player, new ItemStack(HumanItems.LATEX_BUCKET.get()))
+                );
 
                 player.awardStat(net.minecraft.stats.Stats.USE_CAULDRON);
                 level.setBlockAndUpdate(pos, Blocks.CAULDRON.defaultBlockState());

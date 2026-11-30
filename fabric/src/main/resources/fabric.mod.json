@@ -14,6 +14,9 @@
   "icon": "${mod_icon}",
   "environment": "*",
   "entrypoints": {
+    "modmenu": [
+      "com.human.fabric.client.HumanModMenu"
+    ],
     "main": [
       "com.human.fabric.HumanFabric"
     ],

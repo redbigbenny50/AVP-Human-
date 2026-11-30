@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>
  * Texture paths follow vanilla's own convention:
  * {@code textures/entity/<villager|zombie_villager>/<type|profession>/<key>.png}. Results are cached per texture; the
- * cache is cleared on resource reload beside {@link NetTextureScale}.
+ * cache is cleared on resource reload beside {@code NetTextureScale}.
  */
 public final class VillagerHatMeta {
 

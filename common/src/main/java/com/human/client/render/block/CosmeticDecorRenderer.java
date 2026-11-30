@@ -809,8 +809,8 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         var state = decor.getBlockState();
 
         // Only the chosen interior shows; before the state is known, the default (first) one.
-        var shown = state.hasProperty(CosmeticSpecimenBlock.CONTENTS)
-            ? state.getValue(CosmeticSpecimenBlock.CONTENTS).bone()
+        var shown = state.getBlock() instanceof CosmeticSpecimenBlock specimen
+            ? specimen.contents(state).bone()
             : contents.getFirst();
 
         return !boneName.equals(shown);

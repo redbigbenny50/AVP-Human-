@@ -58,7 +58,7 @@ public class CosmeticCrafterBlock extends CosmeticMultiblock implements EntityBl
 
     /** Whether {@code side} of this crafter block is its item port. */
     public static boolean isItemPort(BlockState state, Direction side) {
-        return state.getValue(CELL) == ITEM_PORT_CELL && side == state.getValue(FACING).getClockWise();
+        return cellOf(state) == ITEM_PORT_CELL && side == state.getValue(FACING).getClockWise();
     }
 
     private final CosmeticStyle edition;
@@ -76,6 +76,11 @@ public class CosmeticCrafterBlock extends CosmeticMultiblock implements EntityBl
     @Override
     public int[][] cells() {
         return CELLS;
+    }
+
+    @Override
+    protected int cellCount() {
+        return CELLS.length;
     }
 
     @Override
@@ -106,7 +111,7 @@ public class CosmeticCrafterBlock extends CosmeticMultiblock implements EntityBl
             return null;
         }
 
-        var cell = Math.min(state.getValue(CELL), CELLS.length - 1);
+        var cell = Math.min(cell(state), CELLS.length - 1);
 
         // The core's own faces are its block entity's business (canConnectOn).
         if (cell == 0 || !takesCable(CELLS[cell], state.getValue(FACING), face)) {
@@ -116,7 +121,7 @@ public class CosmeticCrafterBlock extends CosmeticMultiblock implements EntityBl
         var core = corePos(pos, state);
         var coreState = level.getBlockState(core);
 
-        return coreState.is(this) && coreState.getValue(CELL) == 0 && coreState.getValue(FACING) == state.getValue(FACING) ? core : null;
+        return coreState.is(this) && cell(coreState) == 0 && coreState.getValue(FACING) == state.getValue(FACING) ? core : null;
     }
 
     @Override
@@ -125,7 +130,7 @@ public class CosmeticCrafterBlock extends CosmeticMultiblock implements EntityBl
         @NotNull BlockState coreState,
         @NotNull java.util.function.BiConsumer<BlockPos, Direction> sink
     ) {
-        if (!coreState.is(this) || coreState.getValue(CELL) != 0) {
+        if (!coreState.is(this) || cell(coreState) != 0) {
             return;
         }
 
@@ -166,12 +171,12 @@ public class CosmeticCrafterBlock extends CosmeticMultiblock implements EntityBl
 
     @Override
     protected @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
-        return state.getValue(CELL) == 0 ? RenderShape.ENTITYBLOCK_ANIMATED : RenderShape.INVISIBLE;
+        return cell(state) == 0 ? RenderShape.ENTITYBLOCK_ANIMATED : RenderShape.INVISIBLE;
     }
 
     @Override
     public @Nullable BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
-        return state.getValue(CELL) == 0 ? new CosmeticCrafterBlockEntity(pos, state) : null;
+        return cell(state) == 0 ? new CosmeticCrafterBlockEntity(pos, state) : null;
     }
 
     @Override
@@ -180,7 +185,7 @@ public class CosmeticCrafterBlock extends CosmeticMultiblock implements EntityBl
         @NotNull BlockState state,
         @NotNull BlockEntityType<T> type
     ) {
-        if (type != HumanCosmetics.CRAFTER_BLOCK_ENTITY.get() || state.getValue(CELL) != 0) {
+        if (type != HumanCosmetics.CRAFTER_BLOCK_ENTITY.get() || cell(state) != 0) {
             return null;
         }
 

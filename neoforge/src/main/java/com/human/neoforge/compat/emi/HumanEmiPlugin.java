@@ -70,6 +70,8 @@ public final class HumanEmiPlugin implements EmiPlugin {
 
     @Override
     public void register(EmiRegistry registry) {
+        // [stated] Nov 24 - "industrial furnace is not showing the recipes". JEI and REI had this tab; EMI never did.
+        var industrial = category("industrial_furnace", HumanBlocks.INDUSTRIAL_FURNACE.get());
         var grinding = category("grinding", HumanBlocks.ELECTRIC_GRINDER.get());
         var pressing = category("pressing", HumanBlocks.ELECTRIC_PRESS.get());
         var freezing = category("freezing", HumanBlocks.ELECTRIC_FREEZER.get());
@@ -94,6 +96,7 @@ public final class HumanEmiPlugin implements EmiPlugin {
         try {
             for (
                 var category : List.of(
+                    industrial,
                     grinding,
                     pressing,
                     freezing,
@@ -115,6 +118,8 @@ public final class HumanEmiPlugin implements EmiPlugin {
             com.human.Human.LOGGER.warn("avp_human EMI: skipped a section that failed to build", exception);
         }
 
+        registry.addWorkstation(industrial, EmiStack.of(HumanBlocks.INDUSTRIAL_FURNACE.get()));
+        registry.addWorkstation(industrial, EmiStack.of(HumanBlocks.ELECTRIC_INDUSTRIAL_FURNACE.get()));
         registry.addWorkstation(grinding, EmiStack.of(HumanBlocks.ELECTRIC_GRINDER.get()));
         registry.addWorkstation(pressing, EmiStack.of(HumanBlocks.ELECTRIC_PRESS.get()));
         registry.addWorkstation(freezing, EmiStack.of(HumanBlocks.ELECTRIC_FREEZER.get()));
@@ -148,6 +153,42 @@ public final class HumanEmiPlugin implements EmiPlugin {
 
         var recipes = registry.getRecipeManager();
         var level = Minecraft.getInstance().level;
+
+        // The industrial furnace: its own JSON recipes, plus every mod's raw ore block -> metal block
+        // (RawBlockSmelting),
+        // the same two lists the JEI and REI tabs show. The furnace cooks at twice the recipe speed.
+        try {
+            var industrialRecipes =
+                new ArrayList<net.minecraft.world.item.crafting.RecipeHolder<com.human.common.gameplay.recipe.IndustrialFurnaceRecipe>>(
+                    recipes.getAllRecipesFor(HumanRecipes.INDUSTRIAL_FURNACE_RECIPE_TYPE.get())
+                );
+            if (level != null) {
+                industrialRecipes.addAll(
+                    com.human.common.gameplay.recipe.RawBlockSmelting.all(recipes, level.registryAccess())
+                );
+            }
+            var access = level != null ? level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY;
+            for (var holder : industrialRecipes) {
+                var recipe = holder.value();
+                var result = recipe.getResultItem(access);
+                if (recipe.getIngredients().isEmpty() || result.isEmpty()) {
+                    continue;
+                }
+                registry.addRecipe(
+                    new Page(
+                        industrial,
+                        holder.id(),
+                        List.of(EmiIngredient.of(recipe.getIngredients().getFirst())),
+                        List.of(EmiStack.of(result)),
+                        Math.max(1, recipe.getCookingTime() / 2),
+                        null
+                    )
+                );
+            }
+        } catch (RuntimeException exception) {
+            // One bad recipe (a data pack's, another mod's) costs only this section, never the whole plugin.
+            com.human.Human.LOGGER.warn("avp_human EMI: skipped a section that failed to build", exception);
+        }
 
         try {
             for (var holder : recipes.getAllRecipesFor(HumanRecipes.GRINDING_TYPE.get())) {

@@ -62,6 +62,14 @@ public class HumanDataComponents {
             .networkSynchronized(net.minecraft.resources.ResourceLocation.STREAM_CODEC)
     );
 
+    /** Nov 29 - a human head's look (skin, eyes, hair, beard and their colours). Synced: the client draws it. */
+    public static final BLibHolder<DataComponentType<com.human.common.gameplay.head.HumanHeadLook>> HUMAN_HEAD_LOOK = create(
+        "human_head_look",
+        builder -> builder.persistent(com.human.common.gameplay.head.HumanHeadLook.CODEC)
+            .networkSynchronized(com.human.common.gameplay.head.HumanHeadLook.STREAM_CODEC)
+            .cacheEncoding()
+    );
+
     public static final BLibHolder<DataComponentType<Long>> STORED_POWER = create(
         "stored_power",
         builder -> builder.persistent(Codec.LONG)

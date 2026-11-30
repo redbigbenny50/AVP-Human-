@@ -88,9 +88,11 @@ public final class MachinistProfession implements ColonistProfession {
         // SELLS - machine parts.
         sell(offers, 6, HumanItems.COPPER_COIL, 4);
         sell(offers, 6, HumanItems.HEAT_SINK, 2);
-        sell(offers, 8, HumanItems.FAN, 2);
+        // [stated] Nov 26 - one servo now makes 4 fans (was 2): priced to match.
+        sell(offers, 8, HumanItems.FAN, 4);
         sell(offers, 10, HumanItems.ELECTRIC_MOTOR, 1);
-        sell(offers, 20, HumanBlockItems.MACHINE_BLOCK, 1);
+        // Nov 26 - a machine block now costs about 10% less to make (cheaper chips and fans).
+        sell(offers, 18, HumanBlockItems.MACHINE_BLOCK, 1);
         sell(offers, 10, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_3, 1);
         // [stated] Nov 20 - the furniture catalogues sell alongside Volume 3.
         sell(offers, 8, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_1, 1);
@@ -106,7 +108,7 @@ public final class MachinistProfession implements ColonistProfession {
         buy(offers, HumanItems.NEODYMIUM_MAGNET, 2, 1);
         buy(offers, HumanItems.RAW_MONAZITE, 4, 2);
         buy(offers, HumanItems.ELECTRIC_MOTOR, 1, 6);
-        buy(offers, HumanBlockItems.MACHINE_BLOCK, 1, 12);
+        buy(offers, HumanBlockItems.MACHINE_BLOCK, 1, 11);
 
         com.human.common.gameplay.entity.living.human.colonist.ColonistTrades.addWyLicense(offers);
 

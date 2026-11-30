@@ -111,7 +111,9 @@ public class PowerRecipeProvider {
             .pattern("CCC")
             .into(1, HumanItems.COPPER_COIL);
 
-        // Fan (makes 2)
+        // Fan (makes 4). [stated] Nov 26 - "we want to make electronics easier to make": it makes 4 (was 2). It keeps
+        // its
+        // servo - [stated] "a servo is needed for a fan".
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('A', HumanCommonItemTags.INGOTS_ALUMINUM)
@@ -119,7 +121,7 @@ public class PowerRecipeProvider {
             .pattern(" A ")
             .pattern("ASA")
             .pattern(" A ")
-            .into(2, HumanItems.FAN);
+            .into(4, HumanItems.FAN);
 
         // Heat Sink (makes 2)
         builder.shaped()

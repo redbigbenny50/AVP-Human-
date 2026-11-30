@@ -61,7 +61,26 @@ import org.jetbrains.annotations.Nullable;
  */
 public class ColonistEntity extends AbstractHuman implements Merchant {
 
-    public static final int WORKSTATION_SEARCH_RADIUS = 8;
+    /**
+     * [stated] Nov 26 - "colonists are having trouble assigning their jobs with workstations". How far a jobless
+     * colonist looks for a free workstation: 16 blocks across and 4 up or down (it was 8 and 2, so a station in the
+     * next room or on the floor above was never seen). Kept inside the colonist's follow range, so the walk check can
+     * reach it.
+     */
+    public static final int WORKSTATION_SEARCH_RADIUS = 16;
+
+    public static final int WORKSTATION_SEARCH_HEIGHT = 4;
+
+    /** How many of the nearest free stations one scan checks a walking path to - each check is a path search. */
+    private static final int WORKSTATION_PATH_CHECKS = 4;
+
+    /**
+     * Nov 26 - who holds each workstation, per dimension: a claim no longer depends on the holder standing within 32
+     * blocks of its station, only on it being alive and loaded. Weak references, so an unloaded colonist is never kept
+     * in memory by its claim.
+     */
+    private static final java.util.Map<net.minecraft.resources.ResourceKey<Level>, java.util.Map<BlockPos, java.lang.ref.WeakReference<ColonistEntity>>> CLAIMS =
+        new java.util.HashMap<>();
 
     private static final double RETURN_DISTANCE_SQR = 36.0D;
 
@@ -76,6 +95,8 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     private static final String NBT_LAST_RESTOCK = "ColonistLastRestock";
 
     private static final String NBT_BED = "ColonistBed";
+
+    private static final String NBT_TRADED_WITH = "ColonistTradedWith";
 
     /** [stated] Oct 23 - how far a colonist looks for a free bed to claim, in blocks. */
     public static final int BED_SEARCH_RADIUS = 32;
@@ -101,6 +122,13 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     private CompoundTag professionData = new CompoundTag();
 
     private long lastRestock;
+
+    /**
+     * [stated] Nov 26 - colonists keep their job like villagers do: once a player has traded with one, losing its
+     * workstation no longer costs it the profession, the outfit or the trades. It only looks for a new station of the
+     * same kind, and restocks again once it has one. Cleared when the job itself ends.
+     */
+    private boolean tradedWith;
 
     private int workstationScanCooldown;
 
@@ -257,30 +285,125 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
                 return;
             }
 
-            if (
-                workstationPos == null || !profession.isWorkstation(level.getBlockState(workstationPos))
-                    || isClaimedByAnother(level, workstationPos, this)
-            ) {
+            var stationGone = workstationPos == null || !profession.isWorkstation(level.getBlockState(workstationPos))
+                || isClaimedByAnother(level, workstationPos, this);
+
+            if (!stationGone) {
+                // Re-taken after every load, so the claim stands however far this colonist then wanders.
+                claim(level, workstationPos);
+                tryRestock(level, profession);
+                return;
+            }
+
+            // Like a villager: never traded with, it goes back to being a plain colonist; traded with, it keeps the
+            // profession, the outfit and the trades, and looks for a new station of the SAME kind.
+            if (!tradedWith) {
                 clearProfession();
                 return;
             }
 
-            tryRestock(level, profession);
+            releaseClaim();
+            workstationPos = null;
+
+            var replacement = findFreeWorkstation(level, profession);
+
+            if (replacement != null) {
+                workstationPos = replacement;
+                claim(level, replacement);
+                celebrateNewJob(level, replacement);
+            }
             return;
         }
 
         // An unknown saved profession (its mod removed) is simply no job: look for a new one.
         professionId = null;
 
-        var found = findFreeWorkstation(level);
+        var found = findFreeWorkstation(level, null);
 
-        if (found != null) {
-            var newProfession = ColonistProfessions.forWorkstation(level.getBlockState(found));
-
-            if (newProfession != null) {
-                setProfession(newProfession, found);
-            }
+        if (found == null) {
+            return;
         }
+
+        var newProfession = ColonistProfessions.forWorkstation(level.getBlockState(found));
+
+        if (newProfession != null) {
+            setProfession(newProfession, found);
+            claim(level, found);
+            celebrateNewJob(level, found);
+        }
+    }
+
+    /**
+     * Nov 26 - green sparkles over the colonist and its station and a chime, as a villager shows when it takes a job,
+     * so a player can see the job was taken (before, the outfit simply changed).
+     */
+    private void celebrateNewJob(ServerLevel level, BlockPos station) {
+        level.sendParticles(
+            net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
+            getX(),
+            getY() + getBbHeight() + 0.2D,
+            getZ(),
+            8,
+            0.35D,
+            0.25D,
+            0.35D,
+            0.0D
+        );
+        level.sendParticles(
+            net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
+            station.getX() + 0.5D,
+            station.getY() + 1.1D,
+            station.getZ() + 0.5D,
+            6,
+            0.3D,
+            0.2D,
+            0.3D,
+            0.0D
+        );
+        level.playSound(null, blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), getSoundSource(), 0.6F, 1.3F);
+    }
+
+    private void claim(ServerLevel level, BlockPos station) {
+        CLAIMS.computeIfAbsent(level.dimension(), key -> new java.util.HashMap<>())
+            .put(station.immutable(), new java.lang.ref.WeakReference<>(this));
+    }
+
+    /** Drops this colonist's claim, if it still holds one. */
+    private void releaseClaim() {
+        if (workstationPos == null) {
+            return;
+        }
+        var claims = CLAIMS.get(level().dimension());
+        if (claims == null) {
+            return;
+        }
+        var holder = claims.get(workstationPos);
+        if (holder != null && (holder.get() == null || holder.get() == this)) {
+            claims.remove(workstationPos);
+        }
+        if (claims.isEmpty()) {
+            CLAIMS.remove(level().dimension());
+        }
+    }
+
+    /** The other colonist holding this station through the claim table, or null when nobody else does. */
+    private static @Nullable ColonistEntity claimHolder(ServerLevel level, BlockPos pos, @Nullable ColonistEntity self) {
+        var claims = CLAIMS.get(level.dimension());
+        if (claims == null) {
+            return null;
+        }
+        var reference = claims.get(pos);
+        var holder = reference == null ? null : reference.get();
+        if (
+            holder == null || holder == self || holder.isRemoved() || !holder.isAlive() || holder.professionId == null
+                || !pos.equals(holder.workstationPos)
+        ) {
+            if (reference != null && holder != self) {
+                claims.remove(pos);
+            }
+            return null;
+        }
+        return holder;
     }
 
     private void setProfession(ColonistProfession profession, BlockPos workstation) {
@@ -297,6 +420,9 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     }
 
     private void clearProfession() {
+        if (!level().isClientSide) {
+            releaseClaim();
+        }
         var profession = getProfession();
 
         if (profession != null) {
@@ -319,6 +445,7 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
         this.workstationPos = null;
         this.professionData = new CompoundTag();
         this.offers = null;
+        this.tradedWith = false;
     }
 
     private void tryRestock(ServerLevel level, ColonistProfession profession) {
@@ -337,30 +464,85 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
         }
     }
 
-    private @Nullable BlockPos findFreeWorkstation(ServerLevel level) {
+    /**
+     * Nov 26 - the NEAREST free workstation this colonist can walk to. Every free station within reach is listed and
+     * sorted by distance, and the closest few are checked for a walking path; one right beside the colonist always
+     * counts. Before, the first one found in scan order was taken, even behind a wall, and the colonist then tried to
+     * walk to it for ever and never restocked.
+     */
+    private @Nullable BlockPos findFreeWorkstation(ServerLevel level, @Nullable ColonistProfession only) {
         var center = blockPosition();
+        var r = WORKSTATION_SEARCH_RADIUS;
+        var h = WORKSTATION_SEARCH_HEIGHT;
+        var maxDistanceSqr = (double) (r * r + h * h);
         var cursor = new BlockPos.MutableBlockPos();
+        var candidates = new java.util.ArrayList<BlockPos>();
 
-        for (var y = -2; y <= 2; y++) {
-            for (var x = -WORKSTATION_SEARCH_RADIUS; x <= WORKSTATION_SEARCH_RADIUS; x++) {
-                for (var z = -WORKSTATION_SEARCH_RADIUS; z <= WORKSTATION_SEARCH_RADIUS; z++) {
+        for (var x = -r; x <= r; x++) {
+            for (var z = -r; z <= r; z++) {
+                // One chunk lookup per column, and never a chunk load (getChunkNow is null when it is not loaded).
+                var chunk = level.getChunkSource().getChunkNow((center.getX() + x) >> 4, (center.getZ() + z) >> 4);
+
+                if (chunk == null) {
+                    continue;
+                }
+
+                for (var y = -h; y <= h; y++) {
                     cursor.set(center.getX() + x, center.getY() + y, center.getZ() + z);
 
-                    // Never loads a chunk: a colonist at a chunk edge only looks at what is loaded.
-                    if (
-                        level.isLoaded(cursor) && ColonistProfessions.forWorkstation(level.getBlockState(cursor)) != null
-                            && !isClaimedByAnother(level, cursor, this)
-                    ) {
-                        return cursor.immutable();
+                    if (cursor.distSqr(center) > maxDistanceSqr) {
+                        continue;
+                    }
+
+                    var job = ColonistProfessions.forWorkstation(chunk.getBlockState(cursor));
+
+                    if (job != null && (only == null || job == only)) {
+                        candidates.add(cursor.immutable());
                     }
                 }
             }
         }
 
+        if (candidates.isEmpty()) {
+            return null;
+        }
+
+        candidates.sort(java.util.Comparator.comparingDouble(pos -> pos.distToCenterSqr(getX(), getY(), getZ())));
+
+        var checked = 0;
+
+        for (var pos : candidates) {
+            if (isClaimedByAnother(level, pos, this)) {
+                continue;
+            }
+
+            // Right beside it: no path needed.
+            if (pos.distToCenterSqr(getX(), getY(), getZ()) <= 6.25D) {
+                return pos;
+            }
+
+            if (checked++ >= WORKSTATION_PATH_CHECKS) {
+                break;
+            }
+
+            var path = getNavigation().createPath(pos, 1);
+
+            if (path != null && path.canReach()) {
+                return pos;
+            }
+        }
+
+        // Stations are near but none can be walked to: look again later, not every few seconds.
+        workstationScanCooldown = 300 + getRandom().nextInt(100);
         return null;
     }
 
     private static boolean isClaimedByAnother(ServerLevel level, BlockPos pos, @Nullable ColonistEntity self) {
+        if (claimHolder(level, pos, self) != null) {
+            return true;
+        }
+
+        // A colonist nearby that holds it but has not re-taken its claim since loading.
         for (var colonist : level.getEntitiesOfClass(ColonistEntity.class, new AABB(pos).inflate(32.0D, 8.0D, 32.0D))) {
             if (colonist != self && colonist.isAlive() && pos.equals(colonist.workstationPos) && colonist.professionId != null) {
                 return true;
@@ -462,6 +644,11 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
         if (!level().isClientSide && removalReason.shouldDestroy()) {
             releaseBed();
         }
+        // Nov 26 - a colonist that is gone, even just unloaded, no longer holds its station in the claim table. It
+        // takes the claim again when it loads, if the station is still free.
+        if (!level().isClientSide) {
+            releaseClaim();
+        }
         super.remove(removalReason);
     }
 
@@ -547,8 +734,12 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     /**
      * A saved trade list never changes on its own, so a trade added to a profession later would never reach a colonist
      * already in the world. [stated] Oct 13: the electrician gained the W-Y faction license. Any offer the profession
-     * makes now whose result the saved list does not have is appended; saved offers, and how often they have been used,
-     * are left alone.
+     * makes now whose result the saved list does not have is appended.
+     * <p>
+     * [stated] Nov 26 - "update ... colonist sales to reflect the new recipes and costs": a saved offer for the SAME
+     * trade (same thing given, same thing taken) whose price or amounts have since changed is brought up to date,
+     * keeping how often it has been used since the last restock. Everything else saved is left alone.
+     * </p>
      */
     private void addMissingOffers() {
         var profession = getProfession();
@@ -560,12 +751,34 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
         for (var fresh : profession.createOffers(this)) {
             var known = false;
 
-            for (var saved : offers) {
+            for (int index = 0; index < offers.size(); index++) {
+                var saved = offers.get(index);
+
                 if (
                     ItemStack.isSameItemSameComponents(saved.getResult(), fresh.getResult())
                         && saved.getItemCostA().item().equals(fresh.getItemCostA().item())
                 ) {
                     known = true;
+
+                    if (
+                        saved.getItemCostA().count() != fresh.getItemCostA().count()
+                            || saved.getResult().getCount() != fresh.getResult().getCount()
+                            || !saved.getItemCostB().equals(fresh.getItemCostB())
+                    ) {
+                        offers.set(
+                            index,
+                            new MerchantOffer(
+                                fresh.getItemCostA(),
+                                fresh.getItemCostB(),
+                                fresh.getResult().copy(),
+                                saved.getUses(),
+                                fresh.getMaxUses(),
+                                fresh.getXp(),
+                                fresh.getPriceMultiplier(),
+                                saved.getDemand()
+                            )
+                        );
+                    }
                     break;
                 }
             }
@@ -584,6 +797,7 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     @Override
     public void notifyTrade(@NotNull MerchantOffer offer) {
         offer.increaseUses();
+        tradedWith = true;
 
         var profession = getProfession();
 
@@ -647,6 +861,8 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
             compound.putLong(NBT_BED, bedPos.asLong());
         }
 
+        compound.putBoolean(NBT_TRADED_WITH, tradedWith);
+
         if (offers != null) {
             MerchantOffers.CODEC.encodeStart(registryAccess().createSerializationContext(NbtOps.INSTANCE), offers)
                 .result()
@@ -669,6 +885,17 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
             MerchantOffers.CODEC.parse(registryAccess().createSerializationContext(NbtOps.INSTANCE), compound.get(NBT_OFFERS))
                 .result()
                 .ifPresent(saved -> offers = saved);
+        }
+
+        // A colonist saved before Nov 26 has no flag: a trade used since its last restock still shows it was traded.
+        tradedWith = compound.getBoolean(NBT_TRADED_WITH);
+        if (!tradedWith && offers != null && professionId != null) {
+            for (var offer : offers) {
+                if (offer.getUses() > 0) {
+                    tradedWith = true;
+                    break;
+                }
+            }
         }
     }
 

@@ -31,7 +31,8 @@ public final class PortViews {
 
     /** Whether this block is one of the three, so the loaders know where to register. */
     public static boolean handles(Block block) {
-        return block instanceof FabricatorBlock || block instanceof CosmeticCrafterBlock || block instanceof QuarryTerminalBlock;
+        return block instanceof FabricatorBlock || block instanceof CosmeticCrafterBlock || block instanceof QuarryTerminalBlock
+            || block instanceof com.human.common.gameplay.block.LatexCauldronBlock;
     }
 
     /** The port on this face of this block, or null where it has none. */
@@ -53,6 +54,10 @@ public final class PortViews {
                 return crafter.portView();
             }
             return null;
+        }
+        // Nov 24 - the latex cauldron's bottom: the cured latex block, for other mods' pipes as for ours.
+        if (state.getBlock() instanceof com.human.common.gameplay.block.LatexCauldronBlock cauldron) {
+            return side == Direction.DOWN ? cauldron.getContainer(state, level, pos) : null;
         }
         if (state.getBlock() instanceof QuarryTerminalBlock) {
             if (

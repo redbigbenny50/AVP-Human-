@@ -136,6 +136,8 @@ public class Human {
         com.human.common.registry.init.HumanFabrication.initialize();
         // [stated] Oct 31 - the Cosmetic Crafter and its furniture catalogue.
         com.human.common.registry.init.HumanCosmetics.initialize();
+        // Nov 29 - the human head (drops from humans with their own skin).
+        com.human.common.registry.init.HumanHeads.initialize();
         // Quarry: the terminal (three editions) and the frame block.
         com.human.common.registry.init.HumanQuarry.initialize();
         // Nov 4 - plastic facades (BLib facade shapes).
@@ -191,6 +193,8 @@ public class Human {
         HumanCreativeModeTabs.initialize();
 
         HumanCommands.initialize();
+        // Nov 30 - the settings screen (/avp human settings).
+        com.human.common.settings.HumanSettings.register();
 
         HumanStructureTypes.initialize();
 

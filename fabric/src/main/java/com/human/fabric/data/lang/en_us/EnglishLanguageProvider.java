@@ -67,6 +67,16 @@ public class EnglishLanguageProvider extends FabricLanguageProvider {
         builder.add("death.attack.radiation", "%1$s surrendered to radiation");
         builder.add("death.attack.razor_wire", "%1$s got tangled in razor wire");
         builder.add("death.attack.cryofluid", "%1$s froze solid in cryofluid");
+        // Nov 26 - names and death lines that were missing and showed as raw keys.
+        builder.add("entity.avp_human.cosmetic_seat", "Seat");
+        builder.add("death.attack.flamethrow", "%1$s was burned alive by %2$s");
+        builder.add("death.attack.flamethrow.item", "%1$s was burned alive by %2$s using %3$s");
+        builder.add("death.attack.flamethrow.player", "%1$s was burned alive while fighting %2$s");
+        builder.add("death.attack.bullet.item", "%1$s was shot to death by %2$s using %3$s");
+        builder.add("death.attack.bullet.player", "%1$s was shot to death while fighting %2$s");
+        builder.add("death.attack.radiation.player", "%1$s surrendered to radiation while fighting %2$s");
+        builder.add("death.attack.razor_wire.player", "%1$s got tangled in razor wire while fleeing %2$s");
+        builder.add("death.attack.cryofluid.player", "%1$s froze solid in cryofluid while fighting %2$s");
         // The vapors. The plain key is used with or without a shooter, so it names only the victim.
         builder.add("death.attack.cryo_vapor", "%1$s froze in a cloud of cryomist");
         builder.add("death.attack.cryo_vapor.player", "%1$s froze in cryomist while fighting %2$s");

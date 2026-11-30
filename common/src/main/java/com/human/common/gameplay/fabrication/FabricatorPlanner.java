@@ -34,8 +34,20 @@ import java.util.WeakHashMap;
  * ({@code #avp_human:fabricator_chip_replaces} - the gun blueprints). The gun was broken down on the blueprint table to
  * make the chip, so the chip stands in for it. Only for the item being printed: a gun needed as a PART of something
  * else still needs its paper blueprint, so no chip unlocks a gun it was not made from.</li>
- * <li>A fabricating recipe beats a crafting recipe for the same item; otherwise the lowest crafting recipe id
- * wins.</li>
+ * <li>A fabricating recipe beats a crafting recipe for the same item. Among crafting recipes, the item's OWN mod's
+ * recipe wins, then vanilla's, then the other AVP mods', then anyone else's; the lowest id breaks a tie.</li>
+ * <li>[stated] Nov 26 - a player's plan for a W-Y gene analyzer asked for flowers, bell peppers, Twilight Forest
+ * cobblestone and Abyssia roots, ~1k items short. Three causes, all fixed:
+ * <ul>
+ * <li>Only AVP items are ever CRAFTED. Vanilla and other mods' items are taken from storage, never planned - other
+ * mods' recipes for them (dye from peppers, cobblestone from giant cobblestone) can no longer reach the plan.</li>
+ * <li>CONVERSION recipes are never planned through: recolouring ("8 plastic of any other colour + dye") and unpacking
+ * ("a block into 9 of its item"). The recolour recipe was the only crafting recipe for each plastic colour, so white
+ * plastic was planned from orange, orange from magenta, and so on through every colour.</li>
+ * <li>A missing ingredient that several items could fill is shown as an AVP or vanilla one, never whichever mod's item
+ * a shared tag happens to list first.</li>
+ * </ul>
+ * </li>
  * <li>Anything made along the way, and anything left over, goes back into INTERNAL storage - never into a connected
  * chest.</li>
  * <li>⚠ Nothing that HOLDS something ({@link ContentsRules}) is ever used up - its contents would vanish. The one
@@ -69,6 +81,100 @@ public final class FabricatorPlanner {
     }
 
     private static final int MAX_DEPTH = 12;
+
+    /** Whether the planner may craft this item: only AVP items (any avp_ mod). Everything else is a material. */
+    static boolean isAvp(Item item) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getNamespace().startsWith("avp_");
+    }
+
+    /** For showing and choosing among an ingredient's options: AVP first, then vanilla, then anyone else. */
+    private static int optionRank(Item item) {
+        var namespace = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getNamespace();
+
+        return namespace.startsWith("avp_") ? 0 : "minecraft".equals(namespace) ? 1 : 2;
+    }
+
+    /** An ingredient's options in planning order (AVP, vanilla, others), keeping each group's own order. */
+    static List<ItemStack> preferredOptions(Ingredient ingredient) {
+        var options = new ArrayList<>(List.of(ingredient.getItems()));
+
+        options.sort(java.util.Comparator.comparingInt(stack -> optionRank(stack.getItem())));
+        return options;
+    }
+
+    /** The recipe's own namespace against its result's: the item's own mod first, then vanilla, AVP, everyone else. */
+    private static int recipeRank(net.minecraft.resources.ResourceLocation recipe, Item result) {
+        var namespace = recipe.getNamespace();
+
+        if (namespace.equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(result).getNamespace())) {
+            return 0;
+        }
+
+        return "minecraft".equals(namespace) ? 1 : namespace.startsWith("avp_") ? 2 : 3;
+    }
+
+    /**
+     * Nov 26 - a CONVERSION recipe, which the planner never plans through: it turns one form of an item into another
+     * rather than making it from its materials.
+     * <ul>
+     * <li>UNPACKING - one ingredient in one slot giving several, where that ingredient is itself made from the result
+     * (a raw silica block into 9 raw silica).</li>
+     * <li>RECOLOURING - an ingredient that takes any of several items, one of which is made by a recipe that would take
+     * the result back the same way (8 plastic of any other colour + dye).</li>
+     * </ul>
+     * A recipe that makes ONE (packing 9 ingots into a block) is never a conversion: it is how the block is made.
+     */
+    private static boolean isConversion(
+        List<Ingredient> ingredients,
+        int yield,
+        Item result,
+        Map<Item, List<List<Ingredient>>> producers
+    ) {
+        if (yield < 2) {
+            return false;
+        }
+
+        var asStack = new ItemStack(result);
+
+        if (ingredients.size() == 1) {
+            for (var option : ingredients.getFirst().getItems()) {
+                if (option.getItem() != result && madeFrom(option.getItem(), asStack, false, producers)) {
+                    return true;
+                }
+            }
+        }
+
+        for (var ingredient : ingredients) {
+            var options = ingredient.getItems();
+
+            if (options.length < 2) {
+                continue;
+            }
+
+            for (var option : options) {
+                if (option.getItem() != result && madeFrom(option.getItem(), asStack, true, producers)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether some crafting recipe for {@code item} takes {@code result} (in an any-of ingredient, if {@code anyOf}).
+     */
+    private static boolean madeFrom(Item item, ItemStack result, boolean anyOf, Map<Item, List<List<Ingredient>>> producers) {
+        for (var recipe : producers.getOrDefault(item, List.of())) {
+            for (var ingredient : recipe) {
+                if ((!anyOf || ingredient.getItems().length >= 2) && ingredient.test(result)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 
     private static final Map<RecipeManager, Map<Item, Source>> INDEX = new WeakHashMap<>();
 
@@ -204,23 +310,48 @@ public final class FabricatorPlanner {
     private static synchronized Map<Item, Source> index(Level level) {
         return INDEX.computeIfAbsent(level.getRecipeManager(), manager -> {
             var index = new LinkedHashMap<Item, Source>();
-            var crafting = new ArrayList<>(manager.getAllRecipesFor(RecipeType.CRAFTING));
 
-            crafting.sort((a, b) -> a.id().toString().compareTo(b.id().toString()));
+            // Only AVP items are ever crafted (see the rules), so only recipes that MAKE an AVP item are looked at.
+            var crafting =
+                new ArrayList<net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>>();
+            var producers = new java.util.HashMap<Item, List<List<Ingredient>>>();
+
+            for (var holder : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
+                var result = holder.value().getResultItem(level.registryAccess());
+
+                if (result.isEmpty() || holder.value().getIngredients().isEmpty() || !isAvp(result.getItem())) {
+                    continue;
+                }
+
+                crafting.add(holder);
+                producers.computeIfAbsent(result.getItem(), item -> new ArrayList<>()).add(slots(holder.value().getIngredients()));
+            }
+
+            crafting.sort((a, b) -> {
+                var itemA = a.value().getResultItem(level.registryAccess()).getItem();
+                var itemB = b.value().getResultItem(level.registryAccess()).getItem();
+                var rank = Integer.compare(recipeRank(a.id(), itemA), recipeRank(b.id(), itemB));
+
+                return rank != 0 ? rank : a.id().toString().compareTo(b.id().toString());
+            });
 
             for (var holder : crafting) {
                 var result = holder.value().getResultItem(level.registryAccess());
 
-                if (result.isEmpty() || holder.value().getIngredients().isEmpty() || index.containsKey(result.getItem())) {
+                if (index.containsKey(result.getItem())) {
+                    continue;
+                }
+
+                var ingredients = slots(holder.value().getIngredients());
+
+                if (isConversion(ingredients, result.getCount(), result.getItem(), producers)) {
                     continue;
                 }
 
                 var parts = new ArrayList<FabricatingRecipe.Part>();
 
-                for (var ingredient : holder.value().getIngredients()) {
-                    if (!ingredient.isEmpty()) {
-                        parts.add(new FabricatingRecipe.Part(ingredient, 1));
-                    }
+                for (var ingredient : ingredients) {
+                    parts.add(new FabricatingRecipe.Part(ingredient, 1));
                 }
 
                 index.put(result.getItem(), new Source(parts, result.getCount(), false));
@@ -236,6 +367,19 @@ public final class FabricatorPlanner {
 
             return index;
         });
+    }
+
+    /** A crafting recipe's filled slots, one entry per slot. */
+    private static List<Ingredient> slots(List<Ingredient> ingredients) {
+        var filled = new ArrayList<Ingredient>();
+
+        for (var ingredient : ingredients) {
+            if (!ingredient.isEmpty()) {
+                filled.add(ingredient);
+            }
+        }
+
+        return filled;
     }
 
     private static Map<Item, Integer> netUse(List<ItemStack> before, List<ItemStack> after) {
@@ -290,7 +434,10 @@ public final class FabricatorPlanner {
         void make(Item item, int count, Set<Item> path, int depth) {
             var source = index.get(item);
 
-            if (source == null || depth > MAX_DEPTH || path.contains(item) || (depth > 0 && new ItemStack(item).is(RAW))) {
+            if (
+                source == null || depth > MAX_DEPTH || path.contains(item) || (depth > 0 && new ItemStack(item).is(RAW))
+                    || (depth > 0 && !isAvp(item))
+            ) {
                 missing.merge(item, count, Integer::sum);
                 return;
             }
@@ -327,11 +474,13 @@ public final class FabricatorPlanner {
         void need(Ingredient ingredient, int count, Set<Item> path, int depth, boolean carries) {
             var remaining = count - take(ingredient, count, carries);
 
+            var options = preferredOptions(ingredient);
+
             if (remaining > 0) {
-                for (var option : ingredient.getItems()) {
+                for (var option : options) {
                     var item = option.getItem();
 
-                    if (index.containsKey(item) && !path.contains(item) && !option.is(RAW)) {
+                    if (index.containsKey(item) && !path.contains(item) && !option.is(RAW) && isAvp(item)) {
                         make(item, remaining, path, depth);
                         remaining -= take(ingredient, remaining, carries);
                         break;
@@ -340,7 +489,8 @@ public final class FabricatorPlanner {
             }
 
             if (remaining > 0) {
-                var shown = ingredient.getItems().length > 0 ? ingredient.getItems()[0].getItem() : net.minecraft.world.item.Items.BARRIER;
+                // Shown as an AVP or vanilla option where there is one - never whichever mod's item a tag lists first.
+                var shown = options.isEmpty() ? net.minecraft.world.item.Items.BARRIER : options.getFirst().getItem();
 
                 missing.merge(shown, remaining, Integer::sum);
             }

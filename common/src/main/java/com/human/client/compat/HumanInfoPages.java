@@ -100,25 +100,27 @@ public final class HumanInfoPages {
         );
         page(
             "latex_10",
-            new String[] { "latex" },
+            // Nov 24 - "latex" is the liquid block, which has no item, so this page used to find nothing and never
+            // show.
+            new String[] { "latex_bucket", "latex_canister" },
             "Latex",
-            "Made by the Electric Press from Jungle Logs (the log is used up), or tapped from a living jungle tree with a Latex Tap - a placed log doesn't count; one tap per tree, up to 4 on a large jungle tree. Left in the open or in a cauldron, latex dries into a solid block."
+            "Made by the Electric Press from Jungle Logs (the log is used up), or tapped from a living jungle tree with a Latex Tap - a placed log doesn't count; one tap per tree, up to 4 on a large jungle tree. The tap drips into a cauldron up to 8 blocks below it. Use an empty bucket on the full cauldron before it dries to get a Latex Bucket; left alone it dries into a Latex Block. An item pipe or hopper under the cauldron takes the hardened block out on its own."
         );
         page(
             "honey_11",
-            new String[] { "honey" },
+            new String[] { "honey_bucket" },
             "Honey",
             "Made by the Electric Press from bee nests, beehives, honey blocks or honeycomb blocks, or harvested with an empty bucket from a mob carrying the Honey harvest gene. The Electric Freezer turns it back into honey blocks. Like latex, it dries when left out."
         );
         page(
             "cryofluid_12",
-            new String[] { "cryofluid" },
+            new String[] { "cryofluid_bucket" },
             "Cryofluid",
             "Made by pressing Cryogel in the Electric Press (250 mB per Cryogel). Cryogel is crafted from Slimeball + Blue Ice. Cryofluid is the fuel for the Cryotube Controller and freezes anything standing in it unless they wear a full environmental suit."
         );
         page(
             "xeno_acid_13",
-            new String[] { "xeno_acid", "nether_xeno_acid", "irradiated_xeno_acid" },
+            new String[] { "xeno_acid_bucket", "nether_xeno_acid_bucket", "irradiated_xeno_acid_bucket" },
             "Xeno Acid",
             "Made by pressing xenomorph chitin in the Electric Press (100 mB per chitin): normal chitin makes Xeno Acid, nether chitin Nether Xeno Acid, irradiated chitin Irradiated Xeno Acid. Fill a bucket from a source block of it. Needs AVP: Alien installed."
         );
@@ -382,7 +384,7 @@ public final class HumanInfoPages {
             "aquarium_tank_45",
             new String[] { "aquarium_tank" },
             "Aquarium Tank",
-            "Place tanks side by side and on top of each other and they join into one tank - up to 7 long, 5 wide and 5 tall.",
+            "Place tanks side by side and on top of each other and they join into one tank - up to 20 long, 20 wide and 18 tall. In bigger tanks kelp, rocks and driftwood grow larger, and coral grows into reef structures up to 3 blocks high and wide.",
             "Right-click with a fish bucket, a sea creature's spawn egg or a full Specimen Net to add a creature. An empty bucket takes the last one back out.",
             "Coral, coral fans, kelp, seagrass, sea pickles, logs and stone decorate the sand floor (logs become driftwood, stone a pile of rocks).",
             "Sneak and right-click with an empty hand to open the tank's screen.",
@@ -398,7 +400,7 @@ public final class HumanInfoPages {
             "specimen_net_47",
             new String[] { "specimen_net" },
             "Specimen Net",
-            "Use it on a dolphin, a turtle or a Hybrid Aquatic sea creature to catch it (whale sharks and giant squid are too big).",
+            "Use it on a sea creature to catch it: fish, squid, dolphins, turtles, guardians, and the sea creatures of other mods such as Hybrid Aquatic, Abyssia and Naturalist.",
             "Use the full net on a block to let the creature go, or put it into an aquarium."
         );
         page(

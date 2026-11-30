@@ -291,6 +291,20 @@ public abstract class AbstractHuman extends PathfinderMob implements DataUser {
         bunkPos = net.minecraft.nbt.NbtUtils.readBlockPos(compound, "CosmeticBunk").orElse(null);
     }
 
+    /**
+     * Nov 29 - after the human's own drops, its head (see {@link com.human.common.gameplay.head.HumanHeadDrops}).
+     * Vanilla calls this only when the mob drops loot at all (doMobLoot), with its own "killed by a player" flag.
+     */
+    @Override
+    protected void dropCustomDeathLoot(
+        @NotNull net.minecraft.server.level.ServerLevel level,
+        @NotNull DamageSource source,
+        boolean recentlyHit
+    ) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        com.human.common.gameplay.head.HumanHeadDrops.dropHead(level, this, source, recentlyHit);
+    }
+
     public HumanFeatureManager getHumanFeatureManager() {
         return humanFeatureManager;
     }

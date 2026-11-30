@@ -33,10 +33,15 @@ import java.util.UUID;
  * avp_human, it catches dolphins and turtles, and every Hybrid Aquatic creature small enough for a tank when that mod
  * is installed (whale sharks and giant squid are not). Which creatures it takes is the specimen_net_catchable tag.
  * <p>
- * An empty net used on a creature in the {@code avp_human:specimen_net_catchable} tag catches it: its whole saved state
- * goes into the net, which becomes the full net. A full net used on a block lets it go there as itself (with a fresh
- * UUID, so it can never clash with anything), and the net is empty again. A full net put into a tank gives the empty
- * net back.
+ * [stated] Nov 28: "let the specimen net capture other ocean mobs from the other mods we have on the server". So the
+ * tag is no longer the only way in - see {@link #isCatchable}: any mod's water creature is caught without being listed,
+ * the tag adds the ones that do not look like water creatures to the game (guardians, Abyssia's sea floor animals), and
+ * {@code avp_human:specimen_net_uncatchable} takes any creature back out.
+ * </p>
+ * <p>
+ * An empty net used on a creature it can catch does so: its whole saved state goes into the net, which becomes the full
+ * net. A full net used on a block lets it go there as itself (with a fresh UUID, so it can never clash with anything),
+ * and the net is empty again. A full net put into a tank gives the empty net back.
  * </p>
  */
 public class SpecimenNetItem extends Item {
@@ -44,6 +49,18 @@ public class SpecimenNetItem extends Item {
     public static final TagKey<EntityType<?>> CATCHABLE = TagKey.create(
         Registries.ENTITY_TYPE,
         com.human.HumanResources.location("specimen_net_catchable")
+    );
+
+    /** Creatures the net must never take, whatever the rules below say. Empty by default; a datapack fills it. */
+    public static final TagKey<EntityType<?>> UNCATCHABLE = TagKey.create(
+        Registries.ENTITY_TYPE,
+        com.human.HumanResources.location("specimen_net_uncatchable")
+    );
+
+    /** The shared boss tag (c:bosses): a boss is never scooped into a net. */
+    private static final TagKey<EntityType<?>> BOSSES = TagKey.create(
+        Registries.ENTITY_TYPE,
+        ResourceLocation.fromNamespaceAndPath("c", "bosses")
     );
 
     private static final String CREATURE = "avp_human_creature";
@@ -84,6 +101,31 @@ public class SpecimenNetItem extends Item {
         return data == null ? null : data.copyTag().getCompound(CREATURE_DATA);
     }
 
+    /**
+     * Whether the net takes this creature (its size is a separate question - see {@link AquariumSizes}).
+     * <ul>
+     * <li>Never: anything in the uncatchable tag, bosses, and players.</li>
+     * <li>Always: anything in the catchable tag.</li>
+     * <li>Otherwise any mod's water creature: one filed under the game's water categories (fish, squid, dolphins,
+     * axolotls), a {@code WaterAnimal}, or a mob that can only move through water.</li>
+     * </ul>
+     */
+    public static boolean isCatchable(LivingEntity target) {
+        var type = target.getType();
+
+        if (target instanceof Player || type.is(UNCATCHABLE) || type.is(BOSSES)) {
+            return false;
+        }
+
+        if (type.is(CATCHABLE) || AquariumCreatures.isSeaCreature(type)) {
+            return true;
+        }
+
+        return target instanceof net.minecraft.world.entity.animal.WaterAnimal
+            || target instanceof net.minecraft.world.entity.Mob mob
+                && mob.getNavigation() instanceof net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+    }
+
     @Override
     public @NotNull InteractionResult interactLivingEntity(
         @NotNull ItemStack stack,
@@ -91,8 +133,17 @@ public class SpecimenNetItem extends Item {
         @NotNull LivingEntity target,
         @NotNull InteractionHand hand
     ) {
-        if (full || !target.isAlive() || !target.getType().is(CATCHABLE)) {
+        if (full || !target.isAlive() || !isCatchable(target)) {
             return InteractionResult.PASS;
+        }
+
+        // Too long for even the largest tank (20 blocks): left where it is, and the player is told why.
+        if (!AquariumSizes.fits(target.getType(), AquariumSizes.LONGEST_TANK)) {
+            if (!player.level().isClientSide) {
+                player.displayClientMessage(Component.translatable("message.avp_human.aquarium.too_big"), true);
+            }
+
+            return InteractionResult.sidedSuccess(player.level().isClientSide);
         }
 
         if (player.level() instanceof ServerLevel level) {
