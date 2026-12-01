@@ -1,0 +1,446 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.unknown",
+        "texture_width": 128,
+        "texture_height": 192,
+        "visible_bounds_width": 5,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            -8.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "gRack",
+          "pivot": [
+            -8.0,
+            0.0,
+            0.0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -24.0,
+                0.0,
+                -6.0
+              ],
+              "size": [
+                32.0,
+                3.0,
+                12.0
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -24.0,
+                3.0,
+                5.0
+              ],
+              "size": [
+                32.0,
+                35.0,
+                1.0
+              ],
+              "uv": [
+                0,
+                15
+              ]
+            },
+            {
+              "origin": [
+                -24.0,
+                38.0,
+                -6.0
+              ],
+              "size": [
+                32.0,
+                2.0,
+                12.0
+              ],
+              "uv": [
+                0,
+                51
+              ]
+            },
+            {
+              "origin": [
+                -23.0,
+                2.0,
+                -7.0
+              ],
+              "size": [
+                30.0,
+                1.0,
+                1.0
+              ],
+              "uv": [
+                0,
+                65
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveLeft",
+          "pivot": [
+            -0.0,
+            3.0,
+            1.0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "gWorkingSteveLeftHead",
+          "pivot": [
+            -0.0,
+            27.0,
+            1.0
+          ],
+          "parent": "gWorkingSteveLeft",
+          "cubes": [
+            {
+              "origin": [
+                -4.0,
+                27.0,
+                -3.0
+              ],
+              "size": [
+                8.0,
+                8.0,
+                8.0
+              ],
+              "uv": [
+                0,
+                128
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveLeftBody",
+          "pivot": [
+            -0.0,
+            27.0,
+            1.0
+          ],
+          "parent": "gWorkingSteveLeft",
+          "cubes": [
+            {
+              "origin": [
+                -4.0,
+                15.0,
+                -1.0
+              ],
+              "size": [
+                8.0,
+                12.0,
+                4.0
+              ],
+              "uv": [
+                16,
+                144
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveLeftLeftArm",
+          "pivot": [
+            5.0,
+            25.0,
+            1.0
+          ],
+          "parent": "gWorkingSteveLeft",
+          "cubes": [
+            {
+              "origin": [
+                4.0,
+                15.0,
+                -1.0
+              ],
+              "size": [
+                4.0,
+                12.0,
+                4.0
+              ],
+              "uv": [
+                32,
+                176
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveLeftRightArm",
+          "pivot": [
+            -5.0,
+            25.0,
+            1.0
+          ],
+          "parent": "gWorkingSteveLeft",
+          "cubes": [
+            {
+              "origin": [
+                -8.0,
+                15.0,
+                -1.0
+              ],
+              "size": [
+                4.0,
+                12.0,
+                4.0
+              ],
+              "uv": [
+                40,
+                144
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveLeftLeftLeg",
+          "pivot": [
+            2.0,
+            15.0,
+            1.0
+          ],
+          "parent": "gWorkingSteveLeft",
+          "cubes": [
+            {
+              "origin": [
+                -0.0,
+                3.0,
+                -1.0
+              ],
+              "size": [
+                4.0,
+                12.0,
+                4.0
+              ],
+              "uv": [
+                16,
+                176
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveLeftRightLeg",
+          "pivot": [
+            -2.0,
+            15.0,
+            1.0
+          ],
+          "parent": "gWorkingSteveLeft",
+          "cubes": [
+            {
+              "origin": [
+                -4.0,
+                3.0,
+                -1.0
+              ],
+              "size": [
+                4.0,
+                12.0,
+                4.0
+              ],
+              "uv": [
+                0,
+                144
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveRight",
+          "pivot": [
+            -16.0,
+            3.0,
+            1.0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "gWorkingSteveRightHead",
+          "pivot": [
+            -16.0,
+            27.0,
+            1.0
+          ],
+          "parent": "gWorkingSteveRight",
+          "cubes": [
+            {
+              "origin": [
+                -20.0,
+                27.0,
+                -3.0
+              ],
+              "size": [
+                8.0,
+                8.0,
+                8.0
+              ],
+              "uv": [
+                0,
+                128
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveRightBody",
+          "pivot": [
+            -16.0,
+            27.0,
+            1.0
+          ],
+          "parent": "gWorkingSteveRight",
+          "cubes": [
+            {
+              "origin": [
+                -20.0,
+                15.0,
+                -1.0
+              ],
+              "size": [
+                8.0,
+                12.0,
+                4.0
+              ],
+              "uv": [
+                16,
+                144
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveRightLeftArm",
+          "pivot": [
+            -11.0,
+            25.0,
+            1.0
+          ],
+          "parent": "gWorkingSteveRight",
+          "cubes": [
+            {
+              "origin": [
+                -12.0,
+                15.0,
+                -1.0
+              ],
+              "size": [
+                4.0,
+                12.0,
+                4.0
+              ],
+              "uv": [
+                32,
+                176
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveRightRightArm",
+          "pivot": [
+            -21.0,
+            25.0,
+            1.0
+          ],
+          "parent": "gWorkingSteveRight",
+          "cubes": [
+            {
+              "origin": [
+                -24.0,
+                15.0,
+                -1.0
+              ],
+              "size": [
+                4.0,
+                12.0,
+                4.0
+              ],
+              "uv": [
+                40,
+                144
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveRightLeftLeg",
+          "pivot": [
+            -14.0,
+            15.0,
+            1.0
+          ],
+          "parent": "gWorkingSteveRight",
+          "cubes": [
+            {
+              "origin": [
+                -16.0,
+                3.0,
+                -1.0
+              ],
+              "size": [
+                4.0,
+                12.0,
+                4.0
+              ],
+              "uv": [
+                16,
+                176
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveRightRightLeg",
+          "pivot": [
+            -18.0,
+            15.0,
+            1.0
+          ],
+          "parent": "gWorkingSteveRight",
+          "cubes": [
+            {
+              "origin": [
+                -20.0,
+                3.0,
+                -1.0
+              ],
+              "size": [
+                4.0,
+                12.0,
+                4.0
+              ],
+              "uv": [
+                0,
+                144
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

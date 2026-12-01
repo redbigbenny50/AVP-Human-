@@ -884,6 +884,12 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
         super.saveAdditional(tag, registries);
         tag.put("Items", ContainerHelper.saveAllItems(new CompoundTag(), items, true, registries));
         tag.putInt("Target", target);
+        // Nov 30 - the target by item as well: catalogue numbers move whenever designs are added in the middle.
+        var targetEntry = CosmeticCatalog.get(target);
+
+        if (targetEntry != null) {
+            tag.putString("TargetItem", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(targetEntry.result()).toString());
+        }
         tag.putInt("Queued", queued);
         tag.putInt("Progress", progress);
         tag.putBoolean("Running", running);
@@ -900,7 +906,14 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
         }
 
         ContainerHelper.loadAllItems(tag.getCompound("Items"), items, registries);
-        target = tag.contains("Target") ? tag.getInt("Target") : -1;
+        if (tag.contains("TargetItem")) {
+            var id = net.minecraft.resources.ResourceLocation.tryParse(tag.getString("TargetItem"));
+            var entry = id == null ? null : CosmeticCatalog.byResult(id);
+            target = entry == null ? -1 : entry.index();
+        } else {
+            // Saved by a build that only kept the number: map it from that build's catalogue to this one.
+            target = tag.contains("Target") ? CosmeticCatalog.fromLegacyIndex(tag.getInt("Target")) : -1;
+        }
         queued = tag.getInt("Queued");
         progress = tag.getInt("Progress");
         running = tag.getBoolean("Running");

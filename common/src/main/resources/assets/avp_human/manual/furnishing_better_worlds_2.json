@@ -8290,7 +8290,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "\"Frames hung up and waiting for robots to grow into them.\"",
+                  "text": "\"Two synths take a seat. One of them dressed for the occasion.\"",
                   "spacing_after": 3
                 }
               ],
@@ -8531,6 +8531,1041 @@
                 {
                   "type": "text",
                   "text": "\"Looks like it charges things, and glows like it means it.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            }
+          ]
+        },
+        {
+          "title": "Synthetics",
+          "elements": [
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:robot_assembly_bay_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_robot_assembly_bay_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_robot_assembly_bay_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Dressed Robot Assembly Bay (3x2x2)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"Same bay, same two synths. These ones were issued coveralls.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            },
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:robot_assembly_chair",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_robot_assembly_chair",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_robot_assembly_chair",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Robot Assembly Chair (3x2x2)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"Lean back, open wide. The arms do the rest.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            },
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:robot_assembly_chair_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_robot_assembly_chair_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_robot_assembly_chair_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Dressed Robot Assembly Chair (3x2x2)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"Lean back, open wide. Remove nothing; the arms work through fabric.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            },
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:synth_torso_bench",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_synth_torso_bench",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_synth_torso_bench",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Synth Torso Bench (2x1x2)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"Upper half on the bench, lower half on back order.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            },
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:synth_torso_bench_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_synth_torso_bench_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_synth_torso_bench_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Dressed Synth Torso Bench (2x1x2)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"Upper half on the bench. The jacket survived; the legs did not.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            },
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:synth_head_bench",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_synth_head_bench",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_synth_head_bench",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Synth Head Bench (2x1x2)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"Three heads, one neck post. Nobody asked them to choose.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            }
+          ]
+        },
+        {
+          "title": "Synth Repair",
+          "elements": [
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:synth_head_bench_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_synth_head_bench_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_synth_head_bench_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Dressed Synth Head Bench (2x1x2)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"Three heads, three hoods, one neck post.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            },
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:damaged_synth_table",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_damaged_synth_table",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_damaged_synth_table",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Damaged Synth Table (2x1x2)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"Missing one arm and one leg. Still under warranty.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            },
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:damaged_synth_table_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_damaged_synth_table_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_damaged_synth_table_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Dressed Damaged Synth Table (2x1x2)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"Missing one arm and one leg. The coveralls were spared.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            },
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:standing_robot_frame_rack",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_standing_robot_frame_rack",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_standing_robot_frame_rack",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Standing Robot Frame Rack (2x1x3)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"Two synths, standing by. They do not mind the wait.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            },
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:standing_robot_frame_rack_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_standing_robot_frame_rack_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_standing_robot_frame_rack_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Dressed Standing Robot Frame Rack (2x1x3)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"Two synths, suited and standing by.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            }
+          ]
+        },
+        {
+          "title": "Broken Synths",
+          "elements": [
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:broken_robot_chair_headless",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_broken_robot_chair_headless",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_broken_robot_chair_headless",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Broken Robot Chair: Headless (3x2x2)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"Head is in the parts bin. The arms keep looking for it.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            },
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:broken_robot_chair_headless_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_broken_robot_chair_headless_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_broken_robot_chair_headless_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Dressed Broken Robot Chair: Headless (3x2x2)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"Coveralls on, head off. Payroll still counts it.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            },
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:broken_robot_chair_limbless",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_broken_robot_chair_limbless",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_broken_robot_chair_limbless",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Broken Robot Chair: Limbless (3x2x2)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"One arm, one leg. Requisition both and sign twice.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            },
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:broken_robot_chair_limbless_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_broken_robot_chair_limbless_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_broken_robot_chair_limbless_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Dressed Broken Robot Chair: Limbless (3x2x2)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"The empty sleeve was returned to stores. Unwashed.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            },
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:broken_robot_chair_torso",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_broken_robot_chair_torso",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_broken_robot_chair_torso",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Broken Robot Chair: Torso (3x2x2)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"All that came back from the colony. Rebuild from the shoulders out.\"",
+                  "spacing_after": 3
+                }
+              ],
+              "spacing_after": 8
+            },
+            {
+              "type": "columns",
+              "gap": 6,
+              "left_width": 18,
+              "right_width": 144,
+              "left": [
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:broken_robot_chair_torso_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:wy_broken_robot_chair_torso_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": 0,
+                  "spacing_after": 2,
+                  "children": [
+                    {
+                      "type": "item",
+                      "item": "avp_human:uscm_broken_robot_chair_torso_dressed",
+                      "width": 16,
+                      "height": 16
+                    }
+                  ]
+                }
+              ],
+              "right": [
+                {
+                  "type": "header",
+                  "text": "Dressed Broken Robot Chair: Torso (3x2x2)",
+                  "spacing_after": 2
+                },
+                {
+                  "type": "text",
+                  "text": "\"Shirt still on. Everything else is on back order.\"",
                   "spacing_after": 3
                 }
               ],

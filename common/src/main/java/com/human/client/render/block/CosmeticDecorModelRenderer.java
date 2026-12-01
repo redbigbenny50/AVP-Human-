@@ -67,8 +67,54 @@ public class CosmeticDecorModelRenderer extends AzBlockEntityModelRenderer<Cosme
         poseStack.translate(0, -0.5, 0);
     }
 
+    /**
+     * Nov 30 - bones drawn smaller than their cubes. [stated] on the assembly bay's turntables: "make it lower so the
+     * heads dont stick up so far. or make the models slightly smaller like 95% size". Cube sizes must stay whole pixels
+     * ([stated] Oct 27), so the two robots keep their real Working Steve cubes and are drawn at 15/16 (93.75%) about
+     * their feet: standing on the sunken turntables, the tops of their heads then sit level with the top rail.
+     */
+    private static final java.util.Map<com.human.common.gameplay.cosmetic.CosmeticDesign, java.util.Map<String, Float>> BONE_SCALES =
+        java.util.Map.of(
+            com.human.common.gameplay.cosmetic.CosmeticDesign.ROBOT_ASSEMBLY_BAY,
+            java.util.Map.of("gWorkingSteveLeft", 0.9375F, "gWorkingSteveRight", 0.9375F),
+            com.human.common.gameplay.cosmetic.CosmeticDesign.ROBOT_ASSEMBLY_BAY_DRESSED,
+            java.util.Map.of("gWorkingSteveLeft", 0.9375F, "gWorkingSteveRight", 0.9375F)
+        );
+
     @Override
     public void render(AzRendererPipelineContext<Long, CosmeticBlockEntity> context, boolean isReRender) {
+        var scales = BONE_SCALES.get(context.animatable().block().design());
+        var model = context.bakedModel();
+
+        if (scales == null || model == null) {
+            renderMoving(context, isReRender);
+            return;
+        }
+
+        scaleBones(model, scales, false);
+
+        try {
+            renderMoving(context, isReRender);
+        } finally {
+            // The baked model is shared by every block and item of this design: leave it at full size.
+            scaleBones(model, scales, true);
+        }
+    }
+
+    private static void scaleBones(com.blib.api.client.model.v1.AzBakedModel model, java.util.Map<String, Float> scales, boolean reset) {
+        for (var entry : scales.entrySet()) {
+            var bone = model.getBoneOrNull(entry.getKey());
+
+            if (bone != null) {
+                var value = reset ? 1.0F : entry.getValue();
+                bone.setScaleX(value);
+                bone.setScaleY(value);
+                bone.setScaleZ(value);
+            }
+        }
+    }
+
+    private void renderMoving(AzRendererPipelineContext<Long, CosmeticBlockEntity> context, boolean isReRender) {
         var decor = context.animatable();
         var motions = CosmeticModelTables.MOTIONS.getOrDefault(decor.block().design().id(), List.of());
         var model = context.bakedModel();

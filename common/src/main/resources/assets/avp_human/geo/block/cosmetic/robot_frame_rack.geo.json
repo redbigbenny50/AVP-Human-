@@ -5,7 +5,7 @@
       "description": {
         "identifier": "geometry.unknown",
         "texture_width": 128,
-        "texture_height": 128,
+        "texture_height": 192,
         "visible_bounds_width": 4,
         "visible_bounds_height": 3,
         "visible_bounds_offset": [
@@ -78,177 +78,6 @@
               "uv": [
                 0,
                 43
-              ]
-            }
-          ]
-        },
-        {
-          "name": "gFrames",
-          "pivot": [
-            0,
-            0,
-            0
-          ],
-          "parent": "root",
-          "cubes": [
-            {
-              "origin": [
-                -1,
-                26,
-                -1
-              ],
-              "size": [
-                2,
-                4,
-                2
-              ],
-              "uv": [
-                64,
-                57
-              ]
-            },
-            {
-              "origin": [
-                -2,
-                22,
-                -2
-              ],
-              "size": [
-                4,
-                4,
-                4
-              ],
-              "uv": [
-                32,
-                57
-              ]
-            },
-            {
-              "origin": [
-                -3,
-                13,
-                -2
-              ],
-              "size": [
-                6,
-                9,
-                4
-              ],
-              "uv": [
-                88,
-                43
-              ]
-            },
-            {
-              "origin": [
-                1,
-                3,
-                -1
-              ],
-              "size": [
-                2,
-                10,
-                2
-              ],
-              "uv": [
-                0,
-                57
-              ]
-            },
-            {
-              "origin": [
-                -3,
-                3,
-                -1
-              ],
-              "size": [
-                2,
-                10,
-                2
-              ],
-              "uv": [
-                8,
-                57
-              ]
-            },
-            {
-              "origin": [
-                -17,
-                26,
-                -1
-              ],
-              "size": [
-                2,
-                4,
-                2
-              ],
-              "uv": [
-                72,
-                57
-              ]
-            },
-            {
-              "origin": [
-                -18,
-                22,
-                -2
-              ],
-              "size": [
-                4,
-                4,
-                4
-              ],
-              "uv": [
-                48,
-                57
-              ]
-            },
-            {
-              "origin": [
-                -19,
-                13,
-                -2
-              ],
-              "size": [
-                6,
-                9,
-                4
-              ],
-              "uv": [
-                108,
-                43
-              ]
-            },
-            {
-              "origin": [
-                -15,
-                3,
-                -1
-              ],
-              "size": [
-                2,
-                10,
-                2
-              ],
-              "uv": [
-                16,
-                57
-              ]
-            },
-            {
-              "origin": [
-                -19,
-                3,
-                -1
-              ],
-              "size": [
-                2,
-                10,
-                2
-              ],
-              "uv": [
-                24,
-                57
               ]
             }
           ]
@@ -332,6 +161,550 @@
                 57
               ]
             }
+          ]
+        },
+        {
+          "name": "gWorkingSteveBare",
+          "parent": "root",
+          "pivot": [
+            -16,
+            -7,
+            1
+          ]
+        },
+        {
+          "name": "gWorkingSteveBareHead",
+          "parent": "gWorkingSteveBare",
+          "pivot": [
+            -16,
+            17,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -20,
+                17,
+                -3
+              ],
+              "size": [
+                8,
+                8,
+                8
+              ],
+              "uv": [
+                0,
+                128
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveBareBody",
+          "parent": "gWorkingSteveBare",
+          "pivot": [
+            -16,
+            17,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -20,
+                5,
+                -1
+              ],
+              "size": [
+                8,
+                12,
+                4
+              ],
+              "uv": [
+                16,
+                144
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveBareLeftArm",
+          "parent": "gWorkingSteveBare",
+          "pivot": [
+            -11,
+            15,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -12,
+                5,
+                -1
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                32,
+                176
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveBareRightArm",
+          "parent": "gWorkingSteveBare",
+          "pivot": [
+            -21,
+            15,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -24,
+                5,
+                -1
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                40,
+                144
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveBareLeftLeg",
+          "parent": "gWorkingSteveBare",
+          "pivot": [
+            -14,
+            5,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -16,
+                -7,
+                -1
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                16,
+                176
+              ],
+              "inflate": -0.003
+            }
+          ],
+          "rotation": [
+            -90,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "gWorkingSteveBareRightLeg",
+          "parent": "gWorkingSteveBare",
+          "pivot": [
+            -18,
+            5,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -20,
+                -7,
+                -1
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                0,
+                144
+              ],
+              "inflate": -0.003
+            }
+          ],
+          "rotation": [
+            -90,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "gWorkingSteveDressed",
+          "parent": "root",
+          "pivot": [
+            0,
+            -7,
+            1
+          ]
+        },
+        {
+          "name": "gWorkingSteveDressedHead",
+          "parent": "gWorkingSteveDressed",
+          "pivot": [
+            0,
+            17,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                17,
+                -3
+              ],
+              "size": [
+                8,
+                8,
+                8
+              ],
+              "uv": [
+                0,
+                128
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveDressedHeadwear",
+          "parent": "gWorkingSteveDressed",
+          "pivot": [
+            0,
+            17,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                17,
+                -3
+              ],
+              "size": [
+                8,
+                8,
+                8
+              ],
+              "uv": [
+                32,
+                128
+              ],
+              "inflate": 0.5
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveDressedBody",
+          "parent": "gWorkingSteveDressed",
+          "pivot": [
+            0,
+            17,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                5,
+                -1
+              ],
+              "size": [
+                8,
+                12,
+                4
+              ],
+              "uv": [
+                16,
+                144
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveDressedJacket",
+          "parent": "gWorkingSteveDressed",
+          "pivot": [
+            0,
+            17,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                5,
+                -1
+              ],
+              "size": [
+                8,
+                12,
+                4
+              ],
+              "uv": [
+                16,
+                160
+              ],
+              "inflate": 0.25
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveDressedLeftArm",
+          "parent": "gWorkingSteveDressed",
+          "pivot": [
+            5,
+            15,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                5,
+                -1
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                32,
+                176
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveDressedLeftSleeve",
+          "parent": "gWorkingSteveDressed",
+          "pivot": [
+            5,
+            15,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                5,
+                -1
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                48,
+                176
+              ],
+              "inflate": 0.247
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveDressedRightArm",
+          "parent": "gWorkingSteveDressed",
+          "pivot": [
+            -5,
+            15,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                5,
+                -1
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                40,
+                144
+              ]
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveDressedRightSleeve",
+          "parent": "gWorkingSteveDressed",
+          "pivot": [
+            -5,
+            15,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                5,
+                -1
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                40,
+                160
+              ],
+              "inflate": 0.247
+            }
+          ]
+        },
+        {
+          "name": "gWorkingSteveDressedLeftLeg",
+          "parent": "gWorkingSteveDressed",
+          "pivot": [
+            2,
+            5,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                0,
+                -7,
+                -1
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                16,
+                176
+              ],
+              "inflate": -0.003
+            }
+          ],
+          "rotation": [
+            -90,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "gWorkingSteveDressedLeftPants",
+          "parent": "gWorkingSteveDressed",
+          "pivot": [
+            2,
+            5,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                0,
+                -7,
+                -1
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                0,
+                176
+              ],
+              "inflate": 0.244
+            }
+          ],
+          "rotation": [
+            -90,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "gWorkingSteveDressedRightLeg",
+          "parent": "gWorkingSteveDressed",
+          "pivot": [
+            -2,
+            5,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                -7,
+                -1
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                0,
+                144
+              ],
+              "inflate": -0.003
+            }
+          ],
+          "rotation": [
+            -90,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "gWorkingSteveDressedRightPants",
+          "parent": "gWorkingSteveDressed",
+          "pivot": [
+            -2,
+            5,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                -7,
+                -1
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                0,
+                160
+              ],
+              "inflate": 0.247
+            }
+          ],
+          "rotation": [
+            -90,
+            0,
+            0
           ]
         }
       ]

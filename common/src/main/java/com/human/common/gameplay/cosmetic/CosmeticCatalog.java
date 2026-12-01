@@ -959,6 +959,91 @@ public final class CosmeticCatalog {
                 { "#c:ingots/steel", "5" },
                 { "#c:ingots/aluminum", "3" },
                 { "minecraft:redstone", "1" } };
+            case ROBOT_ASSEMBLY_BAY_DRESSED -> new String[][] {
+                { "#c:ingots/steel", "9" },
+                { "#c:ingots/aluminum", "3" },
+                { "minecraft:redstone", "1" },
+                { "minecraft:orange_wool", "2" } };
+            case ROBOT_ASSEMBLY_CHAIR -> new String[][] {
+                { "#c:ingots/steel", "9" },
+                { "#c:ingots/aluminum", "3" },
+                { "avp_human:white_padding", "2" },
+                { "minecraft:redstone", "1" } };
+            case ROBOT_ASSEMBLY_CHAIR_DRESSED -> new String[][] {
+                { "#c:ingots/steel", "9" },
+                { "#c:ingots/aluminum", "3" },
+                { "avp_human:white_padding", "2" },
+                { "minecraft:redstone", "1" },
+                { "minecraft:orange_wool", "1" } };
+            case BROKEN_ROBOT_CHAIR_HEADLESS -> new String[][] {
+                { "#c:ingots/steel", "9" },
+                { "#c:ingots/aluminum", "3" },
+                { "avp_human:white_padding", "2" },
+                { "minecraft:redstone", "1" } };
+            case BROKEN_ROBOT_CHAIR_HEADLESS_DRESSED -> new String[][] {
+                { "#c:ingots/steel", "9" },
+                { "#c:ingots/aluminum", "3" },
+                { "avp_human:white_padding", "2" },
+                { "minecraft:redstone", "1" },
+                { "minecraft:orange_wool", "1" } };
+            case BROKEN_ROBOT_CHAIR_LIMBLESS -> new String[][] {
+                { "#c:ingots/steel", "9" },
+                { "#c:ingots/aluminum", "3" },
+                { "avp_human:white_padding", "2" },
+                { "minecraft:redstone", "1" } };
+            case BROKEN_ROBOT_CHAIR_LIMBLESS_DRESSED -> new String[][] {
+                { "#c:ingots/steel", "9" },
+                { "#c:ingots/aluminum", "3" },
+                { "avp_human:white_padding", "2" },
+                { "minecraft:redstone", "1" },
+                { "minecraft:orange_wool", "1" } };
+            case BROKEN_ROBOT_CHAIR_TORSO -> new String[][] {
+                { "#c:ingots/steel", "9" },
+                { "#c:ingots/aluminum", "3" },
+                { "avp_human:white_padding", "2" },
+                { "minecraft:redstone", "1" } };
+            case BROKEN_ROBOT_CHAIR_TORSO_DRESSED -> new String[][] {
+                { "#c:ingots/steel", "9" },
+                { "#c:ingots/aluminum", "3" },
+                { "avp_human:white_padding", "2" },
+                { "minecraft:redstone", "1" },
+                { "minecraft:orange_wool", "1" } };
+            case SYNTH_TORSO_BENCH -> new String[][] {
+                { "#c:ingots/steel", "4" },
+                { "#c:ingots/aluminum", "2" },
+                { "avp_human:rubber_globule", "2" } };
+            case SYNTH_TORSO_BENCH_DRESSED -> new String[][] {
+                { "#c:ingots/steel", "4" },
+                { "#c:ingots/aluminum", "2" },
+                { "avp_human:rubber_globule", "2" },
+                { "minecraft:orange_wool", "1" } };
+            case SYNTH_HEAD_BENCH -> new String[][] {
+                { "#c:ingots/steel", "4" },
+                { "#c:ingots/aluminum", "2" },
+                { "avp_human:rubber_globule", "1" } };
+            case SYNTH_HEAD_BENCH_DRESSED -> new String[][] {
+                { "#c:ingots/steel", "4" },
+                { "#c:ingots/aluminum", "2" },
+                { "avp_human:rubber_globule", "1" },
+                { "minecraft:orange_wool", "1" } };
+            case DAMAGED_SYNTH_TABLE -> new String[][] {
+                { "#c:ingots/steel", "5" },
+                { "#c:ingots/aluminum", "2" },
+                { "avp_human:rubber_globule", "2" } };
+            case DAMAGED_SYNTH_TABLE_DRESSED -> new String[][] {
+                { "#c:ingots/steel", "5" },
+                { "#c:ingots/aluminum", "2" },
+                { "avp_human:rubber_globule", "2" },
+                { "minecraft:orange_wool", "1" } };
+            case STANDING_ROBOT_FRAME_RACK -> new String[][] {
+                { "#c:ingots/steel", "6" },
+                { "#c:ingots/aluminum", "3" },
+                { "minecraft:redstone", "1" } };
+            case STANDING_ROBOT_FRAME_RACK_DRESSED -> new String[][] {
+                { "#c:ingots/steel", "6" },
+                { "#c:ingots/aluminum", "3" },
+                { "minecraft:redstone", "1" },
+                { "minecraft:orange_wool", "2" } };
             case CHARGING_STATION -> new String[][] {
                 { "#c:ingots/steel", "6" },
                 { "#c:ingots/aluminum", "2" },
@@ -1006,6 +1091,66 @@ public final class CosmeticCatalog {
         }
 
         return entries;
+    }
+
+    /**
+     * Nov 30 - designs added after the last released build (Working Steve, then the broken robot chairs). They sit in
+     * the middle of the list, so every entry after them moved: a crafter saved by the old build with only a numbered
+     * target would otherwise wake up making a different design.
+     */
+    private static final java.util.Set<CosmeticDesign> ADDED_SINCE_RELEASE = java.util.EnumSet.of(
+        CosmeticDesign.ROBOT_ASSEMBLY_BAY_DRESSED,
+        CosmeticDesign.ROBOT_ASSEMBLY_CHAIR,
+        CosmeticDesign.ROBOT_ASSEMBLY_CHAIR_DRESSED,
+        CosmeticDesign.SYNTH_TORSO_BENCH,
+        CosmeticDesign.SYNTH_TORSO_BENCH_DRESSED,
+        CosmeticDesign.SYNTH_HEAD_BENCH,
+        CosmeticDesign.SYNTH_HEAD_BENCH_DRESSED,
+        CosmeticDesign.DAMAGED_SYNTH_TABLE,
+        CosmeticDesign.DAMAGED_SYNTH_TABLE_DRESSED,
+        CosmeticDesign.STANDING_ROBOT_FRAME_RACK,
+        CosmeticDesign.STANDING_ROBOT_FRAME_RACK_DRESSED,
+        CosmeticDesign.BROKEN_ROBOT_CHAIR_HEADLESS,
+        CosmeticDesign.BROKEN_ROBOT_CHAIR_HEADLESS_DRESSED,
+        CosmeticDesign.BROKEN_ROBOT_CHAIR_LIMBLESS,
+        CosmeticDesign.BROKEN_ROBOT_CHAIR_LIMBLESS_DRESSED,
+        CosmeticDesign.BROKEN_ROBOT_CHAIR_TORSO,
+        CosmeticDesign.BROKEN_ROBOT_CHAIR_TORSO_DRESSED
+    );
+
+    /** Nov 30 - the entry that makes this item, or null. How a crafter's target is saved from now on. */
+    public static @Nullable Entry byResult(ResourceLocation itemId) {
+        for (var entry : entries()) {
+            if (BuiltInRegistries.ITEM.getKey(entry.result()).equals(itemId)) {
+                return entry;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Nov 30 - the index today of what was entry {@code legacyIndex} in the last released build, for crafters saved
+     * before targets were saved by item. -1 when there was no such entry.
+     */
+    public static int fromLegacyIndex(int legacyIndex) {
+        if (legacyIndex < 0) {
+            return -1;
+        }
+
+        var seen = 0;
+
+        for (var entry : entries()) {
+            if (ADDED_SINCE_RELEASE.contains(entry.design())) {
+                continue;
+            }
+
+            if (seen++ == legacyIndex) {
+                return entry.index();
+            }
+        }
+
+        return -1;
     }
 
     public static @Nullable Entry get(int index) {

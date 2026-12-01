@@ -688,6 +688,202 @@ public enum CosmeticDesign {
             { 0, 1, 0 },
             { 1, 1, 0 } }
     ),
+    // Nov 30 - [stated] the Working Steve pieces: the bay's dressed twin and the dentist-chair bay ("for the work table
+    // make it more like a doctor or dentist chair"), and the benches with parts of a synth on them - "the upper torso
+    // only", "one with a few heads on it", "a body missing an arm and a leg", "the storage rack is meant to have them
+    // standing". [stated] "both yes": every piece in a bare and a dressed version.
+    ROBOT_ASSEMBLY_BAY_DRESSED(
+        "robot_assembly_bay_dressed", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { -1, 0, 0 },
+            { 1, 0, 0 },
+            { -1, 0, 1 },
+            { 0, 0, 1 },
+            { 1, 0, 1 },
+            { -1, 1, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 },
+            { -1, 1, 1 },
+            { 0, 1, 1 },
+            { 1, 1, 1 } }
+    ),
+    ROBOT_ASSEMBLY_CHAIR(
+        "robot_assembly_chair", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { -1, 0, 0 },
+            { 1, 0, 0 },
+            { -1, 0, 1 },
+            { 0, 0, 1 },
+            { 1, 0, 1 },
+            { -1, 1, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 },
+            { -1, 1, 1 },
+            { 0, 1, 1 },
+            { 1, 1, 1 } }
+    ),
+    ROBOT_ASSEMBLY_CHAIR_DRESSED(
+        "robot_assembly_chair_dressed", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { -1, 0, 0 },
+            { 1, 0, 0 },
+            { -1, 0, 1 },
+            { 0, 0, 1 },
+            { 1, 0, 1 },
+            { -1, 1, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 },
+            { -1, 1, 1 },
+            { 0, 1, 1 },
+            { 1, 1, 1 } }
+    ),
+    SYNTH_TORSO_BENCH(
+        "synth_torso_bench", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 } }
+    ),
+    SYNTH_TORSO_BENCH_DRESSED(
+        "synth_torso_bench_dressed", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 } }
+    ),
+    SYNTH_HEAD_BENCH(
+        "synth_head_bench", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 } }
+    ),
+    SYNTH_HEAD_BENCH_DRESSED(
+        "synth_head_bench_dressed", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 } }
+    ),
+    DAMAGED_SYNTH_TABLE(
+        "damaged_synth_table", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 } }
+    ),
+    DAMAGED_SYNTH_TABLE_DRESSED(
+        "damaged_synth_table_dressed", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 } }
+    ),
+    STANDING_ROBOT_FRAME_RACK(
+        "standing_robot_frame_rack", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 },
+            { 0, 2, 0 },
+            { 1, 2, 0 } }
+    ),
+    STANDING_ROBOT_FRAME_RACK_DRESSED(
+        "standing_robot_frame_rack_dressed", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 },
+            { 0, 2, 0 },
+            { 1, 2, 0 } }
+    ),
+    // Nov 30 - broken robots in the assembly chair, bare and dressed
+    BROKEN_ROBOT_CHAIR_HEADLESS(
+        "broken_robot_chair_headless", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { -1, 0, 0 },
+            { 1, 0, 0 },
+            { -1, 0, 1 },
+            { 0, 0, 1 },
+            { 1, 0, 1 },
+            { -1, 1, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 },
+            { -1, 1, 1 },
+            { 0, 1, 1 },
+            { 1, 1, 1 } }
+    ),
+    BROKEN_ROBOT_CHAIR_HEADLESS_DRESSED(
+        "broken_robot_chair_headless_dressed", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { -1, 0, 0 },
+            { 1, 0, 0 },
+            { -1, 0, 1 },
+            { 0, 0, 1 },
+            { 1, 0, 1 },
+            { -1, 1, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 },
+            { -1, 1, 1 },
+            { 0, 1, 1 },
+            { 1, 1, 1 } }
+    ),
+    BROKEN_ROBOT_CHAIR_LIMBLESS(
+        "broken_robot_chair_limbless", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { -1, 0, 0 },
+            { 1, 0, 0 },
+            { -1, 0, 1 },
+            { 0, 0, 1 },
+            { 1, 0, 1 },
+            { -1, 1, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 },
+            { -1, 1, 1 },
+            { 0, 1, 1 },
+            { 1, 1, 1 } }
+    ),
+    BROKEN_ROBOT_CHAIR_LIMBLESS_DRESSED(
+        "broken_robot_chair_limbless_dressed", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { -1, 0, 0 },
+            { 1, 0, 0 },
+            { -1, 0, 1 },
+            { 0, 0, 1 },
+            { 1, 0, 1 },
+            { -1, 1, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 },
+            { -1, 1, 1 },
+            { 0, 1, 1 },
+            { 1, 1, 1 } }
+    ),
+    BROKEN_ROBOT_CHAIR_TORSO(
+        "broken_robot_chair_torso", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { -1, 0, 0 },
+            { 1, 0, 0 },
+            { -1, 0, 1 },
+            { 0, 0, 1 },
+            { 1, 0, 1 },
+            { -1, 1, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 },
+            { -1, 1, 1 },
+            { 0, 1, 1 },
+            { 1, 1, 1 } }
+    ),
+    BROKEN_ROBOT_CHAIR_TORSO_DRESSED(
+        "broken_robot_chair_torso_dressed", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { -1, 0, 0 },
+            { 1, 0, 0 },
+            { -1, 0, 1 },
+            { 0, 0, 1 },
+            { 1, 0, 1 },
+            { -1, 1, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 },
+            { -1, 1, 1 },
+            { 0, 1, 1 },
+            { 1, 1, 1 } }
+    ),
     CHARGING_STATION(
         "charging_station", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 0, 1, 0 } }
     );

@@ -84,6 +84,8 @@
     "client.MixinClientLevel_CosmeticFabric",
     "client.MixinClientLevel_NukedFoliageTint",
     "client.MixinEntityRenderDispatcher_SmartHighlight",
+    "client.MixinLivingEntityRenderer_SmartHighlight",
+    "client.MixinAzRendererPipelineContext_SmartHighlight",
     "client.MixinFogRenderer_NukedBiome",
     "client.MixinGameRenderer_GunZoom",
     "client.MixinGuiGraphics_GunCooldownOverlayOnHeldSlotOnly",

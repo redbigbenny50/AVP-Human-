@@ -110,6 +110,43 @@ public class HumanClient {
         MOD.initialize(HumanClient::runInitialization);
     }
 
+    /**
+     * Nov 30 - fills in the sign texture lookups for our sign types, if vanilla's sign sheet didn't already pick them
+     * up.
+     * <p>
+     * Called when the sign renderers are first made, during the resource load, never while mods are still starting.
+     * Touching the sign sheet during startup made it load too early ("Sheets loaded too early" in the log), which can
+     * leave other mods' banner, pot and sign patterns without their textures. A no-op once done, and a no-op for any
+     * type vanilla already has.
+     */
+    private static void fillSignMaterials() {
+        if (signMaterialsFilled) {
+            return;
+        }
+
+        signMaterialsFilled = true;
+
+        for (var set : com.human.common.registry.init.HumanSigns.all()) {
+            var woodType = set.woodType();
+            net.minecraft.client.renderer.Sheets.SIGN_MATERIALS.putIfAbsent(
+                woodType,
+                new net.minecraft.client.resources.model.Material(
+                    net.minecraft.client.renderer.Sheets.SIGN_SHEET,
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("entity/signs/" + woodType.name())
+                )
+            );
+            net.minecraft.client.renderer.Sheets.HANGING_SIGN_MATERIALS.putIfAbsent(
+                woodType,
+                new net.minecraft.client.resources.model.Material(
+                    net.minecraft.client.renderer.Sheets.SIGN_SHEET,
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("entity/signs/hanging/" + woodType.name())
+                )
+            );
+        }
+    }
+
+    private static boolean signMaterialsFilled;
+
     private static void runInitialization() {
         // Nov 30 - the player's own options on the settings screen (MY SETTINGS).
         com.blib.api.common.settings.v1.BLibSettings.registerClient("human", com.human.client.config.HumanClientSettings::sections);
@@ -154,34 +191,19 @@ public class HumanClient {
         MOD.registries()
             .registerBlockEntityRenderer(
                 com.human.common.registry.init.HumanSigns.SIGN_BLOCK_ENTITY,
-                net.minecraft.client.renderer.blockentity.SignRenderer::new
+                context -> {
+                    fillSignMaterials();
+                    return new net.minecraft.client.renderer.blockentity.SignRenderer(context);
+                }
             );
         MOD.registries()
             .registerBlockEntityRenderer(
                 com.human.common.registry.init.HumanSigns.HANGING_SIGN_BLOCK_ENTITY,
-                net.minecraft.client.renderer.blockentity.HangingSignRenderer::new
+                context -> {
+                    fillSignMaterials();
+                    return new net.minecraft.client.renderer.blockentity.HangingSignRenderer(context);
+                }
             );
-        // ⚠ The sign texture sheet's lookup tables are filled once, from WoodType.values(), the first time vanilla's
-        // Sheets class loads. Our sign types register during mod setup, which is normally earlier - but if anything
-        // touched Sheets first, ours would have no texture and the renderer would fail on them. Filled in here if
-        // missing; a no-op when they are already there.
-        for (var set : com.human.common.registry.init.HumanSigns.all()) {
-            var woodType = set.woodType();
-            net.minecraft.client.renderer.Sheets.SIGN_MATERIALS.putIfAbsent(
-                woodType,
-                new net.minecraft.client.resources.model.Material(
-                    net.minecraft.client.renderer.Sheets.SIGN_SHEET,
-                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("entity/signs/" + woodType.name())
-                )
-            );
-            net.minecraft.client.renderer.Sheets.HANGING_SIGN_MATERIALS.putIfAbsent(
-                woodType,
-                new net.minecraft.client.resources.model.Material(
-                    net.minecraft.client.renderer.Sheets.SIGN_SHEET,
-                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("entity/signs/hanging/" + woodType.name())
-                )
-            );
-        }
         MOD.registries()
             .registerBlockEntityRenderer(
                 com.human.common.registry.init.HumanFabrication.DRIVE_BAY_BLOCK_ENTITY,

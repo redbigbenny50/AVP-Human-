@@ -68,6 +68,7 @@ public final class CosmeticModelTables {
         boxes11(boxes);
         boxes12(boxes);
         boxes13(boxes);
+        boxes14(boxes);
         hidden0(hidden);
         hidden1(hidden);
         hidden2(hidden);
@@ -82,6 +83,7 @@ public final class CosmeticModelTables {
         hidden11(hidden);
         hidden12(hidden);
         hidden13(hidden);
+        hidden14(hidden);
         contents0(contents);
         contents1(contents);
         motions0(motions);
@@ -1720,15 +1722,15 @@ public final class CosmeticModelTables {
         );
         map.put(
             "robot_frame_rack",
-            new int[][] { { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } }
+            new int[][] { { 0, 0, 0, 16, 16, 14 }, { 0, 0, 0, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } }
         );
         map.put(
             "wy_robot_frame_rack",
-            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } }
+            new int[][] { { 0, 0, 0, 16, 16, 14 }, { 0, 0, 0, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } }
         );
         map.put(
             "uscm_robot_frame_rack",
-            new int[][] { { 0, 0, 1, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 }, { 0, 0, 2, 16, 16, 14 } }
+            new int[][] { { 0, 0, 0, 16, 16, 14 }, { 0, 0, 0, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 }, { 0, 0, 1, 16, 16, 14 } }
         );
         map.put("charging_station", new int[][] { { 2, 0, 1, 14, 16, 14 }, { 2, 0, 2, 14, 14, 14 } });
         map.put("wy_charging_station", new int[][] { { 2, 0, 1, 14, 16, 14 }, { 2, 0, 2, 14, 14, 14 } });
@@ -1780,6 +1782,541 @@ public final class CosmeticModelTables {
                 { 4, 0, 0, 16, 13, 14 },
                 { 0, 0, 0, 16, 16, 14 },
                 { 0, 0, 0, 15, 16, 14 } }
+        );
+    }
+
+    /** Nov 30 - the Working Steve pieces (build_all.py, from their real cubes). Same cubes in every edition. */
+    private static void boxes14(Map<String, int[][]> map) {
+        map.put(
+            "robot_assembly_bay_dressed",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "wy_robot_assembly_bay_dressed",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "uscm_robot_assembly_bay_dressed",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "robot_assembly_chair",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "wy_robot_assembly_chair",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "uscm_robot_assembly_chair",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "robot_assembly_chair_dressed",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "wy_robot_assembly_chair_dressed",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "uscm_robot_assembly_chair_dressed",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "broken_robot_chair_headless",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "wy_broken_robot_chair_headless",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "uscm_broken_robot_chair_headless",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "broken_robot_chair_headless_dressed",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "wy_broken_robot_chair_headless_dressed",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "uscm_broken_robot_chair_headless_dressed",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "broken_robot_chair_limbless",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "wy_broken_robot_chair_limbless",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "uscm_broken_robot_chair_limbless",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "broken_robot_chair_limbless_dressed",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "wy_broken_robot_chair_limbless_dressed",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "uscm_broken_robot_chair_limbless_dressed",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "broken_robot_chair_torso",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "wy_broken_robot_chair_torso",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "uscm_broken_robot_chair_torso",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "broken_robot_chair_torso_dressed",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "wy_broken_robot_chair_torso_dressed",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put(
+            "uscm_broken_robot_chair_torso_dressed",
+            new int[][] {
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 },
+                { 0, 0, 0, 16, 16, 16 } }
+        );
+        map.put("synth_torso_bench", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 1, 0, 0, 16, 8, 16 } });
+        map.put("wy_synth_torso_bench", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 1, 0, 0, 16, 8, 16 } });
+        map.put("uscm_synth_torso_bench", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 1, 0, 0, 16, 8, 16 } });
+        map.put("synth_torso_bench_dressed", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 9, 16 } });
+        map.put("wy_synth_torso_bench_dressed", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 9, 16 } });
+        map.put("uscm_synth_torso_bench_dressed", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 9, 16 } });
+        map.put(
+            "synth_head_bench",
+            new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 2, 0, 1, 16, 11, 15 }, { 0, 0, 1, 16, 11, 16 } }
+        );
+        map.put(
+            "wy_synth_head_bench",
+            new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 2, 0, 1, 16, 11, 15 }, { 0, 0, 1, 16, 11, 16 } }
+        );
+        map.put(
+            "uscm_synth_head_bench",
+            new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 2, 0, 1, 16, 11, 15 }, { 0, 0, 1, 16, 11, 16 } }
+        );
+        map.put(
+            "synth_head_bench_dressed",
+            new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 1, 0, 1, 16, 12, 15 }, { 0, 0, 1, 16, 12, 16 } }
+        );
+        map.put(
+            "wy_synth_head_bench_dressed",
+            new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 1, 0, 1, 16, 12, 15 }, { 0, 0, 1, 16, 12, 16 } }
+        );
+        map.put(
+            "uscm_synth_head_bench_dressed",
+            new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 1, 0, 1, 16, 12, 15 }, { 0, 0, 1, 16, 12, 16 } }
+        );
+        map.put("damaged_synth_table", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 8, 16 } });
+        map.put("wy_damaged_synth_table", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 8, 16 } });
+        map.put("uscm_damaged_synth_table", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 8, 16 } });
+        map.put("damaged_synth_table_dressed", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 9, 16 } });
+        map.put("wy_damaged_synth_table_dressed", new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 9, 16 } });
+        map.put(
+            "uscm_damaged_synth_table_dressed",
+            new int[][] { { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 16, 16 }, { 0, 0, 0, 16, 9, 16 } }
+        );
+        map.put(
+            "standing_robot_frame_rack",
+            new int[][] {
+                { 0, 0, 1, 16, 16, 14 },
+                { 0, 0, 1, 16, 16, 14 },
+                { 0, 0, 5, 16, 16, 14 },
+                { 0, 0, 5, 16, 16, 14 },
+                { 0, 0, 2, 16, 8, 14 },
+                { 0, 0, 2, 16, 8, 14 } }
+        );
+        map.put(
+            "wy_standing_robot_frame_rack",
+            new int[][] {
+                { 0, 0, 1, 16, 16, 14 },
+                { 0, 0, 1, 16, 16, 14 },
+                { 0, 0, 5, 16, 16, 14 },
+                { 0, 0, 5, 16, 16, 14 },
+                { 0, 0, 2, 16, 8, 14 },
+                { 0, 0, 2, 16, 8, 14 } }
+        );
+        map.put(
+            "uscm_standing_robot_frame_rack",
+            new int[][] {
+                { 0, 0, 1, 16, 16, 14 },
+                { 0, 0, 1, 16, 16, 14 },
+                { 0, 0, 5, 16, 16, 14 },
+                { 0, 0, 5, 16, 16, 14 },
+                { 0, 0, 2, 16, 8, 14 },
+                { 0, 0, 2, 16, 8, 14 } }
+        );
+        map.put(
+            "standing_robot_frame_rack_dressed",
+            new int[][] {
+                { 0, 0, 1, 16, 16, 14 },
+                { 0, 0, 1, 16, 16, 14 },
+                { 0, 0, 4, 16, 16, 14 },
+                { 0, 0, 4, 16, 16, 14 },
+                { 0, 0, 2, 16, 8, 14 },
+                { 0, 0, 2, 16, 8, 14 } }
+        );
+        map.put(
+            "wy_standing_robot_frame_rack_dressed",
+            new int[][] {
+                { 0, 0, 1, 16, 16, 14 },
+                { 0, 0, 1, 16, 16, 14 },
+                { 0, 0, 4, 16, 16, 14 },
+                { 0, 0, 4, 16, 16, 14 },
+                { 0, 0, 2, 16, 8, 14 },
+                { 0, 0, 2, 16, 8, 14 } }
+        );
+        map.put(
+            "uscm_standing_robot_frame_rack_dressed",
+            new int[][] {
+                { 0, 0, 1, 16, 16, 14 },
+                { 0, 0, 1, 16, 16, 14 },
+                { 0, 0, 4, 16, 16, 14 },
+                { 0, 0, 4, 16, 16, 14 },
+                { 0, 0, 2, 16, 8, 14 },
+                { 0, 0, 2, 16, 8, 14 } }
         );
     }
 
@@ -2695,6 +3232,37 @@ public final class CosmeticModelTables {
         map.put("cosmetic_crafter", Set.of("gUppPlates", "gUscmArmor", "gWyShroud"));
         map.put("wy_cosmetic_crafter", Set.of("gIndPipes", "gUppPlates", "gUscmArmor"));
         map.put("uscm_cosmetic_crafter", Set.of("gIndPipes", "gUppPlates", "gWyShroud"));
+    }
+
+    /** Nov 30 - the bay's dressed and chair twins keep the bay's edition trims. */
+    private static void hidden14(Map<String, Set<String>> map) {
+        map.put("robot_assembly_bay_dressed", Set.of("gUppStar", "gUscmStencil", "gWyTrim"));
+        map.put("wy_robot_assembly_bay_dressed", Set.of("gUppStar", "gUscmStencil"));
+        map.put("uscm_robot_assembly_bay_dressed", Set.of("gUppStar", "gWyTrim"));
+        map.put("robot_assembly_chair", Set.of("gUppStar", "gUscmStencil", "gWyTrim"));
+        map.put("wy_robot_assembly_chair", Set.of("gUppStar", "gUscmStencil"));
+        map.put("uscm_robot_assembly_chair", Set.of("gUppStar", "gWyTrim"));
+        map.put("robot_assembly_chair_dressed", Set.of("gUppStar", "gUscmStencil", "gWyTrim"));
+        map.put("wy_robot_assembly_chair_dressed", Set.of("gUppStar", "gUscmStencil"));
+        map.put("uscm_robot_assembly_chair_dressed", Set.of("gUppStar", "gWyTrim"));
+        map.put("broken_robot_chair_headless", Set.of("gUppStar", "gUscmStencil", "gWyTrim"));
+        map.put("wy_broken_robot_chair_headless", Set.of("gUppStar", "gUscmStencil"));
+        map.put("uscm_broken_robot_chair_headless", Set.of("gUppStar", "gWyTrim"));
+        map.put("broken_robot_chair_headless_dressed", Set.of("gUppStar", "gUscmStencil", "gWyTrim"));
+        map.put("wy_broken_robot_chair_headless_dressed", Set.of("gUppStar", "gUscmStencil"));
+        map.put("uscm_broken_robot_chair_headless_dressed", Set.of("gUppStar", "gWyTrim"));
+        map.put("broken_robot_chair_limbless", Set.of("gUppStar", "gUscmStencil", "gWyTrim"));
+        map.put("wy_broken_robot_chair_limbless", Set.of("gUppStar", "gUscmStencil"));
+        map.put("uscm_broken_robot_chair_limbless", Set.of("gUppStar", "gWyTrim"));
+        map.put("broken_robot_chair_limbless_dressed", Set.of("gUppStar", "gUscmStencil", "gWyTrim"));
+        map.put("wy_broken_robot_chair_limbless_dressed", Set.of("gUppStar", "gUscmStencil"));
+        map.put("uscm_broken_robot_chair_limbless_dressed", Set.of("gUppStar", "gWyTrim"));
+        map.put("broken_robot_chair_torso", Set.of("gUppStar", "gUscmStencil", "gWyTrim"));
+        map.put("wy_broken_robot_chair_torso", Set.of("gUppStar", "gUscmStencil"));
+        map.put("uscm_broken_robot_chair_torso", Set.of("gUppStar", "gWyTrim"));
+        map.put("broken_robot_chair_torso_dressed", Set.of("gUppStar", "gUscmStencil", "gWyTrim"));
+        map.put("wy_broken_robot_chair_torso_dressed", Set.of("gUppStar", "gUscmStencil"));
+        map.put("uscm_broken_robot_chair_torso_dressed", Set.of("gUppStar", "gWyTrim"));
     }
 
     private static void contents0(Map<String, List<String>> map) {

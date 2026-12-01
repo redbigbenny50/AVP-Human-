@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "avp_human:block/cosmetic/damaged_synth_table_particle"
+    }
+  }
+}
