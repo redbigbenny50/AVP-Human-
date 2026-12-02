@@ -212,6 +212,21 @@ public class Human {
         MOD.events().postLevelTick().register(Human::tickPowerSystem);
         MOD.events().postLevelTick().register(NuclearExplosionUtil::resumeUnfinishedExplosions);
         MOD.events().postLevelTick().register(com.human.common.gameplay.freeze.FrozenSolid::tickLevel);
+
+        // Nov 30 - BLib's shared capture and freeze rules: avp_human's frozen state, and the capture cord as a hold.
+        com.blib.api.common.capture.v1.FreezeRules.registerFrozenCheck(com.human.common.gameplay.freeze.FrozenSolid::isFrozen);
+        com.blib.api.common.capture.v1.CaptureRules.registerBinding(new com.blib.api.common.capture.v1.CaptureRules.Binding() {
+
+            @Override
+            public boolean holds(net.minecraft.world.entity.Mob mob) {
+                return com.human.common.gameplay.item.CaptureCordTether.isHeld(mob);
+            }
+
+            @Override
+            public void breakOut(net.minecraft.world.entity.Mob mob) {
+                com.human.common.gameplay.item.CaptureCordTether.breakOut(mob);
+            }
+        });
         MOD.events().onEntityTick().register(Human::applyFullArmorSetBonuses);
         MOD.events().onTagsUpdated().register(($1, $2) -> GeneBonusDataRegistry.rebuildLookupMappings());
         // Harvest products can name mob tags and item tags; their per-mob answers are worked out again when tags

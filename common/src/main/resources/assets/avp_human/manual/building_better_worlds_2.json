@@ -2524,6 +2524,31 @@
           ]
         },
         {
+          "title": "Hiding the Work",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Company standards require exposed lines to be covered.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Right-click a cable, pipe or cryoconduit with a plastic facade to box it in. It keeps working.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Right-click the facade with a solid block to dress it as that block. Sneak with empty hands to take it back.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Most other manufacturers' pipes and cables take one too. It stays on when the line is moved.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
           "title": "Troubleshooting",
           "elements": [
             {

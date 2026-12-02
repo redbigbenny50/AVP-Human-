@@ -74,6 +74,16 @@ public final class CaptureCordTether {
         mob.level().playSound(null, mob.blockPosition(), SoundEvents.LEASH_KNOT_BREAK, SoundSource.NEUTRAL, 0.5F, 1.0F);
     }
 
+    /**
+     * Nov 30 - the mob breaks free (BLib's capture rules: a frozen yautja that thaws over 15%). The cord falls at the
+     * mob, as when it snaps.
+     */
+    public static void breakOut(Mob mob) {
+        if (isHeld(mob)) {
+            snap(mob);
+        }
+    }
+
     /** The cord snaps: it falls at the mob. */
     private static void snap(Mob mob) {
         clear(mob);

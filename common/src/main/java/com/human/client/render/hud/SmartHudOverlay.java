@@ -436,7 +436,7 @@ public final class SmartHudOverlay {
      * </p>
      */
     private static float overlayAlpha(ItemStack heldStack) {
-        if (!GunHeat.isOverheated(heldStack) || !HumanClientConfig.smartHudOverheatFlicker()) {
+        if (!GunHeat.isOverheated(heldStack, clientLevel()) || !HumanClientConfig.smartHudOverheatFlicker()) {
             return 1.0F;
         }
 
@@ -625,7 +625,7 @@ public final class SmartHudOverlay {
             drawSmallText(guiGraphics, minecraft, "WEP TEMP", panelLeft, cursorY, color(COLOR_PRIMARY, panelAlpha));
             cursorY += 7;
 
-            var heat = GunHeat.getHeatFraction(heldStack, heatProfile);
+            var heat = GunHeat.getHeatFraction(heldStack, heatProfile, clientLevel());
             drawGauge(guiGraphics, panelLeft, cursorY, GAUGE_WIDTH, heat, heatColor(heat, heldStack), panelAlpha);
             cursorY += 9;
 
@@ -672,9 +672,16 @@ public final class SmartHudOverlay {
         return total;
     }
 
+    /** The level the HUD is drawn in; heat is worked out against its clock (GunHeat). */
+    private static net.minecraft.world.level.Level clientLevel() {
+        return net.minecraft.client.Minecraft.getInstance().level;
+    }
+
     private static int heatColor(float heat, ItemStack heldStack) {
-        if (GunHeat.isOverheated(heldStack) || heat >= 0.80F) {
-            return heat >= 0.80F && !GunHeat.isOverheated(heldStack) ? COLOR_HEAT_WARN : COLOR_HEAT_CRITICAL;
+        var overheated = GunHeat.isOverheated(heldStack, clientLevel());
+
+        if (overheated || heat >= 0.80F) {
+            return heat >= 0.80F && !overheated ? COLOR_HEAT_WARN : COLOR_HEAT_CRITICAL;
         }
 
         return COLOR_PRIMARY;

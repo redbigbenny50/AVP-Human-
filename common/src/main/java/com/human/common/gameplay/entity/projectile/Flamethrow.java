@@ -18,7 +18,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -113,7 +112,14 @@ public class Flamethrow extends ThrowableProjectile {
         BFS.traverse(
             originPos,
             pos -> Arrays.stream(VALUES).map(pos::relative).filter(this::shouldPlaceFireAt).toList(),
-            pos -> level().setBlockAndUpdate(pos, Blocks.FIRE.defaultBlockState()),
+            // Dec 1 - lit only where fire can stay and is not already burning (see canBurnAt), with the fire that
+            // suits the spot (soul fire on soul sand), as vanilla lights it.
+            pos -> {
+                if (canBurnAt(pos)) {
+                    var fire = net.minecraft.world.level.block.BaseFireBlock.getState(level(), pos);
+                    level().setBlockAndUpdate(pos, fire);
+                }
+            },
             pos -> originPos.distManhattan(pos) > radius + 1
         );
     }
@@ -131,6 +137,22 @@ public class Flamethrow extends ThrowableProjectile {
         }
 
         return state.canBeReplaced() && state.getFluidState().isEmpty();
+    }
+
+    /**
+     * Dec 1 - whether fire is actually lit here. The spread above still walks every open spot around the hit, but fire
+     * was being SET in all of them: in mid-air, where it goes out on its next tick, and on top of fire already burning.
+     * Each was a light-15 block switched on and off for nothing - a light recalculation and a chunk re-mesh for every
+     * client nearby, several times a tick from a held trigger.
+     */
+    private boolean canBurnAt(BlockPos pos) {
+        var level = level();
+        var state = level.getBlockState(pos);
+
+        return state.canBeReplaced()
+            && state.getFluidState().isEmpty()
+            && !state.is(net.minecraft.tags.BlockTags.FIRE)
+            && net.minecraft.world.level.block.BaseFireBlock.getState(level, pos).canSurvive(level, pos);
     }
 
     @Override

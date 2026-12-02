@@ -174,6 +174,17 @@ public class HumanDataComponents {
             .cacheEncoding()
     );
 
+    /**
+     * Dec 1 - the game time GUN_HEAT was last written. Heat is worked out from the two on read (GunHeat), so it no
+     * longer has to be rewritten every tick while a gun cools - see GunHeat for why that mattered.
+     */
+    public static final BLibHolder<DataComponentType<Long>> GUN_HEAT_TICK = create(
+        "gun_heat_tick",
+        builder -> builder.persistent(Codec.LONG)
+            .networkSynchronized(ByteBufCodecs.VAR_LONG)
+            .cacheEncoding()
+    );
+
     public static final BLibHolder<DataComponentType<Boolean>> GUN_OVERHEATED = create(
         "gun_overheated",
         builder -> builder.persistent(Codec.BOOL)

@@ -39,6 +39,14 @@ public final class HitScanGunAttackAction implements GunAttackAction {
 
     private static final double TRACE_EPSILON = 0.01D;
 
+    /**
+     * Dec 1 - how far past a mob's own box its limbs may reach: a xenomorph's tail trails well outside it, a queen's
+     * further. Generous on purpose - this only decides which mobs get their limbs posed for a shot at all.
+     */
+    private static final double LIMB_REACH_MIN = 3.0D;
+
+    private static final double LIMB_REACH_SCALE = 1.5D;
+
     private HitScanGunAttackAction() {}
 
     @Override
@@ -214,10 +222,33 @@ public final class HitScanGunAttackAction implements GunAttackAction {
             // Limb volumes are a hit surface IN THEIR OWN RIGHT, not a refinement of a bounding-box hit. A
             // xenomorph's tail trails well outside its AABB, so testing limbs only after the box succeeded would
             // leave the tail permanently unshootable - which is exactly what testers reported.
+            // Dec 1 - ⚠ A CHEAP BOX TEST FIRST. Limb volumes are built from the mob's animated pose, and the search
+            // box above takes in everything within 12 blocks of the whole ray - so every shot posed the limbs of
+            // every mob around it (a hive's worth, near one), hit or not. No limb reaches further from its mob's box
+            // than this, so a mob the ray passes nowhere near is skipped before any posing.
+            var size = Math.max(entity.getBbWidth(), entity.getBbHeight());
+            var reach = Math.max(LIMB_REACH_MIN, size * LIMB_REACH_SCALE);
+
+            var reachBox = entity.getBoundingBox().inflate(reach);
+
+            // ⚠ clip() finds nothing when the ray STARTS inside the box - a point-blank shot - so that counts as near.
+            if (!reachBox.contains(rayStart) && reachBox.clip(rayStart, rayEnd).isEmpty()) {
+                continue;
+            }
+
             var limbHit = entity instanceof LivingEntity living
                 ? LimbHitboxRegistry.findNearest(living, rayStart, rayEnd).orElse(null)
                 : null;
-            var bodyLocation = entity.getBoundingBox().inflate(0.3D).clip(rayStart, rayEnd).orElse(null);
+            var bodyBox = entity.getBoundingBox().inflate(0.3D);
+            // Dec 1 - a mob pressed up against the muzzle has the ray starting inside its box, where clip() finds no
+            // entry point: that is a hit where the ray starts.
+            // Not the shooter's own mount or fellow rider: a rider's eyes can sit inside the mount's padded box, and
+            // every shot would hit it. And only a mob IN FRONT of the muzzle: one pressed against the shooter's back
+            // or side can have the eyes inside its padded box too, and must not take a shot aimed the other way.
+            var pointBlank = bodyBox.contains(rayStart)
+                && !shooter.isPassengerOfSameVehicle(entity)
+                && entity.getBoundingBox().getCenter().subtract(rayStart).dot(rayEnd.subtract(rayStart)) > 0.0D;
+            var bodyLocation = pointBlank ? rayStart : bodyBox.clip(rayStart, rayEnd).orElse(null);
 
             // Prefer the limb when there is one: the volumes are the authored geometry, the AABB is a crude box whose
             // entry point is almost always nearer than anything inside it. Nearest-wins would make every shot a body
@@ -246,9 +277,16 @@ public final class HitScanGunAttackAction implements GunAttackAction {
         Vec3 direction,
         int burstCount
     ) {
+        // Dec 1 - only to the players who have that spot loaded: this went to every player on the server, in every
+        // dimension, for every kill - marines included.
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+
         Human.MOD.networking()
-            .sendToAllClients(
-                level.getServer(),
+            .sendToAllClientsTrackingChunk(
+                serverLevel,
+                net.minecraft.core.BlockPos.containing(hitLocation),
                 new S2CGunKillEffectPayload(
                     hitLocation,
                     direction,

@@ -601,25 +601,15 @@ public class GeneSplicerScreen extends AbstractContainerScreen<GeneSplicerMenu> 
     }
 
     private static String category(String genePath) {
-        for (var gene : Genes.specs().keySet()) {
-            if (gene.id().getPath().equals(genePath)) {
-                var definition = AdvancedGenes.definition(gene);
-                if (definition != null) {
-                    return definition.category().name();
-                }
-            }
-        }
-        return "";
+        var gene = Genes.firstWithPath(genePath);
+        var definition = gene == null ? null : AdvancedGenes.definition(gene);
+        return definition == null ? "" : definition.category().name();
     }
 
     /** A warning's gene (the plan names it by path): its name if this player knows it, else ???. */
     private static String nameByPath(String genePath) {
-        for (var gene : Genes.specs().keySet()) {
-            if (gene.id().getPath().equals(genePath)) {
-                return ClientGeneDiscoveries.knowsGene(gene.id()) ? geneName(gene.id()) : "???";
-            }
-        }
-        return "???";
+        var gene = Genes.firstWithPath(genePath);
+        return gene != null && ClientGeneDiscoveries.knowsGene(gene.id()) ? geneName(gene.id()) : "???";
     }
 
     private static String geneName(ResourceLocation id) {

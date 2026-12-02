@@ -96,7 +96,11 @@ public final class FrozenSolid {
             return false;
         }
 
-        var allowed = anyHealth ? !(target instanceof Player) && !isImmune(target) : canFreezeSolid(target);
+        // Nov 30 - BLib's freeze rules: some mobs are never frozen solid though cold still hurts them (yautja Hunters
+        // and Champions). Kept out of isImmune on purpose - that one also stops cold damage.
+        var allowed = anyHealth
+            ? !(target instanceof Player) && !isImmune(target) && !com.blib.api.common.capture.v1.FreezeRules.isSolidImmune(target)
+            : canFreezeSolid(target);
 
         if (!allowed) {
             return false;
@@ -110,6 +114,9 @@ public final class FrozenSolid {
 
         target.addEffect(new MobEffectInstance(HumanMobEffects.getFrozenSolidHolder(), FROZEN_TICKS, 0, false, false, true));
         track(target);
+        // Nov 30 - remember whether it was already caught: a yautja caught only because it is frozen breaks out if it
+        // thaws over 15%; one caught before it froze stays caught.
+        com.blib.api.common.capture.v1.CaptureRules.noteFrozen(target);
 
         // [stated] Oct 19 - "play this when enemies freeze solid". Once, at the moment it freezes: an already-frozen
         // mob returned above, so a cryo stream held on it does not replay it. Not for a specimen pulled out of a
@@ -147,6 +154,10 @@ public final class FrozenSolid {
 
         target.addEffect(new MobEffectInstance(HumanMobEffects.getFrozenSolidHolder(), FROZEN_TICKS, 0, false, false, true));
         track(target);
+        // Dec 1 - NOT noted again here. The specimen keeps the record made when it was first frozen (or when the tank
+        // took it, CryotankBlock), saved with it in the tank. Noting it now would see shackles put on AFTER a freeze
+        // and wrongly count the yautja as caught before it froze, so it would never break out. The lead or cord the
+        // caller ties next is never counted either way: the record was made before it.
     }
 
     /**
@@ -249,7 +260,7 @@ public final class FrozenSolid {
     }
 
     public static boolean canFreezeSolid(LivingEntity target) {
-        if (target instanceof Player || isImmune(target)) {
+        if (target instanceof Player || isImmune(target) || com.blib.api.common.capture.v1.FreezeRules.isSolidImmune(target)) {
             return false;
         }
 
@@ -258,7 +269,10 @@ public final class FrozenSolid {
             return true;
         }
 
-        return !isHostile(target) || target.getHealth() <= target.getMaxHealth() * HEALTH_FRACTION;
+        // Nov 30 - a mob may have its own share through BLib's freeze rules: [stated] a yautja freezes at 15%.
+        var fraction = com.blib.api.common.capture.v1.FreezeRules.healthFraction(target, HEALTH_FRACTION);
+
+        return !isHostile(target) || target.getHealth() <= target.getMaxHealth() * fraction;
     }
 
     /**

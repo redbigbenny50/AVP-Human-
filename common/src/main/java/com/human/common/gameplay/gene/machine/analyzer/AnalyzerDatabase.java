@@ -3,10 +3,16 @@ package com.human.common.gameplay.gene.machine.analyzer;
 import com.human.Human;
 import com.human.common.gameplay.gene.AdvancedGenes;
 import com.human.common.gameplay.gene.GeneDefects;
+import com.human.common.gameplay.gene.GeneModifierKey;
+import com.human.common.gameplay.gene.GeneOperationType;
 import com.human.common.gameplay.gene.GeneRegistry;
 import com.human.common.gameplay.gene.Genes;
 import com.human.common.gameplay.gene.LootGenes;
 import com.human.common.gameplay.gene.discovery.GeneDiscoveries;
+import com.human.common.gameplay.harvest.HarvestGenes;
+import com.human.common.gameplay.harvest.HarvestProductGenes;
+import com.human.common.gameplay.harvest.HarvestProducts;
+import com.human.common.gameplay.item.SyringeItem;
 import com.human.common.network.packet.S2CAnalyzerDatabasePayload;
 import com.human.common.registry.GeneBonusDataRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,6 +24,7 @@ import net.minecraft.world.entity.MobCategory;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -62,14 +69,24 @@ public final class AnalyzerDatabase {
         var lootGenes = new LinkedHashSet<ResourceLocation>();
 
         // Species and their genes.
+        // ⚠ EVERY SPECIES, NOT ONLY THE ONES WITH A SPECIES FILE. Loot and harvest-product genes are read from the mob
+        // itself when it is drawn (its loot table, its harvest_products entry), so a modded mob needs no gene data to
+        // give them. The Analyzer used to list only species with a gene_bonus_data file and only the loot genes that
+        // happened to have been drawn already this session - so a modded mob and its loot never showed. Both are now
+        // worked out here the same way a draw works them out.
         var all = GeneBonusDataRegistry.all();
         var biomes = biomesBySpecies(player);
         var draws = player.getServer() == null
             ? Map.<String, Integer>of()
             : GeneDiscoveries.get(player.getServer()).drawsOf(player.getUUID());
-        for (var entry : all.entrySet()) {
-            var typeId = BuiltInRegistries.ENTITY_TYPE.getKey(entry.getKey()).toString();
-            var spawns = biomes.getOrDefault(entry.getKey(), List.of());
+        for (var type : BuiltInRegistries.ENTITY_TYPE) {
+            var data = all.get(type);
+            var extra = drawnFromTheMob(player, type, data);
+            if (data == null && extra.isEmpty()) {
+                continue;
+            }
+            var typeId = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+            var spawns = biomes.getOrDefault(type, List.of());
             out.append("S\t")
                 .append(typeId)
                 .append('\t')
@@ -77,12 +94,33 @@ public final class AnalyzerDatabase {
                 .append('\t')
                 .append(draws.getOrDefault(typeId, 0))
                 .append('\n');
-            for (var gene : entry.getValue().entrySet()) {
-                var geneId = gene.getKey().resourceLocation();
-                out.append("D\t").append(typeId).append('\t').append(geneId).append('\t').append(gene.getValue()).append('\n');
-                var resolved = GeneRegistry.getValueOrNull(geneId);
-                if (resolved != null && LootGenes.isLootGene(resolved)) {
-                    lootGenes.add(geneId);
+            var listed = new LinkedHashSet<ResourceLocation>();
+            if (data != null) {
+                for (var gene : data.entrySet()) {
+                    var geneId = gene.getKey().resourceLocation();
+                    listed.add(geneId);
+                    out.append("D\t").append(typeId).append('\t').append(geneId).append('\t').append(gene.getValue()).append('\n');
+                    var resolved = GeneRegistry.getValueOrNull(geneId);
+                    if (resolved != null && LootGenes.isLootGene(resolved)) {
+                        lootGenes.add(geneId);
+                    }
+                }
+            }
+            for (var gene : extra.entrySet()) {
+                if (!listed.add(gene.getKey())) {
+                    continue;
+                }
+                out.append("D\t").append(typeId).append('\t').append(gene.getKey()).append('\t').append(gene.getValue()).append('\n');
+            }
+        }
+
+        // Genes this player has already discovered always resolve, so one whose source has since changed (a datapack
+        // edit, a removed mob) is still in the catalogue rather than vanishing from it.
+        if (player.getServer() != null) {
+            for (var known : GeneDiscoveries.get(player.getServer()).genesOf(player.getUUID())) {
+                var id = ResourceLocation.tryParse(known);
+                if (id != null) {
+                    GeneRegistry.getValueOrNull(id);
                 }
             }
         }
@@ -130,12 +168,50 @@ public final class AnalyzerDatabase {
         }
         for (var id : lootGenes) {
             var gene = GeneRegistry.getValueOrNull(id);
-            if (gene == null || Genes.specs().containsKey(gene)) {
+            if (gene == null || Genes.spec(gene) != null) {
                 continue;
             }
             out.append("G\t").append(id).append("\tLOOT\t").append(Genes.cap(gene)).append("\tADDITIVE\tALL\t\t\t\n");
         }
         return out.toString();
+    }
+
+    /**
+     * The loot and harvest-product genes a draw from this species gives, with the dose one draw gives - the same rules
+     * SyringeItem uses, worked out from the species instead of a live mob. Registers each gene so the catalogue has it.
+     */
+    private static Map<ResourceLocation, Double> drawnFromTheMob(
+        ServerPlayer player,
+        EntityType<?> type,
+        Map<GeneModifierKey, Double> data
+    ) {
+        if (!LootGenes.canDonate(type)) {
+            return Map.of();
+        }
+        var out = new LinkedHashMap<ResourceLocation, Double>();
+        for (var item : LootGenes.possibleDrops(player.serverLevel(), type)) {
+            out.put(LootGenes.geneFor(item).id(), LootGenes.DOSE);
+        }
+        for (var tool : HarvestGenes.Tool.values()) {
+            if (HarvestProductGenes.name(tool) == null) {
+                continue;
+            }
+            var product = HarvestProducts.productFor(type, tool);
+            var item = product == null ? null : product.resolve();
+            if (item == null) {
+                continue;
+            }
+            var speciesDose = data == null ? 0.0 : data.getOrDefault(new GeneModifierKey(tool.gene.id(), GeneOperationType.ADDITIVE), 0.0);
+            if (speciesDose <= 0.0 && !HarvestProducts.listedInFile(type, tool)) {
+                continue;
+            }
+            var dose = speciesDose > 0.0 ? speciesDose : SyringeItem.HARVEST_PRODUCT_DOSE;
+            if (speciesDose <= 0.0) {
+                out.put(tool.gene.id(), dose);
+            }
+            out.put(HarvestProductGenes.geneFor(tool, item).id(), dose);
+        }
+        return out;
     }
 
     /** Where each species spawns naturally: a few biome translation keys, from the biome registry's spawn lists. */

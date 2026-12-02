@@ -64,6 +64,12 @@ public final class GunEnchantmentControl {
             return;
         }
 
+        // Dec 1 - this runs every tick for every gun in every inventory (GunItem.inventoryTick), so it looks before
+        // it copies: the copy below is only made when something actually has to come off.
+        if (!needsSanitizing(enchantments)) {
+            return;
+        }
+
         var mutable = new ItemEnchantments.Mutable(enchantments);
 
         if (on) {
@@ -90,6 +96,25 @@ public final class GunEnchantmentControl {
     }
 
     /** Whether this gun's Infinity works now: it has the enchantment and the rule does not block it. */
+    /** {@return whether {@link #sanitize} would remove anything} The same rules, read without copying. */
+    private static boolean needsSanitizing(ItemEnchantments enchantments) {
+        var hasMending = false;
+        var hasInfinity = false;
+
+        for (var entry : enchantments.entrySet()) {
+            var enchantment = entry.getKey();
+
+            if (on && enchantment.is(HumanEnchantmentTags.GUN_BLOCKED)) {
+                return true;
+            }
+
+            hasMending |= enchantment.is(Enchantments.MENDING);
+            hasInfinity |= enchantment.is(Enchantments.INFINITY);
+        }
+
+        return !on && hasMending && hasInfinity;
+    }
+
     public static boolean hasWorkingInfinity(Level level, ItemStack itemStack) {
         update(level);
 

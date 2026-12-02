@@ -63,7 +63,13 @@ public class OldPainlessHeatLayer implements AzRenderLayer<UUID, ItemStack> {
             return;
         }
 
-        var heat = GunHeat.getHeatFraction(itemStack, heatProfile);
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+
+        if (level == null) {
+            return;
+        }
+
+        var heat = GunHeat.getHeatFraction(itemStack, heatProfile, level);
         if (heat <= VISIBLE_HEAT_THRESHOLD) {
             return;
         }
@@ -73,7 +79,7 @@ public class OldPainlessHeatLayer implements AzRenderLayer<UUID, ItemStack> {
             return;
         }
 
-        var overheated = GunHeat.isOverheated(itemStack);
+        var overheated = GunHeat.isOverheated(itemStack, level);
         var intensity = overheated
             ? 1.0F
             : Math.min(1.0F, (heat - VISIBLE_HEAT_THRESHOLD) / (1.0F - VISIBLE_HEAT_THRESHOLD));

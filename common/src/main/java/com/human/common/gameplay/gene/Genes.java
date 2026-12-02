@@ -353,8 +353,28 @@ public class Genes {
 
     // ---------------------------------------------------------------- lookups
 
+    /**
+     * A snapshot of every gene's spec, in registration order. ⚠ A COPY, taken under the map's lock: loot genes are
+     * registered at runtime from the server thread AND the client thread (in singleplayer both at once), and walking
+     * the live map while the other thread adds one throws mid-loop. Look one gene up with {@link #spec} instead.
+     */
     public static Map<Gene, Spec> specs() {
-        return Collections.unmodifiableMap(SPECS);
+        synchronized (SPECS) {
+            return Collections.unmodifiableMap(new LinkedHashMap<>(SPECS));
+        }
+    }
+
+    /** The first gene whose id path is this one (walked under the map's lock, no copy), or null. */
+    public static Gene firstWithPath(String path) {
+        synchronized (SPECS) {
+            for (var gene : SPECS.keySet()) {
+                if (gene.id().getPath().equals(path)) {
+                    return gene;
+                }
+            }
+        }
+
+        return null;
     }
 
     public static Spec spec(Gene gene) {

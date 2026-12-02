@@ -61,6 +61,20 @@ public class TitaniumCaptureCordItem extends Item {
             return InteractionResult.PASS;
         }
 
+        // Nov 30 - BLib's shared capture rules ([stated] only the shackles catch a yautja: the cord says "This binding
+        // is too weak", unless the yautja is shackled or frozen solid). The reason shows above the hotbar. Consumed so
+        // the mob's
+        // own right-click doesn't run instead.
+        if (
+            !com.blib.api.common.capture.v1.CaptureRules.allow(
+                player,
+                mob,
+                com.blib.api.common.capture.v1.CaptureRules.TOOL_CAPTURE_CORD
+            )
+        ) {
+            return InteractionResult.CONSUME;
+        }
+
         if (!player.level().isClientSide) {
             // ⚠ Any mob: canBeLeashed() refuses every Enemy and villagers, which is exactly what the cord exists to get
             // past.

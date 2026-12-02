@@ -78,7 +78,7 @@ public final class PlayerGeneInfusion {
             if (gene == null || gene == Genes.GENETIC_INTEGRITY) {
                 continue;
             }
-            var spec = Genes.specs().get(gene);
+            var spec = Genes.spec(gene);
             if (spec != null && spec.who() == Genes.Who.MOBS) {
                 continue; // does nothing on a player
             }

@@ -63,6 +63,10 @@ public final class EnUsFacadeProvider {
             "info.avp_human.plastic_facades.pipes_break",
             "Breaking a covered pipe, cable or cryoconduit takes the facade off first and leaves it in place."
         );
+        builder.add(
+            "info.avp_human.plastic_facades.other_mods",
+            "Other mods' pipes and cables take a facade cover the same way: Create, Pipez, Oritech, Refined Storage, Stellaris, Ad Astra, Mekanism, Thermal, AE2 and more. The cover stays on when a piston, a Create contraption or a Create Aeronautics machine moves the pipe. Add others in config/blib-facade-pipes.txt."
+        );
         builder.add("info.avp_human.plastic_facades.acid", "Acid-proof, like all plastic.");
     };
 

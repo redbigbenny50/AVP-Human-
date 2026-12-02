@@ -69,7 +69,7 @@ public record GunShootContext(
     public GunShootResult shoot() {
         // ⚠ NO LONGER AN OLD PAINLESS SPECIAL CASE. Any gun carrying a heat profile is locked out while overheated;
         // a gun without one has no heat state and this is a null check that always passes.
-        if (gunConfig.heatProfile() != null && GunHeat.isOverheated(itemStack)) {
+        if (gunConfig.heatProfile() != null && GunHeat.isOverheated(itemStack, shooter.level())) {
             return GunShootResult.COOLDOWN;
         }
 

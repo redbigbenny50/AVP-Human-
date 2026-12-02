@@ -205,7 +205,7 @@ public class GunItem extends Item {
             return;
         }
 
-        GunHeat.cool(itemStack, heatProfile);
+        // Dec 1 - no per-tick cooling write any more: heat is worked out from when it was set (GunHeat.getHeat).
 
         if (selected) {
             GunHeat.tickSmoke(entity, itemStack, heatProfile);

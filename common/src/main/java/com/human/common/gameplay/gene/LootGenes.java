@@ -1,7 +1,9 @@
 package com.human.common.gameplay.gene;
 
+import com.google.gson.JsonElement;
 import com.human.HumanResources;
 import com.human.common.model.GeneCarrier;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -29,9 +31,11 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -80,6 +84,12 @@ public final class LootGenes {
     );
 
     private static final Map<ResourceKey<LootTable>, List<Item>> SCAN_CACHE = new ConcurrentHashMap<>();
+
+    /** What each loot table CAN drop, read from its structure (no rolls, no entity). Same reload rule as the scan. */
+    private static final Map<ResourceKey<LootTable>, List<Item>> TABLE_CACHE = new ConcurrentHashMap<>();
+
+    /** How deep loot_table references are followed (a sheep's table points at one table per wool colour). */
+    private static final int MAX_TABLE_DEPTH = 4;
 
     /**
      * The loot tables of the session the cache was filled from; a datapack reload replaces it and empties the cache.
@@ -199,8 +209,144 @@ public final class LootGenes {
 
     /** [stated] Undead, constructs, spirits, elementals and bosses carry no genes, loot genes included. */
     public static boolean canDonate(LivingEntity donor) {
-        var type = donor.getType();
+        return canDonate(donor.getType());
+    }
+
+    /** The same rule by species, for when there is no entity to ask (the Gene Analyzer's catalogue). */
+    public static boolean canDonate(net.minecraft.world.entity.EntityType<?> type) {
         return !type.is(net.minecraft.tags.EntityTypeTags.UNDEAD) && !type.is(COMMON_BOSSES) && !type.is(NO_GENES);
+    }
+
+    /** Empties both caches when a datapack reload has replaced the loot tables. */
+    private static void checkReload(net.minecraft.server.MinecraftServer server) {
+        var registries = server.reloadableRegistries();
+        if (scannedRegistries != registries) {
+            SCAN_CACHE.clear();
+            TABLE_CACHE.clear();
+            scannedRegistries = registries;
+        }
+    }
+
+    /**
+     * Every eligible item a species' loot table can EVER drop, read from the table itself - every item and tag entry,
+     * following loot_table references - with no entity and no rolls. This is what the Gene Analyzer lists, so a mob
+     * that has no species data file (any modded mob) still shows its loot genes. It can list more than one draw gives
+     * (a sheep's table holds all sixteen wools; a draw only finds that sheep's colour). Cached per loot table until the
+     * next datapack reload.
+     */
+    public static List<Item> possibleDrops(ServerLevel level, net.minecraft.world.entity.EntityType<?> type) {
+        var key = type.getDefaultLootTable();
+        if (key == null || key == BuiltInLootTables.EMPTY) {
+            return List.of();
+        }
+
+        checkReload(level.getServer());
+
+        var cached = TABLE_CACHE.get(key);
+        if (cached != null) {
+            return cached;
+        }
+
+        var found = new LinkedHashSet<Item>();
+        readTable(level, key, found, new HashSet<>(), 0);
+        var result = List.copyOf(found);
+        TABLE_CACHE.put(key, result);
+        return result;
+    }
+
+    private static void readTable(
+        ServerLevel level,
+        ResourceKey<LootTable> key,
+        Set<Item> found,
+        Set<ResourceKey<LootTable>> visited,
+        int depth
+    ) {
+        if (depth > MAX_TABLE_DEPTH || !visited.add(key)) {
+            return;
+        }
+
+        var table = level.getServer().reloadableRegistries().getLootTable(key);
+        if (table == LootTable.EMPTY) {
+            return;
+        }
+
+        JsonElement json;
+        try {
+            json = LootTable.DIRECT_CODEC
+                .encodeStart(level.registryAccess().createSerializationContext(JsonOps.INSTANCE), table)
+                .result()
+                .orElse(null);
+        } catch (RuntimeException e) {
+            // A modded entry with no working codec: list what can be listed and move on.
+            json = null;
+        }
+
+        if (json != null) {
+            readElement(level, json, found, visited, depth);
+        }
+    }
+
+    private static void readElement(
+        ServerLevel level,
+        JsonElement element,
+        Set<Item> found,
+        Set<ResourceKey<LootTable>> visited,
+        int depth
+    ) {
+        if (element.isJsonArray()) {
+            for (var child : element.getAsJsonArray()) {
+                readElement(level, child, found, visited, depth);
+            }
+            return;
+        }
+
+        if (!element.isJsonObject()) {
+            return;
+        }
+
+        var object = element.getAsJsonObject();
+        var type = object.has("type") && object.get("type").isJsonPrimitive() ? object.get("type").getAsString() : "";
+
+        switch (type) {
+            case "minecraft:item", "item" -> {
+                var id = object.has("name") ? ResourceLocation.tryParse(object.get("name").getAsString()) : null;
+                if (id != null && BuiltInRegistries.ITEM.containsKey(id)) {
+                    addIfEligible(BuiltInRegistries.ITEM.get(id), found);
+                }
+            }
+            case "minecraft:tag", "tag" -> {
+                var id = object.has("name") ? ResourceLocation.tryParse(object.get("name").getAsString()) : null;
+                if (id != null) {
+                    for (var holder : BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, id))) {
+                        addIfEligible(holder.value(), found);
+                    }
+                }
+            }
+            case "minecraft:loot_table", "loot_table" -> {
+                var value = object.get("value");
+                if (value != null && value.isJsonPrimitive()) {
+                    var id = ResourceLocation.tryParse(value.getAsString());
+                    if (id != null) {
+                        readTable(level, ResourceKey.create(Registries.LOOT_TABLE, id), found, visited, depth + 1);
+                    }
+                    return;
+                }
+            }
+            default -> {}
+        }
+
+        // Pools, entries, alternatives/groups/sequences and inline tables all nest - walk every child.
+        for (var child : object.entrySet()) {
+            if (!child.getValue().isJsonPrimitive()) {
+                readElement(level, child.getValue(), found, visited, depth);
+            }
+        }
+    }
+
+    private static void addIfEligible(Item item, Set<Item> found) {
+        if (item != Items.AIR && isEligible(new ItemStack(item))) {
+            found.add(item);
+        }
     }
 
     /**
@@ -216,11 +362,8 @@ public final class LootGenes {
             return List.of();
         }
 
+        checkReload(server);
         var registries = server.reloadableRegistries();
-        if (scannedRegistries != registries) {
-            SCAN_CACHE.clear();
-            scannedRegistries = registries;
-        }
 
         var cached = SCAN_CACHE.get(key);
         if (cached != null) {

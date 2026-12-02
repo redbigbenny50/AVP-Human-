@@ -546,7 +546,24 @@ public class CryotankBlock extends BaseEntityBlock implements CryoConduitEndpoin
             com.human.common.gameplay.freeze.FrozenSolid.freezeOutOfCryo(living);
         }
 
+        // Nov 30 - BLib's shared capture rules. A specimen comes out frozen (above), and a frozen yautja takes a lead
+        // or
+        // cord at any health, so this normally allows it; it is checked anyway so any other mod's rule is kept. If one
+        // refuses, the mob comes out beside you, you keep the lead or cord, and the refusal is the message shown, not
+        // "extracted", which would replace it on the action bar.
+        var refused = false;
+
         if (entity instanceof Mob mob) {
+            var tool = stack.is(Items.LEAD)
+                ? com.blib.api.common.capture.v1.CaptureRules.TOOL_LEAD
+                : stack.is(com.human.common.registry.init.item.HumanItems.TITANIUM_CAPTURE_CORD.get())
+                    ? com.blib.api.common.capture.v1.CaptureRules.TOOL_CAPTURE_CORD
+                    : com.blib.api.common.capture.v1.CaptureRules.TOOL_CAPTURE_CHAIN;
+
+            refused = !com.blib.api.common.capture.v1.CaptureRules.allow(player, mob, tool);
+        }
+
+        if (entity instanceof Mob mob && !refused) {
             if (stack.is(Items.LEAD)) {
                 mob.setLeashedTo(player, true);
                 stack.consume(1, player);
@@ -559,7 +576,9 @@ public class CryotankBlock extends BaseEntityBlock implements CryoConduitEndpoin
             }
         }
 
-        tell(player, "extracted");
+        if (!refused) {
+            tell(player, "extracted");
+        }
     }
 
     /** The mob this player has brought: on a cord or lead (visible to both sides), or on avp_alien's capture chain. */
@@ -693,6 +712,14 @@ public class CryotankBlock extends BaseEntityBlock implements CryoConduitEndpoin
         mob.setYBodyRot(facing);
         mob.setYHeadRot(facing);
         mob.setXRot(0.0F);
+
+        // Dec 1 - the tank freezes it now, so this is where BLib records whether it was already caught (shackled) -
+        // unless it was frozen solid before it came in, when the record from that freeze stands. The record is saved
+        // with the specimen and read when it thaws after being pulled out: [stated] inside cryo it never breaks out,
+        // and once out "it follows the thaw rule". A yautja frozen first and shackled after still breaks free over 15%.
+        if (!com.human.common.gameplay.freeze.FrozenSolid.isFrozen(mob)) {
+            com.blib.api.common.capture.v1.CaptureRules.noteFrozen(mob);
+        }
 
         if (!CryoSpecimens.freeze(master, mob, scale)) {
             tell(player, "cannot_freeze");

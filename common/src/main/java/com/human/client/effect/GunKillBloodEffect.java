@@ -138,7 +138,12 @@ public final class GunKillBloodEffect {
             case 1 -> new float[] { 160.0F / 255.0F, 158.0F / 255.0F, 9.0F / 255.0F, SPLAT_SHADE };
             // Synthetics: milky white. Oct 18 - [stated] "synthetics would bleed white" (they shared the blue before).
             case 2 -> new float[] { 242.0F / 255.0F, 242.0F / 255.0F, 234.0F / 255.0F, SPLAT_SHADE };
-            case 3, 4 -> new float[] { 78.0F / 255.0F, 101.0F / 255.0F, 229.0F / 255.0F, SPLAT_SHADE };
+            // Nether: blue.
+            case 3 -> new float[] { 78.0F / 255.0F, 101.0F / 255.0F, 229.0F / 255.0F, SPLAT_SHADE };
+            // Irradiated: an ice blue, almost white, and it glows. Nov 30 - [stated] "nether is blue the irradiated are
+            // an
+            // ice blue almost white" (it was the nether blue). The pale tone of the irradiated glowmasks, #C6FBF7.
+            case 4 -> new float[] { 198.0F / 255.0F, 251.0F / 255.0F, 247.0F / 255.0F, GLOW };
             // Yautja: the bright highlight green of avp_predator's yautja blood on the ground (#60ff40), never
             // darkened - [stated] "the yautja blood would glow ... a slightly brighter green but it has to glow".
             case 5 -> new float[] { 96.0F / 255.0F, 255.0F / 255.0F, 64.0F / 255.0F, GLOW };

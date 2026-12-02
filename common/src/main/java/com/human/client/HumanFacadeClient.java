@@ -41,6 +41,7 @@ public final class HumanFacadeClient {
                     Component.translatable("info.avp_human.plastic_facades.undisguise"),
                     Component.translatable("info.avp_human.plastic_facades.pipes"),
                     Component.translatable("info.avp_human.plastic_facades.pipes_break"),
+                    Component.translatable("info.avp_human.plastic_facades.other_mods"),
                     Component.translatable("info.avp_human.plastic_facades.acid")
                 )
             )

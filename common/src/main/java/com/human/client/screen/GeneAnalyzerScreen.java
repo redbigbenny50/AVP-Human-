@@ -1213,6 +1213,10 @@ public class GeneAnalyzerScreen extends AbstractContainerScreen<GeneAnalyzerMenu
         if (value < 0) {
             return "PENALTY";
         }
+        if (info.kind().equals("LOOT")) {
+            // Every carrier gives the same +10% a draw, so a tier would only ever read WEAK. Show the dose instead.
+            return "+" + Math.round(value * 100) + "%";
+        }
         var doses = info.cap() / value;
         return doses <= 9.0D ? "PRIME" : doses <= 13.0D ? "STRONG" : doses <= 20.0D ? "AVERAGE" : "WEAK";
     }

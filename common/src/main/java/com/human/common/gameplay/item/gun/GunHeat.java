@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 /**
  * Server-owned heat and lockout state for any gun carrying a {@link GunHeatProfile}.
@@ -41,47 +42,105 @@ public final class GunHeat {
      */
     private static final int WARNING_FLASH_PERIOD_IN_TICKS = 20;
 
-    public static boolean isOverheated(ItemStack stack) {
-        return stack.getOrDefault(HumanDataComponents.GUN_OVERHEATED.get(), false);
+    /**
+     * Dec 1 - 🚨 HEAT IS NO LONGER REWRITTEN EVERY TICK. [tester] stutters "whenever im shooting a gun". The gun cooled
+     * by writing GUN_HEAT one step lower every tick - up to 21 seconds of it after every burst (420 heat, 1 a tick).
+     * Each write changes the held stack, and every change to an inventory stack makes the server resend the slot AND
+     * re-test the player's inventory_changed advancement criteria: every recipe unlock not yet earned, thousands in a
+     * modded pack. The profile showed the player's own tick at over a millisecond. Now the heat is stored with the game
+     * time it was set (GUN_HEAT_TICK), and the current heat is worked out from the two whenever it is read - so the
+     * stack changes only when a shot adds heat, and reads the same on the server, the HUD and the barrel tint.
+     * <p>
+     * Cooling: {@link GunHeatProfile#passiveCoolingPerTick()} a tick, or
+     * {@link GunHeatProfile#overheatedCoolingPerTick()} while overheated; the overheat ends when the heat reaches zero
+     * - the same rules as before, now continuous. A gun set down in a chest cools too (it used to stay hot until picked
+     * up).
+     * </p>
+     */
+    public static int getHeat(ItemStack stack, Level level) {
+        var stored = stack.getOrDefault(HumanDataComponents.GUN_HEAT.get(), 0);
+
+        if (stored <= 0) {
+            return 0;
+        }
+
+        var profile = profileOf(stack);
+
+        if (profile == null) {
+            return stored;
+        }
+
+        var elapsed = elapsedTicks(stack, level);
+        var rate = stack.getOrDefault(HumanDataComponents.GUN_OVERHEATED.get(), false)
+            ? profile.overheatedCoolingPerTick()
+            : profile.passiveCoolingPerTick();
+        var cooled = (double) elapsed * rate;
+
+        return cooled >= stored ? 0 : (int) (stored - cooled);
     }
 
-    public static int getHeat(ItemStack stack) {
-        return stack.getOrDefault(HumanDataComponents.GUN_HEAT.get(), 0);
+    /** {@return whether the gun is locked out} Overheated until its heat has cooled all the way to zero. */
+    public static boolean isOverheated(ItemStack stack, Level level) {
+        return stack.getOrDefault(HumanDataComponents.GUN_OVERHEATED.get(), false) && getHeat(stack, level) > 0;
     }
 
-    public static float getHeatFraction(ItemStack stack, GunHeatProfile profile) {
-        return getHeat(stack) / (float) profile.maxHeat();
+    public static float getHeatFraction(ItemStack stack, GunHeatProfile profile, Level level) {
+        return getHeat(stack, level) / (float) profile.maxHeat();
+    }
+
+    /**
+     * Ticks since the heat was set. A stack with no time on it (saved before this change) counts as long cooled, and so
+     * does one stamped later than now (carried in from another world): it must never be stuck hot.
+     */
+    private static long elapsedTicks(ItemStack stack, Level level) {
+        var setAt = stack.get(HumanDataComponents.GUN_HEAT_TICK.get());
+        var now = level.getGameTime();
+
+        if (setAt == null || setAt > now) {
+            return Long.MAX_VALUE / 4;
+        }
+
+        return now - setAt;
+    }
+
+    private static @org.jetbrains.annotations.Nullable GunHeatProfile profileOf(ItemStack stack) {
+        return stack.getItem() instanceof com.human.common.gameplay.item.GunItem gun
+            ? gun.getGunConfig().heatProfile()
+            : null;
     }
 
     public static void addShotHeat(LivingEntity shooter, ItemStack stack, Item gunItem, GunHeatProfile profile) {
-        var heat = Math.min(profile.maxHeat(), getHeat(stack) + profile.heatPerShot());
+        var level = shooter.level();
+        var heat = Math.min(profile.maxHeat(), getHeat(stack, level) + profile.heatPerShot());
         stack.set(HumanDataComponents.GUN_HEAT.get(), heat);
+        stack.set(HumanDataComponents.GUN_HEAT_TICK.get(), level.getGameTime());
 
-        if (heat < profile.maxHeat() || isOverheated(stack)) {
+        // A shot only gets here when the gun is NOT overheated (GunShootContext), so any flag still on the stack is
+        // left over from an overheat that has since cooled off - clear it before it is read against the new heat.
+        stack.remove(HumanDataComponents.GUN_OVERHEATED.get());
+
+        if (heat < profile.maxHeat()) {
             return;
         }
 
         stack.set(HumanDataComponents.GUN_OVERHEATED.get(), true);
-
         // ⭐ THE QUENCH. [stated] "when the gun overheats and stops i want it to make that noise when lave and water
         // mix to make stone and obsidian" - that is vanilla LAVA_EXTINGUISH (block.lava.extinguish), the hiss played
         // by LiquidBlock when lava meets water.
         // ⚠ SERVER-SIDE AND POSITIONAL, deliberately: passing null as the excluded player means EVERYONE nearby hears
-        // it, including the shooter, and a marine's gun hisses too. ⚠ It sits INSIDE the branch that has already
-        // returned unless heat just crossed the ceiling and the gun was not already overheated, so it fires exactly
-        // ONCE per overheat, not every tick of the lockout.
-        shooter.level()
-            .playSound(
-                null,
-                shooter.getX(),
-                shooter.getY(),
-                shooter.getZ(),
-                SoundEvents.LAVA_EXTINGUISH,
-                SoundSource.PLAYERS,
-                1.0F,
-                // Slightly low and slightly random so a squad of overheating gunners does not sound like one gun.
-                0.8F + shooter.getRandom().nextFloat() * 0.2F
-            );
+        // it, including the shooter, and a marine's gun hisses too. ⚠ Reached only on the shot that crosses the
+        // ceiling (an overheated gun cannot fire), so it plays exactly ONCE per overheat.
+        level.playSound(
+            null,
+            shooter.getX(),
+            shooter.getY(),
+            shooter.getZ(),
+            SoundEvents.LAVA_EXTINGUISH,
+            SoundSource.PLAYERS,
+            1.0F,
+            // Slightly low and slightly random so a squad of overheating gunners does not sound like one gun.
+            0.8F + shooter.getRandom().nextFloat() * 0.2F
+        );
 
         var cooldowns = ItemCooldownUser.getItemCooldownsOrNull(shooter);
 
@@ -96,49 +155,18 @@ public final class GunHeat {
         }
     }
 
-    /**
-     * ⚠ THE LOCKOUT IS THE COOL-DOWN TO ZERO, NOT {@code lockoutTicks}. The overheated flag clears only when heat
-     * reaches 0, so the real lockout is {@code maxHeat / overheatedCoolingPerTick} ticks and the item cooldown is just
-     * the matching HUD sweep. At 420 heat and 4 per tick that is 105 ticks, a little over five seconds.
-     */
-    public static void cool(ItemStack stack, GunHeatProfile profile) {
-        var heat = getHeat(stack);
-
-        if (heat <= 0) {
-            stack.remove(HumanDataComponents.GUN_OVERHEATED.get());
-            return;
-        }
-
-        var coolingRate = isOverheated(stack) ? profile.overheatedCoolingPerTick() : profile.passiveCoolingPerTick();
-        heat = Math.max(0, heat - coolingRate);
-        stack.set(HumanDataComponents.GUN_HEAT.get(), heat);
-
-        if (heat == 0) {
-            stack.remove(HumanDataComponents.GUN_OVERHEATED.get());
-        }
-    }
-
-    /**
-     * ⭐ A FLASHING ACTION-BAR WARNING, FOR GUNS WITH NO RED-HOT BARREL TO SPEAK FOR THEM. [stated] "have it flash a
-     * warning on screen for the player".
-     * <p>
-     * ⚠ OPT-IN VIA {@code warningThreshold}. A gun that already glows - Old Painless - leaves it at zero and returns
-     * here immediately, so its behaviour is exactly what it always was: one message at the moment of overheat and
-     * nothing else.
-     * </p>
-     */
     public static void tickWarning(Entity holder, ItemStack stack, GunHeatProfile profile) {
         if (profile.warningThreshold() <= 0.0F || !(holder instanceof Player player)) {
             return;
         }
 
-        var heat = getHeat(stack);
+        var heat = getHeat(stack, holder.level());
 
         if (heat <= 0) {
             return;
         }
 
-        var overheated = isOverheated(stack);
+        var overheated = isOverheated(stack, holder.level());
 
         if (!overheated && heat < profile.maxHeat() * profile.warningThreshold()) {
             return;
@@ -180,7 +208,7 @@ public final class GunHeat {
             return;
         }
 
-        var heatFraction = getHeatFraction(stack, profile);
+        var heatFraction = getHeatFraction(stack, profile, holder.level());
 
         if (heatFraction <= profile.smokeThreshold()) {
             return;
@@ -209,7 +237,7 @@ public final class GunHeat {
         // sendParticles takes no scale argument, so the only size lever available is WHICH of the two is used.
         // ⚠ THE QUENCH KEEPS ITS WEIGHT VIA COUNT, NOT SIZE: an overheated gun emits TWO small puffs per interval
         // instead of one.
-        var count = isOverheated(stack) ? 2 : 1;
+        var count = isOverheated(stack, holder.level()) ? 2 : 1;
 
         serverLevel.sendParticles(ParticleTypes.SMOKE, x, y, z, count, 0.02D, 0.01D, 0.02D, 0.005D);
     }

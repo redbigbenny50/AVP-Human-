@@ -64,7 +64,7 @@ public class OldPainlessItem extends GunItem {
 
         var tickProgress = Math.abs(START_TICK_PROGRESS - tickCountdown);
 
-        tickSpin(itemStack, tickProgress);
+        tickSpin(itemStack, level, tickProgress);
 
         fire(level, livingEntity, itemStack, tickProgress);
     }
@@ -99,13 +99,13 @@ public class OldPainlessItem extends GunItem {
         }
 
         itemStack.set(HumanDataComponents.OLD_PAINLESS_LAST_FIRE_TICK.get(), shooter.tickCount);
-        tickSpin(itemStack, tickProgress);
+        tickSpin(itemStack, shooter.level(), tickProgress);
     }
 
-    private void tickSpin(ItemStack itemStack, int tickProgress) {
+    private void tickSpin(ItemStack itemStack, Level level, int tickProgress) {
         var phase = itemStack.getOrDefault(HumanDataComponents.OLD_PAINLESS_SPIN_PHASE.get(), SPIN_PHASE_STOPPED);
 
-        if (GunHeat.isOverheated(itemStack)) {
+        if (GunHeat.isOverheated(itemStack, level)) {
             if (phase != SPIN_PHASE_STOPPED) {
                 stopSpin(itemStack);
             }
