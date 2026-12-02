@@ -287,6 +287,8 @@ public final class HumanInfoPages {
             new String[] { "@gene_separator" },
             "Gene Separator",
             "- Splits a syringe into one gene tube per gene (each tube holds all of that gene's doses). Needs empty gene tubes loaded and power.",
+            "- Short of tubes or output space, it splits the genes it has room for and leaves the rest in the syringe for the next run.",
+            "- Its item port takes empty tubes and filled syringes, and gives back each syringe once it is empty, so it can be automated.",
             "- Takes any syringe, analyzed or not. Costs no integrity and returns the syringe empty.",
             "- Can send finished tubes straight into Gene Storage on the same power grid.",
             "- Too complex for a crafting table: print it in a fabricator from its blueprint chip. The Geneticist sells the chip for 5 diamonds."

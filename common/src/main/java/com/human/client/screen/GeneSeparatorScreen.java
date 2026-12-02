@@ -148,6 +148,28 @@ public class GeneSeparatorScreen extends AbstractContainerScreen<GeneSeparatorMe
         return contents() == null ? 0 : com.human.common.gameplay.gene.machine.GeneSeparation.tubesNeeded(sample);
     }
 
+    /** Dec 2 - output slots still free, for the run size. */
+    private int freeSlots() {
+        var free = 0;
+        for (int i = 0; i < GeneSeparatorBlockEntity.OUTPUT_SLOTS; i++) {
+            if (menu.items().getItem(GeneSeparatorBlockEntity.OUTPUT_START + i).isEmpty()) {
+                free++;
+            }
+        }
+        return free;
+    }
+
+    /** Dec 2 - {@return the genes the next (or current) run separates} The rest stay in the syringe. */
+    private int batch() {
+        if (running()) {
+            // The run under way: its size from its length, 8 s plus 1 s per gene.
+            var seconds = menu.data(GeneSeparatorMenu.DATA_RUN_TICKS) / 20;
+            return Math.max(1, Math.min(genes(), seconds - GeneSeparatorBlockEntity.BASE_SECONDS));
+        }
+
+        return com.human.common.gameplay.gene.machine.GeneSeparation.batch(genes(), emptyTubes(), freeSlots());
+    }
+
     private int emptyTubes() {
         var count = 0;
         for (int i = 0; i < GeneSeparatorBlockEntity.BAY_SLOTS; i++) {
@@ -279,10 +301,12 @@ public class GeneSeparatorScreen extends AbstractContainerScreen<GeneSeparatorMe
 
         graphics.fill(10, 134, 182, 135, M);
         text(graphics, 10, 137, "TUBES THIS RUN", M);
-        textRight(graphics, 181, 137, String.valueOf(genes), G);
+        var batch = batch();
+        textRight(graphics, 181, 137, batch < genes ? batch + " OF " + genes : String.valueOf(genes), G);
         if (contents != null) {
-            // The tubes this run will make, from the same rules the machine uses.
-            var entries = com.human.common.gameplay.gene.machine.GeneSeparation.tubesFor(sample)
+            // The tubes this run will make, from the same rules the machine uses (Dec 2 - only the genes it has tubes
+            // for).
+            var entries = com.human.common.gameplay.gene.machine.GeneSeparation.tubesFor(sample, Math.max(1, batch))
                 .stream()
                 .map(GeneTubeItem::read)
                 .filter(java.util.Objects::nonNull)
@@ -348,29 +372,40 @@ public class GeneSeparatorScreen extends AbstractContainerScreen<GeneSeparatorMe
         var auto = menu.data(GeneSeparatorMenu.DATA_AUTO) != 0;
         if (running()) {
             var seconds = menu.data(GeneSeparatorMenu.DATA_RUN_TICKS) / 20;
-            line1 = "SEPARATING " + genes + (genes == 1 ? " GENE INTO 1 TUBE" : " GENES INTO " + genes + " TUBES") + " \u00b7 " + seconds
-                + " SECONDS";
-            line2 = "THE SYRINGE COMES BACK EMPTY. SEPARATING COSTS NO INTEGRITY.";
+            // Dec 2 - the run's own size comes from its length: 8 s plus 1 s per gene.
+            var runGenes = batch();
+            line1 = runGenes < genes
+                ? "SEPARATING " + runGenes + " OF " + genes + " GENES INTO " + runGenes + (runGenes == 1 ? " TUBE" : " TUBES") + " \u00b7 "
+                    + seconds + " SECONDS"
+                : "SEPARATING " + genes + (genes == 1 ? " GENE INTO 1 TUBE" : " GENES INTO " + genes + " TUBES") + " \u00b7 " + seconds
+                    + " SECONDS";
+            line2 = runGenes < genes
+                ? "THE OTHER " + (genes - runGenes) + (genes - runGenes == 1 ? " GENE STAYS" : " GENES STAY")
+                    + " IN THE SYRINGE FOR THE NEXT RUN."
+                : "THE SYRINGE COMES BACK EMPTY. SEPARATING COSTS NO INTEGRITY.";
         } else if (genes == 0) {
             line1 = "INSERT A FILLED SYRINGE";
             line2 = "ONE EMPTY TUBE PER GENE. THE SYRINGE COMES BACK EMPTY.";
         } else {
             var blocker = blocker();
             if (blocker == GeneSeparatorBlockEntity.Blocker.TUBES.ordinal()) {
-                var have = emptyTubes();
-                line1 = "NEEDS " + genes + " EMPTY TUBES \u00b7 HAS " + have;
-                line2 = "ADD " + (genes - have) + " MORE " + (genes - have == 1 ? "TUBE" : "TUBES") + (auto
-                    ? ". IT STARTS BY ITSELF WHEN READY."
-                    : ", THEN PRESS START.");
+                line1 = "NO EMPTY TUBES \u00b7 NEEDS " + genes;
+                line2 = "ADD TUBES. IT SEPARATES AS MANY GENES AS IT HAS TUBES FOR.";
                 warn = true;
             } else if (blocker == GeneSeparatorBlockEntity.Blocker.OUTPUT_FULL.ordinal()) {
-                line1 = "OUTPUT FULL \u00b7 NEEDS " + genes + " FREE SLOTS";
+                line1 = "OUTPUT FULL";
                 line2 = "TAKE TUBES OUT OR TURN ON OUTPUT TO NETWORK.";
                 warn = true;
             } else if (blocker == GeneSeparatorBlockEntity.Blocker.NO_POWER.ordinal()) {
                 line1 = "NO POWER";
                 line2 = "CONNECT POWER UNDER THE MACHINE.";
                 warn = true;
+            } else if (batch() < genes) {
+                // Dec 2 - short of tubes or space: it separates what it can and keeps the rest in the syringe.
+                var batch = batch();
+                line1 = "READY \u00b7 " + batch + " OF " + genes + " GENES INTO " + batch + (batch == 1 ? " TUBE" : " TUBES");
+                line2 = "THE OTHER " + (genes - batch) + (genes - batch == 1 ? " GENE STAYS" : " GENES STAY")
+                    + " IN THE SYRINGE FOR THE NEXT RUN.";
             } else {
                 line1 = "READY \u00b7 " + genes + (genes == 1 ? " GENE INTO 1 TUBE" : " GENES INTO " + genes + " TUBES");
                 line2 = auto ? "STARTING..." : "PRESS START TO SEPARATE.";
@@ -398,7 +433,7 @@ public class GeneSeparatorScreen extends AbstractContainerScreen<GeneSeparatorMe
         var running = running();
         var left = running ? (menu.data(GeneSeparatorMenu.DATA_RUN_TICKS) - menu.data(GeneSeparatorMenu.DATA_PROGRESS) + 19) / 20 : 0;
         var auto = menu.data(GeneSeparatorMenu.DATA_AUTO) != 0;
-        kv(graphics, BY + 14, "TIME", genes == 0 ? "-" : (GeneSeparatorBlockEntity.BASE_SECONDS + genes) + " S", G);
+        kv(graphics, BY + 14, "TIME", genes == 0 ? "-" : (GeneSeparatorBlockEntity.BASE_SECONDS + Math.max(1, batch())) + " S", G);
         kv(graphics, BY + 24, "POWER", GeneSeparatorBlockEntity.RUN_POWER + " FE/T", G);
         kv(graphics, BY + 34, "TIME LEFT", running ? left + " S" : "-", running ? A : M);
         kv(graphics, BY + 44, "AUTO START", auto ? "ON" : "OFF", auto ? G : M);
@@ -408,7 +443,7 @@ public class GeneSeparatorScreen extends AbstractContainerScreen<GeneSeparatorMe
 
         var footY = BY + 88;
         text(graphics, 6, footY, "SHIFT-CLICK TUBES TO FILL", M);
-        textRight(graphics, SW - 7, footY, "ITEM PORT TAKES EMPTY TUBES", M);
+        textRight(graphics, SW - 7, footY, "ITEM PORT TAKES TUBES AND SYRINGES", M);
     }
 
     // ------------------------------------------------------------------------------------------------------------

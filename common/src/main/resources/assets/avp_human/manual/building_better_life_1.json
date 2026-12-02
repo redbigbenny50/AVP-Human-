@@ -871,12 +871,12 @@
             },
             {
               "type": "bullet",
-              "text": "1. Shift-click empty tubes into the TUBE BAY: 9 stacks (576). An item port can refill it from pipes.",
+              "text": "1. Shift-click empty tubes into the TUBE BAY: 9 stacks (576). The item port takes tubes and syringes.",
               "spacing_after": 2
             },
             {
               "type": "bullet",
-              "text": "2. Put a filled syringe in SAMPLE. The screen shows how many tubes the run needs.",
+              "text": "2. Put a filled syringe in SAMPLE. Too few tubes? It splits what it can.",
               "spacing_after": 2
             },
             {

@@ -75,6 +75,9 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
 
     private static final String NBT_RUN_TICKS = "RunTicks";
 
+    /** Dec 2 - how many genes the run under way separates (it can be fewer than the syringe holds). */
+    private static final String NBT_RUN_GENES = "RunGenes";
+
     private static final String NBT_TO_NETWORK = "ToNetwork";
 
     private static final String NBT_AUTO = "AutoStart";
@@ -92,6 +95,8 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
     private int progress;
 
     private int runTicks;
+
+    private int runGenes;
 
     private boolean toNetwork = true;
 
@@ -161,6 +166,11 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
         return OUTPUT_SLOTS - freeOutputSlots();
     }
 
+    /** Dec 2 - {@return how many genes a run started now would separate} See GeneSeparation.batch. */
+    public int batchNow() {
+        return com.human.common.gameplay.gene.machine.GeneSeparation.batch(genesInSample(), emptyTubes(), freeOutputSlots());
+    }
+
     public static int runTicksFor(int genes) {
         return com.human.common.gameplay.gene.machine.GeneSeparation.runTicks(genes);
     }
@@ -215,10 +225,11 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
         if (genes == 0) {
             return Blocker.NO_SAMPLE;
         }
-        if (emptyTubes() < genes) {
+        // Dec 2 - short of tubes or output slots it still runs, on the genes it has room for; it only waits with none.
+        if (emptyTubes() == 0) {
             return Blocker.TUBES;
         }
-        if (freeOutputSlots() < genes) {
+        if (freeOutputSlots() == 0) {
             return Blocker.OUTPUT_FULL;
         }
         if (!supplied) {
@@ -240,7 +251,8 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
         }
         running = true;
         progress = 0;
-        runTicks = runTicksFor(genesInSample());
+        runGenes = batchNow();
+        runTicks = runTicksFor(runGenes);
         if (level != null) {
             level.playSound(null, worldPosition, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.4F, 1.4F);
         }
@@ -283,7 +295,12 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
         everySecond(level);
         if (running) {
             // A run whose sample or tubes were pulled out mid-spin stops cleanly instead of finishing on nothing.
-            if (genesInSample() == 0 || emptyTubes() < genesInSample() || freeOutputSlots() < genesInSample()) {
+            // A run saved before Dec 2 has no gene count: it takes what fits now.
+            if (runGenes <= 0) {
+                runGenes = batchNow();
+            }
+
+            if (genesInSample() == 0 || runGenes <= 0 || emptyTubes() < runGenes || freeOutputSlots() < runGenes) {
                 stop();
                 return;
             }
@@ -348,12 +365,14 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
     private void finish(Level level) {
         var sample = items.getItem(SAMPLE_SLOT);
         // The shared rules (GeneSeparation): one tube per gene, one dose, the syringe's donor.
-        for (var tube : com.human.common.gameplay.gene.machine.GeneSeparation.tubesFor(sample)) {
+        for (var tube : com.human.common.gameplay.gene.machine.GeneSeparation.tubesFor(sample, runGenes)) {
             takeEmptyTube();
             place(tube);
         }
-        // [stated] the syringe comes back empty; separating costs no integrity.
-        com.human.common.gameplay.gene.machine.GeneSeparation.emptySyringe(sample);
+        // [stated] the syringe comes back empty once every gene is out; separating costs no integrity. Dec 2 - a run
+        // short of tubes leaves the genes it had no tube for in the syringe, and the next run carries on from there.
+        com.human.common.gameplay.gene.machine.GeneSeparation.removeSeparated(sample, runGenes);
+        runGenes = 0;
         items.setItem(SAMPLE_SLOT, sample);
 
         running = false;
@@ -419,15 +438,27 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
 
     private static final int[] BAY = java.util.stream.IntStream.range(BAY_START, BAY_START + BAY_SLOTS).toArray();
 
-    /** The item port: empty tubes in, through {@code portFace} only, into the tube bay. Nothing comes out. */
+    /**
+     * The item port, through {@code portFace} only: empty tubes into the tube bay, and Dec 2 - [stated] "people want to
+     * be able to automate feeding syringes into the seperator" - a filled syringe into the empty SAMPLE slot, with the
+     * emptied syringe coming back out the same port so the next one can go in.
+     */
     public WorldlyContainer port(@Nullable Direction portFace) {
-        return new com.human.common.gameplay.gene.machine.MachinePort(
-            items,
-            portFace,
-            BAY,
-            GeneSeparatorBlockEntity::isEmptyTube,
-            () -> !isRemoved()
-        );
+        return new SeparatorPort(this, portFace);
+    }
+
+    /** Dec 2 - {@return whether pipes may put this syringe in the sample slot} Only into an empty slot. */
+    boolean portAcceptsSample(ItemStack stack) {
+        return acceptsSample(stack)
+            && com.human.common.gameplay.gene.machine.GeneSeparation.tubesNeeded(stack) > 0
+            && items.getItem(SAMPLE_SLOT).isEmpty();
+    }
+
+    /** Dec 2 - {@return whether pipes may take the syringe out} Only once it has nothing left to separate. */
+    boolean portGivesSample(ItemStack stack) {
+        return !running
+            && stack.getItem() instanceof SyringeItem
+            && com.human.common.gameplay.gene.machine.GeneSeparation.tubesNeeded(stack) == 0;
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -567,6 +598,7 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
         tag.putBoolean(NBT_RUNNING, running);
         tag.putInt(NBT_PROGRESS, progress);
         tag.putInt(NBT_RUN_TICKS, runTicks);
+        tag.putInt(NBT_RUN_GENES, runGenes);
         tag.putBoolean(NBT_TO_NETWORK, toNetwork);
         tag.putBoolean(NBT_AUTO, autoStart);
     }
@@ -581,6 +613,7 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
         running = tag.getBoolean(NBT_RUNNING);
         progress = tag.getInt(NBT_PROGRESS);
         runTicks = tag.getInt(NBT_RUN_TICKS);
+        runGenes = tag.getInt(NBT_RUN_GENES);
         toNetwork = !tag.contains(NBT_TO_NETWORK) || tag.getBoolean(NBT_TO_NETWORK);
         autoStart = !tag.contains(NBT_AUTO) || tag.getBoolean(NBT_AUTO);
         supplied = tag.getBoolean(NBT_SUPPLIED);
