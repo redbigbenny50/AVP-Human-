@@ -70,6 +70,8 @@ public final class HumanViewers {
 
         // [stated] Nov 17 - the Geology Table: assaying, sieving and cracking.
         GeologyViewers.register();
+        // [stated] Dec 2 - the Cryo Station: Cryofluid, Cryogel and Frost Coating.
+        CryoViewers.register();
 
         BLibViewers.worldInteractions();
         BLibViewers.registerPages(HumanViewers::worldInteractions);

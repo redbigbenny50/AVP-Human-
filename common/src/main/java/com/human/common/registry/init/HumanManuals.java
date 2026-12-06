@@ -28,6 +28,9 @@ public final class HumanManuals {
     /** [stated] Nov 20 - Building Better Life, the genetics manual. */
     public static final BLibHolder<Item> BUILDING_BETTER_LIFE_1 = book(ManualVolume.BUILDING_BETTER_LIFE_1);
 
+    /** [stated] Dec 3 - The Cold Shoulder: Cryogenics and You, the Cryotech's book. */
+    public static final BLibHolder<Item> THE_COLD_SHOULDER = book(ManualVolume.THE_COLD_SHOULDER);
+
     private HumanManuals() {}
 
     private static BLibHolder<Item> book(ManualVolume volume) {
@@ -43,6 +46,7 @@ public final class HumanManuals {
             case FURNISHING_BETTER_WORLDS_1 -> FURNISHING_BETTER_WORLDS_1.get();
             case FURNISHING_BETTER_WORLDS_2 -> FURNISHING_BETTER_WORLDS_2.get();
             case BUILDING_BETTER_LIFE_1 -> BUILDING_BETTER_LIFE_1.get();
+            case THE_COLD_SHOULDER -> THE_COLD_SHOULDER.get();
         };
     }
 

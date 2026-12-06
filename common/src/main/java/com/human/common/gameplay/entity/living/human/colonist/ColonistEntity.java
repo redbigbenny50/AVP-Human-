@@ -799,6 +799,11 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
         offer.increaseUses();
         tradedWith = true;
 
+        // [stated] Dec 3 - a bucket paid in a trade comes back empty.
+        if (tradingPlayer != null && !level().isClientSide) {
+            ColonistTrades.returnContainers(tradingPlayer, offer);
+        }
+
         var profession = getProfession();
 
         if (profession != null) {

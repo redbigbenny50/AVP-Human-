@@ -251,6 +251,8 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 com.human.common.registry.init.HumanMachinist.WORKBENCH.get(),
                 // [stated] Nov 17 - the Geology Table, the same steel cabinet.
                 com.human.common.registry.init.HumanGeologist.TABLE.get(),
+                // [stated] Dec 2 - the Cryo Station, the same steel cabinet.
+                com.human.common.registry.init.HumanCryotech.STATION.get(),
                 // Faster with a pickaxe; deliberately NOT in needs_*_tool - see CanisterBlock.
                 CoreBlocks.DEEPSLATE_TITANIUM_ORE.get(),
                 HumanBlocks.DESK_TERMINAL_BLOCK.get(),
@@ -415,6 +417,8 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 com.human.common.registry.init.HumanMachinist.WORKBENCH.get(),
                 // [stated] Nov 17 - the Geology Table, the same steel cabinet.
                 com.human.common.registry.init.HumanGeologist.TABLE.get(),
+                // [stated] Dec 2 - the Cryo Station, the same steel cabinet.
+                com.human.common.registry.init.HumanCryotech.STATION.get(),
                 HumanBlocks.HYDROELECTRIC_GENERATOR.get(),
                 HumanBlocks.SOLAR_PANEL.get(),
                 HumanBlocks.THERMOELECTRIC_GENERATOR.get(),

@@ -1,0 +1,30 @@
+{
+  "criteria": {
+    "has_manual": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "avp_human:the_cold_shoulder"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_manual"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "avp_human:cryotank",
+      "avp_human:cryoconduit",
+      "avp_human:cryotube_controller",
+      "avp_human:steel_cryotube_controller",
+      "avp_human:cryo_station",
+      "avp_human:crafting/cryogel",
+      "avp_human:crafting/the_cold_shoulder"
+    ]
+  }
+}

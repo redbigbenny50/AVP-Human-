@@ -185,6 +185,14 @@ public class HumanEntityTypeTagProvider extends FabricTagProvider.EntityTypeTagP
         getOrCreateTagBuilder(HumanEntityTypeTags.CRYOFLUID_IMMUNE)
             .addOptionalTag(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES);
 
+        // [stated] Dec 2 - mobs a Frost Coated weapon hits 1.5x as hard: vanilla's heat-lovers, avp_alien's nether
+        // strain and the yautja ("Most yautja are weak to cold as well"). The sibling mods' tags are OPTIONAL
+        // references, so this loads without either installed and avp_human needs neither at compile time.
+        getOrCreateTagBuilder(HumanEntityTypeTags.WEAK_TO_COLD)
+            .add(EntityType.BLAZE, EntityType.MAGMA_CUBE, EntityType.STRIDER)
+            .addOptionalTag(ResourceLocation.fromNamespaceAndPath("avp_alien", "nether_aliens"))
+            .addOptionalTag(ResourceLocation.fromNamespaceAndPath("avp_predator", "predators"));
+
         // [stated] "dragon and wither no warden and elder guardian yes" — the two that cannot be frozen solid.
         getOrCreateTagBuilder(HumanEntityTypeTags.FREEZE_SOLID_IMMUNE)
             .add(EntityType.ENDER_DRAGON, EntityType.WITHER);

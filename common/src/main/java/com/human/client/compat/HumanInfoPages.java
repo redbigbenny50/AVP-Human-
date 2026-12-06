@@ -488,6 +488,33 @@ public final class HumanInfoPages {
             "Geologist Uniform",
             "Worn by the Geologist colonist. Not obtainable by players."
         );
+        // [stated] Dec 2 - the Cryo Station, Frost Coating, and the Cryotech's outfit.
+        page(
+            "cryo_station_63",
+            new String[] { "cryo_station" },
+            "Cryo Station",
+            "- Cryofluid: a powder snow bucket, or a water bucket and a Cryogel, make a Cryofluid bucket.",
+            "- Cryogel: a slime ball makes a Cryogel - no blue ice needed.",
+            "- Frost Coating: any melee weapon and a Cryogel coat the weapon for 100 hits.",
+            "- No power, and by hand only: hoppers and pipes cannot use it, and the slots empty back to you when you close it. A quick way to the cold in a pinch; the press and vaporizer stay the way to make it in bulk.",
+            "- The Cryotech colonist's job site."
+        );
+        page(
+            "frost_coating_64",
+            new String[] { "cryogel" },
+            "Frost Coating",
+            "Coat a melee weapon at a Cryo Station with one Cryogel. For 100 hits it deals 1.5x damage to mobs weak to cold - blazes, magma cubes, striders, the nether strain of xenomorph and most yautja - and every hit slows and chills, and puts out a burning mob. A mob at a fifth of its health or less may be frozen solid. Cold-immune mobs ignore it."
+        );
+        // [stated] Dec 3 - the Cryotech's book.
+        page(
+            "the_cold_shoulder_65",
+            new String[] { "the_cold_shoulder" },
+            "The Cold Shoulder",
+            "Cryogenics and You, by Victor Frey: making cryofluid and cryogel, building cryotanks, wiring the controller (fuel in the top, power in the back, conduit to the tank tops or bottoms), running costs, freezing and thaw times, what fits where, catching and releasing specimens, and frost coating.",
+            "With avp_alien it adds a xenomorph appendix with every caste's tank size.",
+            "Not handed out on joining. The Cryotech colonist sells it for 10 emeralds, and fuel supply chests rarely hold one. A lost copy crafts from a book and a Cryogel.",
+            "Having it unlocks the cryo crafting recipes in the recipe book."
+        );
         // [stated] Nov 20 - the furniture catalogues: two volumes, the crafter's sets, all three editions together.
         page(
             "furnishing_better_worlds_61",
@@ -510,6 +537,28 @@ public final class HumanInfoPages {
         BLibViewers.hide(
             () -> select(
                 new String[] { "vaporizer_top", "canister_block", "latex_cauldron", "quarry_containment_field", "specimen_net_full" }
+            ).stream().map(ItemStack::new).toList()
+        );
+        // [stated] Dec 2 - colonist uniforms are colonist-only, like a villager's profession look: "keep it and the
+        // others but make it unobtainable for now". No recipe, no creative tab, no drop (drop chance 0) - and hidden
+        // from JEI, REI and EMI here.
+        BLibViewers.hide(
+            () -> select(
+                new String[] {
+                    "electrician_hard_hat",
+                    "electrician_jacket",
+                    "geneticist_goggles",
+                    "geneticist_lab_coat",
+                    "geneticist_coat_tails",
+                    "machinist_welding_mask",
+                    "machinist_coveralls",
+                    "machinist_coverall_legs",
+                    "geologist_hard_hat",
+                    "geologist_coat",
+                    "geologist_trousers",
+                    "cryotech_goggles",
+                    "cryotech_coat",
+                    "cryotech_coat_tails" }
             ).stream().map(ItemStack::new).toList()
         );
     }

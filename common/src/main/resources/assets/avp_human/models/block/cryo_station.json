@@ -1,0 +1,323 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "avp_human:block/cryo_station_front",
+    "side": "avp_human:block/cryo_station_side",
+    "top": "avp_human:block/cryo_station_top",
+    "back": "avp_human:block/cryo_station_back",
+    "props": "avp_human:block/cryo_station_props",
+    "bottom": "avp_human:block/electronics_workstation_bottom",
+    "particle": "avp_human:block/cryo_station_front"
+  },
+  "elements": [
+    {
+      "name": "cabinet",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "texture": "#back"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#bottom"
+        }
+      }
+    },
+    {
+      "name": "dewar",
+      "from": [
+        2,
+        16,
+        10
+      ],
+      "to": [
+        6,
+        22,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#props",
+          "uv": [
+            0,
+            0,
+            4,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#props",
+          "uv": [
+            0,
+            0,
+            4,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#props",
+          "uv": [
+            0,
+            0,
+            4,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#props",
+          "uv": [
+            0,
+            0,
+            4,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#props",
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#props",
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "gel_tray",
+      "from": [
+        8,
+        16,
+        3
+      ],
+      "to": [
+        14,
+        17,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#props",
+          "uv": [
+            8,
+            0,
+            14,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#props",
+          "uv": [
+            8,
+            0,
+            14,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#props",
+          "uv": [
+            8,
+            0,
+            14,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#props",
+          "uv": [
+            8,
+            0,
+            14,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#props",
+          "uv": [
+            8,
+            2,
+            14,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#props",
+          "uv": [
+            8,
+            2,
+            14,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "name": "nozzle_arm",
+      "from": [
+        11,
+        16,
+        11
+      ],
+      "to": [
+        13,
+        21,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#props",
+          "uv": [
+            0,
+            6,
+            2,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#props",
+          "uv": [
+            0,
+            6,
+            2,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#props",
+          "uv": [
+            0,
+            6,
+            2,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#props",
+          "uv": [
+            0,
+            6,
+            2,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#props",
+          "uv": [
+            2,
+            6,
+            4,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#props",
+          "uv": [
+            2,
+            6,
+            4,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "name": "nozzle_tip",
+      "from": [
+        11,
+        19,
+        9
+      ],
+      "to": [
+        13,
+        21,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#props",
+          "uv": [
+            2,
+            6,
+            4,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#props",
+          "uv": [
+            2,
+            6,
+            4,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#props",
+          "uv": [
+            2,
+            6,
+            4,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#props",
+          "uv": [
+            2,
+            6,
+            4,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#props",
+          "uv": [
+            2,
+            6,
+            4,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#props",
+          "uv": [
+            2,
+            6,
+            4,
+            8
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -433,6 +433,7 @@
     "avp_human:electronics_workstation",
     "avp_human:machinist_workbench",
     "avp_human:geology_table",
+    "avp_human:cryo_station",
     "avp_human:hydroelectric_generator",
     "avp_human:solar_panel",
     "avp_human:thermoelectric_generator",

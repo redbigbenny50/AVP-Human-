@@ -344,6 +344,16 @@ public class HumanDataComponents {
             .cacheEncoding()
     );
 
+    /**
+     * [stated] Dec 2 - the Cryo Station's Frost Coating on a melee weapon: hits left, and whether it turned the shimmer
+     * on. Synced: the tooltip counts it down. See {@link com.human.common.gameplay.cryotech.FrostCoating}.
+     */
+    public static final BLibHolder<DataComponentType<com.human.common.gameplay.cryotech.FrostCoating.Coat>> FROST_COATING = create(
+        "frost_coating",
+        builder -> builder.persistent(com.human.common.gameplay.cryotech.FrostCoating.Coat.CODEC)
+            .networkSynchronized(com.human.common.gameplay.cryotech.FrostCoating.Coat.STREAM_CODEC)
+    );
+
     private static <T> BLibHolder<DataComponentType<T>> create(
         String id,
         UnaryOperator<DataComponentType.Builder<T>> unaryOperator

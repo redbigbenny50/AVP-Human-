@@ -44,7 +44,15 @@ public enum ManualVolume {
      * the Geneticist sells it, and genetics supply chests rarely hold one. Its xenomorph and yautja chapters show only
      * with avp_alien and avp_predator.
      */
-    BUILDING_BETTER_LIFE_1("building_better_life_1", false);
+    BUILDING_BETTER_LIFE_1("building_better_life_1", false),
+
+    /**
+     * The Cold Shoulder - Cryogenics and You ([stated] Dec 2/3): the Cryotech's book on cryofluid, cryotanks, the
+     * controller, freezing times, catching and storing specimens, and frost coating, by Victor Frey. Its own title, no
+     * series number. Not handed out on join: the Cryotech sells it, fuel supply chests rarely hold one, and a lost copy
+     * crafts from a book and a cryogel. Its xenomorph appendix shows only with avp_alien.
+     */
+    THE_COLD_SHOULDER("the_cold_shoulder", false);
 
     public final String id;
 

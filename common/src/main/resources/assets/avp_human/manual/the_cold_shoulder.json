@@ -1,0 +1,1839 @@
+{
+  "sections": [
+    {
+      "title": "Introduction",
+      "pages": [
+        {
+          "title": "The Cold Shoulder",
+          "elements": [
+            {
+              "type": "header",
+              "text": "Cryogenics and You",
+              "spacing_after": 2
+            },
+            {
+              "type": "text",
+              "text": "A field guide to the safe and legal* storage of living things.",
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Victor Frey, Cryotechnician First Class, Weyland-Yutani Colonial Services.",
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "*Legal where the Company says so.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Before You Begin",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Cold is the one thing in a colony that never breaks down. It just waits.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "This book teaches you to make cryofluid, build cryotanks, wire them to a controller and put something alive inside.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "It also teaches you to take it back out. Most people skip that part. Most people are still in their tanks.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What You Will Need",
+          "elements": [
+            {
+              "type": "header",
+              "text": "The cryo kit",
+              "spacing_after": 2
+            },
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:cryotank",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:cryotube_controller",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:cryoconduit",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:cryofluid_bucket",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:cryogel",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 4
+            },
+            {
+              "type": "header",
+              "text": "To build it",
+              "spacing_after": 2
+            },
+            {
+              "type": "row",
+              "gap": 5,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:steel_ingot",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:aluminum_ingot",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:titanium_ingot",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:ferroaluminum_ingot",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:industrial_glass",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:rubber_globule",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:heat_sink",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 3
+            },
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:machine_block",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:desk_terminal",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A power grid. Something worth keeping.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "How It Fits Together",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/cold_overview",
+              "width": 160,
+              "height": 96,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Fuel goes in the top of the controller, power in the back. Conduit runs to the tanks.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Cryotech",
+      "pages": [
+        {
+          "title": "Meet the Cryotech",
+          "elements": [
+            {
+              "type": "cycle_image",
+              "images": [
+                "avp_human:gui/manual/cryotech_trades_0",
+                "avp_human:gui/manual/cryotech_trades_1",
+                "avp_human:gui/manual/cryotech_trades_2"
+              ],
+              "width": 160,
+              "height": 96,
+              "ticks": 60,
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "He works the Cryo Station. An idle colonist near a free station takes the job.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What He Sells",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "4 cryogel for 3 emeralds.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A cryofluid bucket for 4.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A powder snow canister for 10.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "4 blue ice for 3.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "8 rubber globules for 2.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "8 cryotanks for 10.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "16 cryoconduit for 4.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A cryotube controller for 24.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "More Trades",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "A cryo tank for 10.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "This book, for 10.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "The W-Y faction license, for 32 diamonds.",
+              "spacing_after": 5
+            },
+            {
+              "type": "header",
+              "text": "Buys, for an emerald",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "16 ice, 8 packed ice, 16 snowballs or 8 slime balls.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A powder snow bucket. You get the empty bucket back.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "An empty aluminum tank, for 2.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "The Cryo Station",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "minecraft:iron_ingot",
+                "minecraft:packed_ice",
+                "minecraft:iron_ingot",
+                "minecraft:iron_ingot",
+                "minecraft:glass",
+                "minecraft:iron_ingot",
+                "minecraft:iron_ingot",
+                "minecraft:crafting_table",
+                "minecraft:iron_ingot"
+              ],
+              "result": "avp_human:cryo_station",
+              "width": 112,
+              "height": 58,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "No power. No pipes. No hoppers. It works by hand only, by Company design.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Slower than a factory. Faster than an emergency.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Using the Station",
+          "elements": [
+            {
+              "type": "cycle_image",
+              "images": [
+                "avp_human:gui/manual/cold_station_0",
+                "avp_human:gui/manual/cold_station_1",
+                "avp_human:gui/manual/cold_station_2"
+              ],
+              "width": 146,
+              "height": 75,
+              "ticks": 60,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Pick a tab on the left. Each slot says what goes in it. Close the screen and anything inside comes back to you.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Cryogel and Fuel",
+      "pages": [
+        {
+          "title": "Every Road to Fuel",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/cold_fuel_routes",
+              "width": 160,
+              "height": 101,
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "Every way to make cryofluid. The quickest by hand is the Cryo Station.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Cryogel",
+          "elements": [
+            {
+              "type": "header",
+              "text": "At a crafting table",
+              "spacing_after": 2
+            },
+            {
+              "type": "recipe",
+              "items": [
+                "minecraft:slime_ball",
+                "minecraft:blue_ice"
+              ],
+              "result": "avp_human:cryogel",
+              "width": 112,
+              "height": 58,
+              "spacing_after": 4
+            },
+            {
+              "type": "header",
+              "text": "At the Cryo Station",
+              "spacing_after": 2
+            },
+            {
+              "type": "process",
+              "input": "minecraft:slime_ball",
+              "station": "avp_human:cryo_station",
+              "result": "avp_human:cryogel",
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "Three seconds. No ice needed.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Cryofluid by Hand",
+          "elements": [
+            {
+              "type": "process",
+              "input": "minecraft:powder_snow_bucket",
+              "station": "avp_human:cryo_station",
+              "result": "avp_human:cryofluid_bucket",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A powder snow bucket on the CRYOFLUID tab. One bucket in, one bucket out, in five seconds.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Out of snow? Turn the page.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Water and Cryogel",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/cold_station_water",
+              "width": 146,
+              "height": 75,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A water bucket on top and one cryogel below make a cryofluid bucket.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Cryofluid by Machine",
+          "elements": [
+            {
+              "type": "process",
+              "input": "avp_human:cryogel",
+              "station": "avp_human:electric_press",
+              "result": "avp_human:cryofluid_bucket",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "The Electric Press squeezes a quarter bucket out of each cryogel. Four cryogel, one bucket.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "It takes power and pipes, so it can run all night. Pipe it straight into a controller. See Volume 3.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Finding Powder Snow",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "minecraft:powder_snow_bucket",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "minecraft:bucket",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:powder_snow_canister",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Powder snow lies on snowy slopes and in groves. Scoop it with an empty bucket.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A cauldron left out in snowfall fills with it too.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "The station takes buckets only. Canisters are for machines.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Cryo Tanks",
+          "elements": [
+            {
+              "type": "process",
+              "input": "avp_human:cryofluid_bucket",
+              "station": "avp_human:vaporizer",
+              "result": "avp_human:cryo_tank",
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "The Vaporizer fills an empty aluminum tank from a bucket of cryofluid: a cryo tank, for the chem thrower and the distributor.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "That is how you freeze things from a safe distance. Safe for you.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Handle With Gloves",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Poured out, cryofluid freezes anything standing in it, twice as fast as powder snow. Once frozen, it takes 2 damage a second.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Leather does not help. Only a full MK50 suit protects you.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Ad Astra's freeze-resistant suits work too.",
+              "spacing_after": 5,
+              "required_mod": "ad_astra"
+            },
+            {
+              "type": "text",
+              "text": "Mobs that ignore powder snow ignore this too.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Building Tanks",
+      "pages": [
+        {
+          "title": "Cryotank",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:aluminum_ingot",
+                "avp_human:aluminum_ingot",
+                "avp_human:aluminum_ingot",
+                "avp_human:industrial_glass",
+                "avp_human:industrial_glass",
+                "avp_human:industrial_glass",
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot",
+                "avp_human:steel_ingot"
+              ],
+              "result": "avp_human:cryotank*8",
+              "width": 112,
+              "height": 58,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Eight to a craft. One block on its own is already a tank: 1x1x1.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Bigger Tanks",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/cold_tank_shapes",
+              "width": 160,
+              "height": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Stack them into a solid box on a square base, up to 15x15x15.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Shapes That Fail",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Anything that is not a full box on a square base is not one tank. An L, a hole, a 1x3 or 2x4 footprint: every block becomes its own 1x1x1 tank.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Finish the shape and it forms. Any specimen inside moves to the new tank if it still fits.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Cryoconduit",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:titanium_ingot",
+                "avp_human:rubber_globule",
+                "avp_human:titanium_ingot",
+                "avp_human:rubber_globule",
+                "avp_human:industrial_glass",
+                "avp_human:rubber_globule",
+                "avp_human:titanium_ingot",
+                "avp_human:rubber_globule",
+                "avp_human:titanium_ingot"
+              ],
+              "result": "avp_human:cryoconduit*16",
+              "width": 112,
+              "height": 58,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A connection only, like power cable. It joins a controller to its tanks.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Where Conduit Goes",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/cold_conduit_faces",
+              "width": 160,
+              "height": 72,
+              "spacing_after": 4
+            },
+            {
+              "type": "bullet",
+              "text": "Tank: the top or the bottom only.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Controller: left, right or bottom.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Conduit joins conduit any way.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Breaking a Tank",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Break any block of a full tank and the seal goes. The specimen walks out awake.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "It will remember you.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A plastic facade boxes in conduit like any cable. It keeps working.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Controller",
+      "pages": [
+        {
+          "title": "Cryotube Controller",
+          "elements": [
+            {
+              "type": "recipe",
+              "items": [
+                "avp_human:ferroaluminum_ingot",
+                "avp_human:ferroaluminum_ingot",
+                "avp_human:ferroaluminum_ingot",
+                "avp_human:heat_sink",
+                "avp_human:desk_terminal",
+                "avp_human:heat_sink",
+                "avp_human:ferroaluminum_ingot",
+                "avp_human:machine_block",
+                "avp_human:ferroaluminum_ingot"
+              ],
+              "result": "avp_human:cryotube_controller",
+              "width": 112,
+              "height": 58,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "With steel ingots it makes the steel edition. The W-Y and USCM editions are made at a fabricator.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Its Ports",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/cold_controller_ports",
+              "width": 160,
+              "height": 100,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "The screen faces you when you place it.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Wiring It Up",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/cold_layout",
+              "width": 160,
+              "height": 112,
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "A working setup, side view.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Filling It",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:cryofluid_bucket",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:canister",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:fluid_pipe",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Right-click it with a cryofluid bucket or canister, or pipe cryofluid into the top.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "It holds 16 buckets. Nothing but cryofluid gets in.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Its Limits",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "Up to 8 tanks per controller.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Up to 3,375 tank blocks: one full 15x15x15.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Tanks past either limit stay dark and take nothing.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Two controllers on one conduit: the first to reach a tank keeps it.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Backup Batteries",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "avp_human:battery_pack",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:nuclear_battery",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:hub_upgrade",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "Three battery slots on the DIAGNOSTICS tab carry the tanks through a real outage.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A hub chip there binds it to a fuse panel, like any machine.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "The CRYOLINK Screen",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "OVERVIEW: status, power, fuel, batteries and the event log.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "CRYOTUBES: each tank, its draw, its priority, and DEACTIVATE.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "SPECIMENS: who is inside, their health and genes.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "DIAGNOSTICS: battery and hub chip slots.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Priority",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Each tank gets a priority from 1 to 9 on the CRYOTUBES tab. 1 is kept longest.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "When power or batteries run short, 9 thaws first.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Put the warden on 1. Put the intern on 9.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Running Costs",
+      "pages": [
+        {
+          "title": "What It Costs",
+          "elements": [
+            {
+              "type": "text",
+              "text": "An empty tank costs nothing. With a specimen inside, each tank block draws:",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "1 FE a tick.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "0.1 mB of cryofluid a second.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Size the tank to the specimen. Empty glass is expensive glass.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "How Long Fuel Lasts",
+          "elements": [
+            {
+              "type": "table",
+              "column_widths": [
+                44,
+                52,
+                72
+              ],
+              "rows": [
+                [
+                  "Tank",
+                  "Power",
+                  "16 buckets"
+                ],
+                [
+                  "1x1x1",
+                  "1 FE/t",
+                  "44 hours"
+                ],
+                [
+                  "1x1x2",
+                  "2 FE/t",
+                  "22 hours"
+                ],
+                [
+                  "2x2x2",
+                  "8 FE/t",
+                  "5.5 hours"
+                ],
+                [
+                  "2x2x3",
+                  "12 FE/t",
+                  "3.7 hours"
+                ],
+                [
+                  "3x3x4",
+                  "36 FE/t",
+                  "74 minutes"
+                ],
+                [
+                  "5x5x6",
+                  "150 FE/t",
+                  "18 minutes"
+                ]
+              ],
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "A full controller buffer. Time only counts while the area is loaded.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "When Power Fails",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/cold_power_flow",
+              "width": 160,
+              "height": 107,
+              "spacing_after": 3
+            },
+            {
+              "type": "text",
+              "text": "Power back before the thaw ends resets it.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Lost Contact",
+          "elements": [
+            {
+              "type": "text",
+              "text": "A tank checks in with its controller every tick. Break the controller or cut the conduit, and after 2 seconds the tank thaws as if the power had failed.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "There is no free storage. The Company checked.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Freezing Times",
+      "pages": [
+        {
+          "title": "Frost and Thaw",
+          "elements": [
+            {
+              "type": "text",
+              "text": "A running tank frosts over. A failing one clears. Both take one thaw time.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A snug tank thaws in seconds. A roomy tank buys up to two minutes to fix the power.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Every thaw is at least 5 seconds and at most 120.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Thaw Times",
+          "elements": [
+            {
+              "type": "table",
+              "column_widths": [
+                62,
+                46,
+                60
+              ],
+              "rows": [
+                [
+                  "Specimen",
+                  "Tank",
+                  "Thaw"
+                ],
+                [
+                  "Chicken",
+                  "1x1x1",
+                  "21 s"
+                ],
+                [
+                  "Cow",
+                  "1x1x2",
+                  "12 s"
+                ],
+                [
+                  "Villager",
+                  "2x2x2",
+                  "23 s"
+                ],
+                [
+                  "Villager",
+                  "4x4x4",
+                  "45 s"
+                ],
+                [
+                  "Iron golem",
+                  "2x2x3",
+                  "13 s"
+                ],
+                [
+                  "Iron golem",
+                  "6x6x6",
+                  "34 s"
+                ]
+              ],
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Bigger tank, longer thaw, higher bill.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Frozen Solid",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Outside a tank, a creature frozen solid stays frozen for 5 minutes. It cannot move. It can still be hurt.",
+              "spacing_after": 5
+            },
+            {
+              "type": "bullet",
+              "text": "Fire thaws it at once.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A real hit has a 70% chance to break the ice.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A fall of about 7 blocks always does.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "More cold keeps it frozen.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Will It Fit?",
+      "pages": [
+        {
+          "title": "Fitting",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/cold_fit",
+              "width": 160,
+              "height": 72,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Its width must fit the narrow side of the tank and its height the tank. Close? The tank squeezes it up to 15%.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "People Need Room",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Villagers, witches, illagers, marines, W-Y soldiers and colonists need a tank at least 2x2, whatever their size.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Yautja too.",
+              "spacing_after": 5,
+              "required_mod": "avp_predator"
+            },
+            {
+              "type": "text",
+              "text": "Comfort is not the reason. Paperwork is.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Common Sizes",
+          "elements": [
+            {
+              "type": "table",
+              "column_widths": [
+                104,
+                64
+              ],
+              "rows": [
+                [
+                  "Specimen",
+                  "Tank"
+                ],
+                [
+                  "Chicken, pig, wolf",
+                  "1x1x1"
+                ],
+                [
+                  "Cow, sheep, zombie",
+                  "1x1x2"
+                ],
+                [
+                  "Enderman, warden",
+                  "1x1x3"
+                ],
+                [
+                  "Villager, marine",
+                  "2x2x2"
+                ],
+                [
+                  "Horse, ravager",
+                  "2x2x2"
+                ],
+                [
+                  "Iron golem",
+                  "2x2x3"
+                ],
+                [
+                  "Yautja",
+                  "2x2x3"
+                ]
+              ],
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Catching Specimens",
+      "pages": [
+        {
+          "title": "Four Steps",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/cold_capture_steps",
+              "width": 160,
+              "height": 104,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Weaken. Freeze. Leash. Tank.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "1. Weaken It",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Passive creatures freeze at any health.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Hostile ones must drop to 10% health first. Marines count as hostile.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Players never freeze solid. Legal made us add that.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "2. Freeze It",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "A chem thrower with a cryo tank.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A distributor's cryo fog.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Standing in poured cryofluid.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A frost-coated weapon, sometimes.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A yautja freeze grenade.",
+              "spacing_after": 2,
+              "required_mod": "avp_predator"
+            },
+            {
+              "type": "space",
+              "height": 3
+            },
+            {
+              "type": "text",
+              "text": "The Ender Dragon and the Wither never freeze.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "3. Leash It",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "minecraft:lead",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "avp_human:titanium_capture_cord",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "text",
+              "text": "A lead or a titanium capture cord.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A capture chain works too.",
+              "spacing_after": 5,
+              "required_mod": "avp_alien"
+            },
+            {
+              "type": "text",
+              "text": "A net pops off when the specimen goes in. It comes out without one.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "4. Tank It",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Right-click any block of the tank while the creature is on your lead, within 16 blocks.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "It goes in only if the tank is empty, it fits, and the controller has power and cryofluid. If not, the tank tells you why.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Your lead comes back.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Yautja",
+          "elements": [
+            {
+              "type": "text",
+              "text": "A yautja freezes solid at 15% health, not 10%.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Only shackles hold one. A cord is too weak.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Most yautja are weak to cold. Ask one how it feels about that. From far away.",
+              "spacing_after": 0
+            }
+          ],
+          "required_mod": "avp_predator"
+        }
+      ]
+    },
+    {
+      "title": "Taking Them Out",
+      "pages": [
+        {
+          "title": "Releasing",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Use a lead, capture cord or capture chain on the tank. The specimen comes out on your lead, frozen solid, with a fresh 5 minutes.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Or press DEACTIVATE on the CRYOTUBES tab. It thaws and walks out awake. Stand back.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "While It Sleeps",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "Sneak + right-click with an empty hand to turn it.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Right-click to read its card.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A syringe draws genes without a thaw. The donor still needs 2.5 minutes between draws.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A frozen specimen cannot be milked.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Kept Whole",
+          "elements": [
+            {
+              "type": "text",
+              "text": "A specimen is stored complete: its name, genes and effects.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "It survives unloads, relogs and crashes, and costs the server nothing while it waits.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Better job security than yours.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Frost Coating",
+      "pages": [
+        {
+          "title": "Frost Coating",
+          "elements": [
+            {
+              "type": "image",
+              "image": "avp_human:gui/manual/cold_station_coat",
+              "width": 146,
+              "height": 75,
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Any melee weapon on top, one cryogel below. Five seconds.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "It lasts 100 hits. Coating again tops it up. It never stacks.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "What It Does",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "Every hit chills: a short slow, and it puts out fire.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Mobs weak to cold take 1.5x damage.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "At 20% health or less, a hit has a 25% chance to freeze it solid.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Cold-immune mobs ignore all of it.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Weak to Cold",
+          "elements": [
+            {
+              "type": "row",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "item",
+                  "item": "minecraft:blaze_spawn_egg",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "minecraft:magma_cube_spawn_egg",
+                  "width": 16,
+                  "height": 16
+                },
+                {
+                  "type": "item",
+                  "item": "minecraft:strider_spawn_egg",
+                  "width": 16,
+                  "height": 16
+                }
+              ],
+              "spacing_after": 6
+            },
+            {
+              "type": "bullet",
+              "text": "Blazes, magma cubes and striders.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "The nether xenomorph strain.",
+              "spacing_after": 2,
+              "required_mod": "avp_alien"
+            },
+            {
+              "type": "bullet",
+              "text": "Most yautja.",
+              "spacing_after": 2,
+              "required_mod": "avp_predator"
+            },
+            {
+              "type": "space",
+              "height": 3
+            },
+            {
+              "type": "text",
+              "text": "Anything born in fire hates the cold. So does the accounting department.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Closing Notes",
+      "pages": [
+        {
+          "title": "Before You Walk Away",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "Controller full of cryofluid.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Batteries in the DIAGNOSTICS slots.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Conduit on the top or bottom of every tank.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Priorities set. Warden on 1.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Tank sized to the specimen.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Status reads NOMINAL.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Then check it all again.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "A Parting Word",
+          "elements": [
+            {
+              "type": "text",
+              "text": "You now know more about cold than most of the people who died of it.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Cold is patient. It does not need you to be careful. It needs you to be careful every single time.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "When a tank goes dark at three in the morning, remember: the specimen has been waiting longer than you.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Stay Cold",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Victor Frey",
+              "spacing_after": 2
+            },
+            {
+              "type": "text",
+              "text": "Cryotechnician First Class",
+              "spacing_after": 2
+            },
+            {
+              "type": "text",
+              "text": "Weyland-Yutani Colonial Services",
+              "spacing_after": 8
+            },
+            {
+              "type": "header",
+              "text": "Building Better Worlds",
+              "spacing_after": 8
+            },
+            {
+              "type": "text",
+              "text": "This manual is Company property. Lost a copy? A book and a cryogel make another, or the Cryotech sells one.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Xeno Appendix",
+      "pages": [
+        {
+          "title": "Xenomorph Specimens",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Eggs, facehuggers, chestbursters and adolescents fit a 1x1 tank.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Every other xenomorph needs 2x2 or more, whatever its size.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Queens and empresses can be stored. Plan ahead.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Caste Sizes",
+          "elements": [
+            {
+              "type": "table",
+              "column_widths": [
+                96,
+                72
+              ],
+              "rows": [
+                [
+                  "Caste",
+                  "Smallest tank"
+                ],
+                [
+                  "Egg to adolescent",
+                  "1x1x1"
+                ],
+                [
+                  "Runner, prowler",
+                  "2x2x1"
+                ],
+                [
+                  "Drone, warrior",
+                  "2x2x2"
+                ],
+                [
+                  "Spitter, crusher",
+                  "2x2x3"
+                ],
+                [
+                  "Praetorian",
+                  "2x2x4"
+                ],
+                [
+                  "Ravager",
+                  "3x3x4"
+                ],
+                [
+                  "Harbinger",
+                  "3x3x6"
+                ],
+                [
+                  "Empress",
+                  "3x3x7"
+                ],
+                [
+                  "Queen",
+                  "5x5x6"
+                ]
+              ],
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Caste Sizes (cont.)",
+          "elements": [
+            {
+              "type": "table",
+              "column_widths": [
+                96,
+                72
+              ],
+              "rows": [
+                [
+                  "Caste",
+                  "Smallest tank"
+                ],
+                [
+                  "Boiler",
+                  "2x2x2"
+                ],
+                [
+                  "Chrysalis",
+                  "2x2x3"
+                ],
+                [
+                  "Razor claw",
+                  "2x2x3"
+                ],
+                [
+                  "Carrier",
+                  "2x2x4"
+                ],
+                [
+                  "Predalien",
+                  "2x2x4"
+                ]
+              ],
+              "spacing_after": 4
+            },
+            {
+              "type": "text",
+              "text": "Every strain uses the same sizes.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
+          "title": "Strain Notes",
+          "elements": [
+            {
+              "type": "bullet",
+              "text": "Eggs freeze at once and never open.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Nether eggs shatter in the cold.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Nether adults at 10%: half freeze, half burst.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "Irradiated xenos ignore the cold.",
+              "spacing_after": 2
+            },
+            {
+              "type": "bullet",
+              "text": "A queen curls up when frozen. Give her headroom.",
+              "spacing_after": 0
+            }
+          ]
+        }
+      ],
+      "required_mod": "avp_alien"
+    }
+  ]
+}

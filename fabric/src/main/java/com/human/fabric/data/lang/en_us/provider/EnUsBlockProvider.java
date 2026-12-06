@@ -424,6 +424,7 @@ public class EnUsBlockProvider {
         addBlock(builder, HumanBlocks.ELECTRONICS_WORKSTATION, "Electronics Workstation");
         addBlock(builder, com.human.common.registry.init.HumanMachinist.WORKBENCH, "Machinist's Workbench");
         addBlock(builder, com.human.common.registry.init.HumanGeologist.TABLE, "Geology Table");
+        addBlock(builder, com.human.common.registry.init.HumanCryotech.STATION, "Cryo Station");
         addBlock(builder, HumanBlocks.CANISTER_BLOCK, "Canister");
         addBlock(builder, HumanBlocks.STEEL_FLUID_TANK, "Steel Fluid Tank");
         addBlock(builder, HumanBlocks.FERROALUMINUM_FLUID_TANK, "Ferroaluminum Fluid Tank");

@@ -35,6 +35,8 @@
     "MixinItem_RemoveRads",
     "MixinLivingEntity_CosmeticBunk",
     "MixinLivingEntity_FrozenAttacker",
+    "MixinLivingEntity_FrostCoating",
+    "MixinItemStack_FrostCoating",
     "MixinServerPlayer_CosmeticBunk",
     "MixinLivingEntity_GeneCarrier",
     "MixinLivingEntity_GeneEffects",

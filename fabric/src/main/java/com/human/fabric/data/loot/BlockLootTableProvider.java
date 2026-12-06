@@ -647,6 +647,8 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
         add(com.human.common.registry.init.HumanMachinist.WORKBENCH, this::createKeptMachineTable);
         // [stated] Nov 17 - the Geology Table drops as itself; what it holds spills out (it has no storage to keep).
         dropSelf(com.human.common.registry.init.HumanGeologist.TABLE);
+        // [stated] Dec 2 - the Cryo Station drops as itself; it keeps nothing.
+        dropSelf(com.human.common.registry.init.HumanCryotech.STATION);
 
         // Fluid tanks drop as plain blocks - the item form does not keep fluid, as in Create.
         dropSelf(HumanBlocks.STEEL_FLUID_TANK);

@@ -928,6 +928,10 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
         // Daggers. The behaviour keys off this tag rather than the item class, so a dagger from another mod joins in
         // by being tagged and one added here never needs code changes.
         getOrCreateTagBuilder(HumanItemTags.DAGGERS).add(HumanItems.TACTICAL_KNIFE.get());
+        // [stated] Dec 2 - weapons the Cryo Station may Frost Coat beyond its own rules (any sword, axe, trident, mace
+        // or
+        // main hand attack-damage item is in already): every dagger. Empty otherwise; a pack adds its own.
+        getOrCreateTagBuilder(HumanItemTags.FROST_COATABLE).addOptionalTag(HumanItemTags.DAGGERS);
 
         var gunTagProvider = getOrCreateTagBuilder(HumanItemTags.GUNS);
         var swordTagProvider = getOrCreateTagBuilder(ItemTags.SWORDS);

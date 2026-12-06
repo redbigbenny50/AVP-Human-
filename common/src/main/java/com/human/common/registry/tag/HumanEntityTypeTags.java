@@ -82,6 +82,13 @@ public class HumanEntityTypeTags {
      */
     public static final TagKey<EntityType<?>> SMART_TARGETING_IGNORED = create("smart_targeting_ignored");
 
+    /**
+     * [stated] Dec 2 - mobs a Frost Coated weapon hits 1.5x as hard: the blaze, magma cube and strider, avp_alien's
+     * nether strain, and the yautja ([stated] "Most yautja are weak to cold as well"). Datapackable. A mob carrying the
+     * {@code avp_cold_resistant} entity tag is left out (FrostCoating.COLD_RESISTANT).
+     */
+    public static final TagKey<EntityType<?>> WEAK_TO_COLD = create("weak_to_cold");
+
     private static TagKey<EntityType<?>> create(String name) {
         return Human.MOD.resources().createTagKey(Registries.ENTITY_TYPE, name);
     }

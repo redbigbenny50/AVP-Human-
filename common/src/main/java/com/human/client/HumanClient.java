@@ -395,6 +395,16 @@ public class HumanClient {
                     com.human.common.registry.init.HumanMachinist.COVERALL_LEGS
                 )
             );
+        // [stated] Dec 2 - the Cryotech's red goggles, insulated lab coat and coat tails.
+        MOD.registries()
+            .registerArmorRenderer(
+                com.human.client.render.armor.CryotechArmorRenderer::new,
+                List.of(
+                    com.human.common.registry.init.HumanCryotech.GOGGLES,
+                    com.human.common.registry.init.HumanCryotech.COAT,
+                    com.human.common.registry.init.HumanCryotech.COAT_TAILS
+                )
+            );
         // [stated] Nov 17 - the Geologist's hard hat with its headlamp, his coat and his trousers.
         MOD.registries()
             .registerArmorRenderer(
@@ -856,6 +866,9 @@ public class HumanClient {
                 com.human.common.registry.init.HumanMachinist.WORKBENCH_MENU,
                 com.human.client.screen.MachinistWorkbenchScreen::new
             );
+        // [stated] Dec 2 - the Cryo Station: the approved MUTHUR screen with its three tabs.
+        MOD.registries()
+            .registerMenuScreen(com.human.common.registry.init.HumanCryotech.STATION_MENU, com.human.client.screen.CryoStationScreen::new);
         // [stated] Nov 17 - the Geology Table: the approved vanilla-style screen.
         MOD.registries()
             .registerMenuScreen(com.human.common.registry.init.HumanGeologist.TABLE_MENU, com.human.client.screen.GeologyTableScreen::new);

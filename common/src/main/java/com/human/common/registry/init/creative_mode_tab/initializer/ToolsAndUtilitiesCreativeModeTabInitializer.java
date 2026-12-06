@@ -18,9 +18,13 @@ public class ToolsAndUtilitiesCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_2);
         // [stated] Nov 20 - the genetics manual.
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_LIFE_1);
+        // [stated] Dec 3 - the Cryotech's book.
+        CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanManuals.THE_COLD_SHOULDER);
         // [stated] Nov 17 - the Geology Table and the geode it cracks.
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeologist.TABLE_ITEM);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeologist.GEODE);
+        // [stated] Dec 2 - the Cryo Station.
+        CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanCryotech.STATION_ITEM);
         CreativeModeTabUtil.accept(output, HumanItems.DOG_TAG);
         CreativeModeTabUtil.accept(output, HumanItems.WY_MUSIC_DISC_1);
         CreativeModeTabUtil.accept(output, HumanItems.WY_MUSIC_DISC_1_FRAGMENT);

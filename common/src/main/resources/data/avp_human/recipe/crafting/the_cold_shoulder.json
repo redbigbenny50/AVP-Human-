@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "avp_human:cryogel"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "avp_human:the_cold_shoulder"
+  }
+}

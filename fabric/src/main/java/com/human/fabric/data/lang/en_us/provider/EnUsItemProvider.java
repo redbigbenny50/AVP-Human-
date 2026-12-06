@@ -213,6 +213,7 @@ public class EnUsItemProvider {
         addItem(builder, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_2, "Furnishing Better Worlds, Volume 2");
         // [stated] Nov 20 - the genetics manual.
         addItem(builder, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_LIFE_1, "Building Better Life, Volume 1");
+        addItem(builder, com.human.common.registry.init.HumanManuals.THE_COLD_SHOULDER, "The Cold Shoulder");
         addItem(builder, HumanItems.WATER_CANISTER, "Water Canister");
         addItem(builder, HumanItems.LATEX_CANISTER, "Latex Canister");
         addItem(builder, HumanItems.LAVA_CANISTER, "Lava Canister");
@@ -250,6 +251,9 @@ public class EnUsItemProvider {
         addItem(builder, com.human.common.registry.init.HumanGeologist.COAT, "Geologist Coat");
         addItem(builder, com.human.common.registry.init.HumanGeologist.TROUSERS, "Geologist Trousers");
         addItem(builder, com.human.common.registry.init.HumanGeologist.GEODE, "Geode");
+        addItem(builder, com.human.common.registry.init.HumanCryotech.GOGGLES, "Cryotech Goggles");
+        addItem(builder, com.human.common.registry.init.HumanCryotech.COAT, "Cryotech Coat");
+        addItem(builder, com.human.common.registry.init.HumanCryotech.COAT_TAILS, "Cryotech Coat Tails");
     };
 
     private static void addItem(

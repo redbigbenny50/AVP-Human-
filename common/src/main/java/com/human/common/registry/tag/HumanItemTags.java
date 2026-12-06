@@ -143,6 +143,12 @@ public class HumanItemTags {
 
     public static final TagKey<Item> WY_ELITE_ARMOR_REPAIR_INGREDIENTS = create("wy_elite_armor_repair_ingredients");
 
+    /**
+     * [stated] Dec 2 - weapons the Cryo Station may Frost Coat that FrostCoating.canCoat's rules miss (swords, axes,
+     * tridents, maces and anything adding main hand attack damage are in already). Datapackable.
+     */
+    public static final TagKey<Item> FROST_COATABLE = create("frost_coatable");
+
     private static TagKey<Item> create(String name) {
         return TagKey.create(Registries.ITEM, HumanResources.location(name));
     }

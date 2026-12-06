@@ -1,11 +1,13 @@
 package com.human.common.gameplay.entity.living.human.colonist;
 
 import com.human.common.registry.init.HumanFabrication;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Trades every colonist profession shares.
@@ -39,5 +41,46 @@ public final class ColonistTrades {
                 0.0F
             )
         );
+    }
+
+    /**
+     * [stated] Dec 3 - "anything traded in a bucket returns the bucket". Called once per trade from
+     * {@code ColonistEntity.notifyTrade}: every cost paid in a filled container (a bucket of anything, by its crafting
+     * remainder or by being a bucket item) hands the empty container back to the player - into the inventory, or at
+     * their feet when it is full.
+     */
+    public static void returnContainers(net.minecraft.world.entity.player.Player player, MerchantOffer offer) {
+        giveBack(player, offer.getItemCostA());
+        offer.getItemCostB().ifPresent(cost -> giveBack(player, cost));
+    }
+
+    private static void giveBack(net.minecraft.world.entity.player.Player player, ItemCost cost) {
+        var container = emptyContainerOf(cost.item().value());
+
+        if (container != null) {
+            player.getInventory().placeItemBackInInventory(new ItemStack(container, cost.count()));
+        }
+    }
+
+    /**
+     * The empty container a filled one leaves, or null. Powder snow buckets have no crafting remainder in vanilla,
+     * hence the second test.
+     */
+    private static @Nullable Item emptyContainerOf(Item item) {
+        var remainder = item.getCraftingRemainingItem();
+
+        if (remainder != null) {
+            return remainder;
+        }
+
+        if (
+            item != Items.BUCKET && (item instanceof net.minecraft.world.item.BucketItem
+                || item instanceof net.minecraft.world.item.SolidBucketItem
+                || item instanceof net.minecraft.world.item.MilkBucketItem)
+        ) {
+            return Items.BUCKET;
+        }
+
+        return null;
     }
 }

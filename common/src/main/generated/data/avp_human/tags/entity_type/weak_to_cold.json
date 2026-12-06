@@ -1,0 +1,15 @@
+{
+  "values": [
+    "minecraft:blaze",
+    "minecraft:magma_cube",
+    "minecraft:strider",
+    {
+      "id": "#avp_alien:nether_aliens",
+      "required": false
+    },
+    {
+      "id": "#avp_predator:predators",
+      "required": false
+    }
+  ]
+}

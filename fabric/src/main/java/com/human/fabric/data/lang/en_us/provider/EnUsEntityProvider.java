@@ -29,6 +29,7 @@ public class EnUsEntityProvider {
         builder.add("entity.avp_human.colonist.electrician", "Electrician");
         builder.add("entity.avp_human.colonist.machinist", "Machinist");
         builder.add("entity.avp_human.colonist.geologist", "Geologist");
+        builder.add("entity.avp_human.colonist.cryotech", "Cryotech");
         addEntity(builder, HumanEntityTypes.MUSHROOM_CLOUD, "Mushroom Cloud");
         addEntity(builder, HumanEntityTypes.NUKE, "Nuke");
         addEntity(builder, HumanEntityTypes.ROCKET, "Rocket");

@@ -32,6 +32,9 @@ public abstract class MixinLivingEntity_FrozenAttacker {
     private void avp_human$hitBreaksIce(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         if (Boolean.TRUE.equals(cir.getReturnValue())) {
             FrozenSolid.onHurt((LivingEntity) (Object) this, source, amount);
+            // [stated] Dec 2 - a Frost Coated blow: the chill, the freeze and the wear. Here, AFTER the ice check, so a
+            // mob this very hit freezes solid is not broken straight back out of the ice by it.
+            com.human.common.gameplay.cryotech.FrostCoating.afterHit((LivingEntity) (Object) this, source);
         }
     }
 

@@ -30,6 +30,8 @@ public class EnUsTooltipProvider {
         // [stated] Nov 20 - the genetics manual.
         builder.add("item.avp_human.building_better_life_1.subtitle", "A Field Manual of Applied Genesis");
         builder.add("screen.avp_human.building_better_life_1", "Building Better Life, Volume 1");
+        builder.add("item.avp_human.the_cold_shoulder.subtitle", "Cryogenics and You");
+        builder.add("screen.avp_human.the_cold_shoulder", "The Cold Shoulder");
         builder.add("message.avp_human.creative_fluid_tank.set", "Creative Fluid Tank set to %s");
         builder.add("message.avp_human.creative_fluid_tank.cleared", "Creative Fluid Tank cleared");
         builder.add("message.avp_human.soldier.contract_only", "Weyland-Yutani personnel only work under a company contract.");
@@ -478,6 +480,32 @@ public class EnUsTooltipProvider {
         builder.add("gui.avp_human.geology_table.assaying", "Assaying");
         builder.add("gui.avp_human.geology_table.sieving", "Sieving");
         builder.add("gui.avp_human.geology_table.cracking", "Cracking");
+        // [stated] Dec 2 - the Cryo Station's screen: its tabs, status, what goes in each slot, and Frost Coating.
+        builder.add("container.avp_human.cryo_station", "Cryo Station");
+        builder.add("gui.avp_human.cryo_station.tab.cryofluid", "CRYOFLUID");
+        builder.add("gui.avp_human.cryo_station.tab.cryogel", "CRYOGEL");
+        builder.add("gui.avp_human.cryo_station.tab.frost_coating", "FROST COATING");
+        builder.add("gui.avp_human.cryo_station.working", "WORKING");
+        builder.add("gui.avp_human.cryo_station.done", "DONE");
+        builder.add("gui.avp_human.cryo_station.add_gel", "ADD CRYOGEL");
+        builder.add("gui.avp_human.cryo_station.output_full", "TAKE OUTPUT");
+        builder.add("gui.avp_human.cryo_station.wrong_tab", "WRONG TAB");
+        builder.add("gui.avp_human.cryo_station.cryofluid.add", "ADD A BUCKET");
+        builder.add("gui.avp_human.cryo_station.cryogel.add", "ADD SLIME");
+        builder.add("gui.avp_human.cryo_station.frost_coating.add", "ADD A WEAPON");
+        builder.add("gui.avp_human.cryo_station.cryofluid.line1", "Top: snow or water bucket");
+        builder.add("gui.avp_human.cryo_station.cryofluid.line2", "Bottom: Cryogel, for water");
+        builder.add("gui.avp_human.cryo_station.cryogel.line1", "Top: slime ball");
+        builder.add("gui.avp_human.cryo_station.cryogel.line2", "Bottom: not used");
+        builder.add("gui.avp_human.cryo_station.frost_coating.line1", "Top: any melee weapon");
+        builder.add("gui.avp_human.cryo_station.frost_coating.line2", "Bottom: 1 Cryogel (100 hits)");
+        builder.add("gui.avp_human.cryo_station.cryofluid.hint.top", "A powder snow bucket or a water bucket");
+        builder.add("gui.avp_human.cryo_station.cryofluid.hint.bottom", "A Cryogel - only for a water bucket");
+        builder.add("gui.avp_human.cryo_station.cryogel.hint.top", "A slime ball");
+        builder.add("gui.avp_human.cryo_station.frost_coating.hint.top", "Any melee weapon");
+        builder.add("gui.avp_human.cryo_station.frost_coating.hint.bottom", "A Cryogel");
+        builder.add("tooltip.avp_human.frost_coating", "Frost Coating: %s/%s");
+        builder.add("tooltip.avp_human.frost_coating.bonus", "1.5x damage to cold-weak mobs");
         builder.add("gui.avp_human.workstation.material.uses", "Needs %s in all");
         builder.add("gui.avp_human.workstation.material.missing", "%s short - not enough in storage");
         builder.add("gui.avp_human.machine.keep_items", "Item Output");

@@ -159,6 +159,8 @@ public class Human {
         com.human.common.registry.init.HumanMachinist.initialize();
         // [stated] Nov 17 - the Geologist: his Geology Table, its recipes, the geode, outfit and profession.
         com.human.common.registry.init.HumanGeologist.initialize();
+        // [stated] Dec 2 - the Cryotech: his Cryo Station, outfit and profession.
+        com.human.common.registry.init.HumanCryotech.initialize();
         // [stated] Sep 28 - the USCM base building set (50 blocks, their items, the locker block entity).
         com.human.common.registry.init.block.HumanUscmBlocks.initialize();
         // [stated] Oct 20 - the W-Y building set (51 blocks, their items, the W-Y locker block entity).
