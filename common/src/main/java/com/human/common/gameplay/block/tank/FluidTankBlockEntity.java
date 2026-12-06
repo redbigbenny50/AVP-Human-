@@ -25,9 +25,10 @@ import org.jetbrains.annotations.Nullable;
  * x and z - holds the fluid, the size and the windows setting. Every other block only stores the offset to its
  * controller and forwards to it. Nothing ticks: the tank changes only when {@link FluidTankFormation} re-forms it on
  * place or break.
- * <h2>PORTS</h2> [stated] Sep 29: fluids default with gravity - the TOP takes fluid in, the BOTTOM gives it out. SIDES
- * default to input for convenience and can each be switched to output with the wiring tool; that switch is per block
- * and per face, and it survives re-forming because it lives here, not in the controller.
+ * <h2>PORTS</h2> [stated] Sep 29: fluids default with gravity - the TOP takes fluid in, the BOTTOM gives it out (Dec 6:
+ * the player may change either, see {@code topPort}). SIDES default to input for convenience and can each be switched
+ * to output with the wiring tool; that switch is per block and per face, and it survives re-forming because it lives
+ * here, not in the controller.
  */
 public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, com.human.common.gameplay.ship.ShipMoveAware {
 
@@ -44,6 +45,17 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
     private static final String NBT_AMOUNT = "amount";
 
     private static final String NBT_PIPES = "pipes";
+
+    private static final String NBT_TOP_PORT = "topPort";
+
+    private static final String NBT_BOTTOM_PORT = "bottomPort";
+
+    /** A top or bottom port's setting: fluid in only, out only, or both ways. */
+    public static final byte PORT_IN = 1;
+
+    public static final byte PORT_OUT = 2;
+
+    public static final byte PORT_BOTH = 3;
 
     /** From this block to its controller. Zero on the controller itself - and on a block that is in no tank yet. */
     private BlockPos controllerOffset = BlockPos.ZERO;
@@ -64,6 +76,17 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
      * when a neighbour changes or the block is placed - never per tick - and synced so the client can draw it.
      */
     private byte pipes;
+
+    /**
+     * Dec 6 - [stated] "allow the pipes to have the top and bottom be manually changed by the player so default top is
+     * in and bottom is out but still allow a player to change the port". This block's own top and bottom ports: the top
+     * starts in-only and the bottom out-only, as fluid falls, and a bare-hand click on the port steps it through in,
+     * out and both ({@link #cyclePort}). Per block and per face, kept here and not in the controller, so it survives
+     * the tank re-forming. Asked live by our pipes and other mods' alike, so nothing has to be rebuilt.
+     */
+    private byte topPort = PORT_IN;
+
+    private byte bottomPort = PORT_OUT;
 
     public FluidTankBlockEntity(BlockPos pos, BlockState state) {
         super(HumanBlockEntityTypes.FLUID_TANK.get(), pos, state);
@@ -236,16 +259,57 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
      * right-click), and the pipe system narrows a pipe end's setting by what the face allows - so a flange set to
      * EXTRACT on an input side, or INPUT on an output side, did nothing at all. Now every side allows both, and the
      * flange alone picks: AUTO and BOTH = both, INPUT = in, EXTRACT = out, OFF = nothing (PipeBlockEntity.effective).
-     * The top stays in-only and the bottom out-only.
+     * Dec 6 - the top and bottom have a setting of their own ({@link #port}): in-only and out-only until the player
+     * changes them.
      */
     @Override
     public boolean canFill(@Nullable Direction side) {
-        return side != Direction.DOWN;
+        return (port(side) & PORT_IN) != 0;
     }
 
     @Override
     public boolean canDrain(@Nullable Direction side) {
-        return side != Direction.UP;
+        return (port(side) & PORT_OUT) != 0;
+    }
+
+    /** What this face lets through: the top's or bottom's own setting, and both ways for a side (or no side). */
+    public byte port(@Nullable Direction side) {
+        if (side == Direction.UP) {
+            return topPort;
+        }
+
+        return side == Direction.DOWN ? bottomPort : PORT_BOTH;
+    }
+
+    /**
+     * Steps this block's top or bottom port to its next setting - in, out, both, and round again - and returns the new
+     * one. The blocks beside it are told, so another mod's pipe looks at the port again. A side has no setting.
+     */
+    public byte cyclePort(Direction face) {
+        if (!face.getAxis().isVertical()) {
+            return PORT_BOTH;
+        }
+
+        var next = switch (port(face)) {
+            case PORT_IN -> PORT_OUT;
+            case PORT_OUT -> PORT_BOTH;
+            default -> PORT_IN;
+        };
+
+        if (face == Direction.UP) {
+            topPort = next;
+        } else {
+            bottomPort = next;
+        }
+
+        setChanged();
+        sync();
+
+        if (level != null && !level.isClientSide) {
+            level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+        }
+
+        return next;
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -350,6 +414,11 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
         return capacity <= 0 ? 0 : Math.max(1, (int) ((long) controller.content.amount() * 15L / capacity));
     }
 
+    private static byte readPort(CompoundTag tag, String key, byte fallback) {
+        var read = tag.contains(key) ? tag.getByte(key) : fallback;
+        return read >= PORT_IN && read <= PORT_BOTH ? read : fallback;
+    }
+
     private void sync() {
         if (level != null && !level.isClientSide) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -366,6 +435,15 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
 
         tag.putIntArray(NBT_OFFSET, new int[] { controllerOffset.getX(), controllerOffset.getY(), controllerOffset.getZ() });
         tag.putByte(NBT_PIPES, pipes);
+
+        // Only a changed port is written; a tank from before ports could be changed reads back as the defaults.
+        if (topPort != PORT_IN) {
+            tag.putByte(NBT_TOP_PORT, topPort);
+        }
+
+        if (bottomPort != PORT_OUT) {
+            tag.putByte(NBT_BOTTOM_PORT, bottomPort);
+        }
 
         if (width > 0) {
             tag.putInt(NBT_WIDTH, width);
@@ -391,6 +469,8 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
 
         controllerOffset = offset.length == 3 ? new BlockPos(offset[0], offset[1], offset[2]) : BlockPos.ZERO;
         pipes = tag.getByte(NBT_PIPES);
+        topPort = readPort(tag, NBT_TOP_PORT, PORT_IN);
+        bottomPort = readPort(tag, NBT_BOTTOM_PORT, PORT_OUT);
         width = Math.max(0, Math.min(FluidTankRules.MAX_WIDTH, tag.getInt(NBT_WIDTH)));
         height = Math.max(0, Math.min(FluidTankRules.MAX_HEIGHT, tag.getInt(NBT_HEIGHT)));
         windows = !tag.contains(NBT_WINDOWS) || tag.getBoolean(NBT_WINDOWS);

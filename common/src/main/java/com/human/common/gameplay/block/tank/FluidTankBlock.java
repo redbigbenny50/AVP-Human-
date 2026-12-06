@@ -3,6 +3,7 @@ package com.human.common.gameplay.block.tank;
 import com.human.common.gameplay.fluid.FluidContainerInteractions;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -31,9 +32,9 @@ import org.jetbrains.annotations.Nullable;
  * {@link FluidTankFormation}.</li>
  * <li>64 buckets per block, held by the tank's controller ({@link FluidTankBlockEntity}).</li>
  * <li>Buckets and canisters fill and drain it; comparators read the fill level.</li>
- * <li>Pipes: in through the top, out through the bottom. A side with a pipe is a port BOTH ways, and the pipe's own
- * flange (bare-hand click on the pipe end) picks in, out or both - [stated] Oct 18. Sides no longer have a setting of
- * their own.</li>
+ * <li>Pipes: in through the top, out through the bottom to begin with; a bare-hand click on either port steps it
+ * through in, out and both (Dec 6). A side with a pipe is a port BOTH ways, and the pipe's own flange (bare-hand click
+ * on the pipe end) picks in, out or both - [stated] Oct 18. Sides no longer have a setting of their own.</li>
  * <li>Empty hand anywhere else: says what is inside. SNEAK + empty hand: windows on or off for the whole tank.</li>
  * <li>The item form does NOT keep fluid, as in Create.</li>
  * </ul>
@@ -203,8 +204,8 @@ public class FluidTankBlock extends BaseEntityBlock {
     }
 
     /**
-     * Bare hand. Sneaking: windows on or off for the whole tank. Otherwise, on a face with a pipe attached: a side port
-     * switches between input and output, and the top or bottom says it is fixed. Anywhere else: what is inside.
+     * Bare hand. Sneaking: windows on or off for the whole tank. Otherwise, on the top or bottom where a pipe is
+     * attached: that port steps through in, out and both (Dec 6). Anywhere else: what is inside.
      */
     @Override
     protected @NotNull InteractionResult useWithoutItem(
@@ -242,9 +243,18 @@ public class FluidTankBlock extends BaseEntityBlock {
                 && com.human.common.gameplay.fluid.FluidConnections.isConnected(level, pos, hit.getDirection())
                 && !(level.getBlockState(pos.relative(hit.getDirection())).getBlock() instanceof FluidTankBlock)
         ) {
-            // Top in, bottom out - fixed. (Oct 18: SIDES have no setting of their own any more - a side is both ways
-            // and the pipe's flange decides, so a side click just says what is inside, like anywhere else.)
-            player.displayClientMessage(Component.translatable("message.avp_human.fluid_tank.fixed_port"), true);
+            // Dec 6 - [stated] the top and bottom ports can be changed: top in and bottom out to begin with, and each
+            // click steps the port through in, out and both. (Oct 18: SIDES have no setting of their own - a side is
+            // both ways and the pipe's flange decides, so a side click just says what is inside, like anywhere else.)
+            var face = hit.getDirection();
+            var port = tank.cyclePort(face);
+            var mode = port == FluidTankBlockEntity.PORT_IN ? "in" : port == FluidTankBlockEntity.PORT_OUT ? "out" : "both";
+
+            level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.6F, 1.05F);
+            player.displayClientMessage(
+                Component.translatable("message.avp_human.fluid_tank." + (face == Direction.UP ? "top" : "bottom") + "_port_" + mode),
+                true
+            );
         } else {
             player.displayClientMessage(FluidContainerInteractions.describe(tank), true);
         }

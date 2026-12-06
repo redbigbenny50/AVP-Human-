@@ -57,16 +57,16 @@ public class FluidTankRenderer implements BlockEntityRenderer<FluidTankBlockEnti
                 continue;
             }
 
-            // In = green, out = red. The top is always in and the bottom always out. Oct 18: a SIDE is both ways and
+            // In = green, out = red. Oct 18: a SIDE is both ways and
             // the attached pipe's flange decides - the flange already shows the direction in colour, so the valve only
             // marks the port with the existing art: EXTRACT = out, anything else = in (the look an untouched side
             // always had), OFF = no port, no valve. [stated] no new art: "the pipes already make colored flanges".
             String valve;
 
-            if (face == Direction.UP) {
-                valve = "in";
-            } else if (face == Direction.DOWN) {
-                valve = "out";
+            if (face.getAxis().isVertical()) {
+                // Dec 6 - the top and bottom ports can be changed by the player: an out-only port shows the out
+                // valve, in-only or both the in valve (as a both-ways side does).
+                valve = tank.port(face) == com.human.common.gameplay.block.tank.FluidTankBlockEntity.PORT_OUT ? "out" : "in";
             } else {
                 var setting = tank.getLevel()
                     .getBlockEntity(tank.getBlockPos().relative(face)) instanceof com.human.common.gameplay.block.pipe.PipeBlockEntity pipe

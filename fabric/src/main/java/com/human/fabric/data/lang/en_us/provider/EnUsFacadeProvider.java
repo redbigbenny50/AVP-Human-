@@ -41,7 +41,7 @@ public final class EnUsFacadeProvider {
         );
         builder.add(
             "info.avp_human.plastic_facades.placing",
-            "The tall side faces away from you, like stairs. Corners, triangles and vertical corners go on the side of the face you click. A full slope placed where walls meet on two sides turns sideways into that corner."
+            "The tall side faces away from you, like stairs. Corners, triangles and vertical corners go on the side of the face you click. A full slope placed where walls meet on two sides turns sideways into that corner. Facade stairs turn corners next to other facade stairs, as stairs do."
         );
         builder.add(
             "info.avp_human.plastic_facades.upside_down",
@@ -49,7 +49,7 @@ public final class EnUsFacadeProvider {
         );
         builder.add(
             "info.avp_human.plastic_facades.disguise",
-            "Right-click a facade with a solid full block or glass (plain, tinted, coloured or industrial) to disguise it as that block. It keeps its shape, and the block is stored inside. Right-click again with a different block to swap: the old block comes back to you."
+            "Right-click a facade with a solid full block or glass (plain, tinted, coloured or industrial) to disguise it as that block. It keeps its shape, and the block is stored inside. Right-click again with a different block to swap: the old block comes back to you. Stairs and slabs give the look of the block they are made of. A block with a front, like a screen, faces you. A light block makes the facade glow."
         );
         builder.add(
             "info.avp_human.plastic_facades.undisguise",
@@ -57,7 +57,7 @@ public final class EnUsFacadeProvider {
         );
         builder.add(
             "info.avp_human.plastic_facades.pipes",
-            "Pipes, cables and cryoconduits: right-click one with a facade to cover it, or right-click a placed facade with one to put it inside. It keeps working, and shows wherever the shape doesn't cover it."
+            "Pipes, cables and cryoconduits: right-click one with a facade to cover it, or right-click a placed facade with one to put it inside. It keeps working, and shows wherever the shape doesn't cover it. A cover takes a disguise, glows and turns stair corners like a placed facade."
         );
         builder.add(
             "info.avp_human.plastic_facades.pipes_break",

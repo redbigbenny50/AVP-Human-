@@ -242,22 +242,45 @@ public class BatteryScreen extends AbstractContainerScreen<BatteryMenu> {
     protected void renderLabels(@NotNull GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
 
-        graphics.drawString(
-            font,
-            Component.translatable("gui.avp_human.battery.stored", format(menu.stored()), format(menu.capacity())),
-            BAR_X,
-            BAR_Y + BAR_HEIGHT + 4,
-            TEXT,
-            false
-        );
-        graphics.drawString(
-            font,
-            Component.translatable("gui.avp_human.battery.rate", format(menu.rate())),
-            BAR_X,
-            BAR_Y + BAR_HEIGHT + 14,
-            TEXT,
-            false
-        );
+        // Dec 6 - [stated] "the E for fe is overlapping the box": stored and capacity shared one line, which ran under
+        // the upgrade slots. Each has its own line now, and a line that still would not fit (a very large battery)
+        // is written short (1.5M) rather than drawn over the slots or shrunk.
+        line(graphics, "gui.avp_human.battery.stored", menu.stored(), 0);
+        line(graphics, "gui.avp_human.battery.capacity", menu.capacity(), 1);
+        line(graphics, "gui.avp_human.battery.rate", menu.rate(), 2);
+    }
+
+    /** The widest a text line may be: from the bar's left edge to just short of the upgrade slots' frame. */
+    private static final int TEXT_WIDTH = BatteryMenu.UPGRADE_X - 1 - BAR_X - 3;
+
+    private void line(GuiGraphics graphics, String key, long value, int row) {
+        var text = Component.translatable(key, format(value));
+
+        if (font.width(text) > TEXT_WIDTH) {
+            text = Component.translatable(key, compact(value));
+        }
+
+        graphics.drawString(font, text, BAR_X, BAR_Y + BAR_HEIGHT + 4 + row * 10, TEXT, false);
+    }
+
+    /** 1,500,000 as 1.5M: only for a number too long for its line. */
+    private static String compact(long value) {
+        var units = new String[] { "", "k", "M", "B", "T" };
+        var amount = (double) value;
+        var unit = 0;
+
+        while (Math.abs(amount) >= 1000.0d && unit < units.length - 1) {
+            amount /= 1000.0d;
+            unit++;
+        }
+
+        var text = String.format(Locale.ROOT, "%.2f", amount);
+
+        if (text.contains(".")) {
+            text = text.replaceAll("0+$", "").replaceAll("\\.$", "");
+        }
+
+        return text + units[unit];
     }
 
     private static String format(long value) {

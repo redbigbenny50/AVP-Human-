@@ -22,6 +22,13 @@ public final class CryoSpecimens {
     /** [stated] Oct 1: "you can shrink the mob by 15% to try and fit it". */
     public static final float SQUEEZE_SCALE = 0.85F;
 
+    /**
+     * Dec 6 - [stated] "if they are too close to the borders of the size they should shrink to 85%". A specimen that
+     * fits but comes within this much (blocks) of the tank's width or height is squeezed too, so it does not press
+     * against the glass or the cap: a villager is 1.95 tall in a 2 tall tank.
+     */
+    public static final float BORDER_ROOM = 0.15F;
+
     private static final double BREAKOUT_TARGET_RANGE = 16.0;
 
     private CryoSpecimens() {}
@@ -81,8 +88,11 @@ public final class CryoSpecimens {
      * <li>[stated] Oct 24 - "Eggs, chest bursters, and adols should be the only ones in 1x1 tanks", then "facehuggers
      * can go in 1x1": eggs, facehuggers, chestbursters (their cocoons included) and adolescents, in every strain and
      * royal or predalien form, fit a 1x1. Every other xenomorph needs 2x2.</li>
-     * <li>[stated] "Villagers and people go in 2x2 preds too": villagers, wandering traders, witches, zombie villagers
-     * and illagers; avp_human's marines, W-Y soldiers and colonists; and every avp_predator mob.</li>
+     * <li>[stated] "Villagers and people go in 2x2 preds too": every avp_predator mob needs 2x2. ⚠ Dec 6 - the people
+     * half of that is withdrawn: [stated] "lets have people or at least villager types fit in that space" (a 1 wide, 2
+     * tall tank). Villagers, wandering traders, witches, zombie villagers, illagers, marines, W-Y soldiers and
+     * colonists now fit by their size alone, like animals - so a 1 wide tank must still be 2 tall for an adult, and a
+     * baby fits a 1x1.</li>
      * </ul>
      * Anything else (animals, other mods' mobs) fits by its size alone, as before.
      */
@@ -99,20 +109,6 @@ public final class CryoSpecimens {
             }
             case "avp_predator" -> {
                 return 2;
-            }
-            case "avp_human" -> {
-                var person = path.equals("marine") || path.equals("tactical_marine") || path.startsWith("wy_")
-                    || path.equals("colonist");
-                return person ? 2 : 1;
-            }
-            case "minecraft" -> {
-                var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id);
-                var person = type == net.minecraft.world.entity.EntityType.VILLAGER
-                    || type == net.minecraft.world.entity.EntityType.WANDERING_TRADER
-                    || type == net.minecraft.world.entity.EntityType.WITCH
-                    || type == net.minecraft.world.entity.EntityType.ZOMBIE_VILLAGER
-                    || type.is(net.minecraft.tags.EntityTypeTags.ILLAGER);
-                return person ? 2 : 1;
             }
             default -> {
                 return 1;
@@ -194,11 +190,14 @@ public final class CryoSpecimens {
         return hitbox;
     }
 
-    /** @return 1 if it fits as it is, {@value #SQUEEZE_SCALE} if only squeezed, or 0 if it does not fit at all */
+    /**
+     * @return 1 if it fits with room to spare, {@value #SQUEEZE_SCALE} if it only fits squeezed or would sit within
+     *         {@value #BORDER_ROOM} of the tank's width or height, or 0 if it does not fit at all
+     */
     public static float fitScale(CryotankBlockEntity tank, float width, float height) {
         var across = Math.min(tank.sizeX(), tank.sizeZ());
 
-        if (width <= across && height <= tank.sizeY()) {
+        if (width <= across - BORDER_ROOM && height <= tank.sizeY() - BORDER_ROOM) {
             return 1.0F;
         }
 

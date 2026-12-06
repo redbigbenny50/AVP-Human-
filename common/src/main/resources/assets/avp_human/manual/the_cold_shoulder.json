@@ -1174,29 +1174,30 @@
             },
             {
               "type": "text",
-              "text": "Its width must fit the narrow side of the tank and its height the tank. Close? The tank squeezes it up to 15%.",
+              "text": "Its width must fit the narrow side of the tank and its height the tank. Too big or close to the glass? The tank squeezes it 15%.",
               "spacing_after": 0
             }
           ]
         },
         {
-          "title": "People Need Room",
+          "title": "People And Yautja",
           "elements": [
             {
               "type": "text",
-              "text": "Villagers, witches, illagers, marines, W-Y soldiers and colonists need a tank at least 2x2, whatever their size.",
+              "text": "Villagers, witches, illagers, marines, W-Y soldiers and colonists fit by size. A tank 1 wide and 2 tall holds one.",
               "spacing_after": 5
             },
             {
               "type": "text",
-              "text": "Yautja too.",
+              "text": "Yautja need a tank at least 2x2.",
               "spacing_after": 5,
               "required_mod": "avp_predator"
             },
             {
               "type": "text",
               "text": "Comfort is not the reason. Paperwork is.",
-              "spacing_after": 0
+              "spacing_after": 0,
+              "required_mod": "avp_predator"
             }
           ]
         },
@@ -1228,7 +1229,7 @@
                 ],
                 [
                   "Villager, marine",
-                  "2x2x2"
+                  "1x1x2"
                 ],
                 [
                   "Horse, ravager",

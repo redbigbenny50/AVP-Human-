@@ -207,9 +207,12 @@ public class EnUsTooltipProvider {
         // Fluid tanks.
         builder.add("message.avp_human.fluid_tank.windows_on", "Windows open");
         builder.add("message.avp_human.fluid_tank.windows_off", "Windows closed");
-        builder.add("message.avp_human.fluid_tank.side_input", "Side port: input");
-        builder.add("message.avp_human.fluid_tank.side_output", "Side port: output");
-        builder.add("message.avp_human.fluid_tank.fixed_port", "The top always takes fluid in and the bottom always gives it out.");
+        builder.add("message.avp_human.fluid_tank.top_port_in", "Top port: in");
+        builder.add("message.avp_human.fluid_tank.top_port_out", "Top port: out");
+        builder.add("message.avp_human.fluid_tank.top_port_both", "Top port: in and out");
+        builder.add("message.avp_human.fluid_tank.bottom_port_in", "Bottom port: in");
+        builder.add("message.avp_human.fluid_tank.bottom_port_out", "Bottom port: out");
+        builder.add("message.avp_human.fluid_tank.bottom_port_both", "Bottom port: in and out");
 
         // Battery upgrades and the battery's screen.
         builder.add("tooltip.avp_human.battery_upgrade.capacity", "Battery: adds 1.5M FE of storage.");
@@ -236,7 +239,8 @@ public class EnUsTooltipProvider {
         builder.add("tooltip.avp_human.upgrade_card.stackable", "Stacks: more slots, stronger effect.");
         builder.add("tooltip.avp_human.upgrade_card.single", "One of each per turret.");
         builder.add("tooltip.avp_human.upgrade_card.one_ammo", "One ammo card at a time.");
-        builder.add("gui.avp_human.battery.stored", "%s / %s FE");
+        builder.add("gui.avp_human.battery.stored", "Stored: %s FE");
+        builder.add("gui.avp_human.battery.capacity", "Max: %s FE");
         builder.add("gui.avp_human.battery.rate", "Rate: %s FE/t");
         // [stated] Oct 2: the battery's side buttons.
         builder.add("gui.avp_human.battery.side.mode", "Mode");
