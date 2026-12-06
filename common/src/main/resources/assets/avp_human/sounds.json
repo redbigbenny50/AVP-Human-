@@ -148,7 +148,13 @@
       "avp_human:item/weapon/fx/ricochet/metal/impact2",
       "avp_human:item/weapon/fx/ricochet/metal/impact3",
       "avp_human:item/weapon/fx/ricochet/metal/impact4",
-      "avp_human:item/weapon/fx/ricochet/metal/impact5"
+      "avp_human:item/weapon/fx/ricochet/metal/impact5",
+      "avp_human:item/weapon/fx/ricochet/metal/impact6",
+      "avp_human:item/weapon/fx/ricochet/metal/impact7",
+      "avp_human:item/weapon/fx/ricochet/metal/impact8",
+      "avp_human:item/weapon/fx/ricochet/metal/impact9",
+      "avp_human:item/weapon/fx/ricochet/metal/impact10",
+      "avp_human:item/weapon/fx/ricochet/metal/impact11"
     ],
     "subtitle": "subtitles.item.weapon.fx.ricochet.metal"
   },
