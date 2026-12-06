@@ -2,11 +2,14 @@ package com.human.fabric.data.recipe.impl;
 
 import com.blib.fabric.data.recipe.builder.RecipeBuilder;
 import com.human.common.registry.init.block.CoreBlocks;
+import com.human.common.registry.init.block.HumanIndustrialGlassBlocks;
 import com.human.common.registry.init.block.HumanPlasticBlocks;
 import com.human.common.registry.tag.HumanItemTags;
 import com.human.fabric.data.recipe.builder.IndustrialFurnaceRecipeBuilder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -17,6 +20,8 @@ import net.minecraft.world.level.ItemLike;
 public class IndustrialFurnaceRecipeProvider {
 
     public static void provide(RecipeBuilder builder) {
+        provideIndustrialGlass();
+
         // Latex -> Rubber. [stated] Sep 24: "if you cook latex blocks in an industrial furnace you will get rubber
         // blocks." Only the industrial furnace does it - a vanilla furnace will not, which is what makes the
         // industrial one worth building before the power tree.
@@ -246,6 +251,36 @@ public class IndustrialFurnaceRecipeProvider {
      * tag has neither, so both are passed in: the recipe unlocks on the RESULT being obtained, and the caller names the
      * recipe explicitly.
      */
+    /**
+     * Dec 5 - everything a blast furnace turns into clear Industrial Glass, the Industrial Furnace does too: glass,
+     * every stained glass, and every dyed Industrial Glass. [stated] "add glass to industrial glass to industrial
+     * furnace too like the blast furnace". It already made the glass from sand, and its manual page spoke of stained
+     * glass, so players reasonably put the glass straight back in - and nothing happened.
+     */
+    private static void provideIndustrialGlass() {
+        industrialFurnaceSmelting(Items.GLASS)
+            .withCategory(RecipeCategory.BUILDING_BLOCKS)
+            .withExperience(0.1f)
+            .withCookingTime(100)
+            .into(HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS.get());
+
+        for (var dyeColor : DyeColor.values()) {
+            industrialFurnaceSmelting(
+                BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(dyeColor.getName() + "_stained_glass"))
+            )
+                .withCategory(RecipeCategory.BUILDING_BLOCKS)
+                .withExperience(0.1f)
+                .withCookingTime(100)
+                .into(HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS.get());
+
+            industrialFurnaceSmelting(HumanIndustrialGlassBlocks.DYE_COLOR_TO_INDUSTRIAL_GLASS.get(dyeColor).get())
+                .withCategory(RecipeCategory.BUILDING_BLOCKS)
+                .withExperience(0.1f)
+                .withCookingTime(100)
+                .into(HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS.get());
+        }
+    }
+
     private static IndustrialFurnaceRecipeBuilder industrialFurnaceSmelting(TagKey<Item> tag, String name) {
         IndustrialFurnaceRecipeBuilder builder = IndustrialFurnaceRecipeBuilder.smelting(
             Ingredient.of(tag),

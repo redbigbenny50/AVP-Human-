@@ -80,6 +80,7 @@ public class EnUsBlockProvider {
         builder.add("item.avp_human.specimen_net_full", "Full Specimen Net");
         builder.add("tooltip.avp_human.specimen_net.holds", "Holds: %s");
         builder.add("tooltip.avp_human.specimen_net.empty", "Use on a sea creature to catch it");
+        builder.add("tooltip.avp_human.specimen_net.release", "Use on a block to let it go, or on an aquarium to put it in");
         addBlock(builder, HumanBlocks.CRYOTUBE_CONTROLLER, "Cryotube Controller");
         addBlock(builder, HumanBlocks.STEEL_CRYOTUBE_CONTROLLER, "Steel Cryotube Controller");
         addBlock(builder, HumanBlocks.WY_CRYOTUBE_CONTROLLER, "Weyland-Yutani Cryotube Controller");

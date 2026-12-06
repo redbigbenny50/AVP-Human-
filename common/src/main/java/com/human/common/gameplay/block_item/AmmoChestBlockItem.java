@@ -20,7 +20,10 @@ public class AmmoChestBlockItem extends BlockItem {
     private static final List<Component> TOOLTIP_COMPONENTS = new TooltipHintBuilder()
         .addCategory(TooltipCategoryType.WHEN_IN_INVENTORY)
         .addPositiveEffect(HumanTooltipTranslationKeys.EFFECT_GUNS_AUTO_RELOAD_FROM_CHEST)
-        .addCategory(TooltipCategoryType.WHEN_PLACED_IN_WORLD)
+        // Dec 6 - this read "When Placed: Nearby Turrets use Ammo from Chest". A turret has not looked for a chest
+        // standing near it since Oct 2: it draws from a chest put in its own ammo slots (SentryLoadout). The line sent
+        // players placing chests beside turrets that then never fired.
+        .addCategory(TooltipCategoryType.WHEN_USED)
         .addPositiveEffect(HumanTooltipTranslationKeys.EFFECT_NEARBY_TURRETS_USE_AMMO_FROM_CHEST)
         .build();
 

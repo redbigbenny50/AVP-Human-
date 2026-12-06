@@ -18,6 +18,13 @@ import net.minecraft.world.entity.player.Player;
 public class HumanServerListener {
 
     public static void handleGunFirePayload(C2SGunFirePayload gunFirePayload, Player serverPlayer) {
+        // Dec 4 - [stated, with a video] "You can still shoot the smartgun in spectator mode": a spectator kept the gun
+        // it was holding, the trigger still sent this packet, and nothing here asked. A spectator fires, reloads and
+        // stabs nothing (the client no longer asks either: GunInputHandler, SmartTargetingClient).
+        if (serverPlayer.isSpectator()) {
+            return;
+        }
+
         // AIM SANITY GATE. The server now owns the ray (HitScanGunAttackAction), so it must also be satisfied the
         // shot came from where the client claims it did. A packet whose yaw or pitch disagrees with the player's
         // server-side rotation by more than 35 degrees is discarded rather than traced.
@@ -42,6 +49,10 @@ public class HumanServerListener {
     }
 
     public static void handleGunReloadPayload(C2SGunReloadPayload gunReloadPayload, Player serverPlayer) {
+        if (serverPlayer.isSpectator()) {
+            return;
+        }
+
         GunReloading.reload(serverPlayer);
     }
 
@@ -50,6 +61,10 @@ public class HumanServerListener {
      * and no reload in progress are all re-checked by insert().
      */
     public static void handleChemReloadPayload(com.human.common.network.packet.C2SChemReloadPayload payload, Player serverPlayer) {
+        if (serverPlayer.isSpectator()) {
+            return;
+        }
+
         var kind = com.human.common.gameplay.vapor.VaporKind.byOrdinal(payload.vapor());
 
         if (kind == null) {
@@ -75,6 +90,10 @@ public class HumanServerListener {
      * decides all three from its own copy of the player.
      */
     public static void handleDaggerOffHandAttackPayload(C2SDaggerOffHandAttackPayload payload, Player player) {
+        if (player.isSpectator()) {
+            return;
+        }
+
         var offHandItemStack = player.getOffhandItem();
 
         if (!DaggerCombat.isDagger(offHandItemStack)) {

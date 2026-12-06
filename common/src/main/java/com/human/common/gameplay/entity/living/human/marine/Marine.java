@@ -81,10 +81,23 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
         builder.add(Attributes.FOLLOW_RANGE, 20F);
         builder.add(Attributes.KNOCKBACK_RESISTANCE, 0f);
         builder.add(Attributes.MAX_HEALTH, PlayerStatConstants.BASE_HEALTH);
-        builder.add(Attributes.MOVEMENT_SPEED, PlayerStatConstants.BASE_SPRINT_JUMP_SPEED);
+        builder.add(Attributes.MOVEMENT_SPEED, RUN_SPEED);
 
         return builder;
     }
+
+    /**
+     * Dec 4 - a marine's movement speed. [stated] "make their sprinting speed just a bit faster than the player". A mob
+     * walking to a point covers 2.1586 x (speed x modifier) squared blocks a tick, so at modifier 1.0 this is 6.0
+     * blocks a second, against a sprinting player's 5.6. (It was 0.4166, the player's sprint-jump figure: 7.5 blocks a
+     * second.) Wandering (0.8) is 3.8, giving ground (1.15) 7.9, and the short dashes clear of danger (1.2) 8.6.
+     * <p>
+     * ⚠ A mob's base speed is saved with it, so marines already in a world kept the old one: it is put back on this
+     * every time a marine is loaded ({@link #readAdditionalSaveData}). Anything that should make one marine faster or
+     * slower must be an attribute modifier, never a new base value.
+     * </p>
+     */
+    public static final double RUN_SPEED = 0.3728D;
 
     private final MarineAnimationDispatcher animationDispatcher;
 
@@ -1737,6 +1750,14 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
+
+        // Dec 4 - the saved base speed is the old, faster one on every marine made before the change (see RUN_SPEED).
+        var speed = getAttribute(Attributes.MOVEMENT_SPEED);
+
+        if (speed != null && speed.getBaseValue() != RUN_SPEED) {
+            speed.setBaseValue(RUN_SPEED);
+        }
+
         this.campHome = compoundTag.contains(CAMP_HOME_KEY)
             ? net.minecraft.core.BlockPos.of(compoundTag.getLong(CAMP_HOME_KEY))
             : null;

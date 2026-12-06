@@ -36,7 +36,13 @@ public final class GunKillBloodEffect {
 
         var random = RandomSource.create(payload.seed());
         var baseDirection = payload.direction().normalize();
+        // Dec 4 - a hit that only throws sparks (a machine, a golem of no colour) sprays nothing on a kill.
+        if (payload.fluidType() == FLUID_SPARKS) {
+            return;
+        }
+
         var color = colorFor(payload.fluidType());
+        var stains = stains(payload.fluidType());
         // A normal-sized mob should produce a sharp burst, not a wall of blood.
         var count = Math.min(payload.burstCount(), 18);
         for (int index = 0; index < count; index++) {
@@ -44,7 +50,7 @@ public final class GunKillBloodEffect {
             var direction = baseDirection.scale(0.58D).add(scatter.scale(0.82D)).normalize();
             var velocity = direction.scale(0.12D + random.nextDouble() * 0.16D)
                 .add(0.0D, 0.08D + random.nextDouble() * 0.12D, 0.0D);
-            addJet(new BloodJet(payload.position(), velocity, 0.20F + random.nextFloat() * 0.60F, 140, color));
+            addJet(new BloodJet(payload.position(), velocity, 0.20F + random.nextFloat() * 0.60F, 140, color, stains));
         }
     }
 
@@ -118,6 +124,23 @@ public final class GunKillBloodEffect {
             .normalize();
     }
 
+    /**
+     * Dec 4 - the codes HitScanGunAttackAction.dataFluidType sends for a creature's BLib blood type: sparks only, or a
+     * colour in the low 24 bits, which may glow, or may be dry chips (bone) that leave no mark.
+     */
+    private static final int FLUID_SPARKS = 8;
+
+    private static final int FLUID_CUSTOM = 0x40000000;
+
+    private static final int FLUID_CUSTOM_GLOW = 0x20000000;
+
+    private static final int FLUID_CUSTOM_DRY = 0x10000000;
+
+    /** {@return whether this blood marks what it lands on} Bone chips do not: [stated] "No blood pools or drips". */
+    private static boolean stains(int fluidType) {
+        return (fluidType & FLUID_CUSTOM) == 0 || (fluidType & FLUID_CUSTOM_DRY) == 0;
+    }
+
     /** How much a splat is darkened relative to its jet. Glowing blood is not darkened at all. */
     private static final float SPLAT_SHADE = 0.72F;
 
@@ -132,6 +155,27 @@ public final class GunKillBloodEffect {
      * blood is already full-bright in the dark; glowing blood stands out by being brighter and never darkened.
      */
     static float[] colorFor(int fluidType) {
+        if ((fluidType & FLUID_CUSTOM) != 0) {
+            var red = (fluidType >> 16 & 0xFF) / 255.0F;
+            var green = (fluidType >> 8 & 0xFF) / 255.0F;
+            var blue = (fluidType & 0xFF) / 255.0F;
+
+            // Dry chips (bone) are their own colour exactly: black must stay black.
+            if ((fluidType & FLUID_CUSTOM_DRY) != 0) {
+                return new float[] { red, green, blue, GLOW };
+            }
+
+            // The files hold the colour of a stain on the ground, which is darker than blood in the air: lifted the way
+            // the red here (0.92) sits above the red stain (0.56), and no further.
+            var lift = Math.min(1.65F, 0.92F / Math.max(0.05F, Math.max(red, Math.max(green, blue))));
+
+            return new float[] {
+                Math.min(1.0F, red * lift),
+                Math.min(1.0F, green * lift),
+                Math.min(1.0F, blue * lift),
+                (fluidType & FLUID_CUSTOM_GLOW) != 0 ? GLOW : SPLAT_SHADE };
+        }
+
         return switch (fluidType) {
             // These are the base RGB values used by AVP-Alien's AcidParticle, BlueAcidParticle and
             // IrradiatedAcidParticle.
@@ -151,6 +195,8 @@ public final class GunKillBloodEffect {
             case 6 -> new float[] { 127.0F / 255.0F, 147.0F / 255.0F, 168.0F / 255.0F, SPLAT_SHADE };
             // Black goo mutants: dark charcoal - [stated] "black blood or a dark charcoal". Pure black would vanish.
             case 7 -> new float[] { 38.0F / 255.0F, 38.0F / 255.0F, 43.0F / 255.0F, SPLAT_SHADE };
+            // Sparks: the same orange a round throws off a block.
+            case FLUID_SPARKS -> new float[] { 1.0F, 0.58F, 0.12F, GLOW };
             default -> new float[] { 0.92F, 0.015F, 0.02F, SPLAT_SHADE };
         };
     }
@@ -227,9 +273,13 @@ public final class GunKillBloodEffect {
 
         private final float[] color;
 
+        /** False for dry chips, which stop where they land and leave nothing. */
+        private final boolean stains;
+
         private int age;
 
-        private BloodJet(Vec3 position, Vec3 velocity, float maxTrailLength, int lifetime, float[] color) {
+        private BloodJet(Vec3 position, Vec3 velocity, float maxTrailLength, int lifetime, float[] color, boolean stains) {
+            this.stains = stains;
             this.head = position;
             this.tail = position;
             this.velocity = velocity;
@@ -244,6 +294,10 @@ public final class GunKillBloodEffect {
                 new ClipContext(head, nextHead, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, minecraft.player)
             );
             if (hit.getType() == HitResult.Type.BLOCK) {
+                if (!stains) {
+                    return false;
+                }
+
                 var normal = Vec3.atLowerCornerOf(hit.getDirection().getNormal());
                 addSplat(
                     new BloodSplat(hit.getLocation().add(normal.scale(0.018D)), normal, Math.min(0.28F, maxTrailLength * 0.15F), color)

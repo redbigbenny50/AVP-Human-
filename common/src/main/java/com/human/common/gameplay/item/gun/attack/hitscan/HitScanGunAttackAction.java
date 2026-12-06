@@ -381,7 +381,56 @@ public final class HitScanGunAttackAction implements GunAttackAction {
         if (path.contains("android") || path.contains("synthetic") || path.contains("robot")) {
             return FLUID_SYNTHETIC;
         }
-        return 0;
+        return dataFluidType(entity);
+    }
+
+    /**
+     * Nothing bleeds: sparks where the round lands, and no spray on a kill (a turret, a golem of no colour, a boat).
+     */
+    static final int FLUID_SPARKS = 8;
+
+    /** The low 24 bits are the colour itself, from the creature's BLib blood type. */
+    static final int FLUID_CUSTOM = 0x40000000;
+
+    /** With {@link #FLUID_CUSTOM}: the blood glows. */
+    static final int FLUID_CUSTOM_GLOW = 0x20000000;
+
+    /** With {@link #FLUID_CUSTOM}: dry chips (bone), which fly and fall but leave no mark where they land. */
+    static final int FLUID_CUSTOM_DRY = 0x10000000;
+
+    /**
+     * Dec 4 - every creature the cases above do not name takes its colour from its BLib blood type
+     * ({@code data/<namespace>/blib_blood/*.json}), the same files the advanced blood reads. [stated] "Creatures from
+     * the end should bleed purple like the end dragons fire. Currently while shooting them the bleed red ... Slimes
+     * should bleed slime green and skeletons shouldn't bleed it should be like particles of bone color so wither
+     * skeletons and the wither is black normal skeletons and other skeleton mobs white. No blood pools or drips for any
+     * skeleton". The gun effects knew only red, the acids and the four tags, so everything else sprayed red.
+     * <p>
+     * A type that does not bleed but names a colour is thrown as dry chips of that colour; one that names none gives
+     * sparks. The blood types are loaded on the server whether or not the advancedBlood game rule is on.
+     * </p>
+     */
+    private static int dataFluidType(Entity entity) {
+        // The dragon is shot through its parts, which are not living things themselves.
+        var bleeder = entity instanceof net.minecraft.world.entity.boss.EnderDragonPart part ? part.parentMob : entity;
+
+        if (!(bleeder instanceof LivingEntity)) {
+            return FLUID_SPARKS;
+        }
+
+        var blood = com.blib.api.common.blood.v1.BLibBlood.typeOf(bleeder);
+
+        if (!blood.bleeds()) {
+            return blood.color() == com.blib.api.common.blood.v1.BloodType.RED.color()
+                ? FLUID_SPARKS
+                : FLUID_CUSTOM | FLUID_CUSTOM_DRY | (blood.color() & 0xFFFFFF);
+        }
+
+        if (blood.id().equals(com.blib.api.common.blood.v1.BloodType.RED_ID)) {
+            return 0;
+        }
+
+        return FLUID_CUSTOM | (blood.glow() ? FLUID_CUSTOM_GLOW : 0) | (blood.color() & 0xFFFFFF);
     }
 
     private record Impact(

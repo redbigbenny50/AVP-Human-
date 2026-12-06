@@ -93,7 +93,8 @@ public final class SmartTargetingClient {
         var player = minecraft.player;
         var level = minecraft.level;
 
-        if (player == null || level == null || !minecraft.options.getCameraType().isFirstPerson()) {
+        // Dec 4 - nor for a spectator: it kept the smartgun's targeting frame, and went on locking and firing.
+        if (player == null || level == null || !minecraft.options.getCameraType().isFirstPerson() || player.isSpectator()) {
             clear(minecraft, null);
             return;
         }

@@ -89,6 +89,9 @@ public final class HumanInfoPages {
             "- Those three plus F903WE Rifle and M4RA Battle Rifle: ancient cities, mineshafts, strongholds, woodland mansions.",
             "- M41A Pulse Rifle, M42A3 Sniper Rifle, M6B Rocket Launcher, M56 Smartgun, Old Painless: End city treasure.",
             "- Sevastopol Flamethrower: bastion treasure (always) and nether fortresses (1 in 3).",
+            // Dec 6 - both were added on Oct 24/25 (HumanVanillaLoot) and never made it onto this page.
+            "- F903WE Rifle: also ocean ruin chests (1 in 10 big, 1 in 20 small) and trail ruins digs.",
+            "- M42A3 Sniper Rifle: also pillager outpost tower chests (1 in 10).",
             "- Also in marine, commander and mining camp chests (chem thrower, F903WE, M37-12, M42A3, M4RA, M6B, M88MOD4, ZX-76, Sevastopol).",
             "Put a blueprint in the Fabricator's drive to let it print that weapon."
         );

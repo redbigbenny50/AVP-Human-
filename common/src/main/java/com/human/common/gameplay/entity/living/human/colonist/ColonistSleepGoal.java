@@ -30,7 +30,7 @@ public class ColonistSleepGoal extends Goal {
     /** How often the route to the bed is renewed while walking - often enough to get round a closed door. */
     private static final int REPATH_INTERVAL_TICKS = 40;
 
-    private static final double WALK_SPEED = 0.7D;
+    private static final double WALK_SPEED = ColonistEntity.WALK_SPEED_MODIFIER;
 
     private final ColonistEntity colonist;
 

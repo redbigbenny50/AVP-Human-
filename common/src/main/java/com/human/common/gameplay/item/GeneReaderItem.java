@@ -151,19 +151,15 @@ public class GeneReaderItem extends Item {
     ) {
         super.appendHoverText(itemStack, tooltipContext, list, tooltipFlag);
         com.human.common.gameplay.item.power.ToolCharge.appendTooltip(itemStack, list);
+        // Dec 6 - the reader has had no modes since its screen was built (Oct 27): sneaking samples yourself. The
+        // tooltip still said "Shift + Right Click to change mode." and showed a "Current Mode", which sent a player
+        // looking for a switch that is not there. These are the three things it does (the screen's own footer).
         // TODO: Use translatable here.
-        list.add(Component.literal("Shift + Right Click to change mode.").withStyle(ChatFormatting.GRAY));
-        list.add(CommonComponents.EMPTY);
+        list.add(Component.literal("Right-click a creature: read its genes").withStyle(ChatFormatting.GRAY));
+        list.add(Component.literal("Shift + right-click: read yourself").withStyle(ChatFormatting.GRAY));
+        list.add(Component.literal("Right-click the air: open the screen").withStyle(ChatFormatting.GRAY));
 
         var geneReaderMode = itemStack.getOrDefault(HumanDataComponents.GENE_READER_MODE.get(), DEFAULT_MODE);
-
-        list.add(
-            Component.literal("Current Mode: ")
-                .append(
-                    Component.literal(geneReaderMode.toString())
-                        .withStyle(ChatFormatting.YELLOW)
-                )
-        );
 
         var geneReaderContents = itemStack.getOrDefault(HumanDataComponents.GENE_READER_CONTENTS.get(), GeneReaderContents.EMPTY);
 

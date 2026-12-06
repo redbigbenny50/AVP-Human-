@@ -619,7 +619,7 @@
           "elements": [
             {
               "type": "text",
-              "text": "The base of all Company glazing. Smelt sand into glass, then blast the glass into clear Industrial Glass.",
+              "text": "The base of Company glazing. Smelt sand into glass, then cook the glass in a blast furnace or Industrial Furnace.",
               "spacing_after": 5
             },
             {
@@ -1743,7 +1743,7 @@
             },
             {
               "type": "text",
-              "text": "Blasting any stained glass gives clear Industrial Glass.",
+              "text": "Glass and stained glass cook into Industrial Glass.",
               "spacing_after": 0
             }
           ]

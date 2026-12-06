@@ -582,7 +582,10 @@ public class EnUsTooltipProvider {
         builder.add(HumanTooltipTranslationKeys.EFFECT_AUTO_EQUIP_ARMOR_STAND_ARMOR_SET, "Auto-Equips Armor Stand Armor Sets");
         builder.add(HumanTooltipTranslationKeys.EFFECT_AUTO_STORE_IRRADIATED_ITEMS, "Irradiated Items Auto-Stored in Chest");
         builder.add(HumanTooltipTranslationKeys.EFFECT_GUNS_AUTO_RELOAD_FROM_CHEST, "Guns Auto-Reload Ammo from Chest");
-        builder.add(HumanTooltipTranslationKeys.EFFECT_NEARBY_TURRETS_USE_AMMO_FROM_CHEST, "Nearby Turrets use Ammo from Chest");
+        builder.add(
+            HumanTooltipTranslationKeys.EFFECT_NEARBY_TURRETS_USE_AMMO_FROM_CHEST,
+            "In a Sentry Turret's ammo slot: feeds the turret"
+        );
         builder.add(HumanTooltipTranslationKeys.EFFECT_RADIATION_RESISTANCE, "Radiation Resistance");
 
         builder.add(HumanTooltipTranslationKeys.REQUIRES_REDSTONE_POWER, "Redstone Power");

@@ -234,6 +234,9 @@ public class SpecimenNetItem extends Item {
             tooltip.add(
                 Component.translatable("tooltip.avp_human.specimen_net.holds", type.getDescription()).withStyle(ChatFormatting.GRAY)
             );
+            // Dec 6 - a full net said what it held and not how to let it go ([stated] "How do you release animals from
+            // the specimen net? Is it possible").
+            tooltip.add(Component.translatable("tooltip.avp_human.specimen_net.release").withStyle(ChatFormatting.DARK_GRAY));
         } else if (!full) {
             tooltip.add(Component.translatable("tooltip.avp_human.specimen_net.empty").withStyle(ChatFormatting.GRAY));
         }

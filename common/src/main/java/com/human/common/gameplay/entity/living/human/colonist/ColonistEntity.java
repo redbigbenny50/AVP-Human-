@@ -152,10 +152,30 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
         this.colonistFeatureManager = new ColonistFeatureManager(this);
     }
 
+    /**
+     * Dec 4 - a colonist's movement speed. [stated] "Colonists should match the Players speed but be a small bit
+     * slower. They are human afterall". A mob walking to a point covers 2.1586 x (speed x modifier) squared blocks a
+     * tick, so at modifier 1.0 this is 4.0 blocks a second against a walking player's 4.3, and in a panic
+     * ({@link #PANIC_SPEED_MODIFIER}) 5.3 against a sprinting player's 5.6. (It was 0.26 with modifiers of 0.7 and
+     * 0.85: 1.4 and 2.1 blocks a second, half a villager's pace.)
+     * <p>
+     * ⚠ A mob's base speed is saved with it, so colonists already in a world - and the ones in structure files - kept
+     * the old one: it is put back on this every time a colonist is loaded. Anything that should make one colonist
+     * faster or slower must be an attribute modifier, never a new base value.
+     * </p>
+     */
+    public static final double WALK_SPEED = 0.3044D;
+
+    /** Walking and wandering: the full {@link #WALK_SPEED}. */
+    public static final double WALK_SPEED_MODIFIER = 1.0D;
+
+    /** Running from danger: 5.3 blocks a second. */
+    public static final double PANIC_SPEED_MODIFIER = 1.15D;
+
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
             .add(Attributes.MAX_HEALTH, 20.0D)
-            .add(Attributes.MOVEMENT_SPEED, 0.26D)
+            .add(Attributes.MOVEMENT_SPEED, WALK_SPEED)
             .add(Attributes.FOLLOW_RANGE, 20.0D)
             .add(Attributes.ARMOR, 0.0D)
             .add(Attributes.ATTACK_DAMAGE, 1.0D);
@@ -164,10 +184,10 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new PanicGoal(this, 1.25D));
+        this.goalSelector.addGoal(1, new PanicGoal(this, PANIC_SPEED_MODIFIER));
         // [stated] Oct 23 - to bed at night. Above the stroll and look goals, which it sets aside while it runs.
         this.goalSelector.addGoal(3, new ColonistSleepGoal(this));
-        this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.85D));
+        this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, WALK_SPEED_MODIFIER));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
@@ -449,6 +469,13 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     }
 
     private void tryRestock(ServerLevel level, ColonistProfession profession) {
+        // Dec 4 - the same fault as Penny's milking: a colonist saved in a structure file carries the build world's
+        // clock, which can be hundreds of days ahead of a new world's, and one "restocked in the future" never
+        // restocked again. Counted from now instead.
+        if (lastRestock > level.getGameTime()) {
+            lastRestock = level.getGameTime();
+        }
+
         if (offers == null || workstationPos == null || level.getGameTime() - lastRestock < profession.restockIntervalTicks()) {
             return;
         }
@@ -662,7 +689,7 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
         var distance = distanceToSqr(workstationPos.getX() + 0.5D, workstationPos.getY() + 0.5D, workstationPos.getZ() + 0.5D);
 
         if (distance > RETURN_DISTANCE_SQR) {
-            getNavigation().moveTo(workstationPos.getX() + 0.5D, workstationPos.getY(), workstationPos.getZ() + 0.5D, 0.7D);
+            getNavigation().moveTo(workstationPos.getX() + 0.5D, workstationPos.getY(), workstationPos.getZ() + 0.5D, WALK_SPEED_MODIFIER);
         }
     }
 
@@ -878,6 +905,14 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag compound) {
         super.readAdditionalSaveData(compound);
+
+        // Dec 4 - the saved base speed is the old, slower one on every colonist made before the change (see
+        // WALK_SPEED).
+        var walkSpeed = getAttribute(Attributes.MOVEMENT_SPEED);
+
+        if (walkSpeed != null && walkSpeed.getBaseValue() != WALK_SPEED) {
+            walkSpeed.setBaseValue(WALK_SPEED);
+        }
 
         professionId = compound.contains(NBT_PROFESSION) ? ResourceLocation.tryParse(compound.getString(NBT_PROFESSION)) : null;
         workstationPos = compound.contains(NBT_WORKSTATION) ? BlockPos.of(compound.getLong(NBT_WORKSTATION)) : null;

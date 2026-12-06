@@ -167,7 +167,8 @@ public final class HumanCrates {
                 C2SCrateTakePayload.CODEC,
                 (payload, player) -> {
                     if (
-                        player.containerMenu instanceof CrateMenu menu && menu.containerId == payload.containerId()
+                        !player.isSpectator() && player.containerMenu instanceof CrateMenu menu
+                            && menu.containerId == payload.containerId()
                             && menu.stillValid(player)
                     ) {
                         menu.take(payload.prototype(), payload.action());
@@ -181,7 +182,8 @@ public final class HumanCrates {
                 C2SCrateInsertPayload.CODEC,
                 (payload, player) -> {
                     if (
-                        player.containerMenu instanceof CrateMenu menu && menu.containerId == payload.containerId()
+                        !player.isSpectator() && player.containerMenu instanceof CrateMenu menu
+                            && menu.containerId == payload.containerId()
                             && menu.stillValid(player)
                     ) {
                         menu.insertCarried(payload.single());

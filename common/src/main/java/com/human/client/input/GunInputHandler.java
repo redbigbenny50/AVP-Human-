@@ -64,8 +64,10 @@ public class GunInputHandler {
      * method is cheap and a future caller might not.
      */
     private static boolean isTryingToFireGun(Minecraft minecraft) {
+        // Dec 4 - a spectator keeps the gun it was holding, but has no trigger to pull.
         return minecraft.screen == null
             && minecraft.player != null
+            && !minecraft.player.isSpectator()
             && minecraft.mouseHandler.isMouseGrabbed()
             && isHoldingGun(minecraft);
     }
