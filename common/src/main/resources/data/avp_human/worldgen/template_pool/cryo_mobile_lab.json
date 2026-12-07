@@ -1,0 +1,15 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "avp_human:grounded_single_pool_element",
+        "location": "avp_human:cryo_mobile_lab",
+        "processors": "avp_human:ground_support",
+        "projection": "rigid",
+        "ground_level_delta": 0
+      }
+    }
+  ]
+}

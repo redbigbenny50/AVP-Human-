@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Unit Log - Mobile Cryo Lab 9",
+                  "author": "N. Lund",
+                  "pages": [
+                    "{\"text\": \"UNIT LOG. Mobile Cryo Lab 9. N. Lund, Cryotech. Assignment: ancestry study, northern ice. Duration: \\\"until results.\\\" Temperature: yes. Morale: see Duration.\"}",
+                    "{\"text\": \"Day 1. Arrived. Panels up, tanks full, nearest other human several light years away. The Company calls this a research opportunity. I call it a punishment with a clipboard.\"}",
+                    "{\"text\": \"My crime, for the record: I fell in love with a Vice President's daughter. Her father found out. I found out where the Company keeps its ice. Ellen, I'm coming home. Eventually.\"}",
+                    "{\"text\": \"The order: one of each local people, frozen whole, samples to Dr. Vance at Station G7. Villager, raider, mansion folk. Simple. Nobody mentioned the snow.\"}",
+                    "{\"text\": \"Day 3. Tracked a villager for a day and a half. He walked into a blizzard with no coat, which tells you all you need about the local gene pool. Offered him the stove. Tube 01.\"}",
+                    "{\"text\": \"Day 6. Frostbite on two toes. The lab heater has two settings: off, and broken. I sleep in my coat. The specimens sleep at minus a hundred and look happier about it.\"}",
+                    "{\"text\": \"Day 8. Raiders don't need tracking. Build anything with a roof and they find you. A patrol tried the front door at dawn. I tried the cryomist. Tube 02, frozen mid-threat.\"}",
+                    "{\"text\": \"Day 9. The rest of the patrol ran. Raiders, it turns out, can run in snow. I can't. Noted for the report. Nobody will read it.\"}",
+                    "{\"text\": \"Day 12. The mansion folk don't come this far north, so I am going to them. On foot. In this. If I don't come back, someone tell Ellen it was very romantic.\"}",
+                    "{\"text\": \"Day 23. Back. Eleven days through the snow and a night in the trees waiting for one of them to walk out alone. Three coats of mist, a net and a sled I built myself. Tube 04.\"}",
+                    "{\"text\": \"Day 25. Tube 03. A witch. Not on the order. She came to complain about the smell of my fuel. Under the hat, a villager. The Company wanted three branches. It gets four.\"}",
+                    "{\"text\": \"Day 26. Went down into the old city under the ridge for stone samples. Found black petrified humanoids, a ring of them, all facing one sealed urn. Took the urn. Did not touch them.\"}",
+                    "{\"text\": \"Day 27. Blood, hair and bone from all four, and the urn, still sealed, packed in gel and flown to Station G7. Dr. Vance can open it. She has a reputation. So do I, apparently.\"}",
+                    "{\"text\": \"Day 52. Vance's reply: one people, one blood, split long ago and all at once. The urn held a black liquid she logged as \\\"Z-01.\\\" No thank you. No word about me going home.\"}",
+                    "{\"text\": \"Day 60. Company reply: \\\"Promising. Find what they built. Find how it opens. Maintain specimens. Do not thaw.\\\" Breakthrough? No. Ticket home? Also no. Snow? Plenty.\"}",
+                    "{\"text\": \"For whoever opens this locker: four tubes, one family, one very cold cryotech. If you crack this before I do, tell the Company it was me. Someone is waiting.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

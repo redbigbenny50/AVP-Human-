@@ -1,0 +1,55 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "avp_predator"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "avp_predator"
+      ]
+    }
+  ],
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Supply Run South",
+                  "author": "N. Lund",
+                  "pages": [
+                    "{\"text\": \"SUPPLY RUN. N. Lund. Written on the way back, so forgive the handwriting. Half of it was done with frostbitten fingers. The other half was done shaking.\"}",
+                    "{\"text\": \"Day 70. The supply drone never came. Called it in. Nobody answered. They forgot me again. The nearest station with food is in the jungle to the south. I packed what was left and walked.\"}",
+                    "{\"text\": \"Day 78. The snow ended. Then the trees started, then the heat. I have not been warm in three months. I took my coat off and nearly cried. Professionally.\"}",
+                    "{\"text\": \"Day 81. Came over a ridge and found a village that is on no survey I have ever seen. Stepped pyramids of red and grey stone. Braziers. A wide avenue. Masks on every face.\"}",
+                    "{\"text\": \"Not villagers. Not raiders either. Taller, painted, quiet. Wooden masks, crested and tusked, eyes cut out. Spears tipped with something that was not iron. Nobody waved.\"}",
+                    "{\"text\": \"I said hello. It went badly. The warriors came at me down the avenue and I ran. They are faster than me in the jungle. Everything is faster than me in the jungle.\"}",
+                    "{\"text\": \"Cornered at the river. Five of them. One stepped forward alone, as if that was the rule. So I put my back to a tree, held up a wrench and my last can of cryomist, and fought him.\"}",
+                    "{\"text\": \"He was better than me. Much better. But I have spent three months fighting frozen locks and furious raiders, and I fight dirty. He went down. I went down next to him.\"}",
+                    "{\"text\": \"I waited for the rest to finish me. I was ready. Honestly, it beat the walk back. Then the oldest of them, gold at his throat, raised one hand, and they all stopped.\"}",
+                    "{\"text\": \"He took the fallen warrior's mask, wiped it clean and pressed it into my hands. Then he nodded, once, and they were gone into the trees. No sound. As if they had never been there.\"}",
+                    "{\"text\": \"Day 84. Got my supplies. The station manager asked about the mask. I said I bought it. He said nobody buys from them. He said nobody comes back from them, either.\"}",
+                    "{\"text\": \"The mask hangs by the tubes now. It was an invitation, and I think I passed something. When the snow lets up, I'll accept it and get to know this fifth tribe. I think I'll need a new cryotank.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

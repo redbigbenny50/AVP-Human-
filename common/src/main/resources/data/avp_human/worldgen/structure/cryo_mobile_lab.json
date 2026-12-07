@@ -1,0 +1,10 @@
+{
+  "type": "avp_human:mobile_lab",
+  "biomes": "#avp_human:has_cryo_mobile_lab",
+  "spawn_overrides": {},
+  "start_pool": "avp_human:cryo_mobile_lab",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "requires_alien": false,
+  "excluded_biomes": "avp_human:cryo_mobile_lab_excluded"
+}

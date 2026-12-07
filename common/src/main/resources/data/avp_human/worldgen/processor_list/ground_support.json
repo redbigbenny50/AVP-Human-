@@ -1,0 +1,7 @@
+{
+  "processors": [
+    {
+      "processor_type": "avp_human:ground_support"
+    }
+  ]
+}

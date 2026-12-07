@@ -40,6 +40,8 @@ public class HumanBiomeTagProvider extends FabricTagProvider<Biome> {
         applyStandardMarineBiomes(HumanBiomeTags.HAS_MARINE_PATROLS)
             .addOptionalTag(BiomeTags.IS_SAVANNA);
 
+        // Dec 7 - snowy plains left this list: the cryo mobile lab takes the snowy biomes now (its tags are
+        // hand-written in resources: has_cryo_mobile_lab and cryo_mobile_lab_excluded).
         getOrCreateTagBuilder(HumanBiomeTags.HAS_MOBILE_LAB)
             .add(Biomes.BADLANDS)
             .add(Biomes.DESERT)
@@ -47,12 +49,10 @@ public class HumanBiomeTagProvider extends FabricTagProvider<Biome> {
             .add(Biomes.ERODED_BADLANDS)
             .add(Biomes.PLAINS)
             .add(Biomes.SAVANNA)
-            .add(Biomes.SNOWY_PLAINS)
             .add(Biomes.WINDSWEPT_SAVANNA)
             .addOptionalTag(common("is_badlands"))
             .addOptionalTag(common("is_desert"))
             .addOptionalTag(common("is_plains"))
-            .addOptionalTag(common("is_snowy_plains"))
             .addOptionalTag(common("is_savanna"));
 
         // No convention tag fits meadow + savanna plateau without pulling in badlands and cherry groves, so the

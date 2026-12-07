@@ -175,7 +175,7 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
             var m = mounts[i];
             poseStack.pushPose();
 
-            if (!mountGun(decor, stack, m, itemRenderer, poseStack)) {
+            if (!mountGun(decor, stack, m, itemRenderer, poseStack) && !standOnShelf(decor, stack, m, itemRenderer, poseStack)) {
                 poseStack.translate(m[0] / 16F, m[1] / 16F, m[2] / 16F);
                 poseStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(m[3]));
                 poseStack.scale(m[4], m[4], m[4]);
@@ -303,6 +303,162 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         }
 
         return true;
+    }
+
+    // ---- items standing on a shelf
+
+    /** A block-shaped item may grow this much past the shelf's own item size, if its spot has the room. */
+    private static final float SHELF_GROW = 1.5F;
+
+    /** A hair above the shelf, in model pixels, so an item's underside never flickers against the board. */
+    private static final float SHELF_LIFT = 0.02F;
+
+    /**
+     * Per item model: where it really is once drawn as FIXED, as {minX, maxX, minY, maxY} in blocks; EMPTY = unknown.
+     */
+    private static final java.util.Map<net.minecraft.client.resources.model.BakedModel, float[]> ITEM_BOUNDS =
+        new java.util.WeakHashMap<>();
+
+    private static final float[] NO_BOUNDS = new float[0];
+
+    /**
+     * Dec 7 - [stated] "is it possible for the shelfs to not have the items float so high or make them a bit larger so
+     * they touch the shelf instead of just floating there" (a note block and a lectern hanging above a wall shelf).
+     * <p>
+     * A shelf spot was one fixed point and one fixed size, right only for an item that fills its whole 16 px picture. A
+     * block-shaped item is drawn at half that, and many flat items leave empty rows under their picture, so both hung
+     * in the air. Here the item's real outline is measured from its model, and the item is stood on the board: its
+     * lowest point on the shelf's surface, centred on its spot. A small item may grow up to {@link #SHELF_GROW} times,
+     * never past the spot's width or height.
+     *
+     * @return false when this is not a shelf or the item cannot be measured (it draws itself), so the caller places it
+     *         the old way
+     */
+    private static boolean standOnShelf(
+        CosmeticBlockEntity decor,
+        net.minecraft.world.item.ItemStack stack,
+        float[] m,
+        net.minecraft.client.renderer.entity.ItemRenderer itemRenderer,
+        com.mojang.blaze3d.vertex.PoseStack poseStack
+    ) {
+        var design = decor.block().design();
+
+        if (
+            design != com.human.common.gameplay.cosmetic.CosmeticDesign.WALL_SHELF
+                && design != com.human.common.gameplay.cosmetic.CosmeticDesign.SHELVING_UNIT
+                && design != com.human.common.gameplay.cosmetic.CosmeticDesign.SPECIMEN_SHELF
+                && design != com.human.common.gameplay.cosmetic.CosmeticDesign.AMMO_GEAR_SHELF
+        ) {
+            return false;
+        }
+
+        var bounds = itemBounds(itemRenderer.getModel(stack, decor.getLevel(), null, 0));
+
+        if (bounds.length == 0) {
+            return false;
+        }
+
+        var width = bounds[1] - bounds[0];
+        var height = bounds[3] - bounds[2];
+
+        if (width <= 0 || height <= 0) {
+            return false;
+        }
+
+        // The spot's item size puts a full 16 px picture's bottom edge on the board: that is where the surface is.
+        var surface = m[1] - 8 * m[4];
+        // mount: {x, y, z, roll, scale, halfWidth, halfHeight}; half a pixel of air at each side of the spot
+        var fit = Math.min((2 * m[5] - 1) / 16F / width, 2 * m[6] / 16F / height);
+        var scale = Math.min(m[4] * SHELF_GROW, fit);
+
+        poseStack.translate(
+            m[0] / 16F - (bounds[0] + bounds[1]) / 2 * scale,
+            (surface + SHELF_LIFT) / 16F - bounds[2] * scale,
+            m[2] / 16F
+        );
+        poseStack.scale(scale, scale, scale);
+        return true;
+    }
+
+    /** Measures a model as the item renderer draws it for FIXED: the display transform, then its -0.5 centring. */
+    private static float[] itemBounds(net.minecraft.client.resources.model.BakedModel model) {
+        var known = ITEM_BOUNDS.get(model);
+
+        if (known != null) {
+            return known;
+        }
+
+        var bounds = NO_BOUNDS;
+
+        if (!model.isCustomRenderer()) {
+            var pose = new com.mojang.blaze3d.vertex.PoseStack();
+            model.getTransforms().getTransform(net.minecraft.world.item.ItemDisplayContext.FIXED).apply(false, pose);
+            pose.translate(-0.5F, -0.5F, -0.5F);
+
+            var matrix = pose.last().pose();
+            var random = net.minecraft.util.RandomSource.create(42L);
+            var quads = new java.util.ArrayList<net.minecraft.client.renderer.block.model.BakedQuad>();
+
+            for (var side : net.minecraft.core.Direction.values()) {
+                random.setSeed(42L);
+                quads.addAll(model.getQuads(null, side, random));
+            }
+
+            random.setSeed(42L);
+            quads.addAll(model.getQuads(null, null, random));
+
+            // A flat item's front and back are the whole 16 px square, empty rows and all; its thin edge faces follow
+            // the picture itself, so those are what show where the picture really ends.
+            var measured = measure(quads, matrix, !model.isGui3d());
+
+            if (measured == null) {
+                measured = measure(quads, matrix, false);
+            }
+
+            if (measured != null) {
+                bounds = measured;
+            }
+        }
+
+        ITEM_BOUNDS.put(model, bounds);
+        return bounds;
+    }
+
+    private static float[] measure(
+        java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> quads,
+        org.joml.Matrix4f matrix,
+        boolean edgesOnly
+    ) {
+        float minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, minY = Float.MAX_VALUE, maxY = -Float.MAX_VALUE;
+        var point = new org.joml.Vector3f();
+        var any = false;
+
+        for (var quad : quads) {
+            var face = quad.getDirection();
+
+            if (edgesOnly && (face == net.minecraft.core.Direction.NORTH || face == net.minecraft.core.Direction.SOUTH)) {
+                continue;
+            }
+
+            var data = quad.getVertices();
+            var stride = data.length / 4;
+
+            for (int v = 0; v < 4; v++) {
+                point.set(
+                    Float.intBitsToFloat(data[v * stride]),
+                    Float.intBitsToFloat(data[v * stride + 1]),
+                    Float.intBitsToFloat(data[v * stride + 2])
+                );
+                matrix.transformPosition(point);
+                minX = Math.min(minX, point.x);
+                maxX = Math.max(maxX, point.x);
+                minY = Math.min(minY, point.y);
+                maxY = Math.max(maxY, point.y);
+                any = true;
+            }
+        }
+
+        return any ? new float[] { minX, maxX, minY, maxY } : null;
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -1061,6 +1217,9 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         var scale = Math.min((JAR_WIDTH - JAR_MARGIN * 2) / 16F, room / (tall ? 32F : 16F));
         var blocks = net.minecraft.client.Minecraft.getInstance().getBlockRenderer();
         var overlay = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+        // Dec 7 - [stated] "items inside should be lit": the jar is a lit display, so what it holds is drawn at full
+        // light.
+        packedLight = JAR_LIGHT;
 
         poseStack.pushPose();
         poseStack.translate(0.5, 0, 0.5);
@@ -1099,6 +1258,7 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         }
 
         poseStack.popPose();
+        flushJarContents(source);
     }
 
     /**
@@ -1113,8 +1273,15 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         net.minecraft.client.renderer.MultiBufferSource source,
         int packedLight
     ) {
-        var scale = (JAR_WIDTH - JAR_MARGIN * 2) / 8F;
+        var stack = new net.minecraft.world.item.ItemStack(held);
+        var itemRenderer = net.minecraft.client.Minecraft.getInstance().getItemRenderer();
+        // Dec 7 - FIXED draws a flat item a whole block across and a block-shaped one (a head, a jelly block) half a
+        // block across; it is the item frame that halves both. The first version scaled as if FIXED were already
+        // halved, so a flat item came out 14 px wide in an 8 px jar and stuck out through the glass on both sides.
+        var blockShaped = itemRenderer.getModel(stack, decor.getLevel(), null, 0).isGui3d();
+        var scale = (JAR_WIDTH - JAR_MARGIN * 2) / (blockShaped ? 8F : 16F);
 
+        packedLight = JAR_LIGHT;
         poseStack.pushPose();
         poseStack.translate(0.5, (JAR_FLOOR + JAR_ROOF) / 2F / 16F, 0.5);
         poseStack.mulPose(
@@ -1123,19 +1290,44 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
             )
         );
         poseStack.scale(scale, scale, scale);
-        net.minecraft.client.Minecraft.getInstance()
-            .getItemRenderer()
-            .renderStatic(
-                new net.minecraft.world.item.ItemStack(held),
-                net.minecraft.world.item.ItemDisplayContext.FIXED,
-                packedLight,
-                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
-                poseStack,
-                source,
-                decor.getLevel(),
-                0
-            );
+        itemRenderer.renderStatic(
+            stack,
+            net.minecraft.world.item.ItemDisplayContext.FIXED,
+            packedLight,
+            net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+            poseStack,
+            source,
+            decor.getLevel(),
+            0
+        );
         poseStack.popPose();
+        flushJarContents(source);
+    }
+
+    /** Full light, block and sky: what the jar holds is on show. */
+    private static final int JAR_LIGHT = net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
+
+    /**
+     * Dec 7 - DRAWS THE JAR'S CONTENTS NOW, BEFORE ITS GLASS.
+     * <p>
+     * [tester screenshots] a wither rose in a jar could not be seen at all, and only the parts of a jelly that stuck
+     * out past the glass showed. Calling the contents first is not enough: a plant goes to the cutout block sheet and a
+     * flat item to the translucent block sheet, and the game holds both of those back until every block entity has been
+     * drawn. So the glass was drawn first, and the glass writes depth, and everything behind its front pane was thrown
+     * away. Ending those sheets here puts the contents on screen first; the glass then blends over them.
+     * <p>
+     * Only the sheets a plant or an item can use are ended, and only for a jar that holds something.
+     */
+    private static void flushJarContents(net.minecraft.client.renderer.MultiBufferSource source) {
+        var buffers = source instanceof net.minecraft.client.renderer.MultiBufferSource.BufferSource own
+            ? own
+            : net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
+
+        buffers.endLastBatch();
+        buffers.endBatch(net.minecraft.client.renderer.Sheets.solidBlockSheet());
+        buffers.endBatch(net.minecraft.client.renderer.Sheets.cutoutBlockSheet());
+        buffers.endBatch(net.minecraft.client.renderer.Sheets.translucentCullBlockSheet());
+        buffers.endBatch(net.minecraft.client.renderer.Sheets.translucentItemSheet());
     }
 
     // ---- the armor stand's armor

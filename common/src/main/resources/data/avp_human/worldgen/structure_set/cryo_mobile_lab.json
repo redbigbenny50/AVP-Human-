@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "avp_human:cryo_mobile_lab",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 731905284,
+    "spacing": 60,
+    "separation": 25,
+    "spread_type": "triangular"
+  }
+}

@@ -40,9 +40,14 @@ import org.jetbrains.annotations.Nullable;
  * <p>
  * Dec 6, later - [stated] "organic items can also go in the specimen jar for example royal jelly or bones or rotten
  * flesh etc. we can use the loot gene system to identify these." An organic item is shown as the item itself, standing
- * in the jar. It is organic when any mob can drop it by the loot gene rules ({@code LootGenes.isMobDrop}), when it is a
- * mob's head, or when it is in the {@link #ORGANIC} tag - which holds the organic things the gene rules leave out on
- * purpose (the jellies, plated chitin) and the ones no mob drops as loot (eggs, scutes, shells).
+ * in the jar. It is organic when any mob can drop it by the loot gene rules ({@code LootGenes.isMobDrop}) or when it is
+ * in the {@link #ORGANIC} tag - which holds the organic things the gene rules leave out on purpose (the jellies, plated
+ * chitin), the ones no mob drops as loot (eggs, scutes, shells), and the small vanilla skulls.
+ * </p>
+ * <p>
+ * Dec 6, later still - [stated] "specimen jar allows xeno heads? that is incorrect they are way to big to squeeze into
+ * those", then "that also applies to the mob heads. a single mob head can go in a jar but a large one like the warden
+ * skull for example cant". So an ordinary mob head goes in and a big one does not - see {@link #isBigHead}.
  * </p>
  */
 public final class CosmeticJarPlants {
@@ -70,8 +75,12 @@ public final class CosmeticJarPlants {
             return false;
         }
 
-        if (stack.is(ORGANIC) || isHead(stack)) {
+        if (stack.is(ORGANIC)) {
             return true;
+        }
+
+        if (isHead(stack)) {
+            return !isBigHead(stack);
         }
 
         if (level instanceof net.minecraft.server.level.ServerLevel server) {
@@ -80,6 +89,12 @@ public final class CosmeticJarPlants {
 
         return com.human.common.gameplay.gene.LootGenes.isEligible(stack);
     }
+
+    /** Heads too big for a jar that the rule in {@link #isBigHead} does not already know. A data pack can add to it. */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> TOO_BIG = net.minecraft.tags.TagKey.create(
+        net.minecraft.core.registries.Registries.ITEM,
+        com.human.HumanResources.location("specimen_jar_too_big")
+    );
 
     /** Any mob head: a placeable block worn in the head slot, or in the game's skull tag. */
     private static boolean isHead(ItemStack stack) {
@@ -91,6 +106,26 @@ public final class CosmeticJarPlants {
         return equipable != null
             && equipable.getEquipmentSlot() == net.minecraft.world.entity.EquipmentSlot.HEAD
             && stack.getItem() instanceof BlockItem;
+    }
+
+    /**
+     * Whether a head is too big to squeeze into a jar. [stated] "a single mob head can go in a jar but a large one like
+     * the warden skull for example cant", and of xenomorph heads "they are way to big to squeeze into those".
+     * <p>
+     * A head's block shape cannot answer this - every xenomorph head, the queen's included, uses the same small box as
+     * a zombie head - so it goes by whose head it is: every avp_alien head and every avp_predator head, skull and
+     * trophy is big (xenomorphs, the Warden, the Elder Guardian, the Ravager), so a strain or boss added later is
+     * refused with no list to keep up; and anything in the {@link #TOO_BIG} tag, which starts with the dragon head. Any
+     * other head - vanilla's, a person's, another mod's ordinary mob head - is one mob's head and goes in.
+     * </p>
+     */
+    private static boolean isBigHead(ItemStack stack) {
+        if (stack.is(TOO_BIG)) {
+            return true;
+        }
+
+        var namespace = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
+        return namespace.equals("avp_alien") || namespace.equals("avp_predator");
     }
 
     /** The plant block an item stands for, or null when it is shown as the item itself. */

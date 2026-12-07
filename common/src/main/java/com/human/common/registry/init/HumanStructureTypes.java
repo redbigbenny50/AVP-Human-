@@ -33,6 +33,13 @@ public class HumanStructureTypes {
             () -> () -> com.human.common.gameplay.worldgen.structure.MiningCampEdgeTreesProcessor.CODEC
         );
 
+    /** Dec 7 - a bottom-layer block with nothing under it is left out (the cryo mobile lab's lanterns). */
+    public static final BLibHolder<net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<com.human.common.gameplay.worldgen.structure.GroundSupportProcessor>> GROUND_SUPPORT =
+        PROCESSOR_REGISTRY.createHolder(
+            com.human.common.gameplay.worldgen.structure.GroundSupportProcessor.NAME,
+            () -> () -> com.human.common.gameplay.worldgen.structure.GroundSupportProcessor.CODEC
+        );
+
     /** [stated] Oct 23 - a single pool element whose ground is not its bottom block (the mining camps). */
     public static final BLibHolder<net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementType<com.human.common.gameplay.worldgen.structure.GroundedSinglePoolElement>> GROUNDED_SINGLE_POOL_ELEMENT =
         POOL_ELEMENT_REGISTRY.createHolder(

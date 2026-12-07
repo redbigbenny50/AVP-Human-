@@ -418,7 +418,7 @@ public final class HumanInfoPages {
             "specimen_jar_66",
             new String[] { "@specimen_jar" },
             "Specimen Jar",
-            "Right-click with a plant or an organic item to show it inside. Plants: any sapling, flower, mushroom, fern, crop, cactus, coral and so on. Organic items: anything a creature drops, such as bones, rotten flesh, feathers and leather, plus heads, eggs and jelly.",
+            "Right-click with a plant or an organic item to show it inside. Plants: any sapling, flower, mushroom, fern, crop, cactus, coral and so on. Organic items: anything a creature drops, such as bones, rotten flesh, feathers and leather, plus ordinary mob heads, eggs and jelly. Big heads do not fit: xenomorph heads, boss heads and trophies, the dragon head.",
             "The item is not used up. Big plants shrink to fit - two-tall ones too - and a spore blossom hangs from the lid. Right-click with an empty hand to empty the jar."
         );
         page(

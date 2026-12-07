@@ -1,0 +1,60 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "avp_alien"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "avp_alien"
+      ]
+    }
+  ],
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Sample 5 - Not for the Log",
+                  "author": "N. Lund",
+                  "pages": [
+                    "{\"text\": \"SAMPLE 5. Not in the unit log. If the Company reads this, the breakthrough is mine, and so is the credit. So is the ransom.\"}",
+                    "{\"text\": \"Day 34. The radio woke me at 0200. Not our channel. Colonial Marines, a patrol somewhere north of the lab. Gunfire, a lot of it. Someone shouting that the hive was ten times bigger than the briefing said.\"}",
+                    "{\"text\": \"Then the screaming. Men I'll never meet, dying in my kitchen through a cheap speaker. And under it, other sounds. Hissing. Shrieking. Nothing human. Nothing from any world I know.\"}",
+                    "{\"text\": \"The last voice on the channel was very calm: \\\"Nobody else is making it out. They've spread too far. Drop the hammer.\\\" Then static.\"}",
+                    "{\"text\": \"Night turned to day. The whole sky to the north went white. A minute later a warm wind rolled over the mountain, the first warm thing I have felt here. Then silence.\"}",
+                    "{\"text\": \"A dropship came in low over the lab, heading south, running dark. It did not slow down. I don't think anyone aboard wanted to talk about what they had left behind.\"}",
+                    "{\"text\": \"Day 35. Orders from the Company: \\\"Proceed to coordinates. Collect samples. Wear radiation protection.\\\" Not \\\"are you alright.\\\" Not \\\"did you hear that.\\\" Coordinates.\"}",
+                    "{\"text\": \"Day 37. Ash falling like snow, except it is warm and grey and my counter will not stop clicking. Everything up there is dead. Trees, rocks, even the ground, glassed over like some kind of glowing resin.\"}",
+                    "{\"text\": \"My boots shift through the ash, digging up cracked black resin that gives way to glowing resin underneath. What is this? Blue-green, pulsing like veins. I followed it down into tunnels like a wasp nest.\"}",
+                    "{\"text\": \"Chattering down the corridors. Scraping. Nothing should be alive in that much radiation. I kept telling myself that. The counter kept telling me otherwise.\"}",
+                    "{\"text\": \"At the bottom, a chamber full of glowing blue jelly. Cold, even through the suit. The counter screamed. I scooped some into a steel mesh sample bag. Then I heard it: like crabs swarming a shoreline at night.\"}",
+                    "{\"text\": \"I was not alone. I did not wait to be introduced. I ran uphill, in a rad suit, holding the bag. I have never moved that fast, and I hope I never have to again.\"}",
+                    "{\"text\": \"The marines did not kill that nest. They changed it. Whatever lives down there is waking up again, glowing, and it likes the radiation. Drop the hammer. Look what grew back.\"}",
+                    "{\"text\": \"The jelly was melting through the steel mesh while frosting it over. Cold and radioactive at once. Biology just doesn't do this. Thank God I packed the lead chest. It is sealed in a specimen jar on the counter now. Sample 5.\"}",
+                    "{\"text\": \"To whoever finds this: do not take it out of that jar unless you are wearing a suit and have something lined with lead to carry it in. I mean it. I learned that the hard way.\"}",
+                    "{\"text\": \"I don't know what lives down there. Nobody does, officially. Company scientists whisper about black-site projects, sealed labs, a \\\"special product\\\" nobody will describe. I thought it was a story.\"}",
+                    "{\"text\": \"If this jar is part of that story, the Vice President will want it badly. I'll trade it for one ticket home. Ellen, I'm coming home. This time I mean it.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

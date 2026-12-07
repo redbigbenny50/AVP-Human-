@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "On the Deep Builders",
+                  "author": "N. Lund",
+                  "pages": [
+                    "{\"text\": \"ON THE DEEP BUILDERS. Working theory, N. Lund. Draft four. Drafts one to three went in the stove. Not for the Company until it is right.\"}",
+                    "{\"text\": \"Question one: why build a city that far down? Nobody digs that deep for the view. You go that deep to hide something, or to hide from something.\"}",
+                    "{\"text\": \"The cities were not abandoned. They were sealed. Stairwells packed with rubble from the inside. Doors walled shut. Whoever left took the long way up and closed every door behind them.\"}",
+                    "{\"text\": \"Then the growths. Sculk over everything, thick as moss, and it listens. Under the sculk, in the oldest halls, a black ridged crust like resin. Hard as stone. Not built. Grown.\"}",
+                    "{\"text\": \"The sculk feeds on what dies down there. The resin was there first. Something lived in those halls, or was kept in them, and the builders fought it room by room.\"}",
+                    "{\"text\": \"At the heart of every city stands the same frame of dark stone. Too big for a door. Too careful to be a wall. The Company calls it \\\"the gate.\\\" Nobody has seen it open.\"}",
+                    "{\"text\": \"So: a people who built deep, met something they could not beat, and buried it under their own cities. Then they climbed out. Then what?\"}",
+                    "{\"text\": \"Then they came apart. The tubes say one blood. The villagers kept the farms and the bells. The raiders kept the crossbows and the grudge.\"}",
+                    "{\"text\": \"The mansion folk kept the magic: the fangs from the floor, the little winged things. Spellwork that old does not come from a farming village. They remember something the rest forgot.\"}",
+                    "{\"text\": \"The witches kept the potions and the cauldrons and went off alone. Every branch kept one piece of what they used to be. None of them kept all of it.\"}",
+                    "{\"text\": \"My guess: the survivors split by how they meant to live after the dark. Some to farm, some to raid, some to hoard the old knowledge. Fear will do that to a family.\"}",
+                    "{\"text\": \"The theory on file says someone lifted them up before all this. Who teaches farmers to build cities that deep? I do not know. The ruins are not saying.\"}",
+                    "{\"text\": \"What I do know: they were clever, they were brave, and they were frightened enough to bury everything they ever made. The Company wants to dig it up. Of course it does.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

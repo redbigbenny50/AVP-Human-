@@ -218,6 +218,26 @@
           ]
         },
         {
+          "title": "Where to Find One",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Cryotechs are often sent offworld to take part in corporate research, so do not be surprised to find one living in a structure such as this.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "A mobile cryo lab parks on flat, snowy ground, well away from water.",
+              "spacing_after": 5
+            },
+            {
+              "type": "text",
+              "text": "Knock first. He has had very little company, and most of it is frozen.",
+              "spacing_after": 0
+            }
+          ]
+        },
+        {
           "title": "What He Sells",
           "elements": [
             {
