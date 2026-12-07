@@ -105,7 +105,8 @@ public final class HarvestProductGenes {
             var gene = GeneRegistry.getValueOrNull(entry.getKey().resourceLocation());
             if (gene instanceof Gene.Product product && product.tool().equals(toolName)) {
                 var item = BuiltInRegistries.ITEM.get(product.itemId());
-                if (!items.contains(item)) {
+                // an item whose mod was removed reads back as air: not a product
+                if (item != net.minecraft.world.item.Items.AIR && !items.contains(item)) {
                     items.add(item);
                 }
             }

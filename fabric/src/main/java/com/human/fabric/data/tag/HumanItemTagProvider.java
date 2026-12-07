@@ -374,6 +374,15 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
         getOrCreateTagBuilder(BLibItemTags.RANGED_WEAPONS)
             .addTag(HumanItemTags.GUNS);
+
+        // Dec 6 - [stated] "our manuals cant seem to go into the chiseled bookshelfs": a chiseled bookshelf (and a
+        // hopper feeding one) only takes items in vanilla's bookshelf_books tag. Every volume is added by the loop, so
+        // a new manual goes in with no line to remember here.
+        var bookshelfBooks = getOrCreateTagBuilder(ItemTags.BOOKSHELF_BOOKS);
+
+        for (var volume : com.human.common.gameplay.manual.ManualVolume.values()) {
+            bookshelfBooks.add(com.human.common.registry.init.HumanManuals.item(volume));
+        }
     }
 
     private void addArmorRepairIngredientItems() {

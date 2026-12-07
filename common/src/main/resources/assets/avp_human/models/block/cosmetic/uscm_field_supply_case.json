@@ -1,4 +1,5 @@
 {
+  "ambientocclusion": false,
   "textures": {
     "0": "avp_human:block/cosmetic/uscm_field_supply_case",
     "particle": "avp_human:block/cosmetic/uscm_field_supply_case"

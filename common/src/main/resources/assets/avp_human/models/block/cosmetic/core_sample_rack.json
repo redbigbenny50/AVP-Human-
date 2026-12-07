@@ -1,4 +1,5 @@
 {
+  "ambientocclusion": false,
   "textures": {
     "0": "avp_human:block/cosmetic/core_sample_rack",
     "particle": "avp_human:block/cosmetic/core_sample_rack"

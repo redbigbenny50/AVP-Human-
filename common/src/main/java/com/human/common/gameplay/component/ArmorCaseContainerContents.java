@@ -21,12 +21,21 @@ public record ArmorCaseContainerContents(
         ItemStack.EMPTY
     );
 
+    /**
+     * One held piece. Dec 6 - a piece whose mod was removed reads back as an empty slot. Read strictly, it failed, and
+     * that failure took the whole Armor Case - and the other three pieces in it - out of the inventory.
+     */
+    private static final Codec<ItemStack> PIECE = Codec.withAlternative(
+        ItemStack.OPTIONAL_CODEC,
+        com.mojang.serialization.MapCodec.unit(ItemStack.EMPTY).codec()
+    );
+
     public static final Codec<ArmorCaseContainerContents> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-            ItemStack.OPTIONAL_CODEC.fieldOf("head").forGetter(ArmorCaseContainerContents::head),
-            ItemStack.OPTIONAL_CODEC.fieldOf("chest").forGetter(ArmorCaseContainerContents::chest),
-            ItemStack.OPTIONAL_CODEC.fieldOf("legs").forGetter(ArmorCaseContainerContents::legs),
-            ItemStack.OPTIONAL_CODEC.fieldOf("feet").forGetter(ArmorCaseContainerContents::feet)
+            PIECE.fieldOf("head").forGetter(ArmorCaseContainerContents::head),
+            PIECE.fieldOf("chest").forGetter(ArmorCaseContainerContents::chest),
+            PIECE.fieldOf("legs").forGetter(ArmorCaseContainerContents::legs),
+            PIECE.fieldOf("feet").forGetter(ArmorCaseContainerContents::feet)
         )
             .apply(instance, ArmorCaseContainerContents::new)
     );

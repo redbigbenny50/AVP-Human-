@@ -53,6 +53,12 @@ public class GeneContainer implements NBTSerializable {
      */
     private final java.util.Set<com.human.common.gameplay.gene.Gene> engineeredGenes = new java.util.LinkedHashSet<>();
 
+    /**
+     * Dec 6 - engineered genes whose name is no gene right now (a loot gene for an item whose mod was removed). They
+     * were dropped on load and so erased by the next save; now they are saved back as they were.
+     */
+    private final java.util.List<String> unreadEngineeredGenes = new java.util.ArrayList<>();
+
     public GeneContainer() {
         this.geneMap = new GeneMap();
         this.dormantGeneMap = new GeneMap();
@@ -151,6 +157,7 @@ public class GeneContainer implements NBTSerializable {
         strain = 0;
         lineage = new java.util.UUID[0];
         engineeredGenes.clear();
+        unreadEngineeredGenes.clear();
     }
 
     @Override
@@ -175,11 +182,14 @@ public class GeneContainer implements NBTSerializable {
         }
 
         engineeredGenes.clear();
+        unreadEngineeredGenes.clear();
         for (var element : compoundTag.getList(NBT_ENGINEERED, net.minecraft.nbt.Tag.TAG_STRING)) {
             var id = net.minecraft.resources.ResourceLocation.tryParse(element.getAsString());
             var gene = id == null ? null : com.human.common.gameplay.gene.GeneRegistry.getValueOrNull(id);
             if (gene != null) {
                 engineeredGenes.add(gene);
+            } else {
+                unreadEngineeredGenes.add(element.getAsString());
             }
         }
 
@@ -210,10 +220,13 @@ public class GeneContainer implements NBTSerializable {
             compoundTag.put(NBT_LINEAGE, lineageList);
         }
 
-        if (!engineeredGenes.isEmpty()) {
+        if (!engineeredGenes.isEmpty() || !unreadEngineeredGenes.isEmpty()) {
             var list = new net.minecraft.nbt.ListTag();
             for (var gene : engineeredGenes) {
                 list.add(net.minecraft.nbt.StringTag.valueOf(gene.id().toString()));
+            }
+            for (var unread : unreadEngineeredGenes) {
+                list.add(net.minecraft.nbt.StringTag.valueOf(unread));
             }
             compoundTag.put(NBT_ENGINEERED, list);
         }

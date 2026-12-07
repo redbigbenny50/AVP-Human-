@@ -284,6 +284,20 @@ public abstract class CosmeticMultiblock extends HorizontalDirectionalBlock {
         return new ItemStack(this);
     }
 
+    /**
+     * Dec 6 - [stated] "some items like the large table having lighting issues". A cell whose box fills its whole block
+     * (each quarter of the large table) counted as a solid cube for soft shadows, so the floor and walls beside the
+     * piece were smudged dark as if a stone block stood there. Furniture never casts that corner shadow.
+     * <p>
+     * The other half of the fix is in the models: every model that reaches outside its own block has
+     * {@code "ambientocclusion": false}, because the game's smooth lighting goes wrong past the block's edge.
+     * </p>
+     */
+    @Override
+    protected float getShadeBrightness(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos) {
+        return 1.0F;
+    }
+
     // ------------------------------------------------------------------------------------------------------------
     // Shapes - from the model's own cubes, per cell, turned to the facing
     // ------------------------------------------------------------------------------------------------------------

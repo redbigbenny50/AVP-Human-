@@ -368,6 +368,49 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    /**
+     * The specimen jar (Dec 6, see {@link CosmeticJarPlants}): right-click with a plant or an organic item and it is
+     * shown inside; an empty hand empties the jar. The item is NOT used up - it only picks what is shown - so nothing
+     * is given back and nothing drops. Null for anything else, so other items act as usual.
+     */
+    private @org.jetbrains.annotations.Nullable ItemInteractionResult useSpecimenJar(
+        ItemStack stack,
+        BlockState state,
+        Level level,
+        BlockPos pos
+    ) {
+        if (!(level.getBlockEntity(corePos(pos, state)) instanceof CosmeticBlockEntity jar)) {
+            return null;
+        }
+
+        if (stack.isEmpty()) {
+            // An empty hand on an empty jar: nothing to do, and nothing else to try.
+            if (jar.jarItem() == null) {
+                return null;
+            }
+        } else if (!CosmeticJarPlants.accepts(level, stack)) {
+            return null;
+        }
+
+        var item = stack.isEmpty() ? null : stack.getItem();
+
+        if (!level.isClientSide && item != jar.jarItem()) {
+            jar.setJarItem(item);
+            level.playSound(
+                null,
+                pos,
+                item == null
+                    ? net.minecraft.sounds.SoundEvents.ITEM_FRAME_REMOVE_ITEM
+                    : net.minecraft.sounds.SoundEvents.ITEM_FRAME_ADD_ITEM,
+                net.minecraft.sounds.SoundSource.BLOCKS,
+                1.0F,
+                1.0F
+            );
+        }
+
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
     /** The old aquarium's fish handling, or null when the item is not a fish or an empty bucket. */
     private @org.jetbrains.annotations.Nullable ItemInteractionResult useOldAquarium(
         ItemStack stack,
@@ -465,6 +508,15 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
 
             if (standResult != null) {
                 return standResult;
+            }
+        }
+
+        // Dec 6 - a plant or an organic item goes into the specimen jar; an empty hand empties it.
+        if (design == CosmeticDesign.SPECIMEN_JAR) {
+            var jarResult = useSpecimenJar(stack, state, level, pos);
+
+            if (jarResult != null) {
+                return jarResult;
             }
         }
 
@@ -1030,6 +1082,11 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
             tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.shelf_hint").withStyle(ChatFormatting.GRAY));
         } else if (CosmeticModelTables.SLOTS.containsKey(design.id())) {
             tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.rack_hint").withStyle(ChatFormatting.GRAY));
+        }
+
+        if (design == CosmeticDesign.SPECIMEN_JAR) {
+            tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.jar_hint").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.jar_empty_hint").withStyle(ChatFormatting.GRAY));
         }
 
         if (CosmeticFunctions.hasSeats(design)) {

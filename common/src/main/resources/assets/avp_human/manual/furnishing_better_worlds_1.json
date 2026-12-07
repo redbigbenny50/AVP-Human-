@@ -750,6 +750,11 @@
                 },
                 {
                   "type": "text",
+                  "text": "Right-click with any plant or organic item, such as a bone or jelly, to show it inside. It is not used up. An empty hand empties the jar.",
+                  "spacing_after": 3
+                },
+                {
+                  "type": "text",
                   "text": "\"For the specimen you are definitely allowed to keep.\"",
                   "spacing_after": 3
                 }

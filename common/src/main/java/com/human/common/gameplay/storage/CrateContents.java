@@ -46,13 +46,27 @@ public record CrateContents(
         );
     }
 
+    /**
+     * The preview list. Dec 6 - an entry whose item's mod was removed is left out. Read strictly, one such entry failed
+     * the whole list, and that failure took the crate item itself - and its link to what is stored in it - with it.
+     */
+    private static final Codec<List<Preview>> PREVIEWS = Codec.withAlternative(
+        Preview.CODEC.<java.util.Optional<Preview>>xmap(java.util.Optional::of, java.util.Optional::orElseThrow),
+        com.mojang.serialization.MapCodec.unit(java.util.Optional.<Preview>empty()).codec()
+    )
+        .listOf()
+        .xmap(
+            read -> read.stream().flatMap(java.util.Optional::stream).toList(),
+            previews -> previews.stream().map(java.util.Optional::of).toList()
+        );
+
     public static final Codec<CrateContents> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
             UUIDUtil.CODEC.fieldOf("id").forGetter(CrateContents::id),
             Codec.LONG.fieldOf("items").forGetter(CrateContents::items),
             Codec.INT.fieldOf("used_slots").forGetter(CrateContents::usedSlots),
             Codec.INT.fieldOf("total_slots").forGetter(CrateContents::totalSlots),
-            Preview.CODEC.listOf().fieldOf("preview").forGetter(CrateContents::preview)
+            PREVIEWS.fieldOf("preview").forGetter(CrateContents::preview)
         ).apply(instance, CrateContents::new)
     );
 

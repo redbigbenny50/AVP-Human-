@@ -918,6 +918,8 @@ public final class EnUsCosmeticProvider {
         builder.add("gui.avp_human.cosmetic.contents.tissue", "Tissue (rotten flesh)");
         builder.add("gui.avp_human.cosmetic.contents.organism", "Alien organism (fermented spider eye)");
         builder.add("tooltip.avp_human.cosmetic.contents_hint", "Right-click with an item to change what is inside:");
+        builder.add("tooltip.avp_human.cosmetic.jar_hint", "Right-click with a plant or organic item to show it inside");
+        builder.add("tooltip.avp_human.cosmetic.jar_empty_hint", "Right-click with an empty hand to empty it");
         builder.add("tooltip.avp_human.cosmetic.dye_hint", "Right-click with a dye to recolour the fabric");
         builder.add("tooltip.avp_human.cosmetic.door_hint", "Right-click to open or close");
         builder.add("tooltip.avp_human.cosmetic.spin_hint", "Right-click to start or stop it");

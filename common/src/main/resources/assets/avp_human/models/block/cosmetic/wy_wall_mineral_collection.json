@@ -1,4 +1,5 @@
 {
+  "ambientocclusion": false,
   "textures": {
     "0": "avp_human:block/cosmetic/wy_wall_mineral_collection",
     "particle": "avp_human:block/cosmetic/wy_wall_mineral_collection"

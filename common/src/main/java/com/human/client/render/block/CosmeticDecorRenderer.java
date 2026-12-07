@@ -85,6 +85,11 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
             renderStandArmor(decor, partialTick, poseStack, source, packedLight);
         }
 
+        // Dec 6 - the plant in a specimen jar, drawn before the jar so its glass blends over it.
+        if (decor.block().design() == com.human.common.gameplay.cosmetic.CosmeticDesign.SPECIMEN_JAR) {
+            renderJarPlant(decor, poseStack, source, packedLight);
+        }
+
         // Nov 2 - the old 2-wide aquarium's fish, drawn before the baked-piece return below (its glass may be baked).
         if (decor.block().design() == com.human.common.gameplay.cosmetic.CosmeticDesign.AQUATIC_TERRARIUM) {
             renderOldAquariumFish(decor, partialTick, poseStack, source, packedLight);
@@ -1018,6 +1023,121 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         buffer.addVertex(pose, dx, dy, dz).setColor(r, g, b, a).setUv(u1, v0).setLight(light).setNormal(pose, nx, ny, nz);
     }
 
+    // ---- the specimen jar's plant
+
+    /** The jar's inside, in model pixels: 8 wide and deep about the block's middle, from the base's top to the lid. */
+    private static final float JAR_FLOOR = 2.0F, JAR_ROOF = 13.0F, JAR_WIDTH = 8.0F;
+
+    /** A little air between the plant and the glass. */
+    private static final float JAR_MARGIN = 0.5F;
+
+    /**
+     * Dec 6 - the real plant, drawn with the game's own block model and shrunk to fit: [stated] "it can have larger
+     * plants put inside too like two tall or even spore blossoms they just shrink to fit". A one-block plant is fitted
+     * to the jar's width; a two-tall one to its height, both halves stacked; a hanging one (spore blossom, hanging
+     * roots, vines) is hung from the lid instead of stood on the base.
+     */
+    private void renderJarPlant(
+        CosmeticBlockEntity decor,
+        com.mojang.blaze3d.vertex.PoseStack poseStack,
+        net.minecraft.client.renderer.MultiBufferSource source,
+        int packedLight
+    ) {
+        var held = decor.jarItem();
+
+        if (held == null) {
+            return;
+        }
+
+        var plant = com.human.common.gameplay.cosmetic.CosmeticJarPlants.plantOf(held);
+
+        if (plant == null) {
+            renderJarItem(decor, held, poseStack, source, packedLight);
+            return;
+        }
+
+        var tall = com.human.common.gameplay.cosmetic.CosmeticJarPlants.isTall(plant);
+        var room = JAR_ROOF - JAR_FLOOR - JAR_MARGIN * 2;
+        var scale = Math.min((JAR_WIDTH - JAR_MARGIN * 2) / 16F, room / (tall ? 32F : 16F));
+        var blocks = net.minecraft.client.Minecraft.getInstance().getBlockRenderer();
+        var overlay = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+
+        poseStack.pushPose();
+        poseStack.translate(0.5, 0, 0.5);
+        poseStack.mulPose(
+            com.mojang.math.Axis.YP.rotationDegrees(
+                -decor.getBlockState().getValue(com.human.common.gameplay.cosmetic.CosmeticBlock.FACING).toYRot()
+            )
+        );
+
+        if (com.human.common.gameplay.cosmetic.CosmeticJarPlants.hangs(plant)) {
+            // its block's top against the lid
+            poseStack.translate(0, (JAR_ROOF - JAR_MARGIN) / 16F - scale, 0);
+        } else {
+            poseStack.translate(0, (JAR_FLOOR + 0.02F) / 16F, 0);
+        }
+
+        poseStack.scale(scale, scale, scale);
+        poseStack.translate(-0.5, 0, -0.5);
+        blocks.renderSingleBlock(
+            com.human.common.gameplay.cosmetic.CosmeticJarPlants.shown(plant, false),
+            poseStack,
+            source,
+            packedLight,
+            overlay
+        );
+
+        if (tall) {
+            poseStack.translate(0, 1, 0);
+            blocks.renderSingleBlock(
+                com.human.common.gameplay.cosmetic.CosmeticJarPlants.shown(plant, true),
+                poseStack,
+                source,
+                packedLight,
+                overlay
+            );
+        }
+
+        poseStack.popPose();
+    }
+
+    /**
+     * Dec 6 - an organic item (a bone, rotten flesh, royal jelly, a head), drawn as an item frame draws it: standing
+     * upright in the middle of the jar, facing the jar's front. An item frame's item is half a block across; here it is
+     * brought down to the jar's width less the margin, so it never touches the glass.
+     */
+    private void renderJarItem(
+        CosmeticBlockEntity decor,
+        net.minecraft.world.item.Item held,
+        com.mojang.blaze3d.vertex.PoseStack poseStack,
+        net.minecraft.client.renderer.MultiBufferSource source,
+        int packedLight
+    ) {
+        var scale = (JAR_WIDTH - JAR_MARGIN * 2) / 8F;
+
+        poseStack.pushPose();
+        poseStack.translate(0.5, (JAR_FLOOR + JAR_ROOF) / 2F / 16F, 0.5);
+        poseStack.mulPose(
+            com.mojang.math.Axis.YP.rotationDegrees(
+                -decor.getBlockState().getValue(com.human.common.gameplay.cosmetic.CosmeticBlock.FACING).toYRot()
+            )
+        );
+        poseStack.scale(scale, scale, scale);
+        net.minecraft.client.Minecraft.getInstance()
+            .getItemRenderer()
+            .renderStatic(
+                new net.minecraft.world.item.ItemStack(held),
+                net.minecraft.world.item.ItemDisplayContext.FIXED,
+                packedLight,
+                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+                poseStack,
+                source,
+                decor.getLevel(),
+                0
+            );
+        poseStack.popPose();
+    }
+
     // ---- the armor stand's armor
 
     private static final net.minecraft.world.entity.EquipmentSlot[] STAND_SLOTS = {
@@ -1028,17 +1148,26 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
     };
 
     /**
-     * Each piece's fit to the mannequin, as {scaleX, scaleY, scaleZ, liftPx}: a worn armor stand's body plan (legs
-     * 0-12, body 12-24, head 24-32 px) mapped onto this mannequin's (pole and hips to 16, torso 16-25 and 8 wide, a 4
-     * px head at 26-30, measured from armor_stand.json). Helmet: 0.6 about the head's centre, which is 28 on both.
-     * Chestplate: the same width, 9/12 the height, centred on the torso. Leggings and boots: waist-to-feet onto
-     * hips-to-base.
+     * Each piece's fit to the mannequin, as {scaleX, scaleY, scaleZ, liftPx}.
+     * <p>
+     * Dec 6 - [stated] "armor pieces should display the same on our armor stands as vanilla" (after "the armor stands
+     * we have as cosmetics shrink the helmet"). Every piece is drawn at its real size and in vanilla's own places:
+     * boots and leggings 0-12 px, chestplate 12-24, helmet 24-32. Before this each piece was squeezed onto the smaller
+     * mannequin (helmet 0.6, chestplate 0.75 tall, legs 0.93), so a set never looked like itself.
+     * </p>
+     * <p>
+     * ⚠ The lift is a hair, not a fit: worn armor's top faces stand at exactly 25 px (24 + 1 of padding), which is
+     * where the mannequin's torso and arms end (armor_stand.json), so without it those faces flicker through each
+     * other. Every piece gets the same lift, so the set stays lined up.
+     * </p>
      */
+    private static final float STAND_LIFT = 0.02F;
+
     private static final float[][] STAND_FIT = {
-        { 0.6F, 0.6F, 0.6F, 28.0F * (1 - 0.6F) },
-        { 1.0F, 0.75F, 1.0F, 20.5F - 18.0F * 0.75F },
-        { 1.0F, 0.93F, 1.0F, 2.0F },
-        { 1.0F, 0.93F, 1.0F, 2.0F }
+        { 1.0F, 1.0F, 1.0F, STAND_LIFT },
+        { 1.0F, 1.0F, 1.0F, STAND_LIFT },
+        { 1.0F, 1.0F, 1.0F, STAND_LIFT },
+        { 1.0F, 1.0F, 1.0F, STAND_LIFT }
     };
 
     /**

@@ -1,4 +1,5 @@
 {
+  "ambientocclusion": false,
   "textures": {
     "0": "avp_human:block/cosmetic/sink_unit",
     "particle": "avp_human:block/cosmetic/sink_unit"

@@ -126,7 +126,7 @@ public class HumanDataComponents {
      */
     public static final BLibHolder<DataComponentType<com.human.common.gameplay.fluid.FluidContent>> FLUID_CONTENT = create(
         "fluid_content",
-        builder -> builder.persistent(com.human.common.gameplay.fluid.FluidContent.CODEC)
+        builder -> builder.persistent(com.human.common.gameplay.fluid.FluidContent.HOLDING_CODEC)
             .networkSynchronized(com.human.common.gameplay.fluid.FluidContent.STREAM_CODEC)
             .cacheEncoding()
     );

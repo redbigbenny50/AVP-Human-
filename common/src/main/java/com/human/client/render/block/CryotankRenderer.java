@@ -93,6 +93,8 @@ public class CryotankRenderer implements BlockEntityRenderer<CryotankBlockEntity
                 var keepY = shown.getY();
                 var keepZ = shown.getZ();
                 shown.load(tag);
+                // Dec 6 - loading puts its weapons back in its hands: a specimen is shown disarmed.
+                com.human.client.render.cryo.CryoDisplay.disarm(shown);
                 // [stated] Nov 14 - the facing comes from the NEW data, so a specimen turned in its tank turns on
                 // screen
                 // (the copy's animator and held pose still carry on - only the copy's position is kept).
@@ -120,6 +122,8 @@ public class CryotankRenderer implements BlockEntityRenderer<CryotankBlockEntity
 
             // Marked as a display copy: that is what gives it the frost overlay and holds it in its frozen pose.
             com.human.client.render.cryo.CryoDisplay.mark(made);
+            // Dec 6 - shown disarmed: no weapons in hand, no banner (the saved specimen keeps them for thawing).
+            com.human.client.render.cryo.CryoDisplay.disarm(made);
 
             // ⚠ The copy loads with the position it was CAPTURED at, which may be far away. Anything the renderer works
             // out from the entity's own position - its shadow, the light its name tag reads - would come from there.

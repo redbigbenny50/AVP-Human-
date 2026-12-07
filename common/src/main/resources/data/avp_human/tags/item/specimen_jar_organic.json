@@ -1,0 +1,54 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:skulls",
+    "minecraft:egg",
+    "minecraft:turtle_egg",
+    "minecraft:sniffer_egg",
+    "minecraft:frogspawn",
+    "minecraft:dragon_egg",
+    "minecraft:honeycomb",
+    "minecraft:nautilus_shell",
+    "minecraft:turtle_scute",
+    "minecraft:armadillo_scute",
+    "minecraft:shulker_shell",
+    "minecraft:phantom_membrane",
+    "minecraft:rabbit_foot",
+    "minecraft:ghast_tear",
+    "minecraft:spider_eye",
+    "minecraft:dragon_breath",
+    "minecraft:heart_of_the_sea",
+    {
+      "id": "avp_alien:raw_royal_jelly",
+      "required": false
+    },
+    {
+      "id": "avp_alien:raw_scourge_jelly",
+      "required": false
+    },
+    {
+      "id": "avp_alien:raw_irradiated_jelly",
+      "required": false
+    },
+    {
+      "id": "avp_alien:poison_jelly",
+      "required": false
+    },
+    {
+      "id": "avp_alien:plated_chitin",
+      "required": false
+    },
+    {
+      "id": "avp_alien:plated_aberrant_chitin",
+      "required": false
+    },
+    {
+      "id": "avp_alien:plated_irradiated_chitin",
+      "required": false
+    },
+    {
+      "id": "avp_alien:plated_nether_chitin",
+      "required": false
+    }
+  ]
+}

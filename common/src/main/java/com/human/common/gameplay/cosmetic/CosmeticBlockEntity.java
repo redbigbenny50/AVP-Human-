@@ -289,6 +289,8 @@ public class CosmeticBlockEntity extends BlockEntity {
             || holotable
             || design == CosmeticDesign.ARMOR_STAND
             || design == CosmeticDesign.AQUATIC_TERRARIUM
+            // Dec 6 - what is in a specimen jar is drawn, and taking it out is sent too
+            || design == CosmeticDesign.SPECIMEN_JAR
             // Nov 20 - the food on the stove's burners is drawn, so its contents reach the client
             || design == CosmeticDesign.STOVE;
     }
@@ -346,6 +348,57 @@ public class CosmeticBlockEntity extends BlockEntity {
     /** Everything on the stand, for dropping when it breaks. */
     public java.util.List<ItemStack> allStandArmor() {
         return java.util.Arrays.stream(standArmor).filter(s -> !s.isEmpty()).toList();
+    }
+
+    // ---- the specimen jar's contents (Dec 6, see CosmeticJarPlants)
+
+    /**
+     * What is shown in a specimen jar - a plant or an organic item - or null for an empty jar. Only WHICH item: the
+     * item that picked it was never taken, so nothing is kept and nothing drops when the jar is broken.
+     */
+    private net.minecraft.world.item.@org.jetbrains.annotations.Nullable Item jarItem;
+
+    public net.minecraft.world.item.@org.jetbrains.annotations.Nullable Item jarItem() {
+        return jarItem;
+    }
+
+    /**
+     * The saved name of what is in the jar. Kept apart from {@link #jarItem} so that a jar holding an item from a mod
+     * that is missing right now (removed, or failed to load this once) shows empty but is saved back exactly as it was
+     * - [stated] "ensure relogs and such dont wipe anything". Only a player emptying or refilling the jar changes it.
+     */
+    private @org.jetbrains.annotations.Nullable String jarItemId;
+
+    /** Puts something in the jar, or empties it with null. */
+    public void setJarItem(net.minecraft.world.item.@org.jetbrains.annotations.Nullable Item item) {
+        jarItem = item;
+        jarItemId = item == null ? null : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString();
+        setChanged();
+
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private void saveJarItem(CompoundTag tag) {
+        if (jarItemId != null) {
+            tag.putString("JarItem", jarItemId);
+        }
+    }
+
+    private void loadJarItem(CompoundTag tag) {
+        jarItem = null;
+        jarItemId = tag.contains("JarItem", net.minecraft.nbt.Tag.TAG_STRING) ? tag.getString("JarItem") : null;
+
+        if (jarItemId != null) {
+            var id = net.minecraft.resources.ResourceLocation.tryParse(jarItemId);
+
+            if (id != null) {
+                jarItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id)
+                    .filter(item -> item != net.minecraft.world.item.Items.AIR)
+                    .orElse(null);
+            }
+        }
     }
 
     private void saveStandArmor(CompoundTag tag, HolderLookup.Provider registries) {
@@ -625,6 +678,7 @@ public class CosmeticBlockEntity extends BlockEntity {
 
         saveTankFish(tag, registries);
         saveStandArmor(tag, registries);
+        saveJarItem(tag);
         saveStove(tag, registries);
 
         if (holotable && !holoMap.isEmpty()) {
@@ -648,6 +702,7 @@ public class CosmeticBlockEntity extends BlockEntity {
 
         loadTankFish(tag, registries);
         loadStandArmor(tag, registries);
+        loadJarItem(tag);
         loadStove(tag, registries);
 
         if (storage != null && tag.contains("LootTable", net.minecraft.nbt.Tag.TAG_STRING)) {
@@ -692,6 +747,7 @@ public class CosmeticBlockEntity extends BlockEntity {
 
         saveTankFish(tag, registries);
         saveStandArmor(tag, registries);
+        saveJarItem(tag);
         saveStove(tag, registries);
 
         if (holotable && !holoMap.isEmpty()) {

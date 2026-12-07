@@ -1,4 +1,5 @@
 {
+  "ambientocclusion": false,
   "textures": {
     "0": "avp_human:block/cosmetic/pipe_cluster",
     "particle": "avp_human:block/cosmetic/pipe_cluster"

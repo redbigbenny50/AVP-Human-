@@ -33,6 +33,29 @@ public final class CryoDisplay {
         DISPLAYS.add(entity);
     }
 
+    /**
+     * Dec 6 - [stated] "cryofrozen pillagers should have their banner and weapons removed or somehow put away until
+     * they are frozen. disarmed is what im saying." A pillager's crossbow stuck out through the tank's glass. The copy
+     * that is DRAWN in the tank has its hands emptied, and a banner worn on the head taken off (a raid captain's).
+     * Armour and helmets stay: they sit on the body. ⚠ Only this display copy is touched - the specimen's saved data
+     * keeps everything, so it thaws out holding what it was frozen with.
+     */
+    public static void disarm(Entity entity) {
+        if (!(entity instanceof net.minecraft.world.entity.LivingEntity living)) {
+            return;
+        }
+
+        living.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+        living.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
+
+        if (
+            living.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD)
+                .getItem() instanceof net.minecraft.world.item.BannerItem
+        ) {
+            living.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+    }
+
     public static boolean isDisplay(Entity entity) {
         return !DISPLAYS.isEmpty() && DISPLAYS.contains(entity);
     }

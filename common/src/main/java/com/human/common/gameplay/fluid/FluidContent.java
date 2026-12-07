@@ -39,6 +39,21 @@ public record FluidContent(
         ).apply(instance, FluidContent::new)
     );
 
+    /**
+     * For things that HOLD a fluid (an item's contents). Dec 6 - a fluid whose mod was removed reads back as empty.
+     * With {@link #CODEC} it failed to read, and that failure took the whole item with it: a canister of another mod's
+     * fluid vanished from the inventory when that mod was removed. Saved in the same form as {@link #CODEC}. Recipes
+     * keep the strict one, so a recipe naming a missing fluid is still dropped rather than made free.
+     */
+    public static final Codec<FluidContent> HOLDING_CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+            net.minecraft.resources.ResourceLocation.CODEC.xmap(BuiltInRegistries.FLUID::get, BuiltInRegistries.FLUID::getKey)
+                .fieldOf("fluid")
+                .forGetter(FluidContent::fluid),
+            ExtraCodecs.NON_NEGATIVE_INT.fieldOf("amount").forGetter(FluidContent::amount)
+        ).apply(instance, FluidContent::new)
+    );
+
     public static final StreamCodec<RegistryFriendlyByteBuf, FluidContent> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.registry(Registries.FLUID),
         FluidContent::fluid,

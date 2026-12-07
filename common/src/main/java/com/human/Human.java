@@ -249,6 +249,13 @@ public class Human {
         // it).
         MOD.events().onServerStopped().register(server -> com.human.common.gameplay.power.PowerSystem.clear());
         MOD.events().onServerStarting().register(Human::injectVillagerGifts);
+        // Dec 6 - what every mob can drop (the specimen jar's "is this organic" test) is read when the server has
+        // started and after each datapack reload, never on a player's click.
+        MOD.events().onServerStarted().register(com.human.common.gameplay.gene.LootGenes::serverStarted);
+        MOD.events().onServerStopped().register(server -> com.human.common.gameplay.gene.LootGenes.serverStopped());
+        MOD.events()
+            .onTagsUpdated()
+            .register((registryAccess, fromClientPacket) -> com.human.common.gameplay.gene.LootGenes.tagsUpdated(fromClientPacket));
     }
 
     private static void applyFullArmorSetBonuses(Entity entity) {

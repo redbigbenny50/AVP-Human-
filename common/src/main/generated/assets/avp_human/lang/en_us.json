@@ -3704,6 +3704,8 @@
   "tooltip.avp_human.cosmetic.dye_hint": "Right-click with a dye to recolour the fabric",
   "tooltip.avp_human.cosmetic.grindstone_hint": "Right-click to open the grindstone; sneak to spin the wheels",
   "tooltip.avp_human.cosmetic.holo_hint": "Right-click with a map to project it; sneak to rotate",
+  "tooltip.avp_human.cosmetic.jar_empty_hint": "Right-click with an empty hand to empty it",
+  "tooltip.avp_human.cosmetic.jar_hint": "Right-click with a plant or organic item to show it inside",
   "tooltip.avp_human.cosmetic.lever_hint": "A lever: right-click to switch redstone power on or off",
   "tooltip.avp_human.cosmetic.light_hint": "Right-click to switch the light on or off",
   "tooltip.avp_human.cosmetic.mount_hint": "Mounts on walls, floors and ceilings",

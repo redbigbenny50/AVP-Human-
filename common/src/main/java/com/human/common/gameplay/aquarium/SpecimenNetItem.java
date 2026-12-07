@@ -160,12 +160,25 @@ public class SpecimenNetItem extends Item {
                 caught.set(DataComponents.CUSTOM_NAME, target.getCustomName());
             }
 
-            stack.shrink(1);
-
-            if (stack.isEmpty()) {
+            // Dec 6 - [stated] "Specimen net is bugged; when you capture a mob with it, the net with captured mob just
+            // disappear". The game looks at the stack it handed us once we return: if that stack is EMPTY (and the
+            // player is not in creative) it empties the hand (Player.interactOn). The old code shrank the net to
+            // nothing and put the full net in the hand - which the game then wiped, taking the creature with it. In
+            // creative the game hands over a copy and skips that step, which is why it only showed in survival.
+            // So the last net in the hand is never shrunk: the full net simply takes its place.
+            if (player.getAbilities().instabuild) {
+                // creative keeps the empty net (the game does not use items up); the full one is added beside it
+                if (!player.getInventory().add(caught)) {
+                    player.drop(caught, false);
+                }
+            } else if (stack.getCount() <= 1) {
                 player.setItemInHand(hand, caught);
-            } else if (!player.getInventory().add(caught)) {
-                player.drop(caught, false);
+            } else {
+                stack.shrink(1);
+
+                if (!player.getInventory().add(caught)) {
+                    player.drop(caught, false);
+                }
             }
 
             level.playSound(null, target.blockPosition(), SoundEvents.BUCKET_FILL_FISH, SoundSource.PLAYERS, 1.0F, 1.0F);

@@ -223,6 +223,7 @@ public final class LootGenes {
         if (scannedRegistries != registries) {
             SCAN_CACHE.clear();
             TABLE_CACHE.clear();
+            allDrops = null;
             scannedRegistries = registries;
         }
     }
@@ -252,6 +253,79 @@ public final class LootGenes {
         var result = List.copyOf(found);
         TABLE_CACHE.put(key, result);
         return result;
+    }
+
+    /** Every item any mob's loot table can drop (see {@link #isMobDrop}); null until asked for, and after a reload. */
+    private static volatile @Nullable Set<Item> allDrops;
+
+    /**
+     * Whether ANY mob can drop this item, by the loot gene rules - which is how a specimen jar tells an organic item (a
+     * bone, rotten flesh, a feather, leather) from a rock. Dec 6, [stated] "organic items can also go in the specimen
+     * jar ... we can use the loot gene system to identify these."
+     * <p>
+     * Every entity type's loot table is read once ({@link #possibleDrops}, itself kept per table) and the answer kept
+     * until the next datapack reload, so asking costs one set lookup. Other mods' mobs and items are covered with no
+     * data written. ⚠ Server only: loot tables do not exist on a client.
+     * </p>
+     * <p>
+     * [stated] "reduce any kind of latency if server start does the job then do so": the reading is done when the
+     * server has started and again after each datapack reload ({@link #warm}), so no player's click ever pays for it.
+     * If it is somehow asked first, it still works - it reads then.
+     * </p>
+     */
+    public static boolean isMobDrop(ServerLevel level, Item item) {
+        checkReload(level.getServer());
+        var all = allDrops;
+
+        if (all == null) {
+            var found = new HashSet<Item>();
+
+            for (var type : BuiltInRegistries.ENTITY_TYPE) {
+                found.addAll(possibleDrops(level, type));
+            }
+
+            all = Set.copyOf(found);
+            allDrops = all;
+        }
+
+        return all.contains(item);
+    }
+
+    /** The running server, kept only so a datapack reload can be warmed; cleared when it stops. */
+    private static @Nullable net.minecraft.server.MinecraftServer warmServer;
+
+    /** Server started: read every mob's drops now, while nobody is waiting on a tick. */
+    public static void serverStarted(net.minecraft.server.MinecraftServer server) {
+        warmServer = server;
+        warm(server);
+    }
+
+    public static void serverStopped() {
+        warmServer = null;
+        allDrops = null;
+        SCAN_CACHE.clear();
+        TABLE_CACHE.clear();
+        scannedRegistries = null;
+    }
+
+    /**
+     * A datapack reload has put new loot tables in: read them again straight away. ⚠ Tags are also "updated" on a
+     * client when it joins, and once before the server has finished starting; neither is a reload of a running server.
+     */
+    public static void tagsUpdated(boolean fromClientPacket) {
+        var server = warmServer;
+
+        if (!fromClientPacket && server != null && server.isSameThread()) {
+            warm(server);
+        }
+    }
+
+    private static void warm(net.minecraft.server.MinecraftServer server) {
+        var level = server.overworld();
+
+        if (level != null) {
+            isMobDrop(level, Items.AIR);
+        }
     }
 
     private static void readTable(

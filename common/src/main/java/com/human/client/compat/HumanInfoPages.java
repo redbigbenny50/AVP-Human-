@@ -415,6 +415,13 @@ public final class HumanInfoPages {
             "Right-click with a helmet, chestplate, leggings or boots to put it on the stand; right-click with an empty hand to take the top piece off. Breaking the stand drops everything on it."
         );
         page(
+            "specimen_jar_66",
+            new String[] { "@specimen_jar" },
+            "Specimen Jar",
+            "Right-click with a plant or an organic item to show it inside. Plants: any sapling, flower, mushroom, fern, crop, cactus, coral and so on. Organic items: anything a creature drops, such as bones, rotten flesh, feathers and leather, plus heads, eggs and jelly.",
+            "The item is not used up. Big plants shrink to fit - two-tall ones too - and a spore blossom hangs from the lid. Right-click with an empty hand to empty the jar."
+        );
+        page(
             "building_better_worlds_1_49",
             new String[] { "building_better_worlds_1" },
             "Building Better Worlds, Volume 1",
