@@ -64,6 +64,11 @@ public final class PowerPorts {
         }
     }
 
+    /** Dec 7 - placed by a structure turned or mirrored (see StructurePlacement). */
+    public void turn(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
+        com.human.common.gameplay.worldgen.structure.StructurePlacement.turnFaces(closed, mirror, rotation);
+    }
+
     public boolean toggle(Direction direction) {
         return setClosed(direction, !isClosed(direction));
     }

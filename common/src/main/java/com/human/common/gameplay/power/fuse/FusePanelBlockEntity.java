@@ -65,6 +65,11 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
 
     private static final String NBT_DEVICES = "devices";
 
+    private static final String NBT_DEVICE_OFFSETS = "deviceOffsets";
+
+    /** Dec 7 - whether the devices were read from offsets (true) or from an older save's world positions. */
+    private boolean devicesFromOffsets = true;
+
     private static final String NBT_UPGRADES = "upgrades";
 
     private static final String NBT_PRIORITY = "priority";
@@ -144,7 +149,8 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
         var kept = new ArrayList<BlockPos>();
 
         for (var device : devices) {
-            var now = move.remap(device);
+            // Dec 7 - read back from offsets at the new spot: follow each from where this panel was.
+            var now = move.remapLoaded(worldPosition, device);
 
             if (now != null) {
                 kept.add(now);
@@ -163,6 +169,37 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
             }
         }
 
+        setChanged();
+    }
+
+    /**
+     * Dec 7 - placed by a structure: each bound device follows to where it now stands when it is part of the same
+     * structure, and is unbound otherwise. Bound sentries are dropped: a structure gives every entity it places a new
+     * id (verified in StructureTemplate.placeEntities), so the saved ids can never match.
+     */
+    @Override
+    public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
+        super.onStructurePlaced(mirror, rotation);
+
+        var kept = new ArrayList<BlockPos>();
+
+        for (var device : devices) {
+            var now = com.human.common.gameplay.worldgen.structure.StructurePlacement.relink(
+                worldPosition,
+                device,
+                devicesFromOffsets,
+                mirror,
+                rotation
+            );
+
+            if (now != null) {
+                kept.add(now);
+            }
+        }
+
+        devices.clear();
+        devices.addAll(kept);
+        sentries.clear();
         setChanged();
     }
 
@@ -485,12 +522,18 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
         super.saveAdditional(tag, registries);
 
         var list = new net.minecraft.nbt.ListTag();
+        var offsets = new net.minecraft.nbt.ListTag();
 
         for (var pos : devices) {
             list.add(LongTag.valueOf(pos.asLong()));
+            var offset = pos.subtract(worldPosition);
+            offsets.add(new net.minecraft.nbt.IntArrayTag(new int[] { offset.getX(), offset.getY(), offset.getZ() }));
         }
 
         tag.put(NBT_DEVICES, list);
+        // Dec 7 - also as offsets, so the panel keeps its devices when copied, pasted or moved by anything. The world
+        // positions stay for older versions of the mod.
+        tag.put(NBT_DEVICE_OFFSETS, offsets);
 
         var sentryList = new net.minecraft.nbt.ListTag();
 
@@ -511,9 +554,20 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
         devices.clear();
+        devicesFromOffsets = tag.contains(NBT_DEVICE_OFFSETS, Tag.TAG_LIST);
 
-        for (var entry : tag.getList(NBT_DEVICES, Tag.TAG_LONG)) {
-            devices.add(BlockPos.of(((LongTag) entry).getAsLong()));
+        if (devicesFromOffsets) {
+            for (var entry : tag.getList(NBT_DEVICE_OFFSETS, Tag.TAG_INT_ARRAY)) {
+                var offset = ((net.minecraft.nbt.IntArrayTag) entry).getAsIntArray();
+
+                if (offset.length == 3) {
+                    devices.add(worldPosition.offset(offset[0], offset[1], offset[2]));
+                }
+            }
+        } else {
+            for (var entry : tag.getList(NBT_DEVICES, Tag.TAG_LONG)) {
+                devices.add(BlockPos.of(((LongTag) entry).getAsLong()));
+            }
         }
 
         sentries.clear();

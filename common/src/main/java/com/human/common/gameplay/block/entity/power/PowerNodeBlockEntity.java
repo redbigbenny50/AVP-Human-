@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public abstract class PowerNodeBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware, com.human.common.gameplay.power.PowerFaces {
+public abstract class PowerNodeBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware, com.human.common.gameplay.power.PowerFaces, com.blib.api.common.block.v1.StructurePlacedBlockEntity {
 
     private boolean hasInitialized = false;
 
@@ -260,6 +260,19 @@ public abstract class PowerNodeBlockEntity extends BlockEntity implements com.hu
     public void onShipMove(com.human.common.gameplay.ship.ShipMove move) {
         if (move.rotated()) {
             ports.rotate(move);
+            setChanged();
+        }
+    }
+
+    /**
+     * Dec 7 - placed by a structure turned or mirrored: the breakers turn to the faces they now point at. Subclasses
+     * that keep links to other blocks, or data tied to the world the structure was built in, put those right too (and
+     * call this).
+     */
+    @Override
+    public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
+        if (com.human.common.gameplay.worldgen.structure.StructurePlacement.turns(mirror, rotation)) {
+            ports.turn(mirror, rotation);
             setChanged();
         }
     }

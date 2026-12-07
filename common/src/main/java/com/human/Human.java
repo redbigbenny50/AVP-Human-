@@ -214,6 +214,8 @@ public class Human {
         MOD.events().postLevelTick().register(Human::tickPowerSystem);
         MOD.events().postLevelTick().register(NuclearExplosionUtil::resumeUnfinishedExplosions);
         MOD.events().postLevelTick().register(com.human.common.gameplay.freeze.FrozenSolid::tickLevel);
+        // Dec 7 - multiblocks a turned structure placed, re-formed once all of them is loaded.
+        MOD.events().postLevelTick().register(com.human.common.gameplay.worldgen.structure.StructureReforms::tick);
 
         // Nov 30 - BLib's shared capture and freeze rules: avp_human's frozen state, and the capture cord as a hold.
         com.blib.api.common.capture.v1.FreezeRules.registerFrozenCheck(com.human.common.gameplay.freeze.FrozenSolid::isFrozen);

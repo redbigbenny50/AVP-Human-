@@ -64,7 +64,8 @@
     "WoodTypeInvoker",
     "compat.MixinLostCitiesConfig_KeepOurStructures",
     "MobBucketItemAccessor",
-    "EntityWaterAccessor"
+    "EntityWaterAccessor",
+    "MixinStructureTemplate_StructurePlacement"
   ],
   "client": [
     "client.MixinGigFacehuggerModelRenderer_HumanFace",

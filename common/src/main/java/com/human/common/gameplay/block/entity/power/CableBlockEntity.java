@@ -17,7 +17,7 @@ import org.jetbrains.annotations.NotNull;
  * colour so {@link com.human.client.render.block.CableFlangeRenderer} can draw it: [stated] green = power into our
  * system, red = out of it, yellow = both. Plain cable-to-cable runs have no block entity at all.
  */
-public class CableBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware, com.blib.api.common.block.v1.facade.FacadeCoverHolder {
+public class CableBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware, com.blib.api.common.block.v1.facade.FacadeCoverHolder, com.blib.api.common.block.v1.StructurePlacedBlockEntity {
 
     /** Nov 4 - the facade cover this cable carries, if any (BLib facade covers). */
     private final com.blib.api.common.block.v1.facade.FacadeCover facadeCover = new com.blib.api.common.block.v1.facade.FacadeCover();
@@ -53,6 +53,18 @@ public class CableBlockEntity extends BlockEntity implements com.human.common.ga
 
         if (level != null && !level.isClientSide) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    /**
+     * Dec 7 - placed by a structure turned or mirrored: each flange's mode turns to the face it now points at (the
+     * facade cover is turned by BLib as it loads).
+     */
+    @Override
+    public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
+        if (com.human.common.gameplay.worldgen.structure.StructurePlacement.turns(mirror, rotation)) {
+            com.human.common.gameplay.worldgen.structure.StructurePlacement.turnFaces(modes, mirror, rotation);
+            setChanged();
         }
     }
 

@@ -279,6 +279,17 @@ public class BatteryBlockEntity extends PowerStorageBlockEntity implements MenuP
         setChanged();
     }
 
+    /**
+     * Dec 7 - placed by a structure: the saved owner is whoever built the structure, so its low-power alarm would
+     * message them wherever they are. A structure battery has no owner, so everyone nearby hears it instead.
+     */
+    @Override
+    public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
+        super.onStructurePlaced(mirror, rotation);
+        owner = null;
+        setChanged();
+    }
+
     public void setOwner(@Nullable UUID owner) {
         this.owner = owner;
         setChanged();

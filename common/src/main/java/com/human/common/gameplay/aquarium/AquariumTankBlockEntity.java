@@ -27,7 +27,7 @@ import java.util.List;
  * ever deleted on unload, and a re-form puts everything back or drops it - see {@link AquariumFormation}.
  * </p>
  */
-public class AquariumTankBlockEntity extends BlockEntity {
+public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api.common.block.v1.StructurePlacedBlockEntity, com.human.common.gameplay.worldgen.structure.StructureReforms.Reformable, com.human.common.gameplay.ship.ShipMoveAware {
 
     public static final int MAX_FISH = 24;
 
@@ -38,6 +38,16 @@ public class AquariumTankBlockEntity extends BlockEntity {
     private final List<ItemStack> fish = new ArrayList<>();
 
     private final List<ItemStack> decor = new ArrayList<>();
+
+    /**
+     * Dec 7 - whether {@link #master} came from the saved offset (true) or from an older save's world position (false).
+     * A world position is only right in the world and spot it was saved in - not in a structure, not after a ship move
+     * - so the master is now saved as an offset too and read back from it.
+     */
+    private boolean masterFromOffset = true;
+
+    /** Dec 7 - waiting to be re-formed after a turned structure placed it. Saved, so a restart cannot lose it. */
+    private boolean structureReform;
 
     public AquariumTankBlockEntity(BlockPos pos, BlockState state) {
         super(com.human.common.registry.init.HumanAquarium.AQUARIUM_TANK_BLOCK_ENTITY.get(), pos, state);
@@ -79,6 +89,12 @@ public class AquariumTankBlockEntity extends BlockEntity {
 
     /** @return whether anything changed */
     public boolean setShape(BlockPos master, int sx, int sy, int sz) {
+        if (structureReform) {
+            structureReform = false;
+            setChanged();
+        }
+
+        masterFromOffset = true;
         var changed = !master.equals(this.master) || this.sx != sx || this.sy != sy || this.sz != sz;
         this.master = master.immutable();
         this.sx = sx;
@@ -218,6 +234,13 @@ public class AquariumTankBlockEntity extends BlockEntity {
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putLong("Master", master.asLong());
+        var offset = master.subtract(worldPosition);
+        tag.putIntArray("MasterOffset", new int[] { offset.getX(), offset.getY(), offset.getZ() });
+
+        if (structureReform) {
+            tag.putBoolean("StructureReform", true);
+        }
+
         tag.putInt("SizeX", sx);
         tag.putInt("SizeY", sy);
         tag.putInt("SizeZ", sz);
@@ -228,12 +251,195 @@ public class AquariumTankBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
-        master = tag.contains("Master") ? BlockPos.of(tag.getLong("Master")) : worldPosition;
+        var offset = tag.getIntArray("MasterOffset");
+
+        if (offset.length == 3) {
+            master = worldPosition.offset(offset[0], offset[1], offset[2]);
+            masterFromOffset = true;
+        } else {
+            master = tag.contains("Master") ? BlockPos.of(tag.getLong("Master")) : worldPosition;
+            masterFromOffset = !tag.contains("Master");
+        }
+
+        structureReform = tag.getBoolean("StructureReform");
+
+        // Data replaced in a live world (WorldEdit pasting, a command): check the tank once its chunks load.
+        if (level != null) {
+            com.human.common.gameplay.worldgen.structure.StructureReforms.joined(this, level, worldPosition);
+        }
         sx = Math.max(1, tag.getInt("SizeX"));
         sy = Math.max(1, tag.getInt("SizeY"));
         sz = Math.max(1, tag.getInt("SizeZ"));
         load(tag.getList("Fish", Tag.TAG_COMPOUND), fish, registries);
         load(tag.getList("Decor", Tag.TAG_COMPOUND), decor, registries);
+    }
+
+    // ---- structures and ships (Dec 7)
+
+    /**
+     * Placed by a structure. [stated] "fix that tank rotation issue because cryotanks and such can be larger fluid
+     * tanks aquariums basically any multiblock". Turned or mirrored, the master is on a corner the layout does not
+     * expect and every block is stamped for the old direction, so the tank is re-formed once all of it is loaded (see
+     * {@link StructureReforms}); the fish and decorations move to the new master. A tank saved before masters were kept
+     * as offsets has no usable master here at all, so each block becomes its own master (keeping what it holds) and the
+     * re-form joins them up again.
+     */
+    @Override
+    public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
+        if (!masterFromOffset) {
+            master = worldPosition;
+            masterFromOffset = true;
+        } else if (com.human.common.gameplay.worldgen.structure.StructurePlacement.turns(mirror, rotation)) {
+            master = worldPosition.offset(
+                com.human.common.gameplay.worldgen.structure.StructurePlacement.turnOffset(master.subtract(worldPosition), mirror, rotation)
+            );
+        } else {
+            return;
+        }
+
+        structureReform = true;
+        setChanged();
+
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            com.human.common.gameplay.worldgen.structure.StructureReforms.queue(serverLevel, worldPosition);
+        }
+    }
+
+    @Override
+    public void setLevel(net.minecraft.world.level.@NotNull Level level) {
+        super.setLevel(level);
+        com.human.common.gameplay.worldgen.structure.StructureReforms.joined(this, level, worldPosition);
+    }
+
+    /**
+     * A master of more than one block checks itself when it loads, in case something turned it; a block whose master
+     * came from an older save's world position checks too, in case something moved it.
+     */
+    @Override
+    public boolean checkOnJoin() {
+        return isMaster() ? sx * sy * sz > 1 : !masterFromOffset;
+    }
+
+    @Override
+    public boolean formedCorrectly(net.minecraft.server.level.ServerLevel level) {
+        if (isMaster()) {
+            for (var dx = 0; dx < sx; dx++) {
+                for (var dy = 0; dy < sy; dy++) {
+                    for (var dz = 0; dz < sz; dz++) {
+                        if (
+                            !(level.getBlockEntity(worldPosition.offset(dx, dy, dz)) instanceof AquariumTankBlockEntity tank)
+                                || !tank.master.equals(worldPosition)
+                        ) {
+                            return false;
+                        }
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        return hasValidMaster(level);
+    }
+
+    /** Whether this block's master is a loaded master whose box this block is in. */
+    private boolean hasValidMaster(net.minecraft.server.level.ServerLevel level) {
+        if (isMaster()) {
+            return true;
+        }
+
+        if (!(level.getBlockEntity(master) instanceof AquariumTankBlockEntity tank) || !tank.isMaster()) {
+            return false;
+        }
+
+        var dx = worldPosition.getX() - master.getX();
+        var dy = worldPosition.getY() - master.getY();
+        var dz = worldPosition.getZ() - master.getZ();
+        return dx >= 0 && dy >= 0 && dz >= 0 && dx < tank.sx && dy < tank.sy && dz < tank.sz;
+    }
+
+    @Override
+    public boolean structureReformPending() {
+        return structureReform;
+    }
+
+    @Override
+    public int structureReformReach() {
+        return AquariumFormation.MAX_LONG;
+    }
+
+    @Override
+    public void structureReform(net.minecraft.server.level.ServerLevel level) {
+        structureReform = false;
+        setChanged();
+
+        // Every block whose master is gone or does not hold it becomes its own master first - keeping whatever it
+        // holds - so the re-form finds every fish and decoration, including an old master's from an older save.
+        var seen = new java.util.HashSet<BlockPos>();
+        var queue = new java.util.ArrayDeque<BlockPos>();
+        var limit = AquariumFormation.MAX_LONG * AquariumFormation.MAX_SHORT * AquariumFormation.MAX_HEIGHT;
+        var stale = new ArrayList<AquariumTankBlockEntity>();
+        queue.add(worldPosition);
+        seen.add(worldPosition);
+
+        while (!queue.isEmpty() && seen.size() <= limit) {
+            var pos = queue.poll();
+
+            if (!(level.getBlockEntity(pos) instanceof AquariumTankBlockEntity tank)) {
+                continue;
+            }
+
+            if (!tank.hasValidMaster(level)) {
+                stale.add(tank);
+            }
+
+            for (var direction : net.minecraft.core.Direction.values()) {
+                var next = pos.relative(direction);
+
+                if (seen.add(next) && level.getBlockState(next).getBlock() instanceof AquariumTankBlock) {
+                    queue.add(next);
+                }
+            }
+        }
+
+        for (var tank : stale) {
+            tank.master = tank.worldPosition;
+            tank.masterFromOffset = true;
+            tank.sx = 1;
+            tank.sy = 1;
+            tank.sz = 1;
+            tank.setChanged();
+        }
+
+        AquariumFormation.reform(level, worldPosition);
+    }
+
+    /**
+     * Moved with a ship. The master follows the tank: kept as an offset, turned with a turned landing. A master from an
+     * older save's world position is worked out from where this block was before the move.
+     */
+    @Override
+    public void onShipMove(com.human.common.gameplay.ship.ShipMove move) {
+        BlockPos offset;
+
+        if (masterFromOffset) {
+            offset = master.subtract(worldPosition);
+        } else {
+            var before = move.original(worldPosition);
+            offset = before == null ? BlockPos.ZERO : master.subtract(before);
+            masterFromOffset = true;
+        }
+
+        master = worldPosition.offset(move.rotateOffset(offset));
+        setChanged();
+    }
+
+    /** After the whole batch: a tank that landed turned is re-formed once, from its master, so its corner is right. */
+    @Override
+    public void afterShipMove(com.human.common.gameplay.ship.ShipMove move) {
+        if (move.rotated() && isMaster()) {
+            AquariumFormation.reform(move.level(), worldPosition);
+        }
     }
 
     private static ListTag save(List<ItemStack> items, HolderLookup.Provider registries) {

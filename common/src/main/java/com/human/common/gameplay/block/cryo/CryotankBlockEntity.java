@@ -28,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
  * controller's size caps, or cut off from its controller by a broken conduit. A controller that comes back in time
  * stops it - its next tick resets the thaw, as it does after any power cut.
  */
-public class CryotankBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware {
+public class CryotankBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware, com.blib.api.common.block.v1.StructurePlacedBlockEntity {
 
     private static final String NBT_MASTER = "master";
 
@@ -43,6 +43,9 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     private static final String NBT_DIMS = "dims";
 
     private @Nullable BlockPos master;
+
+    /** Dec 7 - whether {@link #master} was read from its offset (true) or from an older save's world position. */
+    private boolean masterFromOffset = true;
 
     /**
      * Whether this block has checked, once since it was loaded, that its master is really part of its tank. Not saved:
@@ -127,7 +130,13 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
         if (!tank.placementChecked) {
             tank.placementChecked = true;
 
-            if (tank.hasStaleMaster()) {
+            // Dec 7 - a tank turned by a structure re-forms; one turned or moved by anything else (WorldEdit, another
+            // mod) is caught by its master not being a master of the same size any more.
+            if (tank.structureReform) {
+                tank.structureReform = false;
+                tank.setChanged();
+                CryotankFormation.reform(serverLevel, pos);
+            } else if (tank.hasStaleMaster() || tank.hasBrokenMaster(serverLevel)) {
                 CryotankFormation.repairStale(serverLevel, pos);
             }
         }
@@ -200,12 +209,13 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
      */
     @Override
     public void onShipMove(com.human.common.gameplay.ship.ShipMove move) {
+        // Dec 7 - read back from offsets at the new spot: follow them from where this block was.
         if (master != null) {
-            master = move.remap(master);
+            master = move.remapLoaded(worldPosition, master);
         }
 
         if (owner != null) {
-            owner = move.remap(owner);
+            owner = move.remapLoaded(worldPosition, owner);
         }
 
         setChanged();
@@ -268,6 +278,44 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
         var dy = worldPosition.getY() - master.getY();
         var dz = worldPosition.getZ() - master.getZ();
         return dx < 0 || dy < 0 || dz < 0 || dx >= sizeX || dy >= sizeY || dz >= sizeZ;
+    }
+
+    /**
+     * Dec 7 - true when the master this block points at is loaded but is not a cryotank master of this tank's size: the
+     * tank was turned or moved by something that does not tell block entities (WorldEdit, another mod). A master in an
+     * unloaded chunk is not judged.
+     */
+    boolean hasBrokenMaster(net.minecraft.server.level.ServerLevel level) {
+        if (master == null || master.equals(worldPosition) || !level.isLoaded(master)) {
+            return false;
+        }
+
+        return !(level.getBlockEntity(master) instanceof CryotankBlockEntity tank)
+            || !tank.isMaster()
+            || tank.sizeX != sizeX || tank.sizeY != sizeY || tank.sizeZ != sizeZ;
+    }
+
+    /** Dec 7 - waiting to be re-formed after a turned structure placed it. Saved, so it survives world generation. */
+    private boolean structureReform;
+
+    /**
+     * Dec 7 - placed by a structure turned or mirrored: the links turn with it, and the tank re-forms on its first tick
+     * (its master is on a corner the layout does not expect). A tank from a structure saved before links were offsets
+     * is caught by the stale-master check as before.
+     */
+    @Override
+    public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
+        if (!com.human.common.gameplay.worldgen.structure.StructurePlacement.turns(mirror, rotation)) {
+            return;
+        }
+
+        if (master != null && masterFromOffset) {
+            master = com.human.common.gameplay.worldgen.structure.StructurePlacement.relink(worldPosition, master, true, mirror, rotation);
+        }
+
+        owner = null;
+        structureReform = true;
+        setChanged();
     }
 
     /** Makes this block its own master again, so a re-form finds the specimen it holds (see CryotankFormation). */
@@ -551,14 +599,23 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
 
+        // Dec 7 - links are saved as offsets too ([stated] "world edit rotating structure placing other mods moving
+        // them etc"), so a tank copied, pasted or moved by anything keeps its master and controller. The world
+        // positions stay for older versions of the mod.
         if (master != null) {
             tag.putLong(NBT_MASTER, master.asLong());
+            com.human.common.gameplay.worldgen.structure.StructurePlacement.writeLink(tag, "masterOffset", worldPosition, master);
         }
 
         tag.putIntArray(NBT_SIZE, new int[] { sizeX, sizeY, sizeZ });
 
+        if (structureReform) {
+            tag.putBoolean("structureReform", true);
+        }
+
         if (owner != null) {
             tag.putLong("owner", owner.asLong());
+            com.human.common.gameplay.worldgen.structure.StructurePlacement.writeLink(tag, "ownerOffset", worldPosition, owner);
         }
 
         tag.putInt("priority", priority);
@@ -584,9 +641,15 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
 
-        master = tag.contains(NBT_MASTER) ? BlockPos.of(tag.getLong(NBT_MASTER)) : null;
+        masterFromOffset = tag.contains("masterOffset");
+        structureReform = tag.getBoolean("structureReform");
+        master = tag.contains("masterOffset")
+            ? com.human.common.gameplay.worldgen.structure.StructurePlacement.readLink(tag, "masterOffset", worldPosition)
+            : tag.contains(NBT_MASTER) ? BlockPos.of(tag.getLong(NBT_MASTER)) : null;
 
-        owner = tag.contains("owner") ? BlockPos.of(tag.getLong("owner")) : null;
+        owner = tag.contains("ownerOffset")
+            ? com.human.common.gameplay.worldgen.structure.StructurePlacement.readLink(tag, "ownerOffset", worldPosition)
+            : tag.contains("owner") ? BlockPos.of(tag.getLong("owner")) : null;
         priority = tag.contains("priority") ? tag.getInt("priority") : DEFAULT_PRIORITY;
         deactivated = tag.getBoolean("deactivated");
         card = tag.contains("card") ? tag.getCompound("card") : null;

@@ -25,7 +25,7 @@ import org.jetbrains.annotations.NotNull;
  * <h2>FILTERS</h2> Each end has a {@link PipeFilter} (Oct 8): any number of entries - exact items or fluids, tags,
  * whole mods - an allow / block switch and a priority. With no entries everything passes, as with the machine filter.
  */
-public abstract class PipeBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware, com.blib.api.common.block.v1.facade.FacadeCoverHolder {
+public abstract class PipeBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware, com.blib.api.common.block.v1.facade.FacadeCoverHolder, com.blib.api.common.block.v1.StructurePlacedBlockEntity {
 
     /** Nov 4 - the facade cover this pipe carries, if any (BLib facade covers). */
     private final com.blib.api.common.block.v1.facade.FacadeCover facadeCover = new com.blib.api.common.block.v1.facade.FacadeCover();
@@ -184,6 +184,21 @@ public abstract class PipeBlockEntity extends BlockEntity implements com.human.c
         // Nov 4 - the facade cover turns with the pipe.
         facadeCover.rotate(move.rotation());
         changed();
+    }
+
+    /**
+     * Dec 7 - placed by a structure turned or mirrored: every end's setting, colour override and filter turns to the
+     * face it now points at (the facade cover is turned by BLib as it loads). The network is built from the pipes as
+     * they stand, so nothing else is needed.
+     */
+    @Override
+    public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
+        if (com.human.common.gameplay.worldgen.structure.StructurePlacement.turns(mirror, rotation)) {
+            com.human.common.gameplay.worldgen.structure.StructurePlacement.turnFaces(modes, mirror, rotation);
+            com.human.common.gameplay.worldgen.structure.StructurePlacement.turnFaces(overrides, mirror, rotation);
+            com.human.common.gameplay.worldgen.structure.StructurePlacement.turnFaces(filters, mirror, rotation);
+            setChanged();
+        }
     }
 
     private void changed() {

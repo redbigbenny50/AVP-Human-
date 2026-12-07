@@ -24,6 +24,11 @@ public abstract class PowerConsumerBlockEntity extends PowerNodeBlockEntity impl
 
     private static final String NBT_FUSE_PANEL = "fusePanel";
 
+    private static final String NBT_FUSE_PANEL_OFFSET = "fusePanelOffset";
+
+    /** Dec 7 - whether the link was read from its offset (true) or from an older save's world position. */
+    private boolean fusePanelFromOffset = true;
+
     /** How often a bound device checks its panel still lists it - cheap, and only while bound. */
     private static final int FUSE_CHECK_INTERVAL = 40;
 
@@ -108,7 +113,29 @@ public abstract class PowerConsumerBlockEntity extends PowerNodeBlockEntity impl
         super.onShipMove(move);
 
         if (fusePanel != null) {
-            fusePanel = move.remap(fusePanel);
+            // Dec 7 - read back from an offset at the new spot: follow it from where this block was.
+            fusePanel = move.remapLoaded(worldPosition, fusePanel);
+            setChanged();
+        }
+    }
+
+    /**
+     * Dec 7 - placed by a structure: the saved link names the panel's spot in the world the structure was built in. It
+     * follows the panel when the panel is part of the same structure, and is dropped otherwise - a link to a far spot
+     * that never loads would leave this device unpowered for good (an unloaded panel keeps its devices).
+     */
+    @Override
+    public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
+        super.onStructurePlaced(mirror, rotation);
+
+        if (fusePanel != null) {
+            fusePanel = com.human.common.gameplay.worldgen.structure.StructurePlacement.relink(
+                worldPosition,
+                fusePanel,
+                fusePanelFromOffset,
+                mirror,
+                rotation
+            );
             setChanged();
         }
     }
@@ -143,6 +170,8 @@ public abstract class PowerConsumerBlockEntity extends PowerNodeBlockEntity impl
 
         if (fusePanel != null) {
             tag.putLong(NBT_FUSE_PANEL, fusePanel.asLong());
+            // Dec 7 - also as an offset, so the link survives being copied, pasted or moved by anything.
+            com.human.common.gameplay.worldgen.structure.StructurePlacement.writeLink(tag, NBT_FUSE_PANEL_OFFSET, worldPosition, fusePanel);
         }
     }
 
@@ -152,7 +181,10 @@ public abstract class PowerConsumerBlockEntity extends PowerNodeBlockEntity impl
         net.minecraft.core.HolderLookup.@org.jetbrains.annotations.NotNull Provider registries
     ) {
         super.loadAdditional(tag, registries);
-        fusePanel = tag.contains(NBT_FUSE_PANEL) ? BlockPos.of(tag.getLong(NBT_FUSE_PANEL)) : null;
+        fusePanelFromOffset = tag.contains(NBT_FUSE_PANEL_OFFSET);
+        fusePanel = fusePanelFromOffset
+            ? com.human.common.gameplay.worldgen.structure.StructurePlacement.readLink(tag, NBT_FUSE_PANEL_OFFSET, worldPosition)
+            : tag.contains(NBT_FUSE_PANEL) ? BlockPos.of(tag.getLong(NBT_FUSE_PANEL)) : null;
     }
 
     /** Whether this block entity was fed on the last grid tick, before its own tick spends it. */

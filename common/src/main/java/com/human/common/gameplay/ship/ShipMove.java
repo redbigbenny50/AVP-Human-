@@ -54,6 +54,21 @@ public final class ShipMove {
         return originals.get(newPos.asLong());
     }
 
+    /**
+     * Dec 7 - a link saved as an OFFSET from its block and read back at the block's new spot ({@code self}) - so it
+     * points at {@code loaded}, which is the old target shifted but not turned. Where that target is now, or null if it
+     * did not move with this batch (the link is broken).
+     */
+    public @Nullable BlockPos remapLoaded(BlockPos self, @Nullable BlockPos loaded) {
+        var before = original(self);
+
+        if (loaded == null || before == null) {
+            return null;
+        }
+
+        return remap(before.offset(loaded.subtract(self)));
+    }
+
     /** The level the blocks are in NOW. */
     public ServerLevel level() {
         return level;

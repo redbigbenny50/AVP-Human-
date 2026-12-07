@@ -2146,4 +2146,14 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
 
         return tag;
     }
+
+    /**
+     * Dec 7 - placed by a structure: the saved owner is whoever built the structure, so it is cleared.
+     */
+    @Override
+    public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
+        super.onStructurePlaced(mirror, rotation);
+        owner = null;
+        setChanged();
+    }
 }

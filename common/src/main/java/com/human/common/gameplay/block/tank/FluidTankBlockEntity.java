@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
  * to output with the wiring tool; that switch is per block and per face, and it survives re-forming because it lives
  * here, not in the controller.
  */
-public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, com.human.common.gameplay.ship.ShipMoveAware {
+public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, com.human.common.gameplay.ship.ShipMoveAware, com.blib.api.common.block.v1.StructurePlacedBlockEntity, com.human.common.gameplay.worldgen.structure.StructureReforms.Reformable {
 
     private static final String NBT_OFFSET = "controllerOffset";
 
@@ -144,6 +144,7 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
 
     /** Called by {@link FluidTankFormation} only. */
     void setMember(BlockPos controller) {
+        structureReform = false;
         controllerOffset = controller.subtract(worldPosition);
         width = 0;
         height = 0;
@@ -154,6 +155,7 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
 
     /** Called by {@link FluidTankFormation} only. */
     void setController(int width, int height, FluidContent content, boolean windows) {
+        this.structureReform = false;
         this.controllerOffset = BlockPos.ZERO;
         this.width = width;
         this.height = height;
@@ -223,6 +225,86 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
         if (level != null && level.getBlockEntity(worldPosition) == this) {
             refreshPipes();
         }
+    }
+
+    /**
+     * Dec 7 - placed by a structure turned or mirrored: the offset to the controller and the faces that have a pipe
+     * turn with it. A tank one block wide needs nothing more. A wider one has its controller on a corner the layout
+     * does not expect and its blocks stamped for the old direction, so it is re-formed once all of it is loaded, as a
+     * turned ship landing is - the fluid is shared out by volume, nothing spilled (see {@link #structureReform}).
+     */
+    @Override
+    public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
+        if (!com.human.common.gameplay.worldgen.structure.StructurePlacement.turns(mirror, rotation)) {
+            return;
+        }
+
+        controllerOffset = com.human.common.gameplay.worldgen.structure.StructurePlacement.turnOffset(controllerOffset, mirror, rotation);
+        pipes = com.human.common.gameplay.worldgen.structure.StructurePlacement.turnBits(pipes, mirror, rotation);
+
+        if (width > 1 || controllerOffset.getX() != 0 || controllerOffset.getZ() != 0) {
+            structureReform = true;
+
+            if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                com.human.common.gameplay.worldgen.structure.StructureReforms.queue(serverLevel, worldPosition);
+            }
+        }
+
+        setChanged();
+    }
+
+    /** Dec 7 - waiting to be re-formed after a turned structure placed it. Saved, so a restart cannot lose it. */
+    private boolean structureReform;
+
+    private static final String NBT_STRUCTURE_REFORM = "structureReform";
+
+    @Override
+    public void setLevel(net.minecraft.world.level.@NotNull Level level) {
+        super.setLevel(level);
+        com.human.common.gameplay.worldgen.structure.StructureReforms.joined(this, level, worldPosition);
+    }
+
+    /** Dec 7 - a wide tank's controller checks itself when it loads, in case something turned it. */
+    @Override
+    public boolean checkOnJoin() {
+        return isController() && width > 1;
+    }
+
+    /** Every block of the box from this controller is a tank block run by this controller. */
+    @Override
+    public boolean formedCorrectly(net.minecraft.server.level.ServerLevel level) {
+        for (var dy = 0; dy < height; dy++) {
+            for (var dx = 0; dx < width; dx++) {
+                for (var dz = 0; dz < width; dz++) {
+                    var pos = worldPosition.offset(dx, dy, dz);
+
+                    if (
+                        !(level.getBlockEntity(pos) instanceof FluidTankBlockEntity tank) || !tank.getControllerPos().equals(worldPosition)
+                    ) {
+                        return false;
+                    }
+                }
+            }
+        }
+
+        return true;
+    }
+
+    @Override
+    public boolean structureReformPending() {
+        return structureReform;
+    }
+
+    @Override
+    public int structureReformReach() {
+        return FluidTankRules.REFORM_REACH_XZ;
+    }
+
+    @Override
+    public void structureReform(net.minecraft.server.level.ServerLevel level) {
+        structureReform = false;
+        setChanged();
+        FluidTankFormation.onPlaced(level, worldPosition, getBlockState().getBlock());
     }
 
     public void refreshPipes() {
@@ -436,6 +518,10 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
         tag.putIntArray(NBT_OFFSET, new int[] { controllerOffset.getX(), controllerOffset.getY(), controllerOffset.getZ() });
         tag.putByte(NBT_PIPES, pipes);
 
+        if (structureReform) {
+            tag.putBoolean(NBT_STRUCTURE_REFORM, true);
+        }
+
         // Only a changed port is written; a tank from before ports could be changed reads back as the defaults.
         if (topPort != PORT_IN) {
             tag.putByte(NBT_TOP_PORT, topPort);
@@ -469,6 +555,7 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
 
         controllerOffset = offset.length == 3 ? new BlockPos(offset[0], offset[1], offset[2]) : BlockPos.ZERO;
         pipes = tag.getByte(NBT_PIPES);
+        structureReform = tag.getBoolean(NBT_STRUCTURE_REFORM);
         topPort = readPort(tag, NBT_TOP_PORT, PORT_IN);
         bottomPort = readPort(tag, NBT_BOTTOM_PORT, PORT_OUT);
         width = Math.max(0, Math.min(FluidTankRules.MAX_WIDTH, tag.getInt(NBT_WIDTH)));
@@ -487,6 +574,11 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
         // being the controller does not always change the block's look, so ask for that rebuild ourselves.
         if (level != null && level.isClientSide && (wasController != isController() || oldWidth != width || oldHeight != height)) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+
+        // Dec 7 - data replaced in a live world (WorldEdit pasting, a command): check the tank once its chunks load.
+        if (level != null) {
+            com.human.common.gameplay.worldgen.structure.StructureReforms.joined(this, level, worldPosition);
         }
     }
 
