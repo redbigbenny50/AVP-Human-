@@ -24,37 +24,12 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * How a fabricator prints one item from its own storage plus the storage connected to it.
- * <h2>RULES</h2>
- * <ul>
- * <li>Internal storage first, then connected storage; finished parts are shortcuts. Only what is missing is made, all
- * the way down.</li>
- * <li>RAW MATERIALS ({@code #avp_human:fabricator_raw}) are only ever taken, never crafted.</li>
- * <li>THE CHIP IS THE BLUEPRINT ([stated] Oct 16): the printed item's own recipe never asks for a paper blueprint
- * ({@code #avp_human:fabricator_chip_replaces} - the gun blueprints). The gun was broken down on the blueprint table to
- * make the chip, so the chip stands in for it. Only for the item being printed: a gun needed as a PART of something
- * else still needs its paper blueprint, so no chip unlocks a gun it was not made from.</li>
- * <li>A fabricating recipe beats a crafting recipe for the same item. Among crafting recipes, the item's OWN mod's
- * recipe wins, then vanilla's, then the other AVP mods', then anyone else's; the lowest id breaks a tie.</li>
- * <li>[stated] Nov 26 - a player's plan for a W-Y gene analyzer asked for flowers, bell peppers, Twilight Forest
- * cobblestone and Abyssia roots, ~1k items short. Three causes, all fixed:
- * <ul>
- * <li>Only AVP items are ever CRAFTED. Vanilla and other mods' items are taken from storage, never planned - other
- * mods' recipes for them (dye from peppers, cobblestone from giant cobblestone) can no longer reach the plan.</li>
- * <li>CONVERSION recipes are never planned through: recolouring ("8 plastic of any other colour + dye") and unpacking
- * ("a block into 9 of its item"). The recolour recipe was the only crafting recipe for each plastic colour, so white
- * plastic was planned from orange, orange from magenta, and so on through every colour.</li>
- * <li>A missing ingredient that several items could fill is shown as an AVP or vanilla one, never whichever mod's item
- * a shared tag happens to list first.</li>
- * </ul>
- * </li>
- * <li>Anything made along the way, and anything left over, goes back into INTERNAL storage - never into a connected
- * chest.</li>
- * <li>⚠ Nothing that HOLDS something ({@link ContentsRules}) is ever used up - its contents would vanish. The one
- * exception is the item a print converts: the first ingredient of a fabricating recipe (a tank becoming its W-Y
- * edition) or the smaller crate of an upgrade. Then its contents CARRY OVER to the result.</li>
- * <li>Nothing is committed here: this works on copies, and the fabricator commits only a printable plan.</li>
- * </ul>
+ * How a fabricator prints one item from its own storage plus connected storage. Internal storage first; only what is
+ * missing is made. Raw materials ({@code #avp_human:fabricator_raw}) are only taken, and only AVP items are crafted.
+ * The chip stands in for the printed item's paper blueprint ({@code #avp_human:fabricator_chip_replaces}). Fabricating
+ * beats crafting; among crafting recipes the item's own mod wins, then vanilla, then other AVP mods. Conversion
+ * recipes are never planned through, holders ({@link ContentsRules}) are never used up unless converted, leftovers go
+ * to internal storage, and nothing is committed here.
  */
 public final class FabricatorPlanner {
 
@@ -114,15 +89,9 @@ public final class FabricatorPlanner {
     }
 
     /**
-     * Nov 26 - a CONVERSION recipe, which the planner never plans through: it turns one form of an item into another
-     * rather than making it from its materials.
-     * <ul>
-     * <li>UNPACKING - one ingredient in one slot giving several, where that ingredient is itself made from the result
-     * (a raw silica block into 9 raw silica).</li>
-     * <li>RECOLOURING - an ingredient that takes any of several items, one of which is made by a recipe that would take
-     * the result back the same way (8 plastic of any other colour + dye).</li>
-     * </ul>
-     * A recipe that makes ONE (packing 9 ingots into a block) is never a conversion: it is how the block is made.
+     * A conversion recipe, which the planner never plans through: unpacking (a block into 9 of its item, where the
+     * ingredient is made from the result) or recolouring (8 plastic of another colour + dye). A recipe that makes one
+     * (packing 9 ingots into a block) is how that item is made, not a conversion.
      */
     private static boolean isConversion(
         List<Ingredient> ingredients,
@@ -211,8 +180,8 @@ public final class FabricatorPlanner {
         }
 
         /**
-         * The finished items - ⚠ Oct 21: the WHOLE batch its recipe makes ({@link #count}), never just one - with any
-         * carried contents moved onto them.
+         * The finished items - the whole batch its recipe makes ({@link #count}), never just one - with any carried
+         * contents moved onto them.
          */
         public ItemStack result(Item item) {
             var result = new ItemStack(item, Math.max(1, count));
@@ -248,14 +217,8 @@ public final class FabricatorPlanner {
     }
 
     /**
-     * How many one print of {@code item} makes: its recipe's own output count (1 if it has none).
-     * <p>
-     * ⚠ Oct 21 (tester: ammo "consumes the amount a crafting table does but only makes 1"). [stated] "It should never
-     * make less than its crafted recipe for the same resources ... each craft is that stack." A print used to plan ONE
-     * item: it still had to run the whole recipe for it, and the rest of the batch went quietly into the fabricator's
-     * own storage (or nowhere, if that was full). One print now makes the recipe's full batch, and all of it lands in
-     * the output.
-     * </p>
+     * How many one print of {@code item} makes: its recipe's own output count (1 if it has none). A print makes the
+     * full batch, all of it into the output, so it never makes less than the crafting recipe for the same resources.
      */
     public static int batchSize(Level level, Item item) {
         var source = index(level).get(item);
@@ -264,7 +227,7 @@ public final class FabricatorPlanner {
     }
 
     /**
-     * Plans ONE PRINT of {@code target}: one full batch of its recipe ({@link #batchSize}).
+     * Plans one print of {@code target}: one full batch of its recipe ({@link #batchSize}).
      *
      * @param internal the fabricator's own storage (copied)
      * @param network  what connected storage holds, one entry per inventory and item (copied)
@@ -311,7 +274,7 @@ public final class FabricatorPlanner {
         return INDEX.computeIfAbsent(level.getRecipeManager(), manager -> {
             var index = new LinkedHashMap<Item, Source>();
 
-            // Only AVP items are ever crafted (see the rules), so only recipes that MAKE an AVP item are looked at.
+            // Only AVP items are ever crafted, so only recipes that make an AVP item are looked at.
             var crafting =
                 new ArrayList<net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>>();
             var producers = new java.util.HashMap<Item, List<List<Ingredient>>>();
@@ -455,8 +418,7 @@ public final class FabricatorPlanner {
                     continue;
                 }
 
-                // The converted item: the first part of the PRINTED item's fabricating recipe, or a crate upgrade's
-                // crate.
+                // The converted item: the first part of the printed item's fabricating recipe, or a crate upgrade's crate.
                 var carries = depth == 0 && (source.fabricating() ? part == 0 : crateTarget);
 
                 need(entry.ingredient(), entry.count() * batches, path, depth + 1, carries);
@@ -517,10 +479,8 @@ public final class FabricatorPlanner {
                     continue;
                 }
 
-                // ⚠ Contents only ever carry between the SAME KIND of block (crate to crate, tank to tank). A filled
-                // chest
-                // is the first ingredient of a faction crate, and its items would be copied onto a crate that never
-                // reads them - lost. So a holding stack of a different kind is never used at all.
+                // Contents only carry between the same kind of block (crate to crate, tank to tank); a holding stack of
+                // another kind would lose its contents, so it is never used.
                 if (holding && !sameKind(stack.getItem(), target)) {
                     continue;
                 }
@@ -571,7 +531,7 @@ public final class FabricatorPlanner {
             return true;
         }
 
-        /** Into INTERNAL storage only: merged first, then empty slots. No room = the plan does not fit. */
+        /** Into internal storage only: merged first, then empty slots. No room = the plan does not fit. */
         void store(ItemStack stack) {
             for (int slot = 0; slot < internalSlots && !stack.isEmpty(); slot++) {
                 var held = storage.get(slot);

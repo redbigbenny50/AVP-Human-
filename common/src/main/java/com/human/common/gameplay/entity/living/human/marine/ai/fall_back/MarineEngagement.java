@@ -7,22 +7,9 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * ⭐ Oct 7 - A TOUGH ENEMY IS ONE THAT IS NOT DROPPING. [stated] "if they are fighting an enemy thats tough like theyve
- * been fighting for a good 1-2 seconds and its not dropping they fall back from it too."
- * <p>
- * Each marine remembers the target it is shooting at: who, when the fight with it began, and how much health it had
- * then. The target counts as tough once the marine has been fighting it for {@value #TOUGH_AFTER_TICKS} ticks and it
- * still has at least {@value #TOUGH_HEALTH_FRACTION} of that starting health. A target that IS dropping stops counting
- * the moment it falls below that, and the marine stands its ground again to finish it.
- * </p>
- * <p>
- * The fight is measured from the first shot, not continuous fire: burst pauses and reloads drop the aim pose for a
- * moment, so a fight only resets when the target changes or the marine has not fired for {@value #STALE_AFTER_TICKS}
- * ticks.
- * </p>
- * <p>
- * Server thread only (marine sensors never run on the client). Weak-keyed, so a removed marine is not held.
- * </p>
+ * Tracks whether a marine's target is a tough enemy: fought for {@value #TOUGH_AFTER_TICKS} ticks and still at
+ * {@value #TOUGH_HEALTH_FRACTION} or more of its starting health. A fight resets when the target changes or the marine
+ * has not fired for {@value #STALE_AFTER_TICKS} ticks. Server thread only; weak-keyed so removed marines are not held.
  */
 public final class MarineEngagement {
 
@@ -55,7 +42,7 @@ public final class MarineEngagement {
         if (engagement == null) {
             if (!marine.isAggressive()) {
                 ENGAGEMENTS.remove(marine);
-                return false; // not shooting at it yet - no fight has started
+                return false; // Not shooting at it yet: no fight has started.
             }
 
             ENGAGEMENTS.put(marine, new Engagement(target.getId(), now, target.getHealth()));

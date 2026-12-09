@@ -5,8 +5,8 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 import java.util.function.Consumer;
 
 /**
- * [stated] Oct 31 - names and screen text for the Cosmetic Crafter and its catalogue. Faction editions keep the concept
- * sheet's own names (USCM Field Workbench, W-Y Medical Cart...). Every screen label fits its frame at full size.
+ * Names and screen text for the Cosmetic Crafter and its catalogue. Faction editions keep the concept sheet's own
+ * names (USCM Field Workbench, W-Y Medical Cart...). Every screen label fits its frame at full size.
  */
 public final class EnUsCosmeticProvider {
 
@@ -830,7 +830,7 @@ public final class EnUsCosmeticProvider {
         builder.add("block.avp_human.robot_frame_rack", "Robot Frame Rack");
         builder.add("block.avp_human.wy_robot_frame_rack", "Weyland-Yutani Robot Frame Rack");
         builder.add("block.avp_human.uscm_robot_frame_rack", "USCM Robot Frame Rack");
-        // Nov 30 - the Working Steve pieces.
+        // The Working Steve pieces.
         builder.add("block.avp_human.robot_assembly_bay_dressed", "Dressed Robot Assembly Bay");
         builder.add("block.avp_human.wy_robot_assembly_bay_dressed", "Weyland-Yutani Dressed Robot Assembly Bay");
         builder.add("block.avp_human.uscm_robot_assembly_bay_dressed", "USCM Dressed Robot Assembly Bay");
@@ -920,6 +920,14 @@ public final class EnUsCosmeticProvider {
         builder.add("tooltip.avp_human.cosmetic.contents_hint", "Right-click with an item to change what is inside:");
         builder.add("tooltip.avp_human.cosmetic.jar_hint", "Right-click with a plant or organic item to show it inside");
         builder.add("tooltip.avp_human.cosmetic.jar_empty_hint", "Right-click with an empty hand to empty it");
+        // Small mobs in the jar
+        builder.add("tooltip.avp_human.cosmetic.jar_holds", "Holds: %s");
+        builder.add("tooltip.avp_human.cosmetic.jar_release_hint", "Sneak and right-click a block to let it go");
+        builder.add("tooltip.avp_human.cosmetic.jar_catch_hint", "Right-click a small creature to catch it");
+        builder.add("message.avp_human.cosmetic.jar_mob_inside", "A creature lives in this jar. Take it out with an empty Specimen Net");
+        builder.add("message.avp_human.cosmetic.jar_needs_water", "That creature needs water. Put it in an aquarium");
+        builder.add("message.avp_human.cosmetic.jar_mob_refused", "That creature does not fit in a specimen jar");
+        builder.add("message.avp_human.cosmetic.jar_mob_missing", "This creature's mod is missing, so it stays in the jar");
         builder.add("tooltip.avp_human.cosmetic.dye_hint", "Right-click with a dye to recolour the fabric");
         builder.add("tooltip.avp_human.cosmetic.door_hint", "Right-click to open or close");
         builder.add("tooltip.avp_human.cosmetic.spin_hint", "Right-click to start or stop it");
@@ -996,7 +1004,7 @@ public final class EnUsCosmeticProvider {
             "info.avp_human.cosmetic.contents",
             "Terrariums, specimen tanks and crystal cases show their contents through the glass. Right-click one with a sapling, mushroom, amethyst shard, prismarine crystals, emerald, redstone, bone, rotten flesh or fermented spider eye to change what is inside. Each piece accepts the contents its model has (listed on its tooltip), and the item is not used up."
         );
-        // Nov 20 - the furniture that does something (CosmeticFunctions): tooltip hints, information pages, messages.
+        // The furniture that does something (CosmeticFunctions): tooltip hints, information pages, messages.
         builder.add("tooltip.avp_human.cosmetic.water_hint", "Right-click with a bottle or bucket to fill it with water");
         builder.add(
             "info.avp_human.cosmetic.water",

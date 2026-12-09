@@ -4,8 +4,8 @@ import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * What a machine's front shows. [stated] Sep 27: OFF is the default with the LED dark, ON means it has power (green
- * LED), WORKING means it is processing and animates.
+ * What a machine's front shows: OFF (default, LED dark), ON (has power, green LED), WORKING (processing,
+ * animates).
  */
 public enum MachineState implements StringRepresentable {
 

@@ -6,8 +6,8 @@ import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Reads a gene's live value off any entity. Every gene is dosed in ONE operation (see Genes.operation), but old saves
- * can still hold the other one, so the value read is the sum of both - the same total the reader shows.
+ * Reads a gene's live value off any entity. Each gene is dosed with one operation (see Genes.operation), but old saves
+ * may hold the other one too, so the value is the sum of both - the same total the reader shows.
  */
 public final class GeneValues {
 
@@ -19,8 +19,8 @@ public final class GeneValues {
             return 0.0;
         }
 
-        // ⚠ Hot path: this runs from step sounds, vibrations and every visibility check. Almost every mob carries no
-        // genes, so bail out before building any lookup keys.
+        // Hot path (step sounds, vibrations, every visibility check), and most mobs carry no genes: bail out before building
+        // lookup keys.
         var map = carrier.getOrCreateGeneManager().getGeneContainer().getActiveGeneMap();
         return map.isEmpty() ? 0.0 : map.getValue(gene);
     }

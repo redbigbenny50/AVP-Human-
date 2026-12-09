@@ -13,10 +13,8 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Sensing a squadmate caught in avp_predator's net, and whether this marine has a blade to cut it loose with.
- * <p>
- * [stated] "if a marine is netted and there are other marines around they will move to the netted marine and cut them
- * free with the combat knife." Same shape as the tame-wolf package: find the target, equip the tool, walk over, use it.
+ * Sensing a squadmate caught in avp_predator's net, and whether this marine has a blade to cut it loose. Same
+ * shape as the tame-wolf package: find the target, equip the tool, walk over, use it.
  */
 public class CutFreeSensors {
 
@@ -76,10 +74,7 @@ public class CutFreeSensors {
         (marine, worldState) -> isBlade(marine.getMainHandItem())
     );
 
-    /**
-     * The combat knife first and foremost, plus whatever the player's own cut-free rule accepts (any sword or axe), so
-     * a marine handed a sword can still do the job.
-     */
+    /** The combat knife, plus anything the player's cut-free rule accepts (any sword or axe). */
     public static boolean isBlade(ItemStack itemStack) {
         return itemStack.is(HumanItemTags.DAGGERS) || itemStack.is(ItemTags.SWORDS) || itemStack.is(ItemTags.AXES);
     }

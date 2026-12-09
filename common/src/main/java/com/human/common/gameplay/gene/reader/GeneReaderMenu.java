@@ -15,10 +15,9 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The gene reader screen's container: the player's inventory and one syringe slot. Slot positions are the approved
- * true-scale mockup's (gene_reader_ingame_scale3.png): inventory 3x9 at (11, 218), hotbar at (11, 276), syringe at
- * (187, 220). The reader itself, in the hotbar, is locked in place while the screen is open. The syringe slot is the
- * screen's own; a syringe left in it goes back to the player when the screen closes.
+ * The gene reader screen's container: the player's inventory and one syringe slot, at the approved mockup's
+ * positions. The reader in the hotbar is locked while the screen is open; a syringe left in the slot goes back
+ * to the player on close.
  */
 public class GeneReaderMenu extends AbstractContainerMenu {
 
@@ -170,9 +169,8 @@ public class GeneReaderMenu extends AbstractContainerMenu {
     }
 
     /**
-     * [stated] Nov 1 - server side, whenever the syringe in the slot changes (put in, renamed, cleared): a sample with
-     * no reader name is named SAMPLE-<SPECIES>-<n> (the item gets that name too unless it already has one), and the
-     * sample goes to the top of this reader's HISTORY.
+     * Server side, whenever the slot's syringe changes: an unnamed sample becomes SAMPLE-&lt;SPECIES&gt;-&lt;n&gt; (the item
+     * too, unless already named), and goes to the top of this reader's HISTORY.
      */
     private void onSyringeChanged() {
         if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)) {
@@ -201,8 +199,8 @@ public class GeneReaderMenu extends AbstractContainerMenu {
     }
 
     /**
-     * SAMPLE-COW-3: the donor's species code and this player's next number for it. The whole name stays within the
-     * label's {@value #MAX_LABEL} characters - a long species code is shortened, never the number.
+     * SAMPLE-COW-3: the donor's species code and this player's next number for it. Fits in {@value #MAX_LABEL}
+     * characters; a long species code is shortened, never the number.
      */
     private static String sampleName(net.minecraft.server.level.ServerPlayer player, @org.jetbrains.annotations.Nullable String donor) {
         String code;

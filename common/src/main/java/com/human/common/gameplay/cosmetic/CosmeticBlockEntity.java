@@ -16,13 +16,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The block entity of every animated cosmetic piece. It never ticks.
- * <ul>
- * <li>Whether a door is open or a fan spins lives in the BLOCK STATE, not here, so it survives relogs and reaches every
- * client with the chunk. The easing fields below are only the renderer's smoothing between frames.</li>
- * <li>A WEAPON RACK ([stated] Oct 31: real racks) also keeps the guns on its mounts - one stack per mount, listed in
- * {@link CosmeticModelTables#SLOTS}. They save with the world and are sent to clients so every player sees them.</li>
- * </ul>
+ * The block entity of every animated cosmetic piece. Door and fan state live in the block state so they survive relogs;
+ * the easing fields here are only the renderer's smoothing. Racks, holotables, storage pieces, armor stands, jars, the
+ * old aquarium and the stove keep their own contents here.
  */
 public class CosmeticBlockEntity extends BlockEntity {
 
@@ -42,7 +38,7 @@ public class CosmeticBlockEntity extends BlockEntity {
     private final NonNullList<ItemStack> items;
 
     // ------------------------------------------------------------------------------------------------------------
-    // Holotable - [stated] Oct 31: takes a filled map and projects the map's real terrain in green
+    // Holotable: takes a filled map and projects the map's real terrain in green
     // ------------------------------------------------------------------------------------------------------------
 
     /** Projection resolution: 64 x 64 columns over the map's area. */
@@ -75,7 +71,7 @@ public class CosmeticBlockEntity extends BlockEntity {
     /** Client only: this piece's playing loop sound, or null. */
     public @org.jetbrains.annotations.Nullable Object clientSound;
 
-    /** A storage piece's contents ([stated] Oct 31: chest-style storage); null for anything else. */
+    /** A storage piece's contents; null for anything else. */
     private final CosmeticStorage.@org.jetbrains.annotations.Nullable Contents storage;
 
     /**
@@ -84,9 +80,7 @@ public class CosmeticBlockEntity extends BlockEntity {
      */
     public byte[] randomMap;
 
-    /**
-     * Bumped whenever the projection data changes; the renderer rebuilds its cached arrays only then, never per frame.
-     */
+    /** Bumped whenever the projection data changes; the renderer rebuilds its cached arrays only then. */
     public int holoVersion;
 
     /** Client only: the renderer's cached per-column arrays, and the data version they were built from. */
@@ -107,17 +101,15 @@ public class CosmeticBlockEntity extends BlockEntity {
     }
 
     public CosmeticStorage.@org.jetbrains.annotations.Nullable Contents storage() {
-        // Every way in - opening the piece, breaking it - goes through here, so this is the one place a pending loot
-        // table is rolled (the crates' rule).
+        // Every way in (opening, breaking) goes through here, so this is the one place a pending loot table is rolled.
         unpackLootTable();
         return storage;
     }
 
     /**
-     * A loot table still waiting to fill this piece's storage, or null. [stated] Nov 13 - storage cosmetics must accept
-     * loot tables like any chest: set {@code LootTable} (and optionally {@code LootTableSeed}) on the piece - by
-     * command or in a structure - and it fills the first time it is opened or broken. A seed of 0 (what a structure
-     * leaves) rolls fresh loot for every copy of the structure. Ignored on pieces with no storage.
+     * A loot table still waiting to fill this piece's storage, or null. Set {@code LootTable} (and optionally {@code
+     * LootTableSeed}) by command or structure; it fills the first time the piece is opened or broken. A seed of 0 rolls
+     * fresh loot for every copy. Ignored on pieces with no storage.
      */
     private net.minecraft.resources.@org.jetbrains.annotations.Nullable ResourceKey<net.minecraft.world.level.storage.loot.LootTable> lootTable;
 
@@ -134,8 +126,8 @@ public class CosmeticBlockEntity extends BlockEntity {
     }
 
     /**
-     * Rolls the pending table into the storage, once, on the server. Cleared BEFORE rolling, so the insert cannot come
-     * back here for a second pass. Anything that will not fit is dropped on the ground rather than lost.
+     * Rolls the pending table into the storage, once, on the server. Cleared before rolling so the insert cannot come
+     * back here; anything that will not fit is dropped.
      */
     private void unpackLootTable() {
         if (lootTable == null || storage == null || !(level instanceof net.minecraft.server.level.ServerLevel server)) {
@@ -206,7 +198,7 @@ public class CosmeticBlockEntity extends BlockEntity {
         }
     }
 
-    /** Server tick - only the holotable has one: re-reads the map every few seconds while it holds one. */
+    /** Server tick, holotable only: re-reads the map every {@code HOLO_REFRESH_TICKS} ticks while it holds one. */
     public void serverTick(net.minecraft.server.level.ServerLevel level) {
         if (holoMap.isEmpty() || --holoRefreshCooldown > 0) {
             return;
@@ -222,10 +214,9 @@ public class CosmeticBlockEntity extends BlockEntity {
     }
 
     /**
-     * Samples the map's area: which columns the map has explored (and whether they are water) from the map's own
-     * colours, and each column's real surface height from the world ([stated] Oct 31: real terrain). Only LOADED chunks
-     * are read - a column whose chunk is not loaded keeps the height last seen, or stays flat if never seen - so this
-     * never loads or generates a chunk. Returns whether anything changed (clients are only sent real changes).
+     * Samples the map's area: explored columns and water from the map's colours, surface heights from the world. Only
+     * loaded chunks are read, so this never loads or generates a chunk; unloaded columns keep their last height.
+     * Returns whether anything changed.
      */
     private boolean refreshHolo(net.minecraft.server.level.ServerLevel level) {
         var data = net.minecraft.world.item.MapItem.getSavedData(holoMap, level);
@@ -273,14 +264,8 @@ public class CosmeticBlockEntity extends BlockEntity {
     }
 
     /**
-     * Whether there is anything to sync to clients: a rack's guns, a holotable's map and projection, the armor on an
-     * armor stand, and the fish in the old aquarium.
-     * <p>
-     * Nov 7 - [stated] "the wy armor stand doesnt show armor placed on it". The armor was saved and put in the update
-     * data, but this gate only let racks and holotables send updates, so placing or removing armor never reached any
-     * player (it only appeared after a relog, when chunk loading sends everything). The old aquarium's fish had the
-     * same gap. Both designs now sync - by design, not by contents, so taking the LAST piece off is sent too.
-     * </p>
+     * Whether this design has anything to sync to clients: rack guns, holotable map, armor stand armor, old aquarium
+     * fish, jar contents, stove food. Decided by design, not by contents, so taking the last item off is sent too.
      */
     private boolean syncs() {
         var design = block().design();
@@ -289,9 +274,9 @@ public class CosmeticBlockEntity extends BlockEntity {
             || holotable
             || design == CosmeticDesign.ARMOR_STAND
             || design == CosmeticDesign.AQUATIC_TERRARIUM
-            // Dec 6 - what is in a specimen jar is drawn, and taking it out is sent too
+            // What is in a specimen jar is drawn, and taking it out is sent too
             || design == CosmeticDesign.SPECIMEN_JAR
-            // Nov 20 - the food on the stove's burners is drawn, so its contents reach the client
+            // The food on the stove's burners is drawn, so its contents reach the client
             || design == CosmeticDesign.STOVE;
     }
 
@@ -303,7 +288,7 @@ public class CosmeticBlockEntity extends BlockEntity {
         return mount >= 0 && mount < items.size() ? items.get(mount) : ItemStack.EMPTY;
     }
 
-    // ---- the armor stand's armor ([stated] Nov 2: "armor stand doesnt show the armor placed on it")
+    // ---- The armor stand's armor
 
     /** Head, chest, legs, feet - what is on the armor stand, as worn. Empty on every other design. */
     private final ItemStack[] standArmor = { ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY };
@@ -350,11 +335,11 @@ public class CosmeticBlockEntity extends BlockEntity {
         return java.util.Arrays.stream(standArmor).filter(s -> !s.isEmpty()).toList();
     }
 
-    // ---- the specimen jar's contents (Dec 6, see CosmeticJarPlants)
+    // ---- The specimen jar's contents (see CosmeticJarPlants)
 
     /**
-     * What is shown in a specimen jar - a plant or an organic item - or null for an empty jar. Only WHICH item: the
-     * item that picked it was never taken, so nothing is kept and nothing drops when the jar is broken.
+     * What is shown in a specimen jar (a plant or organic item), or null when empty. Only which item: the item used was
+     * not consumed, so nothing drops when the jar breaks.
      */
     private net.minecraft.world.item.@org.jetbrains.annotations.Nullable Item jarItem;
 
@@ -363,9 +348,8 @@ public class CosmeticBlockEntity extends BlockEntity {
     }
 
     /**
-     * The saved name of what is in the jar. Kept apart from {@link #jarItem} so that a jar holding an item from a mod
-     * that is missing right now (removed, or failed to load this once) shows empty but is saved back exactly as it was
-     * - [stated] "ensure relogs and such dont wipe anything". Only a player emptying or refilling the jar changes it.
+     * The saved name of what is in the jar, kept apart from {@link #jarItem} so an item from a missing mod shows empty
+     * but is saved back unchanged. Only a player emptying or refilling the jar changes it.
      */
     private @org.jetbrains.annotations.Nullable String jarItemId;
 
@@ -384,9 +368,56 @@ public class CosmeticBlockEntity extends BlockEntity {
         if (jarItemId != null) {
             tag.putString("JarItem", jarItemId);
         }
+
+        if (jarMob != null) {
+            tag.put("JarMob", jarMob.copy());
+        }
+    }
+
+    /**
+     * What clients get: the mob without its "Brain", which only AI uses and can be most of an allay's or frog's save.
+     * The world save keeps everything.
+     */
+    private void syncJarItem(CompoundTag tag) {
+        if (jarItemId != null) {
+            tag.putString("JarItem", jarItemId);
+        }
+
+        if (jarMob != null) {
+            var shown = jarMob.copy();
+            shown.remove("Brain");
+            tag.put("JarMob", shown);
+        }
+    }
+
+    /**
+     * A small mob living in the jar (see {@link JarSpecimens}): its whole saved state, type under "id". Kept exactly as
+     * saved even when its mod is missing (the jar then shows empty). Never set together with {@link #jarItem}.
+     */
+    private @org.jetbrains.annotations.Nullable CompoundTag jarMob;
+
+    public @org.jetbrains.annotations.Nullable CompoundTag jarMob() {
+        return jarMob;
+    }
+
+    /** Puts a mob in the jar (emptying any item shown), or takes it out with null. */
+    public void setJarMob(@org.jetbrains.annotations.Nullable CompoundTag mob) {
+        jarMob = mob == null ? null : mob.copy();
+
+        if (mob != null) {
+            jarItem = null;
+            jarItemId = null;
+        }
+
+        setChanged();
+
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 
     private void loadJarItem(CompoundTag tag) {
+        jarMob = tag.contains("JarMob", net.minecraft.nbt.Tag.TAG_COMPOUND) ? tag.getCompound("JarMob") : null;
         jarItem = null;
         jarItemId = tag.contains("JarItem", net.minecraft.nbt.Tag.TAG_STRING) ? tag.getString("JarItem") : null;
 
@@ -419,7 +450,7 @@ public class CosmeticBlockEntity extends BlockEntity {
     private void loadStandArmor(CompoundTag tag, HolderLookup.Provider registries) {
         java.util.Arrays.fill(standArmor, ItemStack.EMPTY);
 
-        // absent on every block saved before this existed - those simply have no armor
+        // Absent on blocks saved before this existed: no armor.
         for (var raw : tag.getList("ArmorStand", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
             var entry = (CompoundTag) raw;
             int i = STAND_SLOTS.indexOf(net.minecraft.world.entity.EquipmentSlot.byName(entry.getString("Slot")));
@@ -429,12 +460,12 @@ public class CosmeticBlockEntity extends BlockEntity {
         }
     }
 
-    // ---- the old 2-wide aquarium's fish ([stated] Nov 2: "same fish logic, max 2 fish, no joining")
+    // ---- The old 2-wide aquarium's fish: same fish logic, max 2 fish, no joining
 
-    /** [stated] Nov 2: the old aquarium holds at most 2 fish. */
+    /** The old aquarium holds at most 2 fish. */
     public static final int OLD_AQUARIUM_FISH = 2;
 
-    /** [stated] Nov 2: the old aquarium is 2 blocks long, so its creatures must fit a tank of 2. */
+    /** The old aquarium is 2 blocks long, so its creatures must fit a tank of 2. */
     public static final int OLD_AQUARIUM_LENGTH = 2;
 
     private final java.util.List<ItemStack> tankFish = new java.util.ArrayList<>();
@@ -478,14 +509,14 @@ public class CosmeticBlockEntity extends BlockEntity {
     private void loadTankFish(CompoundTag tag, HolderLookup.Provider registries) {
         tankFish.clear();
 
-        // absent on every block saved before this existed - those simply have no fish
+        // Absent on blocks saved before this existed: no fish.
         for (var entry : tag.getList("AquariumFish", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
             ItemStack.parse(registries, entry).filter(s -> !s.isEmpty()).ifPresent(tankFish::add);
         }
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // The stove - Nov 20: four burners that cook like a campfire and pop the food out done
+    // The stove: four burners that cook like a campfire and pop the food out done
     // ------------------------------------------------------------------------------------------------------------
 
     public static final int STOVE_BURNERS = 4;
@@ -622,7 +653,7 @@ public class CosmeticBlockEntity extends BlockEntity {
         java.util.Arrays.fill(stoveFood, ItemStack.EMPTY);
         stoveCooking = false;
 
-        // absent on every block saved before this existed, and on any stove with nothing cooking
+        // Absent on blocks saved before this existed, and on any stove with nothing cooking.
         for (var raw : tag.getList("StoveFood", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
             var entry = (CompoundTag) raw;
             var i = entry.getInt("Burner");
@@ -736,9 +767,8 @@ public class CosmeticBlockEntity extends BlockEntity {
 
     @Override
     public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
-        // Only what clients DRAW: rack/shelf items and a map display's projection. Storage contents stay on the server
-        // -
-        // with a room full of lockers, sending every inventory with every chunk would be pure waste.
+        // Only what clients draw goes in the update tag; storage contents stay on the server, so a room of lockers does
+        // not send every inventory with every chunk.
         var tag = new CompoundTag();
 
         if (hasMounts()) {
@@ -747,7 +777,7 @@ public class CosmeticBlockEntity extends BlockEntity {
 
         saveTankFish(tag, registries);
         saveStandArmor(tag, registries);
-        saveJarItem(tag);
+        syncJarItem(tag);
         saveStove(tag, registries);
 
         if (holotable && !holoMap.isEmpty()) {

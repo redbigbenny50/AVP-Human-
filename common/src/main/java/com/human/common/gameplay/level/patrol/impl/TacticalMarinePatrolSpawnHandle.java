@@ -61,7 +61,7 @@ public class TacticalMarinePatrolSpawnHandle {
             TacticalMarineGearDecorator.INSTANCE.decorate(level, marine);
         }
 
-        // [stated] Oct 27 - tactical marines are the ones that bring dogs; each rolls for its own.
+        // Only tactical marines bring dogs; each rolls for its own.
         WolfSpawner.spawnForTacticalMarines(level, spawnedMarines);
     }
 }

@@ -16,14 +16,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Nov 1 - the item ports of the blocks whose ports are NOT plain containers (fabricator, cosmetic crafter, quarry
- * terminal), as sided containers for OTHER MODS' item transport: the NeoForge item handler and the Fabric item storage
- * wrap what this returns. Without it, Refined Storage, hoppers through the loader APIs and other mods' pipes could not
- * reach these three at all (they are not containers, so neither loader exposed anything).
+ * Item ports of the blocks whose ports are not plain containers (fabricator, cosmetic crafter, quarry terminal), as
+ * sided containers for other mods' item transport through the NeoForge item handler and Fabric item storage.
  * <p>
- * The conditions here are {@link PipeItemAccess#open}'s, word for word - which block, which face, which block entity -
- * so other mods meet exactly the ports our own pipes meet. Change one, change both.
- * </p>
+ * The conditions match {@link PipeItemAccess#open}'s exactly, so other mods meet the same ports our pipes do. Change
+ * one, change both.
  */
 public final class PortViews {
 
@@ -32,7 +29,9 @@ public final class PortViews {
     /** Whether this block is one of the three, so the loaders know where to register. */
     public static boolean handles(Block block) {
         return block instanceof FabricatorBlock || block instanceof CosmeticCrafterBlock || block instanceof QuarryTerminalBlock
-            || block instanceof com.human.common.gameplay.block.LatexCauldronBlock;
+            || block instanceof com.human.common.gameplay.block.LatexCauldronBlock
+            || block instanceof com.human.common.gameplay.cosmetic.CosmeticBlock cosmetic
+                && com.human.common.gameplay.cosmetic.CosmeticFunctions.isTrash(cosmetic.design());
     }
 
     /** The port on this face of this block, or null where it has none. */
@@ -55,9 +54,16 @@ public final class PortViews {
             }
             return null;
         }
-        // Nov 24 - the latex cauldron's bottom: the cured latex block, for other mods' pipes as for ours.
+        // The latex cauldron's bottom: the cured latex block, for other mods' pipes as for ours.
         if (state.getBlock() instanceof com.human.common.gameplay.block.LatexCauldronBlock cauldron) {
             return side == Direction.DOWN ? cauldron.getContainer(state, level, pos) : null;
+        }
+        // Trash, recycling and biohazard bins destroy what goes in.
+        if (
+            state.getBlock() instanceof com.human.common.gameplay.cosmetic.CosmeticBlock cosmetic
+                && com.human.common.gameplay.cosmetic.CosmeticFunctions.isTrash(cosmetic.design())
+        ) {
+            return com.human.common.gameplay.cosmetic.TrashIntake.INSTANCE;
         }
         if (state.getBlock() instanceof QuarryTerminalBlock) {
             if (

@@ -57,8 +57,7 @@ public class EnglishLanguageProvider extends FabricLanguageProvider {
         EnUsCreativeModeTabProvider.CONSUMER.accept(builder);
 
         // Biomes
-        // Oct 14 FIX - the nuked biome never had a name: minimaps and the F3 screen showed the raw key
-        // "biome.avp_human.nuked_biome". Built from the biome's own key, so it can never drift from the real id.
+        // Built from the biome's own key, so the name can never drift from the real id.
         var nukedBiome = com.human.common.registry.key.HumanBiomeKeys.NUKED_BIOME.location();
         builder.add("biome." + nukedBiome.getNamespace() + "." + nukedBiome.getPath(), "Nuclear Wasteland");
 
@@ -67,7 +66,7 @@ public class EnglishLanguageProvider extends FabricLanguageProvider {
         builder.add("death.attack.radiation", "%1$s surrendered to radiation");
         builder.add("death.attack.razor_wire", "%1$s got tangled in razor wire");
         builder.add("death.attack.cryofluid", "%1$s froze solid in cryofluid");
-        // Nov 26 - names and death lines that were missing and showed as raw keys.
+        // Names and death lines that would otherwise show as raw keys.
         builder.add("entity.avp_human.cosmetic_seat", "Seat");
         builder.add("death.attack.flamethrow", "%1$s was burned alive by %2$s");
         builder.add("death.attack.flamethrow.item", "%1$s was burned alive by %2$s using %3$s");

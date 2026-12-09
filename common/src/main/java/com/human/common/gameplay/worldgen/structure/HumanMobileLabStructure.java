@@ -39,15 +39,14 @@ public class HumanMobileLabStructure extends JigsawBackedStructure {
     );
 
     /**
-     * Dec 7 - the old mobile lab is a xenomorph site, so it only appears with avp_alien. The cryo mobile lab shares
-     * this placement (dry, level ground) but is a Cryotech's workplace: its file sets this to false.
+     * The old mobile lab is a xenomorph site, so it only appears with avp_alien. The cryo mobile lab shares this placement
+     * but is a Cryotech's workplace, and sets this to false.
      */
     private final boolean requiresAlien;
 
     /**
-     * Dec 7 - biomes the lab is refused in even when the "biomes" tag lets them through. A tag can only add biomes, and
-     * the shared snowy tag that brings in other mods' snowy biomes also holds frozen oceans, frozen rivers, snowy
-     * beaches, ice spikes and peaks - [stated] Dec 6: no watery ones, no ice spikes, no peaks.
+     * Biomes refused even when the "biomes" tag allows them. The shared snowy tag also holds frozen oceans and rivers,
+     * snowy beaches, ice spikes and peaks, and a tag can only add biomes.
      */
     private final Optional<TagKey<Biome>> excludedBiomes;
 
@@ -86,14 +85,13 @@ public class HumanMobileLabStructure extends JigsawBackedStructure {
             return Optional.empty();
         }
 
-        // [stated] Oct 4: the whole site must be dry, not just one corner block.
+        // The whole site must be dry, not just one corner block.
         if (!StructureUtil.isSiteDry(generationContext)) {
             return Optional.empty();
         }
 
-        // [stated] Oct 28 - no hanging off cliffs or floating: the whole footprint must be within 8 blocks of level,
-        // and the structure sits at the footprint's median ground height so the terrain is blended (filled under,
-        // carved above) evenly around it. See SiteFit.
+        // No hanging off cliffs: the footprint must be within MAX_RELIEF blocks of level, and the structure sits at its
+        // median ground height so the terrain is blended evenly around it. See SiteFit.
         return super.findGenerationPoint(generationContext)
             .filter(stub -> !inExcludedBiome(generationContext, stub))
             .flatMap(stub -> com.human.common.gameplay.worldgen.structure.util.SiteFit.fit(generationContext, stub, MAX_RELIEF, true));

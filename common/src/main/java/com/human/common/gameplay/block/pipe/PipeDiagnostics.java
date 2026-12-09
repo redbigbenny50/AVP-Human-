@@ -10,13 +10,8 @@ import net.minecraft.server.level.ServerLevel;
 import java.util.List;
 
 /**
- * [stated] Oct 14: "build in that pipe detection with the wiring tool so it tells us whats not working or being seen".
- * The shared wording for the readout a wiring-tool click on a pipe prints - both pipe systems build their lines with
- * these, so fluid and item pipes read the same.
- * <p>
- * Plain English built in code rather than lang keys: it is a diagnostic readout, and it keeps this off the lang
- * provider (which another unmerged change also edits).
- * </p>
+ * Shared wording for the readout a wiring-tool click on a pipe prints, so fluid and item pipes read the same. Plain
+ * English built in code rather than lang keys, since it is a diagnostic readout.
  */
 public final class PipeDiagnostics {
 

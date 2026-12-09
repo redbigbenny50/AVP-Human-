@@ -5,15 +5,9 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * [stated] Oct 17 (agreed): the hook for MUTHUR's future security menu - every distributor accepts a remote POUR or
- * STOP command. Nothing in the mod sends one yet; MUTHUR will call {@link #pour}, {@link #stop} and {@link #release}.
- * <ul>
- * <li>NONE - the distributor follows its own mode (the default).</li>
- * <li>POUR - pours whatever its mode says, as long as it has vapor and power.</li>
- * <li>STOP - never pours, whatever its mode says.</li>
- * </ul>
- * The command is saved with the machine, so a relog or an unload does not quietly drop a lockdown. Release hands
- * control back to the mode.
+ * A remote command a distributor accepts, for MUTHUR's future security menu. Nothing sends one yet; MUTHUR will call
+ * {@link #pour}, {@link #stop} and {@link #release}. NONE follows the machine's own mode, POUR pours while it has vapor
+ * and power, STOP never pours. Saved with the machine, so a relog or unload does not drop a lockdown.
  */
 public enum DistributorRemote {
 

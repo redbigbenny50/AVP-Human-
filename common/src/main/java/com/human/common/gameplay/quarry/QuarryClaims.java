@@ -9,22 +9,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Whether a quarry may work a chunk ([stated] Oct 5): never in someone else's claim ("Mining not authorized by owner"),
- * never in xenomorph hive territory ("Mining too dangerous, hostile alien lifeforms detected").
- * <p>
- * Read through BLib's public territory API, which holds BLib's player claims and every faction's claims. A player claim
- * is BLib's {@code blib:player_claim/<owner>} faction; the quarry's owner may mine their OWN claim, and a faction claim
- * when they are a member. A hive claim is a faction of type {@code avp_alien:location} (as {@code HiveTerritory} reads
- * it) and is refused for everyone. Claims made only in other claim mods (FTB Chunks and the like) are not visible here.
- * </p>
- * <p>
- * Then the game itself is asked whether the owner may break a block there ({@link QuarryProtection}), which every other
- * protection mod answers - FTB Chunks included.
- * </p>
- * <p>
- * Cost: a claim-index lookup per chunk asked about. isClaimed is asked first: it builds BLib's index if needed, and
- * getClaimants on a level with no index would create claim data for the chunk.
- * </p>
+ * Whether a quarry may work a chunk: never in someone else's claim, never in xenomorph hive territory. Reads
+ * BLib's territory API: the owner may mine their own player claim or a faction claim they belong to; hive claims
+ * ({@code avp_alien:location}) are refused for all. Other protection mods (FTB Chunks etc.) are asked through
+ * {@link QuarryProtection}. isClaimed goes first: getClaimants without an index would create claim data.
  */
 public final class QuarryClaims {
 
@@ -38,15 +26,12 @@ public final class QuarryClaims {
 
     private QuarryClaims() {}
 
-    /**
-     * @param y the height to ask the protection mods about (the quarry's level) - claims are usually whole columns, but
-     *          region plugins can be 3D
-     */
+    /** @param y the height to ask the protection mods about (the quarry's level); region plugins can be 3D */
     public static Verdict check(ServerLevel level, ChunkPos chunk, @Nullable UUID owner, int y) {
         var verdict = blibVerdict(level, chunk, owner);
 
-        // [stated] Oct 15: every other claim system too (FTB Chunks, WorldGuard on hybrid servers, ...) - ask the game
-        // whether the owner may break a block here. Only for a loaded chunk; QuarryProtection never loads one.
+        // Every other claim system too (FTB Chunks, WorldGuard on hybrid servers...): ask the game whether the owner may
+        // break a block here. Loaded chunks only; QuarryProtection never loads one.
         if (verdict == Verdict.FREE && !QuarryProtection.check(level, chunk.getMiddleBlockPosition(y), owner)) {
             return Verdict.CLAIMED;
         }

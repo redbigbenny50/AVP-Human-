@@ -18,16 +18,12 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * The alternator: Create rotation in, avp_human power out.
- * <p>
- * [stated] Oct 24 - "front is blank back left and right are ins and the top and bottoms are out." Back, left and right
- * all sit around the UPRIGHT axis, so this is a Create gearbox standing up: shafts connect on any of the three, they
- * share one rotation, and the front simply has no shaft. Power leaves through the top and bottom only.
- * </p>
+ * The alternator: Create rotation in, avp_human power out. Like an upright Create gearbox: shafts connect on the back,
+ * left and right and share one rotation, the front has no shaft, and power leaves through the top and bottom only.
  */
 public class AlternatorBlock extends HorizontalKineticBlock implements IBE<AlternatorBlockEntity> {
 
-    /** [stated] Oct 24 - the front LED: lit while it is generating. */
+    /** The front LED: lit while it is generating. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     private final ConverterEdition edition;
@@ -65,9 +61,8 @@ public class AlternatorBlock extends HorizontalKineticBlock implements IBE<Alter
     }
 
     /**
-     * ⚠ Create only re-forms the network when this says the states differ. Its own test compares rotation axes, which
-     * are always upright here - so turning the block with a wrench (which moves the blank front, and so which sides
-     * have shafts) would have left the network on the old shafts. The LED switching changes nothing kinetic.
+     * Create only re-forms the network when this says the states differ, and its own test compares rotation axes,
+     * which are always upright here. A wrench turn moves which sides have shafts, so facing must count; the LED doesn't.
      */
     @Override
     protected boolean areStatesKineticallyEquivalent(BlockState oldState, BlockState newState) {
@@ -102,7 +97,7 @@ public class AlternatorBlock extends HorizontalKineticBlock implements IBE<Alter
         super.onRemove(state, level, pos, newState, isMoving);
     }
 
-    /** [stated] Oct 24 - a simple reading screen. Wrench and value-box clicks are Create's and never reach here. */
+    /** A simple reading screen. Wrench and value-box clicks are Create's and never reach here. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) {

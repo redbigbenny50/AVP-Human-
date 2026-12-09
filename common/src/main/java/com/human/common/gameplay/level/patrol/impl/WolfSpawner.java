@@ -15,11 +15,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Patrol dogs.
- * <p>
- * [stated] Oct 27 - ONLY TACTICAL MARINES COME WITH DOGS. This used to roll 0-2 dogs for every regular marine patrol,
- * which together with every regular marine carrying bones (and converting every wild wolf it saw) filled marine camps
- * with dogs. Now each tactical marine gets its own roll, and the dog belongs to that marine.
+ * Patrol dogs. Only tactical marines bring them: each rolls for its own dog, which belongs to that marine. Rolling dogs
+ * for every regular patrol filled marine camps with dogs.
  */
 public class WolfSpawner {
 

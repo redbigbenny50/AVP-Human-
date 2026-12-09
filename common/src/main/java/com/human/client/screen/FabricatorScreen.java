@@ -20,18 +20,11 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The fabricator terminal, Oct 16 layout ([stated] "the fabricator gui seems to be too small"; "can we fit all options
- * on the screen at the top?"). 320 x 236, MUTHUR colours, drawn in code. One row of four buttons at the top:
- * <ul>
- * <li><b>PRINT</b> - catalogue (search, ALL / LOCAL / NET, 8 x 6 grid), materials (NEED / HAVE) and printing (QTY,
- * PRINT / STOP, progress, output) together, so picking, checking and printing never switch view.</li>
- * <li><b>BLUEPRINTS</b> - the 16 local slots.</li>
- * <li><b>STORAGE</b> - 48 internal slots in an 8-wide scrolling grid, or the connected storage in the same grid
- * (INTERNAL / CONNECTED).</li>
- * <li><b>SYSTEM</b> - upgrade cards, priority, redstone.</li>
- * </ul>
- * [stated] Oct 16: every label at the SAME size - anything that did not fit was reworded, never shrunk. Text has no
- * drop shadow (a shadow smears dark text on the lit buttons). The player inventory is green here, as ruled.
+ * The fabricator terminal: 320 x 236, MUTHUR colours, drawn in code, with four tabs along the top. PRINT combines the
+ * 8 x 6 catalogue, materials and printing; BLUEPRINTS holds the 16 local slots; STORAGE shows the 48 internal slots or
+ * the connected storage in an 8-wide scrolling grid; SYSTEM has upgrades, priority and redstone.
+ * <p>
+ * Labels that did not fit were reworded, never shrunk. Text has no shadow, which smears on the lit buttons.
  */
 public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
 
@@ -290,7 +283,7 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
 
             g.renderItem(entry.stack(), leftPos + x, topPos + y);
 
-            // Oct 21 - how many one print makes, when it is more than one (ammo and the like).
+            // How many one print makes, when more than one (ammo and the like).
             if (entry.stack().getCount() > 1) {
                 g.renderItemDecorations(font, entry.stack(), leftPos + x, topPos + y);
             }

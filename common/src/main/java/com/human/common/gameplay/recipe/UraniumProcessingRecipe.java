@@ -18,23 +18,11 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A Uranium Processor recipe ([stated] Nov 12): the four lead chambers spin, heat and pressurise ONE item each per run.
- * {@code chambers} is how many chambers of this item make one {@code result} - our autunite takes all four for one
- * uranium ingot, real-world style (a lot of ore for a little metal).
- * <h2>DATA, NOT CODE</h2> Every recipe is a JSON file under {@code data/<namespace>/recipe/}:
- *
- * <pre>
- * { "type": "avp_human:uranium_processing",
- *   "ingredient": { "tag": "c:dusts/autunite" },
- *   "chambers": 4,
- *   "result": { "id": "avp_human:uranium_ingot", "count": 1 },
- *   "time": 200 }
- * </pre>
- *
- * {@code chambers} (1-4, default 4) and {@code time} (ticks, default 200) are optional. A run with eight chambers'
- * worth is never possible - there are four - so a 2-chamber recipe makes two results when all four chambers hold it.
- * <h2>OTHER MODS' URANIUM DUST NEEDS NO FILE</h2> Anything tagged {@code c:dusts/uranium} without a recipe here makes,
- * per chamber, whatever that mod's own smelting makes from one dust - see {@link UraniumDustSmelting}.
+ * A Uranium Processor recipe: the four lead chambers process one item each per run, and {@code chambers} of this item
+ * make one {@code result} (our autunite takes all four for one ingot). JSON under {@code data/<namespace>/recipe/} with
+ * type {@code avp_human:uranium_processing}, an {@code ingredient}, a {@code result}, and optional {@code chambers}
+ * (1-4, default 4) and {@code time} (ticks, default 200). Other mods' {@code c:dusts/uranium} without a recipe follow
+ * that mod's smelting result per chamber (see {@link UraniumDustSmelting}).
  */
 public class UraniumProcessingRecipe implements Recipe<SingleRecipeInput> {
 
@@ -94,7 +82,7 @@ public class UraniumProcessingRecipe implements Recipe<SingleRecipeInput> {
         return result;
     }
 
-    /** ⚠ Keeps vanilla's recipe book out of it - otherwise the client logs "unknown recipe category" for each. */
+    /** Keeps vanilla's recipe book out of it - otherwise the client logs "unknown recipe category" for each. */
     @Override
     public boolean isSpecial() {
         return true;

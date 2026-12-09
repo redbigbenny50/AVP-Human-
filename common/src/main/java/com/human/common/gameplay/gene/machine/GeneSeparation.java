@@ -13,17 +13,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
- * The Gene Separator's work, kept apart from the block so it is the same everywhere (screen preview, the run itself, a
- * future automation path). [stated] Oct 28 rulings:
- * <ul>
- * <li>one tube per gene, holding everything the syringe had of that gene (a syringe is one draw, so one dose);</li>
- * <li>a draw's mutations and defects come out as tubes of their own (that is how defects get filtered out);</li>
- * <li>it needs one empty tube per gene - Dec 2: with fewer tubes (or output slots) than genes it separates the first
- * genes it has room for and leaves the rest in the syringe for the next run ([stated] "it would take the first 8 and
- * leave whatevers left in the syring");</li>
- * <li>8 seconds plus 1 second per gene;</li>
- * <li>separating costs no integrity, and the syringe comes back empty.</li>
- * </ul>
+ * The Gene Separator's work, kept apart from the block so the preview and the run agree. One tube per gene with
+ * everything the syringe had of it; mutations and defects get their own tubes. With fewer empty tubes or slots
+ * than genes it separates the first ones and leaves the rest in the syringe. 8 seconds plus 1 per gene; costs no
+ * integrity.
  */
 public final class GeneSeparation {
 
@@ -33,9 +26,7 @@ public final class GeneSeparation {
 
     private GeneSeparation() {}
 
-    /**
-     * The tubes a syringe would make, one per gene (Genetic Integrity is never in a sample, and is skipped if it is).
-     */
+    /** The tubes a syringe would make, one per gene (Genetic Integrity is skipped). */
     public static List<ItemStack> tubesFor(ItemStack syringe) {
         var contents = syringe.get(HumanDataComponents.SYRINGE_CONTENTS.get());
         if (contents == null) {
@@ -70,21 +61,20 @@ public final class GeneSeparation {
         return tubesFor(syringe).size();
     }
 
-    /** Dec 2 - {@return the first {@code limit} tubes a syringe would make} The rest stay in the syringe. */
+    /** {@return the first {@code limit} tubes a syringe would make} The rest stay in the syringe. */
     public static List<ItemStack> tubesFor(ItemStack syringe, int limit) {
         var tubes = tubesFor(syringe);
         return tubes.size() <= limit ? tubes : new ArrayList<>(tubes.subList(0, Math.max(0, limit)));
     }
 
-    /** Dec 2 - {@return how many genes one run separates} As many as there are tubes and output slots for. */
+    /** {@return how many genes one run separates} As many as there are tubes and output slots for. */
     public static int batch(int genes, int emptyTubes, int freeSlots) {
         return Math.max(0, Math.min(genes, Math.min(emptyTubes, freeSlots)));
     }
 
     /**
-     * Dec 2 - after a run: takes the first {@code separated} genes out of the syringe (every entry of each, if an old
-     * sample listed one twice) and keeps the rest, with the donor. When no gene is left the syringe is emptied as
-     * before.
+     * After a run: removes the first {@code separated} genes from the syringe (every entry of each) and keeps the
+     * rest with the donor. Empties the syringe when no gene is left.
      */
     public static void removeSeparated(ItemStack syringe, int separated) {
         var contents = syringe.get(HumanDataComponents.SYRINGE_CONTENTS.get());

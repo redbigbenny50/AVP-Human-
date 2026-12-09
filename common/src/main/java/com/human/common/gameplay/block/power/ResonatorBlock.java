@@ -22,17 +22,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * [stated] Oct 20 - the resonator (see ResonatorBlockEntity). The old resin cleaning and its resin-ball store are gone;
- * the wiring tool's shift-click shows its field.
- * <h2>⚠ Oct 21 - IT NEVER SPUN (tester: "cant seem to get it to work")</h2> Its spin animation is played on the CLIENT,
- * but the only thing that ever asked for it was the server's tick - and the animation code returns straight away on the
- * server. So no resonator ever spun, powered or not, and nothing told the player whether it was working. Now:
- * <ul>
- * <li>{@link #ACTIVE} - set by the server when it is powered and cleared about a second after power stops - is sent to
- * every player with the block, and a CLIENT tick plays the spin while it is set and the wind-down when it is not.</li>
- * <li>[stated] Oct 21 - "you need to add a feedback message when right clicking it": a plain right-click says whether
- * it is running and, if not, exactly why (no avp_alien, nothing feeding its underside, not enough power).</li>
- * </ul>
+ * The resonator (see ResonatorBlockEntity). The spin animation runs on the client, so the server sets {@link #ACTIVE}
+ * while powered (cleared about a second after power stops) and a client tick plays the spin or the wind-down.
+ * <p>
+ * A plain right-click says whether it is running and, if not, why (no avp_alien, nothing feeding its underside, not
+ * enough power). A sneak-click or the wiring tool's sneak-click shows its field.
  */
 public class ResonatorBlock extends PowerNodeEntityBlock<ResonatorBlockEntity> {
 
@@ -99,9 +93,8 @@ public class ResonatorBlock extends PowerNodeEntityBlock<ResonatorBlockEntity> {
                 return super.useWithoutItem(state, level, pos, player, hitResult);
             }
 
-            // ⚠ Oct 21 (tester: "does not show me a sphere when he shift rightclicks it") - the sphere was only on the
-            // wiring tool's sneak-click. [stated] Oct 20 "shift right click should show the sphere": a sneak-click with
-            // an empty hand on any other face shows it too. Drawn on the client only, through the server-safe hook.
+            // A sneak-click with an empty hand on any other face shows the field sphere. Drawn on the client only,
+            // through the server-safe hook.
             if (level.isClientSide) {
                 com.human.common.gameplay.block.resonator.ResonatorSphereHook.show.accept(pos, ResonatorBlockEntity.RADIUS);
             }

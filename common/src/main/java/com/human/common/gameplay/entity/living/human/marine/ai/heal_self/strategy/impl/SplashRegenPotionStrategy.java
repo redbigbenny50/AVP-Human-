@@ -16,9 +16,7 @@ import net.minecraft.world.item.Items;
 import java.util.Collection;
 import java.util.Objects;
 
-/**
- * Strategy for using splash potions of regeneration.
- */
+/** Strategy for using splash potions of regeneration. */
 public class SplashRegenPotionStrategy implements HealingStrategy {
 
     @Override

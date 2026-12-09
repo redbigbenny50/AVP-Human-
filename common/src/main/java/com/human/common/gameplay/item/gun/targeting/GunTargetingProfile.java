@@ -4,18 +4,9 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Everything the smart targeting system needs to know about ONE weapon's tracker.
- * <p>
- * ⚠⚠ NOTHING IN THIS SYSTEM IS NAMED FOR THE SMARTGUN, AND THAT IS DELIBERATE. A second smart weapon is planned and a
- * bolt-on smart module is being considered that would give ANY gun - down to the pistol - a tracker. The heat system
- * had to be torn out of {@code OldPainlessHeat} and rebuilt as {@code GunHeat} mid-session for exactly this reason;
- * there is no excuse for building the same trap twice. If you find yourself writing {@code if (item == SMARTGUN)}, the
- * answer is a field on this record instead.
- * </p>
- * <p>
- * ⚠ THE PROFILE IS RESOLVED FROM THE STACK, NOT THE ITEM - see {@link SmartTargeting}. A profile hung only on
- * {@code GunConfig} would be per-item-type and static, which an attachment can never be.
- * </p>
+ * Everything the smart targeting system needs to know about one weapon's tracker. Nothing here is named for the
+ * smartgun: other weapons and a bolt-on smart module may get trackers, so a difference belongs in a field here, never
+ * {@code if (item == SMARTGUN)}. Resolved from the stack, not the item (see {@link SmartTargeting}).
  */
 public record GunTargetingProfile(
     int frameWidth,
@@ -68,13 +59,8 @@ public record GunTargetingProfile(
         private Builder() {}
 
         /**
-         * Size of the acquisition frame in GUI pixels.
-         * <p>
-         * ⚠ THE FRAME IS THE ACQUISITION RULE, NOT A PICTURE OF IT. A target acquires if it projects inside these
-         * bounds, so what the player sees and what the weapon takes can never disagree. The alternative - enforcing a
-         * fixed angular cone and drawing a frame near it - lets the two drift apart the moment field of view changes,
-         * and a xenomorph visibly inside the frame that refuses to acquire is the first bug report you would get.
-         * </p>
+         * Size of the acquisition frame in GUI pixels. The frame is the acquisition rule: a target acquires if it projects
+         * inside it, so what the player sees and what the weapon takes always agree at any field of view.
          */
         public Builder withFrameSize(int frameWidth, int frameHeight) {
             this.frameWidth = frameWidth;
@@ -83,12 +69,8 @@ public record GunTargetingProfile(
         }
 
         /**
-         * How long a target must stay in the frame before the lock circle completes.
-         * <p>
-         * ⭐ THE LOCK IS EARNED, AND THAT IS THE WHOLE GAME OF IT. In the films the arm swings and THEN the circle
-         * lights. A zero-dwell lock is free, which makes the manual override decoration and lets the circle strobe
-         * between two targets at similar angles - taking the armour penetration with it every tick.
-         * </p>
+         * How long a target must stay in the frame before the lock circle completes. A zero-dwell lock would be free and let
+         * the circle strobe between two targets.
          */
         public Builder withLockDwellTicks(int lockDwellTicks) {
             this.lockDwellTicks = lockDwellTicks;
@@ -107,12 +89,8 @@ public record GunTargetingProfile(
         }
 
         /**
-         * Fraction of the target's armour a locked shot ignores.
-         * <p>
-         * ⚠ NOT WIRED UP YET - this is phase 3. It lives here rather than in the HUD because a bolt-on module on a
-         * sniper rifle must NOT inherit the smartgun's penetration; the module carries its own profile so a native
-         * smart weapon can stay meaningfully better than an attachment.
-         * </p>
+         * Fraction of the target's armour a locked shot ignores. Not used yet. Kept per profile so a bolt-on module never
+         * inherits the smartgun's penetration.
          */
         public Builder withArmourPenetration(float armourPenetration) {
             this.armourPenetration = armourPenetration;
@@ -120,12 +98,7 @@ public record GunTargetingProfile(
         }
 
         /**
-         * Whether the weapon block draws a heat gauge.
-         * <p>
-         * ⚠ A GUN WITH NO HEAT PROFILE MUST NOT RESERVE THE SPACE. A pistol wearing a bolt-on module has no barrel
-         * temperature, so the gauge is absent AND the reserve block below it moves up to close the gap. That is why the
-         * HUD stacks its blocks from a screen anchor instead of drawing at fixed coordinates.
-         * </p>
+         * Whether the weapon block draws a heat gauge. A gun with no heat leaves no gap: the reserve block below moves up.
          */
         public Builder withShowWeaponHeat(boolean showWeaponHeat) {
             this.showWeaponHeat = showWeaponHeat;
@@ -133,12 +106,8 @@ public record GunTargetingProfile(
         }
 
         /**
-         * Colour and strength of the tint painted over the locked target.
-         * <p>
-         * ⚠ STRENGTH IS A BLEND, NOT AN OPACITY. At 1.0 the creature becomes a flat silhouette with no shading or
-         * texture left; at 0 there is no highlight at all. Around half keeps the model readable underneath while still
-         * colouring the whole thing. Set the strength to 0 to disable the highlight for a weapon entirely.
-         * </p>
+         * Colour and strength of the tint over the locked target. Strength is a blend: 1.0 is a flat silhouette, about half
+         * keeps the model readable, 0 disables the highlight.
          */
         public Builder withHighlight(int highlightColor, float highlightStrength) {
             this.highlightColor = highlightColor;
@@ -147,9 +116,8 @@ public record GunTargetingProfile(
         }
 
         /**
-         * ⭐ SOUNDS ARE FIELDS, NOT CONSTANTS. Every smart weapon defaults to the shared {@code item/smart_hud/} set,
-         * but a weapon that wants its own voice names different events here rather than earning a branch in the
-         * playback code.
+         * Sounds are fields: every smart weapon defaults to the shared {@code item/smart_hud/} set, and a weapon wanting its own
+         * names different events here.
          */
         public Builder withSounds(
             ResourceLocation bootSound,

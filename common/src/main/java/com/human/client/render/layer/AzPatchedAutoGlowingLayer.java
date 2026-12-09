@@ -11,8 +11,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
 /**
- * A {@link AzRenderLayer} dedicated to rendering the auto-generated glow layer functionality provided by AzureLib. This
- * utilizes texture files with the <i>_glowing</i> suffix to create glowing effects for models.
+ * A copy of BLib's auto glowing layer that draws the glowmask of a fixed texture given in the constructor, rather than
+ * the renderer's own texture.
  */
 public class AzPatchedAutoGlowingLayer<K, T> implements AzRenderLayer<K, T> {
 
@@ -47,22 +47,20 @@ public class AzPatchedAutoGlowingLayer<K, T> implements AzRenderLayer<K, T> {
     public void renderForBone(AzRendererPipelineContext<K, T> context, AzBone bone) {}
 
     /**
-     * Calculates and returns the packed light value to be used in the rendering pipeline.
+     * The packed light for the glow pass: full sky light.
      *
-     * @param context The rendering context that contains information about the current rendering pipeline, the
-     *                animatable entity, and other rendering configurations.
-     * @return The packed light value, typically used to determine the lighting conditions in rendering.
+     * @param context The rendering context.
+     * @return The packed light value.
      */
     protected int getPackedLight(AzRendererPipelineContext<K, T> context) {
         return LightTexture.FULL_SKY;
     }
 
     /**
-     * Determines the appropriate RenderType for the animatable entity in the given rendering context. Handles special
-     * cases such as invisibility, glowing appearance, and outline rendering.
+     * The render type for the glow pass, with special cases for invisible and outlined (glowing) entities.
      *
      * @param context The context containing the animatable and rendering configuration.
-     * @return The appropriate RenderType for rendering the entity.
+     * @return The render type, or null to skip the pass.
      */
     protected RenderType determineRenderType(AzRendererPipelineContext<K, T> context) {
         var animatable = context.animatable();

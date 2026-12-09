@@ -7,14 +7,9 @@ import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * A hanging sign of ours.
- * <p>
- * ⚠ It EXTENDS vanilla's hanging sign rather than rebuilding one, because the client picks the hanging-sign edit screen
- * (the narrow board with its chains) by {@code instanceof HangingSignBlockEntity}, and the shorter text lines come from
- * the same class. Vanilla's only constructor files it under vanilla's own hanging-sign type, so {@link #getType}
- * answers ours instead - the type the renderer is looked up by, the save id and the update packet all read it from
- * there.
- * </p>
+ * A hanging sign of ours. Extends vanilla's hanging sign because the client picks the hanging-sign edit screen and the
+ * shorter text lines by {@code instanceof HangingSignBlockEntity}. Vanilla's constructor uses vanilla's type, so
+ * {@link #getType} answers ours (renderer lookup, save id and update packet read it there).
  */
 public class HumanHangingSignBlockEntity extends HangingSignBlockEntity {
 
@@ -28,9 +23,8 @@ public class HumanHangingSignBlockEntity extends HangingSignBlockEntity {
     }
 
     /**
-     * ⚠ The chunk checks a block entity against the block under it on every state change, by the TYPE FIELD (vanilla's
-     * hanging-sign type here, which lists only vanilla's blocks) - and throws away and rebuilds the block entity when
-     * it says no, wiping the text. Asked of our own type instead.
+     * The chunk checks a block entity's type against the block under it on every state change and rebuilds it (wiping
+     * the text) on a mismatch; vanilla's hanging-sign type lists only vanilla blocks, so ask our own type.
      */
     @Override
     public boolean isValidBlockState(net.minecraft.world.level.block.state.BlockState state) {

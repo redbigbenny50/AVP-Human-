@@ -8,38 +8,31 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The chem thrower's blast - [stated] Oct 18: "a directed blast of vapor about 8 blocks ahead of the player ... it will
- * expand into a cone from the nozzle so it would go from 1 block directly in front of the gun to a 3x3 area at the end
- * of the cone with the same kind of fading at the edges the distributor cube has. its more concentrated so it would
- * have a 80% opacity".
- * <h2>THE SHAPE</h2> Along the aim, from the nozzle out to {@value #LENGTH} blocks. Each slice across it is a rounded
- * square ({@link VaporShape#square}, the distributor's proportions) whose width grows straight from 1 block at the
- * nozzle to 3 at the end. The last block fades out lengthways, so the tip softens into the lingering cloud
- * ({@code ChemCloud}) rather than ending in a flat wall.
- * <h2>WALLS</h2> Like the distributor's fog, the blast does not pass through blocks: it is cut short at the first block
- * on the aim line that the fog would treat as a wall (full blocks, closed doors and trapdoors). The cloud then forms in
- * front of that wall.
+ * The chem thrower's blast: a cone along the aim out to {@value #LENGTH} blocks, each slice a rounded square
+ * ({@link VaporShape#square}) growing from 1 block wide at the nozzle to 3 at the end, the last block fading into the
+ * lingering cloud ({@code ChemCloud}). Like the distributor's fog it stops at the first block the fog treats as a
+ * wall, and the cloud forms in front of it.
  */
 public final class ChemCone {
 
-    /** [stated] about 8 blocks. */
+    /** About 8 blocks. */
     public static final double LENGTH = 8.0;
 
-    /** [stated] 1 block wide at the nozzle... */
+    /** 1 block wide at the nozzle... */
     public static final double NEAR_HALF = 0.5;
 
     /** ...3 x 3 at the end. */
     public static final double FAR_HALF = 1.5;
 
-    /** [stated] Oct 18 - FLAME: "increasing the area from 3x3 to 5x5 ... stronger flame = wider area, stronger fog". */
+    /** With Flame, the end grows from 3 x 3 to 5 x 5. */
     public static final double FLAME_FAR_HALF = 2.5;
 
     /** The tip softens over this last stretch. */
     private static final double TIP_FADE = 1.0;
 
     /**
-     * [stated] 80 % at its thickest - looking down the whole 8-block blast. One block of full-strength blast adds
-     * {@code 1 - 0.2^(1/8)} ≈ 18 %. The distributor's fog, for comparison, adds about 1.8 % a block (45 % over 33).
+     * 80% at its thickest, looking down the whole 8-block blast; one block of full-strength blast adds
+     * {@code 1 - 0.2^(1/8)}, about 18%. The distributor's fog adds about 1.8% a block.
      */
     public static final float MAX_OPACITY = 0.80F;
 
@@ -55,12 +48,10 @@ public final class ChemCone {
         return NEAR_HALF + (farHalf - NEAR_HALF) * t;
     }
 
-    /** [stated] Oct 18 - POWER: a stronger vapor, 25 % more of everything it does per level. */
+    /** Power: 25% more of everything the vapor does, per level. */
     public static final float POWER_PER_LEVEL = 0.25F;
 
-    /**
-     * [stated] Oct 18 - PUNCH: the blast pushes what it catches away along the cone - this much speed a tick, a level.
-     */
+    /** Punch: the blast pushes what it catches along the cone - this much speed a tick, per level. */
     public static final double PUNCH_PUSH_PER_LEVEL = 0.06;
 
     public static float potency(net.minecraft.world.level.Level level, net.minecraft.world.item.ItemStack gun) {
@@ -88,10 +79,7 @@ public final class ChemCone {
         ) > 0 ? FLAME_FAR_HALF : FAR_HALF;
     }
 
-    /**
-     * How far the blast reaches before a wall: up to {@link #LENGTH}. ⚠ Never loads a chunk - an unloaded block is a
-     * wall.
-     */
+    /** How far the blast reaches before a wall, up to {@link #LENGTH}. Never loads a chunk: an unloaded block is a wall. */
     public static double reach(Level level, Vec3 nozzle, Vec3 direction) {
         var cursor = new BlockPos.MutableBlockPos();
 

@@ -8,23 +8,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Named targeting profiles, so a smart module can carry a small id instead of an inlined copy of every tuning value.
- * <p>
- * ⚠ THE STACK COMPONENT STORES AN ID, NOT A PROFILE. With three or more of these planned, inlining the whole record
- * into a data component would bloat every stack and freeze the tuning at the moment the module was crafted - a balance
- * pass would leave old modules on old numbers forever. An id keeps the component tiny and the numbers in one place.
- * </p>
+ * Named targeting profiles, so a smart module stores a small id instead of a copy of every tuning value. An id keeps
+ * the stack component tiny and lets a balance pass reach modules already crafted.
  */
 public final class GunTargetingProfiles {
 
     private static final Map<ResourceLocation, GunTargetingProfile> PROFILES = new HashMap<>();
 
     /**
-     * The bolt-on module's own profile - deliberately weaker than a purpose-built smart weapon.
-     * <p>
-     * ⚠ NOT REGISTERED TO ANY ITEM YET. The module item is later work; the profile exists now so the resolver has a
-     * real second entry and the design cannot quietly collapse back into "the smartgun's tracker".
-     * </p>
+     * The bolt-on module's own profile, deliberately weaker than a purpose-built smart weapon. No item uses it yet; the
+     * module item is later work.
      */
     public static final ResourceLocation SMART_MODULE = register(
         HumanResources.location("smart_module"),

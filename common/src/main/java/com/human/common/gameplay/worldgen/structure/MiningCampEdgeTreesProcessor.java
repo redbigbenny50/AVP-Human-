@@ -24,37 +24,10 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Lets trees at the edge of a mining camp keep their branches and canopy over the camp's open ground.
- * <p>
- * [stated] Oct 23 - "if a tree is at the edge and doesnt break or overwrite blocks it can remain at the edge." The
- * camps are placed after all vegetation, and their files save AIR over the whole footprint above the grass, so until
- * now every edge tree was sliced flat at the camp's boundary.
- * </p>
- * <h2>The rule</h2> Only the camp's AIR is ever given up - its real blocks (walls, floors, roofs, lanterns, chests)
- * always overwrite whatever is there. An air cell keeps the world's block when ALL of these hold:
- * <ul>
- * <li>the cell is OPEN SKY in the camp file - above every camp block in its column - so nothing is ever kept inside a
- * room, under a roof, down the mine or in the elevator shaft;</li>
- * <li>the world block there is part of a tree ROOTED OUTSIDE the camp: a log whose trunk base is outside the footprint;
- * leaves that reach, through leaves, a log of such a tree within vanilla's leaf range (6); or vines, cocoa or a hanging
- * propagule touching a kept block (or a tree block outside the camp).</li>
- * </ul>
- * Trees rooted INSIDE the camp - in its yard - are cleared, trunk, canopy and all, so nothing grows in the camp and
- * nothing is left floating.
- * <h2>Safety and cost</h2>
- * <ul>
- * <li>World generation may only read the chunks around the one being placed; every read is checked with the region's
- * own {@code hasChunk}, and anything it cannot see counts as "not a tree", so the worst case is the old behaviour
- * (cleared), never a crash and never a chunk load.</li>
- * <li>Only cells inside the chunk being placed are considered (the template is processed once per chunk it covers).
- * Chunks with no tree blocks in the camp's open air return the list untouched after one pass.</li>
- * <li>Trunk and canopy searches are bounded ({@value #MAX_TRUNK_NODES} logs, {@value #MAX_LEAF_NODES} leaves) and
- * memoised per placement.</li>
- * </ul>
- * <p>
- * ⚠ It cannot see trees that do not exist yet: a neighbouring chunk that generates later can still lean a few leaves
- * into the camp's open air. That is vanilla's chunk-by-chunk generation and applies to every structure.
- * </p>
+ * Lets trees at a mining camp's edge keep branches and canopy over the camp's open ground, instead of being sliced by
+ * the camp's saved air. Only camp air in open sky (above every camp block in its column) yields, and only to parts of
+ * a tree rooted outside the camp; trees in the yard are cleared whole. Reads are checked with {@code hasChunk} (unseen
+ * counts as not a tree), only the chunk being placed is processed, and searches are bounded and memoised.
  */
 public class MiningCampEdgeTreesProcessor extends StructureProcessor {
 
@@ -238,10 +211,8 @@ public class MiningCampEdgeTreesProcessor extends StructureProcessor {
         }
 
         /**
-         * Whether the tree this log belongs to stands OUTSIDE the camp: its lowest logs (the trunk base) are outside
-         * the footprint. A branch of an edge tree reaching over the camp is kept; a tree growing in the yard is not,
-         * even if its branches reach outside. If the tree is too big to explore fully, any log outside the footprint is
-         * taken as an outside tree - the safe side for "do not slice the edge trees".
+         * Whether this log's tree stands outside the camp: its trunk base is outside the footprint. If the tree is too big to
+         * explore fully, any log outside counts, the safe side for keeping edge trees.
          */
         boolean isRootedOutside(BlockPos start) {
             var cached = logRooting.get(start);

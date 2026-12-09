@@ -14,14 +14,11 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The Geneticist Station's cleanser screen ([stated] Oct 29): a syringe and a cleanser go in, five seconds later a
- * cleansed syringe comes out. No power. Like the blueprint table it keeps nothing of its own - whatever is in its slots
- * goes back to the player when the screen closes, so closing early just cancels the cleanse.
+ * The Geneticist Station's cleanser screen: a syringe and a cleanser go in, five seconds later a cleansed syringe comes
+ * out. No power, and it keeps nothing: the slots go back to the player on close, which cancels a cleanse.
  * <p>
- * The cleanse runs on the server while the screen is open: the server calls {@link #broadcastChanges()} for the open
- * menu every tick (ServerPlayer.tick), and that is where it advances. Progress reaches the screen through
- * {@link #data}.
- * </p>
+ * The cleanse advances on the server in {@link #broadcastChanges()}, which runs for the open menu every tick; progress
+ * reaches the screen through {@link #data}.
  */
 public class GeneticistStationMenu extends AbstractContainerMenu {
 
@@ -33,7 +30,7 @@ public class GeneticistStationMenu extends AbstractContainerMenu {
 
     private static final int PLAYER_START = 3;
 
-    /** Title row above the panel ([stated] Oct 29: room for the machine's name); everything below it is moved down. */
+    /** Title row above the panel, with room for the machine's name; everything below it is moved down. */
     public static final int TOP = 11;
 
     public enum Status {
@@ -158,7 +155,7 @@ public class GeneticistStationMenu extends AbstractContainerMenu {
         // Server side only: advance the cleanse once per tick while the screen is open.
         if (access != ContainerLevelAccess.NULL) {
             access.execute((level, pos) -> {
-                // broadcastChanges also runs after clicks; only count it once per game tick so clicking never speeds a
+                // broadcastChanges also runs after clicks; count it once per game tick so clicking never speeds a
                 // cleanse up.
                 if (!level.isClientSide && level.getGameTime() != lastTick) {
                     lastTick = level.getGameTime();

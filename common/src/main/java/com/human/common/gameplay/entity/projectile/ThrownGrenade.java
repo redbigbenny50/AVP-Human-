@@ -80,8 +80,8 @@ public class ThrownGrenade extends BouncingItemProjectile {
         }
 
         if (getOwner() instanceof com.human.common.gameplay.entity.living.human.marine.Marine marine) {
-            // ⚠ Oct 5 squad tactics - A MARINE'S GRENADE SPARES ITS OWN SIDE AND ITS CAMP, like its rockets: no harm to
-            // marine allies, and blocks only break if the server allows gunfire to break them.
+            // A marine's grenade spares its own side, like its rockets: no harm to marine allies, and blocks only break
+            // if the server allows gunfire to break them.
             var interaction = com.human.common.property.HumanPropertyAccess.INSTANCE.get(
                 com.human.common.property.HumanProperties.Weapons.BULLETS_DAMAGE_BLOCKS_ENABLED
             )
@@ -148,9 +148,8 @@ public class ThrownGrenade extends BouncingItemProjectile {
             -areaEffectCloudEntity.getRadius() / areaEffectCloudEntity.getDuration()
         );
         areaEffectCloudEntity.setParticle(ParticleTypes.ASH);
-        // The cloud hands out the radiation effect directly; the exposure manager absorbs whatever level it
-        // implies. Amplifier 1 = CONTAMINATION, so catching a gas cloud plants you two rungs up the ladder and you
-        // decay back down from there rather than taking a fixed lethal dose.
+        // The cloud applies the radiation effect directly. Amplifier 1 = CONTAMINATION, so a gas cloud puts you two
+        // rungs up and you decay down from there rather than taking a fixed lethal dose.
         areaEffectCloudEntity.addEffect(
             new MobEffectInstance(HumanMobEffects.getRadiationHolder(), RadiationStatusEffect.MEDIUM_EFFECT_DURATION_IN_TICKS, 1)
         );

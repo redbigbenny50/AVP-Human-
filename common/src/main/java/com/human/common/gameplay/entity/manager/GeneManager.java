@@ -15,9 +15,7 @@ public class GeneManager implements NBTSerializable {
 
     private static final String NBT_SAMPLE_COOLDOWN_UNTIL = "geneSampleCooldownUntil";
 
-    /**
-     * [stated] Oct 25 - after a syringe draw the donor rests for half the vanilla breeding cooldown (2.5 minutes).
-     */
+    /** After a syringe draw the donor rests for half the vanilla breeding cooldown (2.5 minutes). */
     public static final int SAMPLE_COOLDOWN_TICKS = 3000;
 
     private static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> XENOMORPH_TAG = net.minecraft.tags.TagKey
@@ -66,17 +64,15 @@ public class GeneManager implements NBTSerializable {
     private final GeneContainer geneContainer;
 
     /**
-     * [stated] Oct 30: a PLAYER's injection is temporary - one active slot, 3 days, no stacking (see
-     * {@link com.human.common.gameplay.gene.infusion.PlayerGeneInfusion}). These are the gene modifiers and engineered
-     * mutations that slot put on, so exactly those come off again. Empty for every mob.
+     * A player's injection is temporary: one active slot, 3 days, no stacking (see
+     * {@link com.human.common.gameplay.gene.infusion.PlayerGeneInfusion}). These are the modifiers and engineered mutations
+     * it added, so exactly those come off again. Empty for every mob.
      */
     private final java.util.List<com.human.common.gameplay.gene.GeneModifierKey> infusionKeys = new java.util.ArrayList<>();
 
     private final java.util.List<net.minecraft.resources.ResourceLocation> infusionEngineered = new java.util.ArrayList<>();
 
-    /**
-     * Game time the infusion runs out - kept here as well as on the effect, so it can follow the player through death.
-     */
+    /** Game time the infusion runs out, kept here as well as on the effect so it follows the player through death. */
     private long infusionUntil;
 
     private static final String NBT_INFUSION_UNTIL = "geneInfusionUntil";
@@ -119,11 +115,11 @@ public class GeneManager implements NBTSerializable {
         // Active genes changed: re-evaluate which advanced genes are on, and apply the stat-type ones.
         advancedState = com.human.common.gameplay.gene.AdvancedGenes.evaluate(geneContainer);
         applyAdvancedAndDefectStats();
-        // ...and tell clients which harvest tools this mob now answers to, and the genes drawn on their screens.
+        // Tell clients which harvest tools this mob now answers to, and the genes drawn on their screens.
         com.human.common.gameplay.harvest.HarvestGenes.refreshSyncedMask(entity, geneContainer);
         com.human.common.registry.init.HumanGeneSync.refresh(entity, geneContainer, advancedState);
 
-        // Do NOT move these to after the gene effects being applied!
+        // Read before the gene effects are applied; do not move below them.
         var oldMaxHealth = entity.getMaxHealth();
         var wasFullHealth = entity.getHealth() == oldMaxHealth;
 
@@ -145,13 +141,9 @@ public class GeneManager implements NBTSerializable {
     }
 
     /**
-     * Genes that act over time, run once a second:
-     * <ul>
-     * <li><b>Regeneration</b> - heals its value in health per second.</li>
-     * <li><b>Accelerated Growth</b> - a baby grows up faster (+100% at the cap; a weakness slows it).</li>
-     * <li><b>Rapid Gestation</b> - the breeding cooldown after mating runs out faster (half the time at the cap).</li>
-     * </ul>
-     * Xenomorph molts, host embryo time and queen laying are driven from avp_alien.
+     * Genes that act over time, run once a second: Regeneration (heals its value per second), Accelerated Growth (babies
+     * age faster) and Rapid Gestation (breeding cooldown scaled by 1 - gene, capped at 0.9). Xenomorph molts, host embryo
+     * time and queen laying are driven from avp_alien.
      */
     private void tickTimedGenes() {
         if (!entity.isAlive()) {
@@ -190,9 +182,8 @@ public class GeneManager implements NBTSerializable {
             );
         }
 
-        // Night Vision (players): at half the cap or more, the vanilla effect - kept topped up, hidden (no particles,
-        // no
-        // icon). Drinking milk clears it for a second at most. It runs out on its own when the gene is gone.
+        // Night Vision (players): from half the cap, the vanilla effect kept topped up and hidden. Milk clears it for a second
+        // at most; it runs out on its own when the gene is gone.
         if (
             entity instanceof net.minecraft.world.entity.player.Player
                 && activeGeneMap.getValue(Genes.NIGHT_VISION) >= NIGHT_VISION_THRESHOLD * Genes.cap(Genes.NIGHT_VISION)
@@ -250,14 +241,9 @@ public class GeneManager implements NBTSerializable {
     }
 
     /**
-     * Advanced genes and defects that are plain stat changes, kept as attribute modifiers that come and go with them:
-     * <ul>
-     * <li><b>Reach</b> - +1.5 block and entity interaction range (players).</li>
-     * <li><b>Leaper</b> - higher jump and no fall damage.</li>
-     * <li><b>Moonwalker</b> - Leaper's jump and fall immunity plus half gravity (slow fall, floaty jumps).</li>
-     * <li><b>Amphibious</b> - no underwater mining penalty (breathing is in MixinLivingEntity_GeneEffects).</li>
-     * <li><b>Brittle Armor</b> (defect) - a quarter less armour.</li>
-     * </ul>
+     * Advanced genes and defects that are plain stat changes, as attribute modifiers: Reach (+1.5 interaction range),
+     * Leaper (higher jump, no fall damage), Moonwalker (Leaper plus half gravity), Amphibious (no underwater mining
+     * penalty) and Brittle Armor (a quarter less armour).
      */
     private void applyAdvancedAndDefectStats() {
         var reach = advancedState.isActive(Genes.REACH);
@@ -323,8 +309,8 @@ public class GeneManager implements NBTSerializable {
             case Gene.Attribute attribute -> {
                 var attributeInstance = entity.getAttribute(attribute.attributeHolder());
 
-                // ⚠ Xenomorph step height is pinned to the crusher charge and the chrysalis roll (their terrain-vs-wall
-                // lines are drawn from it), so the Step Height gene never touches a xeno. It still shows on the reader.
+                // Xenomorph step height is pinned to the crusher charge and chrysalis roll, so Step Height never touches a xeno. It
+                // still shows on the reader.
                 if (attributeInstance != null && gene == Genes.STEP_HEIGHT && entity.getType().is(XENOMORPH_TAG)) {
                     attributeInstance.removeModifier(id);
                     return;
@@ -336,7 +322,6 @@ public class GeneManager implements NBTSerializable {
                     if (hasGeneModifier) {
                         applyGeneAttributeBonus(dirtyGeneModifierKey, attributeInstance);
                     } else {
-                        // Container no longer has the gene modifier, so remove the attribute modifier.
                         attributeInstance.removeModifier(id);
                     }
                 }
@@ -372,8 +357,8 @@ public class GeneManager implements NBTSerializable {
     /** Ticks left before this mob can be drawn from again (0 = ready). */
     public long getSampleCooldownRemaining() {
         var remaining = sampleCooldownUntil - entity.level().getGameTime();
-        // A time saved in another world (a structure file) can sit far in the future here; no real cooldown is
-        // longer than SAMPLE_COOLDOWN_TICKS, so anything past that is stale and counts as ready.
+        // A time saved in another world (a structure file) can sit far in the future; nothing real exceeds
+        // SAMPLE_COOLDOWN_TICKS, so treat that as ready.
         if (remaining > SAMPLE_COOLDOWN_TICKS) {
             sampleCooldownUntil = 0L;
             return 0L;
@@ -388,8 +373,7 @@ public class GeneManager implements NBTSerializable {
     /** Ticks before this harvest action works again (0 = ready). */
     public long getHarvestCooldownRemaining(com.human.common.gameplay.harvest.HarvestGenes.Tool tool) {
         var remaining = harvestReadyAt[tool.ordinal()] - entity.level().getGameTime();
-        // Same guard: Penny's structure file carried a ready time from the build world, ~300 days ahead of a new
-        // world. No harvest cooldown is ever longer than COOLDOWN_BASE_TICKS, so a longer one is stale: clear it.
+        // Same guard: structure files can carry a ready time from the build world. Nothing real exceeds COOLDOWN_BASE_TICKS.
         if (remaining > com.human.common.gameplay.harvest.HarvestGenes.COOLDOWN_BASE_TICKS) {
             harvestReadyAt[tool.ordinal()] = 0L;
             return 0L;

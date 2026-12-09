@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
-/** The Gene Storage in its three editions ([stated] Oct 29), their items and the one block entity type. */
+/** The Gene Storage in its three editions, their items and the one block entity type. */
 public final class HumanGeneStorage {
 
     private static final BLibRegistry<Block> BLOCKS = Human.MOD.registries().create(BuiltInRegistries.BLOCK);

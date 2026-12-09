@@ -24,33 +24,15 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * The chem thrower's reload - [stated] Oct 18, his rules.
- * <h2>THE FLOW</h2>
- * <ol>
- * <li>Reload with a tank on the gun: <b>remove</b> - the tank comes off (its skin stays on until the clip lifts it
- * away) - then <b>purge</b>: what was left of that vapor jets out of the gun's right side ({@link #purgeJet}) and is
- * gone. The gun is now EMPTY.</li>
- * <li>Then the new tank. Carrying ONE kind of vapor tank (however many - including only more of the same), it goes
- * straight on. Carrying TWO OR MORE kinds, the selection wheel opens ({@code ChemWheelScreen}) - only the kinds
- * actually carried - and the player keeps moving and jumping while it is up.</li>
- * <li><b>insert</b> - the chosen tank goes on in its own skin.</li>
- * </ol>
- * Reloading an EMPTY gun skips straight to step 2. [stated] Switching to another item and coming back to a gun that was
- * emptied mid-reload leaves it empty: the wheel closes, nothing is lost but the purged vapor, and the next reload (or
- * pulling the trigger) asks again.
- * <h2>GUARDS</h2>
- * <ul>
- * <li>Nothing is removed or purged unless a tank can follow it - no tank on you, no reload ("No vapor tank").</li>
- * <li>When the only tank you carry is the vapor already loaded, the flamethrower's rule holds: not until below 10 %, so
- * a stray press cannot purge a full tank. With another vapor to switch to, it is allowed any time.</li>
- * <li>Every step is checked again on the server: the pick must be a tank you really carry, the gun must be empty and
- * not mid-reload.</li>
- * </ul>
- * The tank is used up whole, 1,000 vapor ([stated] one tank = one fuel tank). Creative players load for free.
+ * The chem thrower's reload. With a tank on: remove, then purge (the leftover vapor jets out, {@code purgeJet}),
+ * leaving the gun empty. Then one carried kind loads straight away, or two or more open the wheel
+ * ({@code ChemWheelScreen}); then insert. Nothing is removed unless a tank can follow; the same vapor may only be
+ * swapped below 10%. The server re-checks every step. Switching away mid-reload leaves the gun empty. A tank is
+ * used up whole; creative loads free.
  */
 public final class ChemThrowerReloading {
 
-    /** His clip lengths: reload.remove 1.458 s, reload.purge 0.417 s (played 3 times), reload.insert 1.625 s. */
+    /** Clip lengths: reload.remove 1.458 s, reload.purge 0.417 s (played 3 times), reload.insert 1.625 s. */
     public static final int REMOVE_TICKS = 29;
 
     public static final int PURGE_TICKS = 25;
@@ -63,14 +45,12 @@ public final class ChemThrowerReloading {
     /** The whole reload with no pause at the wheel: what GunData reports as the reload time. */
     public static final int RELOAD_TICKS = UNLOAD_TICKS + INSERT_TICKS;
 
-    /** QUICK CHARGE: each level takes this much off the remove and insert (the other guns' 20 % a level). */
+    /** Quick Charge: each level takes this much off the remove and insert (the other guns' 20% a level). */
     private static final double QUICK_CHARGE_PER_LEVEL = 0.2;
 
     /**
-     * [stated] Oct 18 - QUICK CHARGE makes the REMOVE and INSERT faster; the PURGE cannot be. The share of the normal
-     * time they take: 1.0, 0.8, 0.6, 0.4 for none / I / II / III. Their clips play faster to match
-     * ({@code ChemThrowerAnimator}), and every timing here - the cooldowns, when the old tank's skin comes off, when
-     * the purge jet starts, when the wheel opens - follows the same numbers.
+     * Quick Charge speeds the remove and insert, never the purge: 1.0, 0.8, 0.6, 0.4 of the normal time for none /
+     * I / II / III. The clips ({@code ChemThrowerAnimator}) and every timing here follow the same numbers.
      */
     public static double quickChargeScale(net.minecraft.world.level.Level level, ItemStack gun) {
         var quickCharge = com.blib.api.common.enchantment.v1.EnchantmentUtil.getLevel(
@@ -93,16 +73,11 @@ public final class ChemThrowerReloading {
     /** The flamethrower's rule: a tank may be swapped for the same vapor once below this fraction. */
     private static final float RELOAD_THRESHOLD = 0.10F;
 
-    /**
-     * QUALITY CHECK (Oct 18): the trigger on an EMPTY gun with no tanks reaches {@link #reload} every tick (the fire
-     * pipeline's auto-reload), and "No vapor tank" went out as a packet each time. Once a second per player is plenty.
-     */
+    // The trigger on an empty gun with no tanks reaches reload every tick (auto-reload), so "No vapor tank" is
+    // sent at most once a second per player.
        /**
-        * ⚠ Oct 21 (tester: "if you switch items / chemthrowers whilst the first chemthrower is reloading it bugs out").
-        * The reload in progress, per player, tied to the ONE gun that started it. Before, the steps after the purge
-        * acted on whatever chem thrower was in the hand by then - so switching to a second one loaded a tank into the
-        * wrong gun - and the reload's cooldown is on the chem thrower ITEM, so it locked every chem thrower the player
-        * carried.
+        * The reload in progress, per player, tied to the one gun that started it, so switching to another chem
+        * thrower never loads the wrong gun.
         */
     private record ActiveReload(
         ItemStack gun,
@@ -135,10 +110,7 @@ public final class ChemThrowerReloading {
         return isChemThrower(stack.getItem());
     }
 
-    /**
-     * The vapor the gun sprays. ⚠ A gun with rounds but no vapor recorded (made by a command) reads as CRYO rather than
-     * spraying nothing.
-     */
+    /** The vapor the gun sprays. A gun with rounds but no vapor recorded (made by a command) reads as CRYO. */
     public static VaporKind loaded(ItemStack gun) {
         var kind = recorded(gun);
         return kind == null ? VaporKind.CRYO : kind;
@@ -155,8 +127,8 @@ public final class ChemThrowerReloading {
     }
 
     /**
-     * Which tank the gun SHOWS at this game time - the renderer's question. [stated] no ammo = no tank (it looks
-     * empty). The one exception: while the remove clip plays, the tank being taken off is still drawn.
+     * Which tank the gun shows at this game time: none when out of ammo, except the tank being taken off while the
+     * remove clip plays.
      */
     public static @Nullable VaporKind visibleTank(ItemStack gun, net.minecraft.world.level.Level level) {
         var gameTime = level.getGameTime();
@@ -179,7 +151,7 @@ public final class ChemThrowerReloading {
         return null;
     }
 
-    /** [stated] "it should only show the tanks on me": the kinds of filled vapor tank the player carries. */
+    /** The kinds of filled vapor tank the player carries. */
     public static Set<VaporKind> carriedKinds(Player player) {
         var kinds = EnumSet.noneOf(VaporKind.class);
         var inventory = player.getInventory();
@@ -209,8 +181,8 @@ public final class ChemThrowerReloading {
     }
 
     /**
-     * The kinds the reload wheel offers: the tanks carried - or, [stated] Oct 19, for a creative player carrying none,
-     * every kind. (R in creative used to load a free CRYO tank without asking.) Both sides.
+     * The kinds the reload wheel offers: the tanks carried, or every kind for a creative player carrying none. Both
+     * sides.
      */
     public static Set<VaporKind> choiceKinds(Player player) {
         var carried = carriedKinds(player);
@@ -223,9 +195,9 @@ public final class ChemThrowerReloading {
     }
 
     /**
-     * The reload key, or pulling the trigger on an empty gun - SERVER side. A tank on the gun: remove and purge it,
-     * then {@link #afterPurge}. An empty gun: straight to the new tank. ⚠ With a choice to make on an empty gun this
-     * does nothing - the client has already opened the wheel and the pick arrives separately.
+     * The reload key, or the trigger on an empty gun (server side). A tank on the gun: remove and purge, then
+     * {@code afterPurge}. An empty gun: straight to the new tank, except with a choice to make, where the client has
+     * already opened the wheel and the pick arrives separately.
      */
     public static void reload(Player player, ItemStack gun) {
         var level = player.level();
@@ -244,10 +216,8 @@ public final class ChemThrowerReloading {
         }
 
         if (old == null) {
-            // ⚠ Several kinds on an empty gun: NOTHING here. The wheel only opens from the reload key, and the client
-            // opens it itself - this is also the path for pulling the trigger, which must not pop the wheel up.
-            // Creative carrying no tank: nothing here either - R opens the wheel of every kind on the client
-            // (choiceKinds), and the trigger must not.
+            // Several kinds on an empty gun, or creative with no tank: nothing here. The client opens the wheel itself on
+            // the reload key, and the trigger must never pop it up.
             if (kinds.size() == 1) {
                 loadOrAsk(player, gun, kinds, immortal);
             }
@@ -290,8 +260,8 @@ public final class ChemThrowerReloading {
     }
 
     /**
-     * Follows a reload tick by tick while it runs. If the gun that started it leaves the hand (another item, another
-     * chem thrower, the gun moved in the inventory, death), the reload is called off: see {@link #cancel}.
+     * Follows a reload tick by tick. If the gun that started it leaves the hand (another item, another chem
+     * thrower, moved, death), the reload is called off: see {@link #cancel}.
      */
     private static void watch(Player player, ItemStack gun, long endTick) {
         var active = new ActiveReload(gun, endTick);
@@ -320,10 +290,9 @@ public final class ChemThrowerReloading {
     }
 
     /**
-     * Switched away mid-reload. [stated] switching away leaves the gun empty, to be filled on the next reload - and now
-     * also: the cooldown comes off (it is on the chem thrower ITEM, so it locked every other chem thrower too), the old
-     * tank's skin goes, and the gun's own animation is sent back to idle so it does not finish a reload that is no
-     * longer happening when it is next held. A gun switched away DURING the insert keeps its new tank.
+     * Switched away mid-reload: the gun stays empty for the next reload, the item cooldown comes off (it would
+     * lock every chem thrower), the old skin goes and the animation returns to idle. A gun switched away during the
+     * insert keeps its new tank.
      */
     private static void cancel(Player player, ItemStack gun) {
         ACTIVE.remove(player);
@@ -333,9 +302,8 @@ public final class ChemThrowerReloading {
     }
 
     /**
-     * Each gun animates on its own animator, found by the stack's animation id - and a COPIED stack (creative
-     * pick-block, a duplicated stack) carries the same id, so two chem throwers would play each other's reloads. The
-     * reloading gun gets a fresh id if any other stack the player carries shares its id.
+     * Each gun animates on the animator found by its stack's animation id, and a copied stack shares that id. The
+     * reloading gun gets a fresh id if another carried stack shares it.
      */
     private static void ownAnimator(Player player, ItemStack gun) {
         var idType = com.blib.mod.common.registry.init.BLibDataComponents.AZ_ID.get();
@@ -357,15 +325,11 @@ public final class ChemThrowerReloading {
         }
     }
 
-    /**
-     * The purge has finished. ⚠ Only if the player is still holding an empty chem thrower: [stated] switching away
-     * leaves the gun empty, to be filled on the next reload.
-     */
+    /** The purge has finished. Only continues if the player still holds the same empty chem thrower. */
     private static void afterPurge(Player player, ItemStack gun) {
         var active = ACTIVE.get(player);
 
-        // ⚠ Oct 21 - only the gun that started this reload, still in the hand (the watch has already called it off
-        // otherwise). Never a different chem thrower picked up meanwhile.
+        // Only the gun that started this reload, still in the hand (the watch already called it off otherwise).
         if (player.isRemoved() || !player.isAlive() || player.getMainHandItem() != gun || active == null || active.gun() != gun) {
             return;
         }
@@ -397,9 +361,8 @@ public final class ChemThrowerReloading {
     }
 
     /**
-     * The insert: the chosen tank goes on an EMPTY gun - from the wheel, or because it was the only kind carried.
-     * SERVER side; refuses anything that does not hold up (no such tank on the player, a gun that is not empty, a gun
-     * mid-reload).
+     * The insert: the chosen tank goes on an empty gun, from the wheel or as the only kind carried. Server side;
+     * refuses a tank the player lacks, a gun that is not empty, or one mid-reload.
      */
     public static void insert(Player player, ItemStack gun, VaporKind chosen) {
         var level = player.level();
@@ -417,7 +380,7 @@ public final class ChemThrowerReloading {
         }
 
         if (!immortal) {
-            // [stated] the tank is used up - nothing returned.
+            // The tank is used up; nothing returned.
             source.shrink(1);
             player.getInventory().setChanged();
             player.inventoryMenu.broadcastChanges();
@@ -445,15 +408,6 @@ public final class ChemThrowerReloading {
         }
     }
 
-    /**
-     * [stated] "purge would do a small fog jet out the right side of the gun of what ammo was inside": while the purge
-     * clip plays, a short line of the OLD vapor's colour pushes out of the gun's right side. Sent from the server, so
-     * every player nearby sees it, in the vapor puff.
-     * <p>
-     * ⚠ The jet follows the player each tick (it is re-aimed from where they now stand and look), and stops if they die
-     * or put the gun away.
-     * </p>
-     */
     /** Where the gun is during the purge clip, from the eye: ahead, to the side (negative = left), up. */
     private static final double PURGE_FORWARD = 0.7D;
 
@@ -461,6 +415,10 @@ public final class ChemThrowerReloading {
 
     private static final double PURGE_UP = -0.12D;
 
+    /**
+     * While the purge clip plays, a short jet of the old vapor's colour leaves the gun's side. Sent from the server so
+     * everyone nearby sees it; re-aimed each tick, stopping if the player dies or puts the gun away.
+     */
     private static void purgeJet(ServerLevel level, Player player, VaporKind vapor, int removeTicks) {
         // The old vapor's own near-the-nozzle style, small and quick - a short jet, not a cloud.
         var options = com.human.common.gameplay.vapor.VaporParticleOptions.of(
@@ -480,11 +438,8 @@ public final class ChemThrowerReloading {
                     return;
                 }
 
-                // [stated] Oct 19 - the jet came out at the lower right of the screen, where the gun is held normally -
-                // but the purge clip lifts the gun up and across to the LEFT of centre, so the vapor appeared beside
-                // empty air. It now starts where the gun sits during the purge (left of the crosshair, just below the
-                // eye line) and blows out of its far side, away from the centre of the view. Camera-relative, so it
-                // follows where the player looks, up or down. ⚠ Placed from his screenshot - tune in game.
+                // Starts where the purge clip holds the gun (left of the crosshair, just below the eye line) and blows out of
+                // its far side. Camera-relative, so it follows the look up or down.
                 var look = player.getLookAngle();
                 var yaw = Math.toRadians(player.getYRot());
                 var right = new Vec3(-Math.cos(yaw), 0.0D, -Math.sin(yaw));
@@ -527,9 +482,8 @@ public final class ChemThrowerReloading {
     }
 
     /**
-     * The gun is empty and the trigger was pulled - CLIENT side, from GunInputHandler (the fire pipeline is
-     * server-only). With a choice to make, nothing opens - [stated] the wheel only ever comes up on the reload key - it
-     * just says to press it; the server, seeing the same choice, waits.
+     * The trigger pulled on an empty gun, client side (from GunInputHandler). With a choice to make, nothing
+     * opens: the wheel only comes up on the reload key, so it just says to press it.
      */
     public static void onEmptyClient(Player player, ItemStack gun) {
         if (needsChoice(player)) {

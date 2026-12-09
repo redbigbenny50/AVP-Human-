@@ -19,18 +19,11 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
 
 /**
- * The chem line: [stated] Oct 17 - the three xeno acids (fluid, liquid block, bucket), and the gas tanks the vaporizer
- * fills for the chem thrower and the distributors.
- * <ul>
- * <li>Aluminum Tank - the empty tank, crafted like the fuel tank with no magma cream</li>
- * <li>Cryo Tank (cryofluid), Infernium Tank (lava)</li>
- * <li>Acidium Tank (xeno acid), Nether Acidium Tank (nether xeno acid), Irradium Tank (irradiated xeno acid) - locked
- * behind avp_alien, see {@link com.human.common.gameplay.acid.AcidAvailability}</li>
- * </ul>
- * [stated] None of the tanks stack, like the fuel tank (which stays the flamethrower's ammo, unchanged).
+ * The chem line: the three xeno acids (fluid, liquid block, bucket) and the gas tanks the vaporizer fills for the chem
+ * thrower and distributors - the empty Aluminum Tank, Cryo, Infernium, and the acid tanks (locked behind avp_alien, see
+ * {@link com.human.common.gameplay.acid.AcidAvailability}). No tank stacks.
  * <p>
- * ⚠ ORDER: fluids, then blocks, then items - a liquid block and a bucket both take the fluid in their constructor.
- * </p>
+ * Order: fluids, then blocks, then items - a liquid block and a bucket both take the fluid in their constructor.
  */
 public final class HumanChemicals {
 

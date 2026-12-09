@@ -25,20 +25,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A multiblock fluid tank block - one per edition, all sharing this code. [stated] Sep 28/29 design review; the full
- * spec is {@code FLUID_TANK_DESIGN.md}.
- * <ul>
- * <li>Place blocks together and they merge into one tank (square, up to 5 x 5 x 32); break one and it splits -
- * {@link FluidTankFormation}.</li>
- * <li>64 buckets per block, held by the tank's controller ({@link FluidTankBlockEntity}).</li>
- * <li>Buckets and canisters fill and drain it; comparators read the fill level.</li>
- * <li>Pipes: in through the top, out through the bottom to begin with; a bare-hand click on either port steps it
- * through in, out and both (Dec 6). A side with a pipe is a port BOTH ways, and the pipe's own flange (bare-hand click
- * on the pipe end) picks in, out or both - [stated] Oct 18. Sides no longer have a setting of their own.</li>
- * <li>Empty hand anywhere else: says what is inside. SNEAK + empty hand: windows on or off for the whole tank.</li>
- * <li>The item form does NOT keep fluid, as in Create.</li>
- * </ul>
- * The block-state properties are written only by forming; the models (design section 5) pick every face from them.
+ * A multiblock fluid tank block, one per edition. Blocks merge into one square tank up to 5 x 5 x 32 and split when one
+ * breaks ({@link FluidTankFormation}); 64 buckets per block, held by the controller ({@link FluidTankBlockEntity}).
+ * <p>
+ * Pipes: top in, bottom out to begin with; a bare-hand click on a port cycles in, out and both. A side pipe is a port
+ * both ways and its own flange picks the direction. Sneak + empty hand toggles windows. The item keeps no fluid.
  */
 public class FluidTankBlock extends BaseEntityBlock {
 
@@ -100,9 +91,8 @@ public class FluidTankBlock extends BaseEntityBlock {
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * ⚠ Vanilla calls onPlace on EVERY state change, properties included (read in {@code LevelChunk.setBlockState}).
-     * Forming stamps tank blocks with setBlock, so a change where the block was already a tank is ignored - otherwise
-     * every stamp would start another re-form.
+     * Vanilla calls onPlace on every state change, properties included. Forming stamps tank blocks with setBlock, so a
+     * change where the block was already a tank is ignored, or every stamp would start another re-form.
      */
     @Override
     protected void onPlace(
@@ -114,10 +104,8 @@ public class FluidTankBlock extends BaseEntityBlock {
     ) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
 
-        // ⚠ Oct 21 - NOT when the block is being MOVED (Sable building or landing a ship, a Create contraption): those
-        // move the whole tank, block by block, carrying each block's data. Re-forming after each single block - with
-        // the rest of the tank half-moved and the new block's data not even loaded yet - split the tank and spilled
-        // its fluid. The move hook (ShipMoves) puts the tank right once the whole batch is in place.
+        // Not when the block is being moved (Sable ships, Create contraptions): re-forming per block mid-move split the
+        // tank and spilled its fluid. ShipMoves puts the tank right once the whole batch is in place.
         if (!level.isClientSide && !oldState.is(this) && !movedByPiston) {
             FluidTankFormation.onPlaced(level, pos, this);
 
@@ -156,7 +144,7 @@ public class FluidTankBlock extends BaseEntityBlock {
         @NotNull BlockState newState,
         boolean movedByPiston
     ) {
-        // ⚠ Oct 21 - a MOVED block (see onPlace) leaves without re-forming what it left: the rest is moving too.
+        // A moved block (see onPlace) leaves without re-forming what it left: the rest is moving too.
         if (level.isClientSide || newState.is(this) || movedByPiston) {
             super.onRemove(state, level, pos, newState, movedByPiston);
             return;
@@ -205,7 +193,7 @@ public class FluidTankBlock extends BaseEntityBlock {
 
     /**
      * Bare hand. Sneaking: windows on or off for the whole tank. Otherwise, on the top or bottom where a pipe is
-     * attached: that port steps through in, out and both (Dec 6). Anywhere else: what is inside.
+     * attached: that port steps through in, out and both. Anywhere else: what is inside.
      */
     @Override
     protected @NotNull InteractionResult useWithoutItem(
@@ -243,9 +231,8 @@ public class FluidTankBlock extends BaseEntityBlock {
                 && com.human.common.gameplay.fluid.FluidConnections.isConnected(level, pos, hit.getDirection())
                 && !(level.getBlockState(pos.relative(hit.getDirection())).getBlock() instanceof FluidTankBlock)
         ) {
-            // Dec 6 - [stated] the top and bottom ports can be changed: top in and bottom out to begin with, and each
-            // click steps the port through in, out and both. (Oct 18: SIDES have no setting of their own - a side is
-            // both ways and the pipe's flange decides, so a side click just says what is inside, like anywhere else.)
+            // Top and bottom ports cycle through in, out and both. Sides have no setting of their own (the pipe's
+            // flange decides), so a side click just says what is inside.
             var face = hit.getDirection();
             var port = tank.cyclePort(face);
             var mode = port == FluidTankBlockEntity.PORT_IN ? "in" : port == FluidTankBlockEntity.PORT_OUT ? "out" : "both";

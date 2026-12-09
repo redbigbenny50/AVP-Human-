@@ -16,8 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Nov 30 - avp_human's pages on the shared settings screen ({@code /avp human settings}): its game rules and its mobs'
- * stats. The player's own HUD options (MY SETTINGS) are added from client start-up, see HumanClientSettings.
+ * avp_human's pages on the shared settings screen ({@code /avp human settings}): its game rules and its mobs' stats.
+ * The player's own HUD options are added at client start-up, see HumanClientSettings.
  */
 public final class HumanSettings {
 

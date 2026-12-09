@@ -55,15 +55,11 @@ public class EntityGunHitResultHandler {
             * (1 + (0.25F * powerLevel));
         var multiplier = 1.0F - (0.2F * pierceIndex);
 
-        // Where the bullet landed on the body matters: a head volume carries a 2.0 health multiplier, everything else
-        // 1.0. This is the headshot bonus finally being applied — the value has been authored per-limb all along.
+        // Where the bullet landed matters: each limb volume carries its own health multiplier (heads more).
         var limbHealthMultiplier = limbHit == null ? 1.0F : limbHit.volume().healthDamageMultiplier();
 
-        // ⭐ ARMOUR THAT CARES WHAT SHOT IT. The per-limb healthDamageMultiplier above is a single flat number and
-        // cannot tell a pistol from a sniper; a crusher is meant to shrug off small rounds through its crested
-        // head entirely and take a quarter less from medium ones. The caliber is known HERE and the armour rule is
-        // known in avp_alien, so this asks across the boundary through the usual guarded proxy - see
-        // HumanAlienArmour. Returns 1.0 when avp_alien is absent, so the shot is simply unaffected.
+        // Caliber-aware armour: a crusher shrugs off small rounds to the head and takes less from medium ones. The rule
+        // lives in avp_alien, asked through HumanAlienArmour; 1.0 when avp_alien is absent.
         var caliber = GunCalibers.of(gunAttackConfig.gunConfig());
         var armourMultiplier = hitEntity instanceof LivingEntity armourTarget
             ? HumanAlienArmour.damageMultiplier(
@@ -75,10 +71,8 @@ public class EntityGunHitResultHandler {
 
         var damage = baseDamage * multiplier * limbHealthMultiplier * armourMultiplier;
 
-        // ⚠ A FULLY ABSORBED ROUND MUST NOT REACH hurt(). Passing 0 damage would still trip the target's
-        // invulnerability window and, worse, the post-effect block below sets invulnerableTime to 0 and re-aims
-        // the victim at the shooter - so an "immune" hit would still aggro and still cancel i-frames from a real
-        // hit landing the same tick. Report it as a clean miss instead.
+        // A fully absorbed round must not reach hurt(): even 0 damage would trip i-frames, and the post-effects below
+        // reset invulnerableTime and aggro the victim. Report it as a miss.
         if (damage <= 0.0F) {
             return Result.REJECTED;
         }
@@ -91,9 +85,8 @@ public class EntityGunHitResultHandler {
             ? Math.max(0.0F, healthBefore - livingEntity.getHealth())
             : wasHurt ? damage : 0.0F;
 
-        // Feed the limb's own damage pool with the health ACTUALLY lost, not the damage rolled - armour and
-        // absorption should protect a limb exactly as much as they protect the health bar. LimbHitboxDamage detaches
-        // the limb itself once the pool passes that volume's threshold (arms 25, legs 30, tail 35 on a standard xeno).
+        // Feed the limb's damage pool with the health actually lost, so armour protects a limb as it does the health
+        // bar. LimbHitboxDamage detaches the limb once the pool passes the volume's threshold.
         if (limbHit != null && actualDamage > 0.0F && hitEntity instanceof LivingEntity limbTarget) {
             LimbHitboxDamage.apply(limbTarget, limbHit, actualDamage);
         }

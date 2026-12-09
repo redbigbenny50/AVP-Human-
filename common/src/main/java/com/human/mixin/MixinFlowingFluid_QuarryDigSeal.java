@@ -13,9 +13,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Oct 18: liquid may not spread into a chunk a quarry is digging - the cell is sealed with a containment field instead.
- * {@code spreadTo} is the single step every downward and sideways flow of every flowing liquid (water, lava, modded)
- * goes through. See QuarryDigSeal.
+ * Stops liquid spreading into a chunk a quarry is digging; the cell gets a containment field instead.
+ * {@code spreadTo} is the one step every flowing liquid goes through. See QuarryDigSeal.
  */
 @Mixin(FlowingFluid.class)
 public abstract class MixinFlowingFluid_QuarryDigSeal {

@@ -27,15 +27,11 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The Gene Recombinator screen - built to the approved mockup (gene_recombinator_ingame_scale3.png, 384x330, Oct 28) at
- * its exact positions: header and chips; LOAD with the LEFT arm, SAMPLE cradle and RIGHT arm, SAMPLE / RESULT, the
- * 8-segment DOSES bar, MIX and EMPTIES BACK; NETWORK STORAGE with its filter, list and PULL FROM NETWORK; the status
- * strip; inventory; RUN with START / STOP.
+ * The Gene Recombinator screen, built to the approved mockup's exact positions (384x330).
  * <p>
- * Doses are counted in the stronger vial's tier ([stated] Oct 27: Prime 8, Strong 12, Average 16, Weak 32 draws to the
- * cap); the 8 segments show the sample's share of the cap. Undiscovered genes show as ???. Every fixed string is
- * measured to fit; game names wider than their frame scroll inside it ({@link TerminalText}).
- * </p>
+ * Doses count in the stronger vial's tier (about Prime 8, Strong 12, Average 16, Weak 32 draws to the cap); the 8
+ * DOSES segments show the sample's share of the cap. Undiscovered genes show as ???. Names wider than their frame
+ * scroll inside it ({@link TerminalText}).
  */
 public class GeneRecombinatorScreen extends AbstractContainerScreen<GeneRecombinatorMenu> {
 
@@ -372,7 +368,7 @@ public class GeneRecombinatorScreen extends AbstractContainerScreen<GeneRecombin
             var entry = list.get(i);
             var known = ClientGeneDiscoveries.knowsGene(entry.gene());
             var name = known ? geneName(entry.gene()) + " " + amount(entry) : "???";
-            // identical tubes stack in one rack slot: show how many this entry holds
+            // Identical tubes stack in one rack slot: show how many this entry holds.
             var right = (entry.count() > 1 ? "x" + entry.count() + "  " : "") + "STORE " + entry.storage();
             var rightWidth = font.width(right);
             var isSelected = i == selected;

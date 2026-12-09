@@ -9,26 +9,11 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /**
- * Fits a planned structure to the ground under its WHOLE footprint (Oct 28). [stated] "make sure it places and gently
- * carves the land around it ... reduce structures greatly overhanging cliffs or not placing on ground".
+ * Fits a planned structure to the ground under its whole footprint, not just its middle as vanilla's jigsaw does. It
+ * samples the natural ground on a 5x5 grid, refuses sites whose relief is too great (or wet, for dry structures), and
+ * moves the structure to the median height so its terrain adaptation blends the rest.
  * <p>
- * Vanilla's jigsaw drops a structure to the ground height at ONE point - the middle of its footprint - so a 47-block
- * outpost on a slope or a badlands mesa edge could hang off a cliff on one side and sit buried on the other. This:
- * </p>
- * <ol>
- * <li>builds the planned pieces and reads their real footprint (whatever way the jigsaw rotated them);</li>
- * <li>samples the natural ground on a 5x5 grid across it;</li>
- * <li>REFUSES the site if the ground's rise across the footprint is more than the structure allows (a cliff, a mesa
- * edge, a ravine) - and, for structures that must stay dry, if any sample is water;</li>
- * <li>otherwise moves the structure to the MEDIAN ground height, so about half the footprint is filled up to it and
- * half dug down to it. The structure's terrain adaptation (beard) then blends that into the land around it - filling
- * under, carving above, with a soft falloff at the edges - instead of a sheer wall or a floating foundation.</li>
- * </ol>
- * <p>
- * ⚠ Everything here reads only the raw terrain the chunk generator predicts, so {@code /locate} and real generation
- * make the same decision. ⚡ Cost: one piece build and 25 height samples (plus 25 water columns for dry structures) per
- * candidate site, and candidate sites are tens of chunks apart.
- * </p>
+ * Reads only the generator's predicted terrain, so {@code /locate} and real generation agree.
  */
 public final class SiteFit {
 

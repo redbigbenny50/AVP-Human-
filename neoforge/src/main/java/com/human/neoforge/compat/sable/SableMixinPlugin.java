@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * [stated] Oct 21 - the Sable hook (Create Aeronautics ships) is applied ONLY when Sable is installed; without it the
- * mixin config is skipped entirely and nothing of Sable is ever referenced.
+ * Applies the Sable hook (Create Aeronautics ships) only when Sable is installed; otherwise the mixin config is skipped
+ * and nothing of Sable is referenced.
  */
 public final class SableMixinPlugin implements IMixinConfigPlugin {
 

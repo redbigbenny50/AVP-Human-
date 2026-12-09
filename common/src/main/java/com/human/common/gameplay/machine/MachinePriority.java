@@ -35,7 +35,7 @@ public enum MachinePriority {
         return values()[(ordinal() + 1) % values().length];
     }
 
-    /** ⚠ Cannot throw: an unknown id from an edited tag falls back to the default band. */
+    /** Never throws: an unknown id from an edited tag falls back to the default band. */
     public static MachinePriority byId(String id) {
         for (var priority : values()) {
             if (priority.id.equals(id)) {
@@ -46,7 +46,7 @@ public enum MachinePriority {
         return DEFAULT;
     }
 
-    /** ⚠ Clamped: a stale or forged menu value can never index out of range. */
+    /** Clamped so a stale or forged menu value never indexes out of range. */
     public static MachinePriority byOrdinal(int ordinal) {
         var values = values();
 

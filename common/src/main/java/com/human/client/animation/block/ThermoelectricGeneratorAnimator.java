@@ -10,8 +10,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Carries {@code fan_spin} and {@code spinhold}. ⚠ Neither is dispatched - the fan angle is computed from world time in
- * the renderer so every generator spins in step and the 50/100/200% speeds are exact.
+ * Carries {@code fan_spin} and {@code spinhold}. Neither is dispatched: the renderer computes the fan angle from world
+ * time so every generator spins in step and the 50/100/200% speeds are exact.
  */
 public class ThermoelectricGeneratorAnimator extends AzBlockAnimator<ThermoelectricGeneratorBlockEntity> {
 

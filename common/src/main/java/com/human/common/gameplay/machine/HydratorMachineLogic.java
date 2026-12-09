@@ -14,27 +14,19 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * The hydrator: [stated] readme "generates water when powered" and "floods blocks with liquid".
- * <h2>TWO JOBS, ONE AT A TIME</h2>
- * <ol>
- * <li>FLOOD an input ({@link HydratorRecipe}) when there is one, enough water for it, and room for the result.</li>
- * <li>Otherwise MAKE WATER - {@value #WATER_PER_JOB} mB every {@value #WATER_TICKS} ticks - until the tank is
- * full.</li>
- * </ol>
- * Each is an ordinary job, so the power rule holds: it draws only while doing one, and a full tank with nothing to
- * flood is idle and draws nothing. The water is also free to leave by pipe (the bottom) or the fill slot, which makes a
- * hydrator a powered water source.
+ * The hydrator: floods an input ({@link HydratorRecipe}) when there is one, enough water and room for the result;
+ * otherwise makes water, {@value #WATER_PER_JOB} mB every {@value #WATER_TICKS} ticks, until the tank is full. It draws
+ * power only while doing a job, and its water can leave by pipe (the bottom) or the fill slot.
  * <p>
- * ⚠ finish() decides again rather than remembering which job started: an item dropped in halfway through a water job is
- * simply flooded when that job ends, if the water is there - never both, never neither.
- * </p>
+ * finish() decides again rather than remembering which job started, so an item dropped in mid-job is flooded when it
+ * ends, if the water is there.
  */
 public final class HydratorMachineLogic implements MachineLogic {
 
     /** A quarter bucket per job. */
     static final int WATER_PER_JOB = 250;
 
-    /** One second per quarter bucket: 12.5 mB a tick, a bucket every four seconds at 40 FE/t. */
+    /** One second per quarter bucket: 12.5 mB a tick, a bucket every four seconds. */
     static final int WATER_TICKS = 20;
 
     private final RecipeManager.CachedCheck<SingleRecipeInput, HydratorRecipe> quickCheck =

@@ -16,7 +16,7 @@ public class WillLandInFluidSensor {
             var blockState = level.getBlockState(checkPos);
             var fluidState = blockState.getFluidState();
 
-            // Check if this is a fluid.
+            // A fluid source.
             if (!fluidState.isEmpty() && fluidState.isSource()) {
                 return true;
             }

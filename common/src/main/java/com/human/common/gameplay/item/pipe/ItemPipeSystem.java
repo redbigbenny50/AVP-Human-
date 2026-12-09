@@ -18,23 +18,10 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * The item pipe networks of one level. Pipes are dumb ([stated] Sep 29): a network moves items straight from the blocks
- * feeding it into the blocks accepting it.
- * <h2>THE RULES</h2>
- * <ul>
- * <li>RATE: every {@value #INTERVAL} ticks each pulling end moves up to {@value #ITEMS_PER_PULL} items - a full stack,
- * 256 a second. [stated] Oct 16: "if the pipes cant keep up with a quarry at full speed we need to allow the pipes to
- * transfer more" - a quarry with 4 speed cards digs 64 blocks a second (more with Fortune), and the old 8 a pull (32 a
- * second, level with Mekanism's advanced transporter and Oritech's pipe) let its storage fill. Same single move per end
- * per round, just a bigger handful, so the network does no more work.</li>
- * <li>RED ends give, GREEN ends take, YELLOW ends do both - by the block's face (storage: top and sides in, bottom out;
- * our machines: their own ports) or as the player set the end with the flange click.</li>
- * <li>[stated] no back and forth: yellow gives only to green and takes only from red.</li>
- * <li>No inventory feeds itself - both halves of a double chest count as one.</li>
- * <li>Ends take turns from pull to pull, so no chest is starved by its neighbour.</li>
- * </ul>
- * Networks are found from the pipes that touch a port and rebuilt at most every {@value #REBUILD_INTERVAL} ticks after
- * a change, exactly as the fluid networks are.
+ * The item pipe networks of one level. Pipes are dumb: every {@value #INTERVAL} ticks each giving end moves up to
+ * {@value #ITEMS_PER_PULL} items straight into accepting ends, enough to keep up with a fast quarry. Red ends give,
+ * green take, yellow both (yellow only gives to green and takes from red); no inventory feeds itself and ends take
+ * turns. Networks are rebuilt at most every {@value #REBUILD_INTERVAL} ticks after a change, like the fluid networks.
  */
 public final class ItemPipeSystem {
 
@@ -51,29 +38,25 @@ public final class ItemPipeSystem {
     private final Set<BlockPos> portPipes = new HashSet<>();
 
     /**
-     * Oct 8 - INCREMENTAL REBUILDS. Every pipe placed or broken, and every port pipe's chunk loading or unloading, used
-     * to rebuild EVERY network in the level - on a big base, thousands of pipes re-walked because one chest was placed,
-     * and again each time a player walked a chunk border. Now only the networks next to a change are re-walked: the
-     * positions that changed are collected here, and each pipe knows its network through {@link #pipeIndex}.
+     * Positions changed since the last rebuild. Only the networks next to a change are re-walked, using
+     * {@link #pipeIndex}, rather than every network in the level.
      */
     private final Set<BlockPos> dirtyPositions = new HashSet<>();
 
-    /** Oct 8 - each pipe of a live network, to its network. Rebuilt piece by piece with the networks. */
+    /** Each pipe of a live network, to its network. Rebuilt piece by piece with the networks. */
     private final java.util.Map<BlockPos, Network> pipeIndex = new java.util.HashMap<>();
 
-    /** Oct 8 - the first build (and a flood of changes) walks everything; after that only what changed. */
+    /** The first build (and a flood of changes) walks everything; after that only what changed. */
     private boolean fullRebuild = true;
 
-    /** Oct 8 - more changes than this in one rebuild and a full walk is cheaper than the bookkeeping. */
+    /** More changes than this in one rebuild and a full walk is cheaper than the bookkeeping. */
     private static final int MAX_INCREMENTAL_CHANGES = 2048;
 
     private final List<Network> networks = new ArrayList<>();
 
     private boolean dirty = true;
 
-    // Oct 14 FIX - was Long.MIN_VALUE: "now - Long.MIN_VALUE" OVERFLOWS to a huge negative number, so the time check
-    // never passed. Half of it leaves room to subtract any real game time.
-    // This one meant NO item network ever formed: no flanges, nothing moved, anywhere.
+    // Not Long.MIN_VALUE: "now - Long.MIN_VALUE" overflows and the rebuild check would never pass.
     private long lastRebuild = Long.MIN_VALUE / 2;
 
     private ItemPipeSystem() {}
@@ -84,15 +67,15 @@ public final class ItemPipeSystem {
         }
     }
 
-    /** Oct 13 - one block attached to a pipe network: where it is, and the pipe face that points at it. */
+    /** One block attached to a pipe network: where it is, and the pipe face that points at it. */
     public record Attached(
         BlockPos target,
         net.minecraft.core.Direction face
     ) {}
 
     /**
-     * Oct 13 - every block attached to the live network {@code pipe} belongs to, for the fabricator's connected
-     * storage. A map lookup and a copy of the network's own end list - no walk. Empty when the pipe is in no network.
+     * Every block attached to the live network {@code pipe} belongs to, for the fabricator's connected storage. A map
+     * lookup and a copy, no walk. Empty when the pipe is in no network.
      */
     public List<Attached> attachedTo(BlockPos pipe) {
         var network = pipeIndex.get(pipe);
@@ -141,8 +124,8 @@ public final class ItemPipeSystem {
 
     public void tick(ServerLevel level) {
         var time = level.getGameTime();
-        // Oct 8 - /blib perf: pipe networks appear in its BLOCK ENTITIES table ("count" = networks). One boolean read
-        // when no session runs.
+        // Pipe networks appear in /blib perf's BLOCK ENTITIES table ("count" = networks). One boolean read when no
+        // session runs.
         var profiling = com.blib.internal.common.perf.BLibPerfProfiler.isActive();
 
         if (dirty && time - lastRebuild >= REBUILD_INTERVAL) {
@@ -161,9 +144,8 @@ public final class ItemPipeSystem {
         }
 
         for (var network : networks) {
-            // Oct 8 - SPREAD OVER TICKS: each network has its own phase, so a thousand networks do not all move on the
-            // same tick and all refresh their flanges on the same tick. The rates are unchanged (every 5 ticks, every
-            // 20 ticks); only which tick differs per network.
+            // Each network has its own phase so they don't all move and refresh flanges on the same tick. The rates
+            // are unchanged.
             var move = (time + network.phase) % INTERVAL == 0;
             var refreshModes = (time + network.phase) % MODE_REFRESH_INTERVAL == 0;
 
@@ -231,7 +213,7 @@ public final class ItemPipeSystem {
         }
     }
 
-    /** Oct 8 - removes the live network a pipe belongs to (if any) and queues its pipes to be walked again. */
+    /** Removes the live network a pipe belongs to (if any) and queues its pipes to be walked again. */
     private void discardNetworkAt(BlockPos pos, ArrayDeque<BlockPos> seeds) {
         var network = pipeIndex.get(pos);
 
@@ -332,7 +314,7 @@ public final class ItemPipeSystem {
             return PipeBlockEntity.effective(setting, canIn, canOut);
         }
 
-        /** [stated] Sep 30: this end's filter - with no entries, every item passes. */
+        /** This end's filter; with no entries, every item passes. */
         boolean allows(ServerLevel level, net.minecraft.world.item.ItemStack stack) {
             return !level.isLoaded(pipe) || !(level.getBlockEntity(pipe) instanceof ItemPipeBlockEntity entity)
                 || entity.allowsItem(face, stack);
@@ -344,9 +326,8 @@ public final class ItemPipeSystem {
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * [stated] Oct 14: "build in that pipe detection with the wiring tool so it tells us whats not working or being
-     * seen". Read-only: every end is worked out with the network's OWN port() and mode(), and sources are only peeked
-     * at - an item port has no test insert, so a receiving end's free space is not checked.
+     * The wiring tool's pipe readout: what is and isn't working. Read-only: every end uses the network's own port() and
+     * mode(), sources are only peeked, and a receiving end's free space is not checked (item ports have no test insert).
      *
      * @param level the level
      * @param pipe  the clicked pipe
@@ -523,13 +504,13 @@ public final class ItemPipeSystem {
 
     private static final class Network {
 
-        /** Oct 8 - the longest an idle source sleeps, in transfer rounds (4 rounds = 20 ticks = 1 second). */
+        /** The longest an idle source sleeps, in transfer rounds (4 rounds = 20 ticks = 1 second). */
         private static final int MAX_SLEEP_ROUNDS = 4;
 
         private final List<End> ends;
 
         /**
-         * Oct 8 - per end: rounds left to skip it as a source, and how long it slept last time (doubles while idle).
+         * Per end: rounds left to skip it as a source, and how long it slept last time (doubles while idle).
          */
         private final int[] sleepRounds;
 
@@ -538,15 +519,15 @@ public final class ItemPipeSystem {
         private int turn;
 
         /**
-         * Oct 8 - each end's mode as last seen (by a round or the flange refresh). Lets a round with every source
-         * asleep - the normal state of a big idle base - skip opening a single inventory.
+         * Each end's mode as last seen (by a round or the flange refresh), so a round with every source asleep opens no
+         * inventory at all.
          */
         private byte @org.jetbrains.annotations.Nullable [] lastModes;
 
-        /** Oct 8 - every pipe of this network, for incremental rebuilds. */
+        /** Every pipe of this network, for incremental rebuilds. */
         private final List<BlockPos> pipes;
 
-        /** Oct 8 - which tick of each interval this network works on; from its first pipe, so it survives rebuilds. */
+        /** Which tick of each interval this network works on; from its first pipe, so it survives rebuilds. */
         private final int phase;
 
         private final PipeItemAccess.Port[] portsBuffer;
@@ -571,8 +552,7 @@ public final class ItemPipeSystem {
             this.phase = pipes.isEmpty() ? 0 : Math.floorMod(pipes.get(0).hashCode(), MODE_REFRESH_INTERVAL);
             this.sleepRounds = new int[ends.size()];
             this.sleepLength = new int[ends.size()];
-            // Oct 13 hardening - one set of working arrays per network, reused every round (its ends are fixed until
-            // it is rebuilt), instead of six new ones per network per round.
+            // One set of working arrays per network, reused every round (its ends are fixed until it is rebuilt).
             this.portsBuffer = new PipeItemAccess.Port[ends.size()];
             this.modesBuffer = new byte[ends.size()];
             this.filtersBuffer = new PipeFilter[ends.size()];
@@ -581,27 +561,17 @@ public final class ItemPipeSystem {
             this.sinkBuffer = new int[ends.size()];
         }
 
-        /**
-         * One round. Oct 8 routing rules:
-         * <ul>
-         * <li>[stated] Oct 7 PRIORITY: each end routes at High, Normal or Low (Auto = machines Normal, storage Low). An
-         * item is offered to the highest-priority accepting ends first;</li>
-         * <li>[stated] Oct 7 TIE-BREAK: at equal priority MACHINES are offered it before STORAGE;</li>
-         * <li>[stated] Oct 7 UPHILL: storage set to Both gives to other storage only if that storage is a higher
-         * priority (it still feeds machines at any priority). Red (Out) storage ends feed anything, as before;</li>
-         * <li>equal ends still take turns, so nothing is starved;</li>
-         * <li>[stated] Oct 7 MOST WORN FIRST: a filter line matches every durability, and the most damaged one goes
-         * first (in the port's peek);</li>
-         * <li>PERFORMANCE: each end's filter, priority and kind are read once per round, not once per item and sink; a
-         * source with nothing to give (or nowhere to put it) sleeps, doubling up to a second, so idle chests on a huge
-         * network cost almost nothing.</li>
-         * </ul>
-         */
-        /** Oct 8 - {@return one pipe of this network, as BlockPos.asLong - names it in /blib perf} */
+        /** {@return one pipe of this network, as BlockPos.asLong - names it in /blib perf} */
         long anchor() {
             return ends.isEmpty() ? 0L : ends.get(0).pipe().asLong();
         }
 
+        /**
+         * One round. Items go to the highest-priority accepting ends first (Auto: machines Normal, storage Low), then
+         * machines before storage, then in turn. Both-set storage gives to other storage only at a higher priority.
+         * The most worn matching item goes first. Filters, priorities and kinds are read once per round, and a source
+         * with nothing to move sleeps, doubling up to a second.
+         */
         void transfer(ServerLevel level) {
             if (ends.size() < 2) {
                 return;
@@ -632,11 +602,17 @@ public final class ItemPipeSystem {
                 priorities[index] = filters[index] == null
                     ? (machines[index] ? PipeFilter.PRIORITY_NORMAL : PipeFilter.PRIORITY_LOW)
                     : filters[index].resolvePriority(machines[index]);
+
+                // A trash bin on Auto: with an allow list it takes its listed items first (High); otherwise it is last
+                // (0), getting only what nothing else takes.
+                if (ports[index].isVoid() && (filters[index] == null || filters[index].priority() == PipeFilter.PRIORITY_AUTO)) {
+                    var allowList = filters[index] != null && !filters[index].isBlockList() && !filters[index].isEmpty();
+                    priorities[index] = allowList ? PipeFilter.PRIORITY_HIGH : 0;
+                }
             }
 
-            // Oct 14 audit: since the Oct 13 buffers, this makes lastModes the SAME array as modesBuffer, not a copy.
-            // That is safe only because allSourcesAsleep() reads it BEFORE the next round overwrites it - keep that
-            // order.
+            // lastModes is the same array as modesBuffer, not a copy. Safe only because allSourcesAsleep() reads it
+            // before the next round overwrites it; keep that order.
             lastModes = modes;
 
             var start = Math.floorMod(turn++, count);
@@ -671,8 +647,8 @@ public final class ItemPipeSystem {
         }
 
         /**
-         * Oct 8 - {@return true (and counts the sleepers down) when every end that gave last time is asleep} Nothing
-         * can move this round, so no inventory is opened at all.
+         * {@return true (and counts the sleepers down) when every end that gave last time is asleep} Nothing can move
+         * this round, so no inventory is opened at all.
          */
         private boolean allSourcesAsleep() {
             var known = lastModes;
@@ -699,9 +675,8 @@ public final class ItemPipeSystem {
         }
 
         /**
-         * Oct 13 hardening - the accepting ends, best first, written into this network's own buffer (no list, no
-         * boxing, every round): priority, then machines before storage, then the round's turn. An insertion sort keeps
-         * ends of the same priority and kind in turn order, exactly as the stable list sort did.
+         * Writes the accepting ends, best first, into this network's own buffer: priority, then machines before
+         * storage, then the round's turn. An insertion sort keeps equal ends in turn order.
          *
          * @return how many sinks were written
          */
@@ -772,12 +747,12 @@ public final class ItemPipeSystem {
 
                 var sinkMode = modes[d];
 
-                // [stated] no back and forth: yellow never feeds yellow. Nothing feeds itself.
+                // No back and forth: yellow never feeds yellow. Nothing feeds itself.
                 if (sourceYellow && sinkMode == PipeBlockEntity.BOTH || ports[d].storage().equals(source.storage())) {
                     continue;
                 }
 
-                // [stated] Oct 7 uphill: Both-set storage only climbs to higher-priority storage.
+                // Both-set storage only climbs to higher-priority storage.
                 if (sourceYellow && !machines[s] && !machines[d] && priorities[d] <= priorities[s]) {
                     continue;
                 }
@@ -793,9 +768,8 @@ public final class ItemPipeSystem {
                 var inserted = ports[d].insert(offer.stack().copyWithCount(remaining));
 
                 if (inserted > 0) {
-                    // Oct 13 hardening: the destination already holds these, so the source MUST give as many. If a
-                    // misbehaving inventory gives fewer than its own dry run promised, the difference is taken straight
-                    // back out of the destination - otherwise it would be duplicated.
+                    // The destination already holds these, so the source must give as many. If an inventory gives
+                    // fewer than its dry run promised, take the difference back out of the destination to avoid a dupe.
                     var taken = offer.take(inserted);
 
                     if (taken < inserted) {

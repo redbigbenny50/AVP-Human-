@@ -17,21 +17,11 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * A vapor puff ([stated] Oct 18 - Gasworks-style gas, the per-vapor mixes): a soft see-through sprite, tinted to the
- * vapor's colour, that swells and thins as it ages and BOUNCES off blocks.
- * <ul>
- * <li>Drawn translucent, so overlapping puffs blend into a mist instead of stacking into solid squares.</li>
- * <li>Six frames per style, chosen by age; it grows from its start size to its end size, and fades out over its last
- * third.</li>
- * <li>It drifts up or down as its vapor does ({@link VaporLook#drift}): cold cryo sinks and pools, hot smoke
- * rises.</li>
- * <li>⚠ Its own collision, not vanilla's: a vanilla particle that is stopped falling is frozen for the rest of its life
- * (Particle.move's private stoppedByCollision), so sinking gas could never roll along the floor. Here a blocked axis
- * bounces back at {@value #BOUNCE} of its speed and the other axes carry on.</li>
- * <li>Infernium and irradium glow (full brightness), so they show in the dark.</li>
- * </ul>
- * ⚡ One small box collision a tick while it moves (what any vanilla particle with physics costs); none once it has
- * settled.
+ * A vapor puff: a translucent sprite tinted to the vapor's colour that grows, fades over its last third and drifts up
+ * or down ({@link VaporLook#drift}). Infernium and irradium glow at full brightness.
+ * <p>
+ * Uses its own collision: a vanilla particle stopped while falling freezes for life, so sinking gas could never roll
+ * along the floor. Here a blocked axis bounces back at {@value #BOUNCE} of its speed and the others carry on.
  */
 public class VaporParticle extends TextureSheetParticle {
 

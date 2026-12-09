@@ -12,15 +12,8 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * The universal canister as a NeoForge fluid container, so any mod's tank, pipe, machine or {@code FluidUtil} call can
- * fill and drain it - and so NeoForge itself sees what is inside.
- * <h2>RULES</h2>
- * <ul>
- * <li>ONE canister at a time: a stack of empties is refused, as NeoForge's own container handlers do. Callers such as
- * {@code FluidUtil} split one off first.</li>
- * <li>One fluid: fills only when empty or holding the same fluid.</li>
- * <li>No fluid data: a fluid stack carrying extra components is refused, because the canister stores fluid and amount
- * only and would silently drop the rest.</li>
- * </ul>
+ * fill and drain it. One canister at a time (a stack is refused; {@code FluidUtil} splits one off), one fluid, and no
+ * fluid stacks with extra components, which the canister could not store.
  */
 public final class NeoForgeCanisterFluidHandler implements IFluidHandlerItem {
 
@@ -37,10 +30,8 @@ public final class NeoForgeCanisterFluidHandler implements IFluidHandlerItem {
             HumanItems.CANISTER.get()
         );
 
-        // Fluid ENDPOINTS as blocks - each face's rule comes from the endpoint itself (FluidEndpoint.canFill/canDrain):
-        // a placed canister fills through its top and drains through its bottom; a tank takes fluid in at the top,
-        // gives
-        // it out at the bottom, and each side is input or output as set with the wiring tool.
+        // Fluid endpoints as blocks: each face's rule comes from the endpoint (FluidEndpoint.canFill/canDrain), e.g. a placed
+        // canister fills through its top and drains through its bottom.
         event.registerBlockEntity(
             Capabilities.FluidHandler.BLOCK,
             com.human.common.registry.init.HumanBlockEntityTypes.CANISTER.get(),
@@ -52,33 +43,32 @@ public final class NeoForgeCanisterFluidHandler implements IFluidHandlerItem {
             NeoForgeFluidEndpointHandler::forSide
         );
 
-        // [stated] Oct 3: the cryotube controller takes cryofluid in through the port on its TOP. It was a fluid
-        // endpoint all along but was never registered, so pipes could not see it and would not connect.
+        // The cryotube controller takes cryofluid in through the port on its top.
         event.registerBlockEntity(
             Capabilities.FluidHandler.BLOCK,
             com.human.common.registry.init.HumanBlockEntityTypes.CRYOTUBE_CONTROLLER.get(),
             NeoForgeFluidEndpointHandler::forSide
         );
 
-        // [stated] readme: the press and hydrator give fluid out of their bottom, the freezer takes it in on its left.
+        // The press and hydrator give fluid out of their bottom; the freezer takes it in on its left.
         for (
             var type : java.util.List.of(
                 com.human.common.registry.init.HumanBlockEntityTypes.ELECTRIC_PRESS.get(),
                 com.human.common.registry.init.HumanBlockEntityTypes.ELECTRIC_HYDRATOR.get(),
                 com.human.common.registry.init.HumanBlockEntityTypes.ELECTRIC_FREEZER.get(),
-                // [stated] Oct 17 - the vaporizer takes liquid in through the front of its bottom block.
+                // The vaporizer takes liquid in through the front of its bottom block.
                 com.human.common.registry.init.HumanVaporizer.VAPORIZER_BLOCK_ENTITY.get(),
-                // [stated] Oct 17 - the distributor takes liquid in through its TOP.
+                // The distributor takes liquid in through its top.
                 com.human.common.registry.init.HumanDistributor.DISTRIBUTOR_BLOCK_ENTITY.get(),
-                // ⚠ Oct 21 quality pass - the Creative Fluid Tank was never registered, so no pipe could see it.
+                // The Creative Fluid Tank.
                 com.human.common.registry.init.HumanCreativeBlocks.CREATIVE_FLUID_TANK_BLOCK_ENTITY.get()
             )
         ) {
             event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type, NeoForgeFluidEndpointHandler::forSide);
         }
 
-        // Oct 15 - the quarry terminal's LIQUID port: the top of its back-row counter-clockwise block, which has no
-        // block entity of its own, so it is registered on the BLOCKS and resolved to the terminal's tank.
+        // The quarry terminal's liquid port has no block entity of its own, so it is registered on the blocks and resolved to
+        // the terminal's tank.
         event.registerBlock(
             Capabilities.FluidHandler.BLOCK,
             (level, pos, state, blockEntity, side) -> {

@@ -6,10 +6,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
 /**
- * The two factions whose blocks are printed only in a fabricator.
- * <p>
- * [stated] Oct 13: a faction license unlocks its faction's versions of blocks and its own blocks - "faction specific
- * blueprint collections". What a faction owns is its item tag, so a pack maker can add to it with a data pack.
+ * The two factions whose blocks are printed only in a fabricator. A faction license unlocks everything in the
+ * faction's item tag, so a data pack can add to it.
  */
 public enum Faction {
 

@@ -24,32 +24,11 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Oct 5 - marines fighting as a unit. [stated] "have the ai use tactics like flanking or group dynamics like 1 marine
- * or a group get a powerful enemies attention while the others go behind and shoot it", then "follow your choices and
- * suggestions", "make the anchors shots draw the enemies attention", and for xenos and yautja "anchor might work the
- * first time for a small window but it shouldnt keep working they would catch onto it. make the units know when a
- * tactic doesnt work" - preds fall for it more than aliens.
- * <p>
- * ⭐ ONE BRAIN PER SQUAD, THINKING ONCE A SECOND. A squad is: the marines hired by one player, a patrol under one squad
- * leader, or the marines of one camp. Each marine reports itself every few ticks; whichever reports first in a new
- * second updates the brain. Everything a marine reads from it in between is a map lookup. Cost is a handful of
- * comparisons per squad per second.
- * </p>
- * <p>
- * What the brain decides:
- * </p>
- * <ul>
- * <li><b>Spread and focus</b> - how many squadmates are already on each target; small fry are capped at
- * {@value #MAX_PER_SMALL_TARGET} marines each, a BIG threat gets everyone.</li>
- * <li><b>Anchor and flank</b> - against a big threat one marine anchors (holds its attention from the front and pulls
- * it back with its shots), the rest take flank positions around its sides and back.</li>
- * <li><b>Cover me</b> - a marine starting a reload asks the squad to shoot whatever is on it for {@value #COVER_TICKS}
- * ticks.</li>
- * <li><b>Callouts</b> - whatever hits a marine is known to every squadmate within {@value #CALLOUT_RADIUS} blocks.</li>
- * <li><b>Learning</b> - an anchor pull that does not take is noticed; twice and the squad stops trying it on that enemy
- * and falls back to plain focus fire. Smart enemies only fall for it a set number of times.</li>
- * </ul>
- * Server thread only. State is not saved: a squad re-forms within a second of loading.
+ * Marines fighting as a unit. One brain per squad (a player's hires, a patrol, or a camp), thinking once a second on
+ * whichever member reports first. It spreads fire (at most {@value #MAX_PER_SMALL_TARGET} on small targets), has one
+ * marine anchor a big threat while others flank, covers reloads for {@value #COVER_TICKS} ticks, shares callouts within
+ * {@value #CALLOUT_RADIUS} blocks, and drops the anchor tactic on enemies that stop falling for it. Server thread only;
+ * not saved, a squad re-forms within a second.
  */
 public final class MarineSquads {
 
@@ -92,16 +71,16 @@ public final class MarineSquads {
     /** Pulls that did not take before the squad gives the tactic up on that enemy. */
     private static final int PULL_FAILURES_TO_GIVE_UP = 2;
 
-    /** [stated] yautja fall for the bait more often than xenos - but neither keeps falling for it. */
+    /** Yautja fall for the bait more often than xenos, but neither keeps falling for it. */
     private static final int YAUTJA_PULL_ALLOWANCE = 2;
 
     /** Xenomorphs catch on after one pull. */
     private static final int XENO_PULL_ALLOWANCE = 1;
 
-    /** Fighting retreat: the squad falls back below this share of its total health... */
+    /** Fighting retreat: the squad falls back below this share of its total health, or after losing half its marines. */
     private static final float RETREAT_HEALTH_RATIO = 0.4F;
 
-    /** ...or once it has lost half the marines it went into the fight with. Re-checked every second. */
+    /** How long a triggered retreat holds, in ticks; re-checked every second. */
     private static final int RETREAT_HOLD_TICKS = 60;
 
     /** Formation: rows behind the leader, and how far each marine stands to the side per row, in blocks. */
@@ -120,9 +99,8 @@ public final class MarineSquads {
     );
 
     /**
-     * ⚠ Final review (memory) - squads are held WEAKLY here. Each marine holds its own squad, so a squad lives exactly
-     * as long as a marine that uses it; when a world closes, its marines, their squads and the world itself can all be
-     * collected even if no marine ever ticks again to trigger the clean-up below.
+     * Squads are held weakly: each marine holds its own squad, so a closed world's marines and squads can be collected
+     * even if no marine ticks again to trigger the clean-up.
      */
     private static final Map<Object, java.lang.ref.WeakReference<Squad>> SQUADS = new HashMap<>();
 
@@ -154,10 +132,8 @@ public final class MarineSquads {
 
         var now = (int) level.getGameTime();
 
-        // ⚠ Pre-merge review - SQUADS is static and held every squad's Marine objects. In single player, leaving a
-        // world
-        // and opening another kept the old squads - and through their marines the whole closed world - alive, and the
-        // new world's earlier game time meant the sweep below never ran for them. Start fresh for a new server.
+        // A new server starts fresh: the static map would otherwise keep the old world's squads (and through them the whole
+        // closed world) alive, and the new world's earlier game time would stop the sweep below.
         if (owner.get() != level.getServer()) {
             SQUADS.clear();
             owner = new java.lang.ref.WeakReference<>(level.getServer());
@@ -196,8 +172,7 @@ public final class MarineSquads {
     private static @Nullable Object squadKey(Marine marine) {
         var allegiance = marine.getAllegianceUUID();
 
-        // Pre-merge review - per dimension, like camp squads: hired marines left in two dimensions are two squads, not
-        // one whose callouts, formation places and retreat point mix coordinates from different worlds.
+        // Per dimension, like camp squads, so callouts, formation and retreat points never mix coordinates from two worlds.
         if (allegiance.isSome()) {
             return marine.level().dimension().location() + "#" + allegiance.unwrap();
         }
@@ -220,7 +195,7 @@ public final class MarineSquads {
     }
 
     /**
-     * Oct 5 - records alien contact for the marine's whole squad, so every squadmate honours the truce.
+     * Records alien contact for the marine's whole squad, so every squadmate honours the truce.
      *
      * @param marine the marine that made contact
      * @param until  the game time the truce lasts until
@@ -263,10 +238,7 @@ public final class MarineSquads {
         var now = (int) marine.level().getGameTime();
         var current = marine.getTarget();
         var sorted = new ArrayList<>(targets);
-        // ⚠ Review fix 2 - SELF-DEFENCE COMES FIRST. Whatever is hitting this marine at close range outranks the
-        // squad's
-        // big threat and every cover request - otherwise a marine kept shooting a boss 20 blocks away while a zombie
-        // chewed on it.
+        // Self-defence comes first: whatever is hitting this marine outranks the squad's big threat and every cover request.
         var attacker = marine.getLastHurtByMob();
         var underAttack = attacker != null && marine.tickCount - marine.getLastHurtByMobTimestamp() < 100
             && marine.distanceToSqr(attacker) <= 36.0;
@@ -396,8 +368,7 @@ public final class MarineSquads {
         var allowance = pullAllowance(target);
 
         if (allowance >= 0 && record.pulls >= allowance) {
-            // ⭐ They caught on. Not a failure the squad has to discover - this kind of enemy simply stops falling for
-            // it.
+            // They caught on: this kind of enemy simply stops falling for it.
             record.failed = true;
             return;
         }
@@ -422,8 +393,8 @@ public final class MarineSquads {
     }
 
     /**
-     * {@return where this marine's squad is falling back to, or null when it is not falling back} Oct 5 - tactic 8, the
-     * fighting retreat: its camp, or for a hired squad its leader.
+     * {@return where this marine's squad is falling back to, or null when it is not falling back} The fighting retreat:
+     * its camp, or for a hired squad its leader.
      *
      * @param marine the marine
      */
@@ -438,8 +409,8 @@ public final class MarineSquads {
     }
 
     /**
-     * {@return this marine's place in a loose wedge behind {@code leader}, or null when it has none} Oct 5 - tactic 10,
-     * formation follow: two to a row, alternating sides, each row further back and wider, on standable ground.
+     * {@return this marine's place in a loose wedge behind {@code leader}, or null when it has none} Two to a row,
+     * alternating sides, each row further back and wider, on standable ground.
      *
      * @param marine the marine
      * @param leader whoever it follows
@@ -513,25 +484,25 @@ public final class MarineSquads {
 
         private int lastThinkTick = Integer.MIN_VALUE / 2;
 
-        /** Tactic 8 - the most marines the squad has had in the current fight. */
+        /** Fighting retreat: the most marines the squad has had in the current fight. */
         private int peakMembers;
 
-        /** Tactic 8 - marines killed since the current fight began. */
+        /** Fighting retreat: marines killed since the current fight began. */
         private int deathsThisFight;
 
-        /** Tactic 8 - the last second any member had a target. */
+        /** Fighting retreat: the last second any member had a target. */
         private int lastFightTick = Integer.MIN_VALUE / 2;
 
         private int retreatUntil;
 
         private @Nullable Vec3 retreatPoint;
 
-        /** Tactic 10 - each member's place in the wedge, by entity id. */
+        /** Formation: each member's place in the wedge, by entity id. */
         private final Map<Integer, Integer> formationIndex = new HashMap<>();
 
         private int nextRadioTick;
 
-        /** Oct 5 - alien truce: the game time until which the whole squad honours it (MarineAlienTruce). */
+        /** Alien truce: the game time until which the whole squad honours it (MarineAlienTruce). */
         private long alienContactUntil;
 
         private final List<RadioReply> pendingReplies = new ArrayList<>();
@@ -543,9 +514,8 @@ public final class MarineSquads {
         private Squad() {}
 
         /**
-         * [stated] Oct 5: "have the call out make one and the other marines reply". The marine that was hit keys its
-         * radio (a burst of scrambled chatter) and up to two squadmates within the callout radius answer, one after the
-         * other.
+         * The marine that was hit keys its radio (scrambled chatter) and up to {@code RADIO_REPLIES} squadmates within the
+         * callout radius answer, one after the other.
          */
         private void radioCallout(Marine caller, int now) {
             if (now < nextRadioTick) {
@@ -609,8 +579,8 @@ public final class MarineSquads {
         }
 
         private void think(int now) {
-            // ⚠ Bug pass 1 - only a marine that DIED counts as a loss for the fighting retreat. One that walked out of
-            // loaded chunks also leaves the squad, and counting it would send the rest running for no reason.
+            // Only a marine that died counts as a loss for the fighting retreat; one that walked out of loaded chunks also leaves
+            // the squad, and counting it would send the rest running for no reason.
             members.values().removeIf(member -> {
                 var gone = now - member.lastSeen > MEMBER_TIMEOUT || member.marine.isRemoved() || !member.marine.isAlive();
 
@@ -651,9 +621,7 @@ public final class MarineSquads {
                 }
             }
 
-            // ⚠ Review fix - a tactic that FAILED is remembered ten minutes, not one: forgetting it after a minute let
-            // the
-            // same xeno fall for the bait again, which is exactly what "they would catch onto it" rules out.
+            // A failed tactic is remembered ten minutes, so the same xeno does not fall for the bait again a minute later.
             pulls.values().removeIf(record -> now - record.nextAllowed > (record.failed ? 12000 : 1200));
 
             if (threat == null) {
@@ -670,24 +638,19 @@ public final class MarineSquads {
 
             anchorId = pickAnchor(threat);
 
-            // ⚠ Once the bait has stopped working on this enemy, flanking is pointless - it would just leave marines
-            // out
-            // on the flanks with nobody holding its attention. The squad falls back to plain focus fire.
+            // Once the bait has stopped working on this enemy, flanking is pointless: back to plain focus fire.
             if (!tacticFailed) {
                 assignFlanks(threat);
             }
         }
 
         /**
-         * Tactic 10 places, and tactic 8: [stated] approved "fighting retreat as a unit" - below 40% of the squad's
-         * total health, or down to half the marines it started the fight with, the squad falls back together to its
-         * camp or its leader, bounding: half of it moves while the other half holds and keeps firing, swapping every
-         * two seconds.
+         * Formation places, and the fighting retreat: below {@code RETREAT_HEALTH_RATIO} of total health or down to half its
+         * marines, the squad falls back together to its leader or camp (the bounding half-moves-half-fires is in Marine).
          */
         private void thinkFormationAndRetreat(int now) {
             formationIndex.clear();
-            // Pre-merge review - only marines actually following take a place; a sentry or a marine told to hold used
-            // to take one too and leave a gap in the wedge.
+            // Only marines actually following take a place; a sentry or a marine told to hold would leave a gap in the wedge.
             var ordered = new ArrayList<Integer>();
 
             for (var member : members.values()) {
@@ -713,9 +676,7 @@ public final class MarineSquads {
                 health += marine.getHealth();
                 maxHealth += marine.getMaxHealth();
 
-                // Bug pass 2 - a hired marine falls back on its LEADER, even if it once belonged to a camp (it keeps
-                // the
-                // camp as home); only a squad with no leader falls back on its camp.
+                // A hired marine falls back on its leader even if it once belonged to a camp; only a leaderless squad uses its camp.
                 if (fallBackTo == null) {
                     var home = marine.getCampHome();
 
@@ -727,8 +688,7 @@ public final class MarineSquads {
                 }
             }
 
-            // Bug pass 2 - a fight is over after ten quiet seconds, not at the first second without a target; otherwise
-            // every lull between enemies wiped the count of marines lost.
+            // A fight is over after ten quiet seconds, so a lull between enemies does not wipe the count of marines lost.
             if (fighting) {
                 lastFightTick = now;
             } else if (now - lastFightTick > 200) {

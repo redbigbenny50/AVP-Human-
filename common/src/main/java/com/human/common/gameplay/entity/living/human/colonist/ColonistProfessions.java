@@ -11,12 +11,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Every colonist profession, from every mod. [stated] Sep 30: avp_human owns the colonist; other mods add jobs.
+ * Every colonist profession, from every mod. avp_human owns the colonist; other mods add jobs.
  * <p>
- * A plain list, not a game registry: a profession is behaviour, not something synced to clients or saved by number.
- * Register during mod setup - the dropship mod's navigator, for example, calls {@code register(NAVIGATOR)} from its own
- * initialiser. avp_human's electrician is registered here, so it always exists.
- * </p>
+ * A plain list, not a game registry: a profession is behaviour, never synced or saved by number. Register during
+ * mod setup. avp_human's electrician is registered here, so it always exists.
  */
 public final class ColonistProfessions {
 

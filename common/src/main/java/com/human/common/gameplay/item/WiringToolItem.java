@@ -20,28 +20,11 @@ import java.text.NumberFormat;
 import java.util.Locale;
 
 /**
- * The wiring tool. [stated] Sep 29 readme, the parts that have something to act on today:
- * <ul>
- * <li><b>Right-click</b> a machine, cable or any power block: whether it has power, and the grid it is on - what that
- * grid generates, what its machines want, and what its stores hold.</li>
- * <li><b>Shift + right-click a machine</b>: switch it off or on. It shows its OFF front and asks for nothing until
- * switched back on. Machines start on.</li>
- * <li><b>Shift + right-click a face of a battery, charging hub or generator</b>: open or close that face's breaker.
- * Faces that can never carry power (a battery's front, a machine's sides) have no breaker and say so.</li>
- * </ul>
- * <h2>FUSE PANELS</h2> [stated] Sep 30:
- * <ul>
- * <li><b>Right-click a fuse panel</b>: select it, then right-click a device to connect it (again to disconnect).</li>
- * <li><b>Or device first</b> ([stated] Oct 14): right-click a device - its power readout shows and it is selected -
- * then right-click the fuse panel. Works for sentry turrets too.</li>
- * <li>A device connects if it is in the {@code avp_human:fuse_devices} tag, or is a machine with a hub chip; it must be
- * within the panel's range, and the panel must have room. Every outcome is said on screen ([stated] Oct 14): success,
- * success-but-the-panel-has-no-power, or the reason it failed.</li>
- * <li><b>Shift + right-click the air</b>: clear the selection.</li>
- * </ul>
- * Anything that cannot bind still gets the readout. Wall switches and hacking wait for those blocks.
- * <h2>⚠ READOUT COST</h2> The readout polls every node on the grid once, on the click, and never again - see
- * {@link PowerGrid#snapshot()}.
+ * The wiring tool. Right-click any power block for a power readout of its grid (one snapshot on the click, see
+ * {@link PowerGrid#snapshot()}); shift-right-click a machine to switch it off/on, or a battery, hub or generator face to
+ * toggle that face's breaker. Fuse panels bind in either order (panel then device, or device then panel; turrets too):
+ * a device needs the {@code avp_human:fuse_devices} tag or a hub chip, range and room, and every outcome is reported.
+ * Shift-right-click the air clears the selection.
  */
 public class WiringToolItem extends Item {
 
@@ -60,11 +43,8 @@ public class WiringToolItem extends Item {
         com.human.common.registry.init.HumanDataComponents.SELECTED_FUSE_SENTRY;
 
     // ------------------------------------------------------------------------------------------------------------
-    // [stated] Oct 14 - on-screen feedback so nobody files a false bug report: "If you click on a fuse panel have it
-    // say 'panel selected please right click the device you wish to connect' have the reverse come up if selecting
-    // the device first. If its successful have it say connection successful if it fails say why ... if its
-    // connection was successful but the panel has no power." Device first shows the power readout AND selects it.
-    // Status lines go to the action bar (above the hotbar); the readout stays in chat, so neither hides the other.
+    // On-screen feedback for every step and outcome, so nobody mistakes a refusal for a bug. Status lines go to the
+    // action bar; the readout stays in chat, so neither hides the other.
     // ------------------------------------------------------------------------------------------------------------
 
     @Override
@@ -75,9 +55,9 @@ public class WiringToolItem extends Item {
         var blockEntity = level.getBlockEntity(pos);
         var state = level.getBlockState(pos);
 
-        // [stated] Oct 14 - a pipe: the network readout (what is connected, what each end does, why nothing moves).
+        // A pipe: the network readout (what is connected, what each end does, why nothing moves).
         if (state.getBlock() instanceof com.human.common.gameplay.block.pipe.PipeBlock pipe) {
-            // [stated] Nov 13 - every readout, switch and finished connection is one use of charge.
+            // Every readout, switch and finished connection is one use of charge.
             if (
                 !level.isClientSide && player != null && com.human.common.gameplay.item.power.ToolCharge.tryUse(
                     player,
@@ -90,16 +70,15 @@ public class WiringToolItem extends Item {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
-        // [stated] Oct 20 - shift-right-click a resonator to SEE its field: the 32-block sphere, drawn through blocks
-        // for a few seconds. (A plain right-click still binds it to a fuse panel; its only cable face is underneath,
-        // so it has no breaker for a shift-click to toggle anyway.)
+        // Shift-right-click a resonator to see its field for a few seconds. A plain right-click still binds it to a fuse
+        // panel; its only cable face is underneath, so it has no breaker to toggle.
         if (
             player != null && player.isShiftKeyDown()
                 && blockEntity instanceof com.human.common.gameplay.block.entity.power.impl.ResonatorBlockEntity
         ) {
             if (level.isClientSide) {
-                // The sphere is client-only; the charge is spent on the server. The charge component is synced, so the
-                // client reaches the same answer and draws nothing from a flat tool.
+                // The sphere is client-only and the charge is spent on the server; the charge component is synced, so the client
+                // draws nothing from a flat tool.
                 if (com.human.common.gameplay.item.power.ToolCharge.canUse(player, context.getItemInHand())) {
                     // Through the hook, never the client renderer itself: this class loads on dedicated servers too.
                     com.human.common.gameplay.block.resonator.ResonatorSphereHook.show.accept(
@@ -116,10 +95,8 @@ public class WiringToolItem extends Item {
 
         var isCable = state.getBlock() instanceof CableBlock;
 
-        // [stated] Oct 14: "when holding a wiring tool it should not open the block you are clicking on. it should be
-        // trying to wire it or give you one of the messages why it cant be wired." Any block that is not part of the
-        // power system says so - the click is used either way (the block itself never sees it - see
-        // MixinBlockStateBase_WiringToolFirst).
+        // The tool never opens the clicked block (see MixinBlockStateBase_WiringToolFirst); a block outside the power system
+        // says so instead.
         if (!(blockEntity instanceof PowerNodeBlockEntity) && !isCable) {
             if (!level.isClientSide && player != null) {
                 status(player, "message.avp_human.fuse.cannot_bind", ChatFormatting.RED);
@@ -160,8 +137,8 @@ public class WiringToolItem extends Item {
                     return InteractionResult.CONSUME;
                 }
 
-                // Device first: the readout as always, and the device is selected if it can be wired. The readout is
-                // the use; selecting is free (the connection pays when it completes).
+                // Device first: the readout as always, and the device is selected if it can be wired. The readout is the use;
+                // selecting is free (the connection pays when it completes).
                 if (!com.human.common.gameplay.item.power.ToolCharge.tryUse(player, tool)) {
                     return InteractionResult.CONSUME;
                 }
@@ -192,9 +169,8 @@ public class WiringToolItem extends Item {
     }
 
     /**
-     * [stated] Sep 30 / Oct 14: right-click a SENTRY TURRET with a panel selected to connect it (or disconnect it), or
-     * with nothing selected to select it, then right-click the panel. Turrets are entities, so this is the tool's
-     * entity interaction - and the turret passes wiring-tool clicks on to it (see SentryTurret.mobInteract).
+     * Right-click a sentry turret with a panel selected to connect (or disconnect) it, or with nothing selected to select
+     * it. Turrets are entities, so this is the entity interaction; the turret passes tool clicks on (SentryTurret.mobInteract).
      */
     @Override
     public @NotNull InteractionResult interactLivingEntity(
@@ -271,7 +247,7 @@ public class WiringToolItem extends Item {
         }
     }
 
-    // [stated] Nov 13 - the charge bar, as a battery's.
+    // The charge bar, as a battery's.
     @Override
     public boolean isBarVisible(@NotNull net.minecraft.world.item.ItemStack stack) {
         return true;
@@ -564,8 +540,8 @@ public class WiringToolItem extends Item {
     }
 
     /**
-     * Connected. Green - or yellow if the panel has no power to pass on: not on a grid at all (no cable into its back),
-     * or on one that is generating nothing and has nothing stored. One grid snapshot, on this click only.
+     * Connected: green, or yellow if the panel has no power to pass on (no grid, or a grid generating and storing
+     * nothing). One grid snapshot, on this click only.
      */
     private static void connected(ServerLevel level, Player player, com.human.common.gameplay.power.fuse.FusePanelBlockEntity panel) {
         var grid = PowerSystem.get(level).gridAt(panel.getBlockPos());

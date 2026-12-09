@@ -45,8 +45,8 @@ public abstract class AbstractHumanRenderer<T extends AbstractHuman> extends AzE
     }
 
     /**
-     * The same human rendering - armour, hair, eyes, skin, beard, held items, the swimming tilt - on another model and
-     * base texture. [stated] Oct 13: the Weyland-Yutani soldiers wear the weyland_yutani_employee body.
+     * The same human rendering (armour, hair, eyes, skin, beard, held items, swimming tilt) on another model and base
+     * texture, e.g. the Weyland-Yutani soldiers on the weyland_yutani_employee body.
      */
     protected static <T extends AbstractHuman> AzEntityRendererConfig.Builder<T> createConfig(
         java.util.function.Function<T, ResourceLocation> model,

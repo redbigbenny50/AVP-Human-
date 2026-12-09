@@ -11,7 +11,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 
 import java.util.function.Function;
 
-/** Oct 5 - walk to dropped ammunition and pick it up. A mirror of the totem and torch collection. */
+/** Walk to dropped ammunition and pick it up. A mirror of the totem and torch collection. */
 public final class AmmoActions {
 
     /** Walk to the nearest usable ammunition. */

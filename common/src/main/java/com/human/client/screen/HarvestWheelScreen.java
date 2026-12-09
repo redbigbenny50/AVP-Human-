@@ -22,10 +22,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The harvest selection wheel: a bucket used on a mob carrying more than one bucket substance. [stated] Oct 25 - "like
- * the chem thrower's fuel wheel", so it is that wheel's layout, palette and controls: one segment per substance the mob
- * carries (with what the bucket comes out as, and its name), the empty bucket in the middle, pick by pointing and
- * clicking; movement keys pass through; Esc, right-click or switching items closes it.
+ * The harvest selection wheel, opened by a tool used on a mob with more than one option. Same layout, palette and
+ * controls as the chem thrower's fuel wheel: one segment per option, the tool in the middle, point and click to pick.
+ * Movement keys pass through; Esc, right-click or switching items closes it.
  */
 public class HarvestWheelScreen extends Screen {
 
@@ -56,7 +55,7 @@ public class HarvestWheelScreen extends Screen {
 
     private final InteractionHand hand;
 
-    /** [stated] Nov 13 - any tool's options, not only bucket substances: the items, in the server's order. */
+    /** The tool's options (not only bucket substances), in the server's order. */
     private final List<net.minecraft.world.item.ItemStack> options = new ArrayList<>();
 
     private final HarvestGenes.@Nullable Tool tool;

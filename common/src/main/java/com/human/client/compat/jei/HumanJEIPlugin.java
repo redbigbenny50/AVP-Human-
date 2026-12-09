@@ -40,7 +40,7 @@ public class HumanJEIPlugin implements IModPlugin {
 
         registration.addRecipeCategories(new IndustrialCategory(gui));
 
-        // Oct 24 - every machine with its own recipes gets a tab (see HumanMachineCategories).
+        // Every machine with its own recipes gets a tab (see HumanMachineCategories).
         registration.addRecipeCategories(
             new HumanMachineCategories.Grinding(gui, bucket),
             new HumanMachineCategories.Pressing(gui, bucket),
@@ -52,7 +52,7 @@ public class HumanJEIPlugin implements IModPlugin {
             new HumanMachineCategories.UraniumProcessing(gui, bucket)
         );
 
-        // Oct 24 - where every blueprint is found (BlueprintSources).
+        // Where every blueprint is found (BlueprintSources).
         registration.addRecipeCategories(new BlueprintSourceCategory(gui));
         registration.addRecipeCategories(new BlueprintTableCategory(gui));
         registration.addRecipeCategories(new DryingCategory(gui, bucket));
@@ -73,7 +73,7 @@ public class HumanJEIPlugin implements IModPlugin {
                 .map(RecipeHolder::value)
                 .toList()
         );
-        // [stated] Nov 12 - the computed raw ore block -> metal block recipes (any mod's), shown on the same tab.
+        // The computed raw ore block -> metal block recipes (any mod's), on the same tab.
         registration.addRecipes(
             INDUSTRIAL_FURNACE_TYPE,
             com.human.common.gameplay.recipe.RawBlockSmelting.all(recipeManager, Minecraft.getInstance().level.registryAccess())
@@ -92,7 +92,7 @@ public class HumanJEIPlugin implements IModPlugin {
         );
         registration.addRecipes(HumanMachineCategories.COSMETIC_CRAFTING, com.human.common.gameplay.cosmetic.CosmeticCatalog.entries());
         registration.addRecipes(HumanMachineCategories.VAPORIZING, com.human.client.compat.VaporizingRecipe.all());
-        // [stated] Nov 12 - the Uranium Processor: its own recipes plus every other mod's uranium dust.
+        // The Uranium Processor: its own recipes plus every other mod's uranium dust.
         registration.addRecipes(
             HumanMachineCategories.URANIUM_PROCESSING,
             com.human.client.compat.UraniumProcessingDisplay.all(recipeManager, Minecraft.getInstance().level.registryAccess())
@@ -114,8 +114,8 @@ public class HumanJEIPlugin implements IModPlugin {
     public void registerRecipeCatalysts(@NotNull IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(HumanBlocks.INDUSTRIAL_FURNACE.get()), INDUSTRIAL_FURNACE_TYPE);
 
-        // Oct 24 - the electric machines that run vanilla (or our industrial) recipes, shown as "also made in" on those
-        // tabs, and every edition of each machine on its own tab.
+        // Electric machines that run vanilla (or our industrial) recipes show as "also made in" on those tabs, and every
+        // edition of each machine on its own tab.
         registration.addRecipeCatalyst(new ItemStack(HumanBlocks.ELECTRIC_INDUSTRIAL_FURNACE.get()), INDUSTRIAL_FURNACE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(HumanBlocks.ELECTRIC_FURNACE.get()), mezz.jei.api.constants.RecipeTypes.SMELTING);
         registration.addRecipeCatalyst(new ItemStack(HumanBlocks.ELECTRIC_SMOKER.get()), mezz.jei.api.constants.RecipeTypes.SMOKING);
@@ -179,9 +179,8 @@ public class HumanJEIPlugin implements IModPlugin {
     }
 
     /**
-     * [stated] Oct 17: without avp_alien, everything made from xeno blood - the acid tanks, the acid buckets and the
-     * acid fluids - is hidden, so nobody looks up an item they could never make. Matched by id, so items and fluids go
-     * through the same check.
+     * Without avp_alien, everything made from xeno blood (acid tanks, buckets and fluids) is hidden, so nobody looks up
+     * something they can never make. Matched by id, so items and fluids share one check.
      */
     @Override
     public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime runtime) {

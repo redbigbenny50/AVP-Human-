@@ -9,16 +9,9 @@ import net.minecraft.commands.Commands;
 import java.time.Duration;
 
 /**
- * {@code /nuke} — detonates a warhead at the caller's feet.
- * <p>
- * This used to build its own explosion, a near-copy of {@link NuclearExplosionUtil#createNuclearExplosion} that had
- * drifted: it carved the same crater and spread the same fallout, but it never applied the fallout dose, never
- * converted caught xenomorphs to the irradiated strain, never killed aberrants outright, never spawned the mushroom
- * cloud, and its crater did not survive a world unload. Anything tested with the command was therefore not the thing
- * players actually meet.
- * <p>
- * It now delegates, so the command and the placed warhead are the same detonation by construction and cannot drift
- * apart again.
+ * {@code /nuke}: detonates a warhead at the caller's feet. Delegates to
+ * {@link NuclearExplosionUtil#createNuclearExplosion} so the command and a placed warhead are the same detonation; a
+ * separate copy here had drifted and skipped fallout, conversions and the mushroom cloud.
  */
 public class NukeCommand {
 
@@ -30,8 +23,7 @@ public class NukeCommand {
                 var level = context.getSource().getLevel();
                 var center = context.getSource().getPosition();
 
-                // The one-second delay is kept: it is what gives the caller a moment to get clear, and it matches the
-                // primed warhead's own fuse hand-off.
+                // One-second delay gives the caller a moment to get clear, matching the primed warhead's fuse hand-off.
                 ServerScheduler.schedule(
                     () -> NuclearExplosionUtil.createNuclearExplosion(
                         level,

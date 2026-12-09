@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.List;
 
 /**
- * [stated] Dec 2 - a Frost Coated weapon shows "Frost Coating: 84/100" under its name, and what it does. A mixin
- * because the coating goes on other mods' weapons too - the same arrangement as avp_predator's sharpened edge.
+ * A Frost Coated weapon shows "Frost Coating: 84/100" under its name, and what it does. A mixin because the coating
+ * goes on other mods' weapons too, like avp_predator's sharpened edge.
  */
 @Mixin(ItemStack.class)
 public abstract class MixinItemStack_FrostCoating {

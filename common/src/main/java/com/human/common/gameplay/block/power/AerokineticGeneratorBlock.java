@@ -18,8 +18,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The AeroKinetic Generator - the wind turbine, renamed with the rest of the power set. [stated] Sep 24: "when being
- * placed its front faces the player."
+ * The AeroKinetic Generator (wind turbine). When placed, its front faces the player.
  */
 public class AerokineticGeneratorBlock extends PowerNodeEntityBlock<AerokineticGeneratorBlockEntity> {
 

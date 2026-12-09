@@ -12,20 +12,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /**
- * The solar panel: one texture per power light, an emissive layer for the lit LED, and a panel that TRACKS THE SUN.
- * <p>
- * ⭐ SUN TRACKING IS DRIVEN BY WORLD TIME, NOT BY PLAYING THE CLIP. [stated] "suntrack plays the duration of the sun
- * moving across the sky this should follow whatever the day cycle is and the movement of the sun. i know this can vary
- * server to server and skipping time so you can speed up or slow down the animation in relation to the sun movement." A
- * clip played at a speed has to be re-timed on every /time set, every sleep, every day-length mod and every relog; a
- * tilt computed from the clock is simply always right. The clip's two keyframes (0 at sunrise, 115 at sunset, from
- * solar_panel.animation.json) are the endpoints; everything in between is interpolated, with partial ticks so it is
- * smooth. The night reset (115 back to 0 over one second) and the hold at 0 until sunrise are the same clock.
- * </p>
- * <p>
- * ⚠ The baked model's bones are SHARED by every panel drawn with this renderer (the Old Painless lesson), which is fine
- * here because the tilt is set immediately before each block's own render pass from that block's own level.
- * </p>
+ * The solar panel: one texture per power light, an emissive LED layer, and a panel that tracks the sun. The tilt is
+ * computed from world time rather than playing the clip, so /time set, sleeping and day-length mods stay in sync.
+ * The baked bones are shared by every panel, which is fine because the tilt is set right before each block renders.
  */
 public class SolarPanelRenderer extends AzBlockEntityRenderer<SolarPanelBlockEntity> {
 
@@ -39,8 +28,8 @@ public class SolarPanelRenderer extends AzBlockEntityRenderer<SolarPanelBlockEnt
     private static final float SUNSET_ANGLE_DEG = 115.0F;
 
     /**
-     * Flip to -1 if the panel is found to track AWAY from the sun in play. Z rotation tilts the panel in the X (east-
-     * west) plane; which way is "toward the rising sun" depends on how the geo was authored and cannot be read here.
+     * Flip to -1 if the panel tracks away from the sun in play; which way is "toward sunrise" depends on how the geo
+     * was authored.
      */
     private static final float DIRECTION = 1.0F;
 
@@ -100,12 +89,8 @@ public class SolarPanelRenderer extends AzBlockEntityRenderer<SolarPanelBlockEnt
     }
 
     /**
-     * Where the panel should be pointing right now, in degrees from the sunrise pose.
-     * <p>
-     * Daylight (23000 round to 13000): sunrise angle to sunset angle, linearly with the clock. First second of night:
-     * back from the sunset angle to the sunrise pose (the nightreset clip). Rest of the night: held at the sunrise pose
-     * (the holdreset clip).
-     * </p>
+     * Where the panel points now, in degrees from the sunrise pose: sunrise to sunset angle across daylight, back to
+     * sunrise over the first second of night, then held there until sunrise.
      */
     private static float panelAngleDegrees(float partialTick) {
         var level = Minecraft.getInstance().level;

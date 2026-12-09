@@ -21,11 +21,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * A crate in item form. Placing it puts down the WHOLE crate (every block, facing the player) or nothing at all; a full
- * crate's contents come back out of {@link CrateStorageData} as it lands.
- * <p>
- * A full crate item can't burn, can't be blown up or hurt, and never despawns (see the ItemEntity mixin), so a crate
- * knocked loose by an explosion or acid can never take its contents with it.
+ * A crate in item form. Placing it puts down the whole crate (every block, facing the player) or nothing; a full
+ * crate's contents come back out of {@link CrateStorageData} as it lands. A full crate item cannot burn, be blown up or
+ * despawn (see the ItemEntity mixin), so its contents can never be lost that way.
  */
 public class CrateItem extends BlockItem {
 
@@ -89,9 +87,9 @@ public class CrateItem extends BlockItem {
 
         for (var pos : positions) {
             if (!serverLevel.setBlock(pos, state, Block.UPDATE_CLIENTS)) {
-                // Another mod or a protected area refused a block: undo the ones already placed and keep the
-                // item (and its contents) untouched. EVERY placed block is marked dismantled first: none of them
-                // know their master yet, so each would otherwise act as its own master and drop an empty crate.
+                // Another mod or protected area refused a block: undo the ones already placed and keep the item. Each
+                // placed block is marked dismantled first, or, not knowing its master yet, it would drop an empty
+                // crate.
                 for (var undo : placed) {
                     if (serverLevel.getBlockEntity(undo) instanceof CrateBlockEntity half) {
                         half.setDismantled();

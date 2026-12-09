@@ -22,20 +22,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * [stated] Nov 28: "when i want coral to grow i mean the coral structures that generate in coral reefs not just a
- * single block. if you can make smaller versions of those structures that would be ideal."
- * <p>
- * In a tank big enough, a coral decoration (a coral block, a coral or a coral fan, live or dead, of any mod that names
- * its blocks the vanilla way) is drawn as a small reef structure of its own colour: a coral tree, a coral claw or a
- * coral mushroom - the three shapes the game grows on a reef - built from that colour's coral block, with its corals on
- * top and its fans on the sides, as on a real reef. Which shape and how it branches is fixed per tank and slot, so a
- * structure never changes while you look at it.
- * </p>
- * <p>
- * Drawing only: nothing is placed in the world. Shapes are worked out once and kept; cells buried inside a structure
- * are not drawn. In a full-grown tank a structure is up to 3 blocks high and 3 wide; the tank renderer gives each one
- * room, so a tank holds a few big corals with gaps between them instead of many small ones packed together.
- * </p>
+ * Draws a coral decoration in a big enough tank as a small reef structure of its own colour: a coral tree, claw or
+ * mushroom built from that colour's coral block, with corals on top and fans on the sides. The shape is fixed per tank
+ * and slot. Drawing only: nothing is placed in the world, and buried cells are skipped.
  */
 final class AquariumCoralStructures {
 
@@ -171,7 +160,7 @@ final class AquariumCoralStructures {
                 visible.add(cell);
             }
 
-            // As on a reef: a coral on about a quarter of the open tops, a fan on about a fifth of the open sides.
+            // As on a reef: a coral on about a third of the open tops, a fan on about a fifth of the open sides.
             if (!above && random.nextFloat() < 0.3F) {
                 corals.add(new int[] { x, y + 1, z });
             }

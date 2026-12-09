@@ -19,25 +19,18 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * An electric hydrator recipe: floods one input with the water the hydrator makes itself. [stated] readme + Sep 29/30 -
- * concrete powder to concrete, dirt to mud, obsidian to crying obsidian, dead coral back to living coral.
+ * An electric hydrator recipe: floods one input with the hydrator's own water, e.g. concrete powder to concrete, dirt to
+ * mud. {@code water} (mB, default {@value #DEFAULT_WATER}), {@code count} and {@code time} are optional.
  *
  * <pre>
- * { "type": "avp_human:hydrating",
- *   "ingredient": { "item": "minecraft:dirt" },
- *   "result": { "id": "minecraft:mud" },
- *   "water": 250,
- *   "time": 100 }
+ * { "type": "avp_human:hydrating", "ingredient": { "item": "minecraft:dirt" }, "result": { "id": "minecraft:mud" } }
  * </pre>
- *
- * {@code water} (millibuckets taken from the hydrator's tank, default {@value #DEFAULT_WATER}), {@code count} and
- * {@code time} are optional.
  */
 public class HydratorRecipe implements Recipe<SingleRecipeInput> {
 
     public static final int DEFAULT_TIME = 100;
 
-    /** A quarter bucket - [stated] Sep 29 "uses ¼ bucket per item". */
+    /** A quarter bucket per item. */
     public static final int DEFAULT_WATER = FluidContent.BUCKET / 4;
 
     private final Ingredient ingredient;

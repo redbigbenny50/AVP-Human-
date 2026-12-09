@@ -10,9 +10,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Predicate;
 
 /**
- * What a terrarium, tank or crystal case shows inside - [stated] Oct 31: picked in game by right-clicking the piece
- * with an item. Each value is one interchangeable model group ({@code gContents...}); a design only accepts the values
- * its model actually has (see {@link CosmeticModelTables#CONTENTS}). The item is not used up.
+ * What a terrarium, tank or crystal case shows inside, picked by right-clicking the piece with an item (not used up).
+ * Each value is one model group ({@code gContents...}); a design only accepts values its model has (see
+ * {@link CosmeticModelTables#CONTENTS}).
  */
 public enum CosmeticContents implements StringRepresentable {
 

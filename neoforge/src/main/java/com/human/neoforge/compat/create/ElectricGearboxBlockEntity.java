@@ -26,15 +26,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
 /**
- * The electric gearbox: turns avp_human power into Create rotation.
- * <h2>Speed</h2> Set with Create's own value box on the blank front (scroll while looking at it), -256 to 256 RPM like
- * the creative motor - negative turns it the other way. 0 is off.
- * <h2>The numbers</h2> Draws {@code electric_gearbox_fe_per_rpm} (2.0) FE/t per RPM - 512 FE/t at 256 RPM - and never
- * less than {@code electric_gearbox_min_draw} (8) while running. Supplies {@code stress_per_rpm} (64) SU per RPM -
- * 16,384 SU at 256.
- * <h2>Running and stopping</h2> It runs off its buffer. It STARTS only with two ticks' draw stored and STOPS when a
- * tick's draw is not there, so a grid that is short does not make it flick between turning and stopped every tick -
- * each flip re-forms the whole Create network.
+ * The electric gearbox: turns avp_human power into Create rotation. Speed is set with Create's value box on the front,
+ * -256 to 256 RPM; 0 is off.
+ * <p>
+ * Draws {@code electric_gearbox_fe_per_rpm} (2.0) FE/t per RPM, at least {@code electric_gearbox_min_draw} (8) while
+ * running, and supplies {@code stress_per_rpm} (64) SU per RPM. It starts only with two ticks' draw stored and stops
+ * when a tick's draw is missing, so a short grid does not flip it every tick (each flip re-forms the Create network).
  */
 public class ElectricGearboxBlockEntity extends GeneratingKineticBlockEntity implements PowerNode.PowerConsumer, PowerFaces, MenuProvider {
 
@@ -168,9 +165,7 @@ public class ElectricGearboxBlockEntity extends GeneratingKineticBlockEntity imp
         }
     }
 
-    /**
-     * Its shaft is on the BACK, so it turns as seen from there - the same rule Create's motor uses for its shaft side.
-     */
+    /** Its shaft is on the back, so it turns as seen from there, the same rule Create's motor uses. */
     @Override
     public float getGeneratedSpeed() {
         if (!running || targetSpeed == null) {
@@ -239,7 +234,7 @@ public class ElectricGearboxBlockEntity extends GeneratingKineticBlockEntity imp
         updateGeneratedRotation();
         setChanged();
 
-        // [stated] Oct 24 - the LED: on while it has power and turns.
+        // The LED: on while it has power and turns.
         var state = getBlockState();
 
         if (state.hasProperty(ElectricGearboxBlock.LIT) && state.getValue(ElectricGearboxBlock.LIT) != value) {
@@ -263,7 +258,7 @@ public class ElectricGearboxBlockEntity extends GeneratingKineticBlockEntity imp
         return accepted;
     }
 
-    /** [stated] Oct 24 - power in through left, right, top and bottom: everything but the front and the shaft. */
+    /** Power in through left, right, top and bottom: everything but the front and the shaft. */
     @Override
     public boolean isFaceConnectable(Direction direction) {
         return direction != null && direction.getAxis() != facing().getAxis();

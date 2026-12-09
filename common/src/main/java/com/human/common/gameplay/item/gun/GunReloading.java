@@ -27,7 +27,6 @@ public class GunReloading {
 
     public static void reload(Player player) {
         if (player == null) {
-            // Player is null, nothing we can do beyond this point.
             return;
         }
 
@@ -51,7 +50,6 @@ public class GunReloading {
         int currentAmmunition = itemStack.getOrDefault(HumanDataComponents.AMMUNITION.get(), 0);
 
         if (currentAmmunition >= maximumAmmunition) {
-            // Gun is already max ammo, no need to continue trying to reload.
             return;
         }
 
@@ -72,30 +70,23 @@ public class GunReloading {
         var neededAmmunition = (int) Math.ceil((maximumAmmunition - currentAmmunition) / ((float) reloadAmount));
 
         var isPlayerImmortal = BLibEntityPredicates.isInvulnerable(player);
-        // [stated] Nov 26 - Infinity, as on a bow: carrying at least one of the gun's ammo is enough for a full reload,
-        // and nothing is used up. Only while the gunEnchantmentControl rule allows it on guns.
+        // Infinity, as on a bow: carrying at least one of the gun's ammo is enough for a full reload, and nothing is
+        // used up. Only while the gunEnchantmentControl rule allows it.
         var infinite = !isPlayerImmortal && GunEnchantmentControl.hasWorkingInfinity(level, itemStack)
             && consumeItemAmountFromInventory(player, ammunitionItem, 1, false) != ItemConsumptionResult.None.INSTANCE;
-        // Result is how much we DIDN'T consume.
+        // The result is how much was NOT consumed.
         var result = isPlayerImmortal || infinite
-            // If the player is immortal (or the gun has Infinity and some ammo is carried), assume a full reload.
             ? ItemConsumptionResult.Full.INSTANCE
-            // Otherwise, the player needs to use actual ammunition.
             : consumeItemAmountFromInventory(player, ammunitionItem, neededAmmunition, true);
 
         var ammunitionToRestore = switch (result) {
-            // We successfully consumed all ammunition we needed, so this is just an identity assignment.
             case ItemConsumptionResult.Full full -> neededAmmunition;
-            // We failed to consume any amount of ammunition, so we can't restore any ammunition.
             case ItemConsumptionResult.None none -> 0;
-            // We failed to consume all the necessary ammunition.
-            // The difference here is needed - failedToConsumeCount = successfullyConsumed.
-            // Ex. we needed 500, we consumed and got back 230 remaining, 500 - 230 = 270, 270 is what we can restore.
+            // Partial: restore what was consumed (needed minus remaining).
             case ItemConsumptionResult.Partial partial -> neededAmmunition - partial.remainingAmount;
         };
 
         if (ammunitionToRestore == 0) {
-            // There's no ammunition to restore, so why would we continue? Return.
             return;
         }
 
@@ -108,10 +99,8 @@ public class GunReloading {
             level.playSound(null, player.blockPosition(), reloadStartSoundEvent.get(), SoundSource.PLAYERS);
         }
 
-        // NOT capped at maximumAmmunition. A whole-unit reload consumes the drum outright, so capping would silently
-        // bin whatever was still in the magazine and punish reloading a moment early. Carrying it over is the reward
-        // for good discipline, and it is not free ammunition - it is only the rounds the player already had.
-        // Round-fed guns cannot overshoot anyway: their neededAmmunition is computed to land exactly on the maximum.
+        // Not capped at maximumAmmunition: a whole-unit reload consumes the drum outright, so the rounds still in the
+        // magazine carry over instead of being binned. Round-fed guns land exactly on the maximum anyway.
         itemStack.set(
             HumanDataComponents.AMMUNITION.get(),
             currentAmmunition + (ammunitionToRestore * reloadAmount)
@@ -160,7 +149,7 @@ public class GunReloading {
             return result;
         }
 
-        // Result must be partial or full, in either case it has changed and needs to be updated to the client.
+        // Partial or full: the inventory changed and must sync.
         player.getInventory().setChanged();
         player.inventoryMenu.broadcastChanges();
         return result;
@@ -175,34 +164,28 @@ public class GunReloading {
         var playerInventory = player.getInventory();
         var remainingAmountToConsume = amountToConsume;
 
-        // We iterate over ammo chests first, since we want to consume from them before the player's bare inventory.
+        // Ammo chests first, before the player's loose ammunition.
         for (var playerItemStack : playerInventory.items) {
             if (!playerItemStack.is(HumanBlockItems.AMMO_CHEST.get())) {
-                // Skip non-ammo chests.
                 continue;
             }
 
-            // Try and consume some amount from the ammo chest.
             var result = consumeFromAmmoChestItem(playerItemStack, remainingAmountToConsume, ammunitionItem, consume);
 
             switch (result) {
                 case ItemConsumptionResult.Full full -> {
-                    // We consumed all items successfully, so we can exit the function.
                     return full;
                 }
                 case ItemConsumptionResult.Partial partial -> {
-                    // We were able to consume some of the items, but not all.
                     remainingAmountToConsume = partial.remainingAmount;
                 }
                 case ItemConsumptionResult.None none -> {
-                    // We weren't able to consume any items and need to continue searching, so this is a NO-OP.
                 }
             }
         }
 
         for (var playerItemStack : playerInventory.items) {
             if (!playerItemStack.is(ammunitionItem.asItem())) {
-                // Skip non-ammunition items.
                 continue;
             }
 
@@ -243,11 +226,9 @@ public class GunReloading {
 
         for (var itemStack : container.nonEmptyItems()) {
             if (!itemStack.is(ammunitionItem.asItem())) {
-                // Skip non-ammunition items.
                 continue;
             }
 
-            // Item is our target consumable by this point.
             var consumeCount = Math.min(itemStack.getCount(), remainingAmountToConsume);
 
             if (consume) {
@@ -257,12 +238,10 @@ public class GunReloading {
             remainingAmountToConsume -= consumeCount;
 
             if (remainingAmountToConsume == 0) {
-                // We've consumed all the items we needed to, so return.
                 return ItemConsumptionResult.Full.INSTANCE;
             }
         }
 
-        // If we reached this point, that means we didn't fully consume the desired amount.
         return new ItemConsumptionResult.Partial(remainingAmountToConsume);
     }
 
@@ -280,15 +259,8 @@ public class GunReloading {
     }
 
     /**
-     * Whether the magazine is empty enough to be worth swapping.
-     * <p>
-     * This only applies to guns reloaded a WHOLE UNIT at a time — a drum, a fuel tank — where one reload consumes one
-     * item no matter how much was left. Without a gate, tapping reload after a short burst throws away almost an entire
-     * drum for a handful of rounds. Round-fed weapons are untouched: they consume exactly what they load, so topping up
-     * early costs nothing and refusing it would be pure friction.
-     * <p>
-     * The threshold is deliberately not zero. Players reload in the lull rather than at the click of an empty gun, and
-     * the leftover rounds are carried over rather than binned, so reloading early is rewarded instead of punished.
+     * Whether the magazine is empty enough to swap. Only for guns reloaded a whole unit at a time (a drum, a fuel
+     * tank), so a tap after a short burst does not waste a whole drum. Round-fed guns always may.
      */
     private static boolean canReloadYet(GunConfig gunConfig, int currentAmmunition, int maximumAmmunition) {
         if (gunConfig.reloadAmount() < maximumAmmunition) {

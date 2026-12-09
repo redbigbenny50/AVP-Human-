@@ -17,15 +17,10 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The USCM window - connected glass. You place plain 1x1 blocks and one steel frame forms round the whole window.
- * <p>
- * Each block remembers which of its six neighbours is also this window. Each FACE then shows one of 16 textures, picked
- * in the blockstate file from that face's four in-plane neighbours, so the frame is drawn only on outside edges. Faces
- * between two windows are culled by {@link TransparentBlock}'s own same-block check, so a big window has no inner
- * seams. It joins only to itself - never to vanilla glass or another window type.
- * <p>
- * COST: the six flags change only when a neighbour changes ({@link #updateShape}); there is no tick and no block
- * entity.
+ * The USCM window: connected glass. Each block stores which of its six neighbours is also this window; the blockstate
+ * picks one of 16 textures per face from its four in-plane neighbours, so the steel frame only shows on outside edges.
+ * Faces between windows are culled by {@link TransparentBlock}. Joins only to itself. No tick or block entity: the
+ * flags change only in {@link #updateShape}.
  */
 public class ConnectedWindowBlock extends TransparentBlock {
 

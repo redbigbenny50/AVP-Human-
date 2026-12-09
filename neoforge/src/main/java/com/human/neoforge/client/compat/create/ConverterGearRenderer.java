@@ -24,19 +24,10 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * The turning gear on each Create face of the converters.
- * <p>
- * [stated] Oct 24 - "the out port and in ports for the create side should be animated spinning gears". It is a MODEL,
- * not an animated texture: the gear (a 16-sided body, eight box teeth and a raised hub, all flat colours) is turned
- * every frame by Create's own kinetic transform, so it spins at the network's real speed and direction, stays in step
- * with the shafts it meets, and stops dead when they stop. [stated] Oct 24 - an animated texture made the pixels jump;
- * a turning model only moves its edges.
- * </p>
- * <p>
- * ⚠ Deliberately NOT KineticBlockEntityRenderer: that renderer draws nothing when Flywheel's instancing is on,
- * expecting a Flywheel visual. These blocks have no visual, so Flywheel falls back to this renderer, which must always
- * draw.
- * </p>
+ * The turning gear on each Create face of the converters: a model turned every frame by Create's kinetic transform, so
+ * it matches the network's speed and direction (an animated texture made the pixels jump). Not KineticBlockEntityRenderer
+ * on purpose: that draws nothing under Flywheel instancing, and these blocks have no Flywheel visual, so this must
+ * always draw.
  */
 public class ConverterGearRenderer<T extends KineticBlockEntity> extends SafeBlockEntityRenderer<T> {
 

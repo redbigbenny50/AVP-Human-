@@ -29,15 +29,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Nov 2 - the joinable lab aquarium tank. [stated] Nov 2: tank blocks placed together form one tank when they fill a
- * solid box, up to 20 wide x 20 deep x 18 tall (Nov 28; it was 7 x 5 x 5); the frame, glass and housings show only on
- * the OUTSIDE (no bars on the glass); "make it look more industrial like a labs tank"; a LOW light source (light level
- * 5 from the top row, where the light strip is).
- * <p>
- * The six booleans say which faces join another block of the same tank (set by {@link AquariumFormation}); the block
- * model draws frame, glass, base housing and top housing only on faces that do not. {@link #FACING} - one value for the
- * whole tank, the master's - puts the base readout on the front.
- * </p>
+ * The joinable lab aquarium tank. Tank blocks form one tank when they fill a solid box, up to 20 wide x 20 deep x 18
+ * tall; the frame, glass and housings show only on the outside. The top row lights at {@link #LIGHT}, the rest at
+ * {@link #LIGHT_BODY}. The six booleans (set by {@link AquariumFormation}) say which faces join the same tank;
+ * {@link #FACING}, the master's, puts the base readout on the front.
  */
 public class AquariumTankBlock extends BaseEntityBlock {
 
@@ -57,10 +52,10 @@ public class AquariumTankBlock extends BaseEntityBlock {
 
     public static final BooleanProperty DOWN = BlockStateProperties.DOWN;
 
-    /** [stated] Nov 2: "make it a brighter light" - the lamp strip along the top row, as bright as glowstone. */
+    /** The lamp strip along the top row, as bright as glowstone. */
     public static final int LIGHT = 15;
 
-    /** [stated] Nov 2: "the aquarium doesnt light up in the center" - every other block of the tank glows too. */
+    /** Every other block of the tank glows too, so the centre is not dark. */
     public static final int LIGHT_BODY = 10;
 
     public AquariumTankBlock(Properties properties) {
@@ -138,7 +133,7 @@ public class AquariumTankBlock extends BaseEntityBlock {
     ) {
         super.onPlace(state, level, pos, old, moving);
 
-        // ⚠ The formation re-sets these blocks to new STATES of the same block; only a real placement re-forms.
+        // The formation re-sets these blocks to new states of the same block; only a real placement re-forms.
         if (!old.is(this) && level instanceof ServerLevel serverLevel) {
             AquariumFormation.reform(serverLevel, pos);
         }
@@ -153,9 +148,8 @@ public class AquariumTankBlock extends BaseEntityBlock {
         boolean moving
     ) {
         if (!next.is(this) && level instanceof ServerLevel serverLevel) {
-            // [stated] Nov 2 data rule: nothing is lost. The master's fish and decorations are lifted out BEFORE the
-            // block entity goes, the rest of the tank re-forms, and they go back into the tank that is left; only what
-            // no longer fits drops here as items.
+            // Nothing is lost: the master's fish and decorations are lifted out before the block entity goes, and go
+            // back into the re-formed tank; only what no longer fits drops as items.
             var held = level.getBlockEntity(pos) instanceof AquariumTankBlockEntity tank && tank.isMaster()
                 ? tank.takeAll()
                 : java.util.List.<ItemStack>of();
@@ -168,8 +162,8 @@ public class AquariumTankBlock extends BaseEntityBlock {
     }
 
     /**
-     * [stated] Nov 2: "Shift right clicking the tank brings up an inventory". Vanilla only reaches a block with an
-     * empty hand while sneaking (sneaking with an item in hand uses the item), so this is sneak + empty hand.
+     * Sneak + empty hand opens the inventory. Vanilla only reaches a block with an empty hand while sneaking (with an
+     * item in hand it uses the item).
      */
     @Override
     protected @NotNull net.minecraft.world.InteractionResult useWithoutItem(
@@ -216,7 +210,7 @@ public class AquariumTankBlock extends BaseEntityBlock {
         if (AquariumCreatures.isFishBucket(stack)) {
             if (!level.isClientSide) {
                 if (!tank.fits(stack)) {
-                    // [stated] Nov 2: refused, naming the size of tank it needs
+                    // Refused, naming the size of tank it needs.
                     var needed = AquariumCreatures.requiredLength(stack);
                     player.displayClientMessage(
                         needed > AquariumSizes.LONGEST_TANK

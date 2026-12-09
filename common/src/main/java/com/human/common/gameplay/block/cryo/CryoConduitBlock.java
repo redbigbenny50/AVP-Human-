@@ -21,23 +21,17 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The cryoconduit. [stated] Oct 1: it works like the power cable - a CONNECTION ONLY - and links a cryotube controller
- * to its cryotanks. It has no block entity, no tick and stores nothing; the controller walks the conduit when it needs
- * to know which tanks it feeds.
+ * The cryoconduit: like the power cable it is a connection only, linking a cryotube controller to its cryotanks. No
+ * ticking and no stored state of its own; the controller walks the conduit when it needs its tanks.
  * <p>
- * Each face is one of three things: nothing, an arm to the next conduit, or an arm ending in a FLANGE where it seats on
- * a {@link CryoConduitEndpoint} that accepts it on that face. [stated] The flow is one way, controller to tanks, so the
- * flange has no in/out colour and nothing to switch.
- * </p>
- * The models are his: {@code cryoconduit_core}, {@code cryoconduit_side} and {@code cryoconduit_flange}, all pointing
- * north and turned by the blockstate.
+ * Each face is nothing, an arm to the next conduit, or an arm ending in a flange where it seats on a {@link
+ * CryoConduitEndpoint}. Flow is one way, so the flange has nothing to switch. Models point north and are turned by the
+ * blockstate.
  */
 /**
- * Nov 7 - [stated] "the facade block ... also needs to be placed on cryoconduits like the other pipes and cables": a
- * cryoconduit takes a BLib facade cover exactly as a cable does - right-click with a facade to cover it, with a solid
- * block to disguise (or swap) the cover, sneak with empty hands to take the disguise back. Covered, it is as solid as
- * its facade (outline and collision); disguised, it blocks light like a real wall. The cover lives in a
- * CryoConduitBlockEntity, which only a covered conduit has.
+ * Facade covers, as on cables: right-click with a facade to cover, with a solid block to disguise (or swap) the cover,
+ * sneak empty-handed to take the disguise back. Covered, it is as solid as its facade; disguised, it blocks light. The
+ * cover lives in a CryoConduitBlockEntity, which only a covered conduit has.
  */
 public class CryoConduitBlock extends Block implements net.minecraft.world.level.block.EntityBlock, com.blib.api.common.block.v1.facade.FacadeCoverable {
 
@@ -73,7 +67,7 @@ public class CryoConduitBlock extends Block implements net.minecraft.world.level
         }
     }
 
-    /** 4x4 conduit through the middle, as his models draw it. */
+    /** 4x4 conduit through the middle, as the models draw it. */
     private static final VoxelShape CORE = Block.box(6, 6, 6, 10, 10, 10);
 
     private static final Map<Direction, VoxelShape> ARMS = new EnumMap<>(Direction.class);
@@ -155,8 +149,8 @@ public class CryoConduitBlock extends Block implements net.minecraft.world.level
     }
 
     /**
-     * ⚠ Only ever called for a neighbour whose chunk is loaded: placement and {@code updateShape} both happen because
-     * that neighbour is there to be read. Nothing here walks further than one block.
+     * Only called for a neighbour whose chunk is loaded (placement and {@code updateShape} both mean it is there).
+     * Nothing here walks further than one block.
      */
     private static Link linkTo(BlockGetter level, BlockPos neighbourPos, Direction direction) {
         return linkTo(level.getBlockState(neighbourPos), direction);
@@ -189,7 +183,7 @@ public class CryoConduitBlock extends Block implements net.minecraft.world.level
     ) {
         var conduit = shapeCache.computeIfAbsent(state, CryoConduitBlock::buildShape);
 
-        // Nov 7 - a covered conduit is also its facade's shape (outline, ray hit and, below, collision).
+        // A covered conduit is also its facade's shape (outline, ray hit and, below, collision).
         if (com.blib.api.common.block.v1.facade.FacadeCover.state(state) != com.blib.api.common.block.v1.facade.FacadeCover.State.NONE) {
             return Shapes.or(conduit, com.blib.api.common.block.v1.facade.FacadeCover.coverShape(state, level, pos));
         }
@@ -207,7 +201,7 @@ public class CryoConduitBlock extends Block implements net.minecraft.world.level
         return getShape(state, level, pos, context);
     }
 
-    // ---- Nov 7 - facade covers, as on cables (see CableBlock)
+    // ---- Facade covers, as on cables (see CableBlock)
 
     @Override
     public @org.jetbrains.annotations.Nullable net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(

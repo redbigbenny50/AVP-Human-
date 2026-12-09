@@ -15,18 +15,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Hazards the sealed suits shrug off that no armor tag can express. [stated] Sep 22: "mk50 and pressure suit should
- * protect from acid rain."
+ * Hazards the sealed suits shrug off that no armour tag can express. Ad Astra's acid rain is gated only by entity tags
+ * and dealt as its own {@code ad_astra:acid_rain} damage, so with a full MK50 or pressure set that damage type is
+ * refused here in {@code isInvulnerableTo}, before any hurt sound or knockback.
  * <p>
- * Ad Astra's acid rain is gated by ENTITY-type tags only ({@code can_survive_in_acid_rain} / {@code
- * can_survive_in_space}) and then dealt as its own {@code ad_astra:acid_rain} damage through {@code hurt} - read from
- * the 1.16.26 {@code LivingEntityMixin}; there is no armor tag for it the way there is for oxygen, heat and cold. So
- * the answer is at the damage: with a full MK50 or pressure set on, that damage type is refused here, inside
- * {@code isInvulnerableTo}, where vanilla refuses fire for fire-immune things - before any hurt sound or knockback.
- * <p>
- * Matched by damage-type KEY, so Ad Astra is not needed at compile time for this and an absent mod never matches. The
- * oxygen, heat and cold protection of the same suits goes through Ad Astra's own item tags (see the item tag provider)
- * and never reaches here.
+ * Matched by damage-type key, so Ad Astra is not needed at compile time. Oxygen, heat and cold go through Ad Astra's
+ * own item tags instead.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_SuitHazardImmunity {
@@ -38,11 +32,9 @@ public abstract class MixinLivingEntity_SuitHazardImmunity {
     );
 
     /**
-     * Oct 7 - [stated] "our suits the mk50 and pressure suit should protect from black goo and spores." Gigeresque's
-     * black goo works through its {@code gigeresque:dna_disintegration} effect and its spores through
-     * {@code gigeresque:neo_spore} (ids read from the 0.8.16 jar); every source - the fluid, goo blobs, ampoules, spore
-     * blocks, poppers - ends in addEffect or forceAddEffect, and both ask canBeAffected first. Refusing the two effects
-     * here covers all of them. Matched by registry id, so Gigeresque is not needed at compile time.
+     * The suits also protect from Gigeresque's black goo and spores, which work through the {@code
+     * gigeresque:dna_disintegration} and {@code gigeresque:neo_spore} effects; every source asks canBeAffected first,
+     * so refusing the two effects here covers all of them. Matched by registry id, so Gigeresque is optional.
      */
     @Unique
     private static final ResourceLocation AVP_HUMAN$GIG_BLACK_GOO = ResourceLocation.fromNamespaceAndPath(

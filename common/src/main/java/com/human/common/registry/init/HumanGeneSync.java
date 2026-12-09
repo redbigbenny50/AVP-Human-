@@ -15,20 +15,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * The few gene values a CLIENT needs, packed into one synced number per mob (genetics sync pass, Oct 28). Genes live on
- * the server; these are the effects drawn or simulated on a player's own screen:
- * <ul>
- * <li><b>Cold-Blooded</b> (any mob) - the predator's thermal view reads it cooler.</li>
- * <li><b>Stealth</b> (your own player) - silent footsteps at 100% on your own screen too.</li>
- * <li><b>Climbing</b> (players) - wall climbing is player movement, which runs on the client.</li>
- * <li><b>Echolocation</b> (players) - outlines of nearby creatures, drawn on the client.</li>
- * </ul>
- * Layout: bits 0-6 cold-blooded %, 7-13 stealth %, 14 climbing, 15 echolocation. Night Vision needs none of this - it
- * is the vanilla effect, applied by the server.
- * <p>
- * The key's id is fixed ({@value #KEY_ID}) so other mods - avp_predator's thermal view - read it through BLib's
- * registry without depending on avp_human.
- * </p>
+ * The few gene values a client needs, packed into one synced int per mob: bits 0-6 cold-blooded % (thermal view), 7-13
+ * stealth % (silent footsteps), 14 climbing, 15 echolocation. The key id is fixed ({@value #KEY_ID}) so avp_predator's
+ * thermal view can read it through BLib without depending on avp_human.
  */
 public final class HumanGeneSync {
 

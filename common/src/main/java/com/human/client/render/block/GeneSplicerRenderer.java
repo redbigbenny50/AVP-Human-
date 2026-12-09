@@ -16,9 +16,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The Gene Splicer: the edition's texture, and fluid in gene colours ([stated] Oct 29). Each rack holder's fluid is its
- * own tube's colour; the cradle syringe shows the finished syringe's blend, or the planned blend while running. The
- * fluid texels are clear in the skins; a layer draws each fluid cube (inflate -0.25 from the .bbmodel) on its bone.
+ * The Gene Splicer: the edition's texture, and fluid in gene colours. Each rack holder's fluid is its own tube's colour;
+ * the cradle syringe shows the finished syringe's blend, or the planned blend while running. The fluid texels are clear
+ * in the skins; a layer draws each fluid cube (inflate -0.25 from the .bbmodel) on its bone.
  */
 public class GeneSplicerRenderer extends AzBlockEntityRenderer<GeneSplicerBlockEntity> {
 

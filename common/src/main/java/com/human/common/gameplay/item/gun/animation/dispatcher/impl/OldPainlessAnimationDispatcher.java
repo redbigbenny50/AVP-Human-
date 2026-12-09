@@ -24,26 +24,15 @@ public class OldPainlessAnimationDispatcher implements GunAnimationDispatcher {
         .build();
 
     /**
-     * ⚠⚠ IDEMPOTENT, NOT replay(). {@code GunItemAnimator.runGunAnimationEvents} is called from
-     * {@code setCustomAnimations}, which runs EVERY RENDER FRAME, and its only guard is {@code previousAnimationId} -
-     * an instance field. Any time that field does not hold (a fresh animator for first-person, third-person, the GUI
-     * icon or a dropped stack) the CURRENT animation type is dispatched again.
-     * <p>
-     * With {@code replay()} that RESTARTS the clip on every such dispatch, which is what produced the "hyperspinning /
-     * stacked" barrels - and because the type persists on the stack after firing stops, a newly created animator
-     * replayed it unprompted, so the gun span on its own with no trigger held.
-     * </p>
-     * <p>
-     * ⭐ {@code idempotent()} is {@code PLAY_IF_NOT_PLAYING}: re-dispatching something already playing is a no-op, so
-     * frame-rate no longer drives the animation. SPIN_LOOP was always idempotent, which is exactly why it was the one
-     * phase that never misbehaved.
-     * </p>
+     * Idempotent, not replay(): {@code runGunAnimationEvents} runs every render frame and a fresh animator (first person,
+     * GUI icon, dropped stack) re-dispatches the current type. replay() restarted the clip each time, so the barrels
+     * hyperspun or span on their own; {@code PLAY_IF_NOT_PLAYING} makes a re-dispatch a no-op.
      */
     private final AzCommand<ItemStack> SPIN_DOWN = AzCommand.<ItemStack>idempotent()
         .play(AzTarget.track(CONTROLLER_MAIN), ANIMATION_SPIN_DOWN, AzPlayBehaviors.HOLD_ON_LAST_FRAME)
         .build();
 
-    /** ⚠ IDEMPOTENT for the same reason as SPIN_DOWN above - see that javadoc before changing either. */
+    /** Idempotent for the same reason as SPIN_DOWN above. */
     private final AzCommand<ItemStack> SPIN_UP = AzCommand.<ItemStack>idempotent()
         .play(AzTarget.track(CONTROLLER_MAIN), ANIMATION_SPIN_UP, AzPlayBehaviors.PLAY_ONCE)
         .build();

@@ -48,11 +48,12 @@ public class MarineGearDecorator implements MarineDecorator {
     public void applyExclusives(Marine marine) {
         MarineGearDecoratorUtil.giveDroppableItem(marine, HumanItems.DOG_TAG.get());
         MarineGearDecoratorUtil.giveItem(marine, HumanItems.CORNBREAD.get(), 5 + marine.getRandom().nextInt(10));
-        // [stated] Oct 27 - no bones: only tactical marines handle dogs, and bones are what recruit wild wolves.
+        // No bones: only tactical marines handle dogs, and bones recruit wild wolves.
     }
 
     public void applyExtras(Marine marine) {
-        MarineGearDecoratorUtil.giveItem(marine, HumanItems.GRENADE.get(), 1 + marine.getRandom().nextInt(1));
+        // 1 to 3 grenades.
+        MarineGearDecoratorUtil.giveItem(marine, HumanItems.GRENADE.get(), 1 + marine.getRandom().nextInt(3));
     }
 
     public void applyPrimaryWeapon(Marine marine) {

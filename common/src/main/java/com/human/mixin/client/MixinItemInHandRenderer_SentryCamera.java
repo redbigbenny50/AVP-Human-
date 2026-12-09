@@ -11,18 +11,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Oct 7 - [tester] "whilst holding an item and in sentry cam it appears as if held in the sentry view".
- * <p>
- * Vanilla draws the first-person hands whenever the camera mode is first person, whatever entity the camera is on - it
- * only skips them for spectators and sleepers. Looking through a turret moves the camera onto the turret but leaves the
- * player in first-person mode, so the player's held item was drawn over the turret's view. While the sentry camera is
- * active, no hands or held items are drawn.
- * </p>
- * <p>
- * Cut at {@code ItemInHandRenderer.renderHandsWithItems}, where the hands and held items are actually drawn, rather
- * than one step up at GameRenderer.renderItemInHand, so a renderer that draws the hand pass itself (a shader pack's
- * pipeline, for one) is covered too as long as it draws through this method. Not verified against Iris.
- * </p>
+ * While the sentry camera is active, no first-person hands or held items are drawn: vanilla draws them in first-person
+ * mode whatever entity the camera is on. Cut at {@code ItemInHandRenderer.renderHandsWithItems} so a pipeline that runs
+ * the hand pass itself is covered too, if it draws through this method (not verified against Iris).
  */
 @Mixin(ItemInHandRenderer.class)
 public class MixinItemInHandRenderer_SentryCamera {

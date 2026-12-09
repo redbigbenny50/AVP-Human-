@@ -67,7 +67,7 @@ public class ElectronicItemRecipeProvider {
             .pattern("SSS")
             .pattern("ILI")
             .pattern("RGR")
-            // [stated] Nov 26 - "we want to make electronics easier to make": makes 4 (was 2).
+            // Makes 4, to keep electronics easy to make.
             .into(4, HumanItems.TRANSISTOR);
 
         builder.shaped()
@@ -79,7 +79,7 @@ public class ElectronicItemRecipeProvider {
             .pattern(" D ")
             .pattern("SLS")
             .pattern(" R ")
-            // [stated] Nov 26 - "we want to make electronics easier to make": makes 4 (was 2).
+            // Makes 4, to keep electronics easy to make.
             .into(4, HumanItems.REGULATOR);
 
         builder.shaped()
@@ -91,7 +91,7 @@ public class ElectronicItemRecipeProvider {
             .pattern("GSS")
             .pattern("RLL")
             .pattern("GSS")
-            // [stated] Nov 26 - "we want to make electronics easier to make": makes 2 (was 1).
+            // Makes 2, to keep electronics easy to make.
             .into(2, HumanItems.CAPACITOR);
 
         builder.shaped()
@@ -106,7 +106,7 @@ public class ElectronicItemRecipeProvider {
             .pattern("TSR")
             .pattern("LOL")
             .pattern("GSD")
-            // [stated] Nov 26 - "we want to make electronics easier to make": makes 2 (was 1).
+            // Makes 2, to keep electronics easy to make.
             .into(2, HumanItems.INTEGRATED_CIRCUIT);
 
         builder.shaped()
@@ -118,7 +118,7 @@ public class ElectronicItemRecipeProvider {
             .pattern("G  ")
             .pattern("RDI")
             .pattern("G  ")
-            // [stated] Nov 26 - "we want to make electronics easier to make": makes 4 (was 2).
+            // Makes 4, to keep electronics easy to make.
             .into(4, HumanItems.LED);
 
         builder.shaped()
@@ -142,7 +142,7 @@ public class ElectronicItemRecipeProvider {
             .pattern("SCS")
             .into(1, HumanItems.CPU);
 
-        // [stated] Oct 2: computer parts, made at the electronics workstation.
+        // Computer parts, made at the electronics workstation.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('I', HumanItems.INTEGRATED_CIRCUIT)
@@ -153,7 +153,7 @@ public class ElectronicItemRecipeProvider {
             .pattern("III")
             .pattern("STS")
             .pattern("GRG")
-            // [stated] Nov 26 - "we want to make electronics easier to make": makes 2 (was 1).
+            // Makes 2, to keep electronics easy to make.
             .into(2, HumanItems.RAM);
 
         builder.shaped()
@@ -163,14 +163,13 @@ public class ElectronicItemRecipeProvider {
             .define('I', HumanItems.INTEGRATED_CIRCUIT)
             .define('G', CommonItemTags.NUGGETS_GOLD)
             .define('C', HumanItems.CAPACITOR)
-            // [stated] Nov 26 - "we want to make electronics easier to make": ONE stick of RAM (was three); the two
-            // freed slots take gold nuggets.
+            // One stick of RAM; the other two slots take gold nuggets.
             .pattern("GRG")
             .pattern("TIT")
             .pattern("GCG")
             .into(1, HumanItems.SSD);
 
-        // His layout: I R D / Re S T / C S L - "Re" (resistor) is X here, since a key is one character.
+        // Layout: I R D / Re S T / C S L - "Re" (resistor) is X here, since a key is one character.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('I', HumanItems.INTEGRATED_CIRCUIT)
@@ -186,7 +185,7 @@ public class ElectronicItemRecipeProvider {
             .pattern("CSL")
             .into(1, HumanItems.MOTHERBOARD);
 
-        // His layout: A F A / Ca M Ca / A C A - "Ca" (capacitor) is P here, C is the copper coil.
+        // Layout: A F A / Ca M Ca / A C A - "Ca" (capacitor) is P here, C is the copper coil.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('A', HumanCommonItemTags.INGOTS_ALUMINUM)

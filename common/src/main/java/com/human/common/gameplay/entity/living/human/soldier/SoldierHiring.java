@@ -5,11 +5,8 @@ import com.human.common.gameplay.fabrication.Faction;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Who a player may hire ([stated] Oct 13): "you can buy special contracts with the wy faction - until then they aren't
- * hireable". USCM soldiers are hired as always; Weyland-Yutani soldiers refuse.
- * <p>
- * The single place hiring is decided, so W-Y contracts plug in here when they exist.
- * </p>
+ * Who a player may hire: USCM soldiers as always; Weyland-Yutani soldiers refuse until W-Y contracts exist. The single
+ * place hiring is decided, so those contracts plug in here.
  */
 public final class SoldierHiring {
 

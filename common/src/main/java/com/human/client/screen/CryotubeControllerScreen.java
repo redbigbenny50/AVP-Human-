@@ -25,20 +25,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * CRYOLINK - the cryotube controller's screen. [stated] Oct 2: the four-tab design (OVERVIEW, CRYOTUBES, SPECIMENS,
- * DIAGNOSTICS) cleaned up in the MU-TH-UR terminal style from his dropship mod - black panels, green frames, white
- * values - with that terminal's sounds.
- * <p>
- * Everything shown comes from the controller's snapshot (see {@code CryotubeControllerBlockEntity#snapshot}), which the
- * server sends only while this screen is open. Item slots exist only on DIAGNOSTICS.
- * </p>
- * ⚠ Drawn with fills and the vanilla font until a GUI texture exists; the layout is the one the team approved.
+ * CRYOLINK, the cryotube controller's screen: four tabs (OVERVIEW, CRYOTUBES, SPECIMENS, DIAGNOSTICS) in the MU-TH-UR
+ * terminal style. Everything shown comes from the controller's snapshot, which the server sends only while this screen
+ * is open. Item slots exist only on DIAGNOSTICS. Drawn with fills and the vanilla font.
  */
 public class CryotubeControllerScreen extends AbstractContainerScreen<CryotubeControllerMenu> {
 
-    // Palette - [stated] Oct 2: the CRYOLINK design's own colours (sampled from it): a near-black green screen, one
-    // bright phosphor green for frames, text and selections, a dimmer green for secondary text. Selected things are
-    // filled solid green with dark text. Amber is the one extra colour, for warnings.
+    // Palette: near-black green screen, bright phosphor green for frames, text and selections, dimmer green for
+    // secondary text. Selected things are solid green with dark text; amber is for warnings.
     private static final int BG = 0xFF051008;
 
     private static final int PANEL = 0xFF09190F;
@@ -166,7 +160,7 @@ public class CryotubeControllerScreen extends AbstractContainerScreen<CryotubeCo
             var made = EntityType.byString(id).map(type -> type.create(minecraft.level)).orElse(null);
 
             if (made instanceof LivingEntity living) {
-                // [stated] Oct 2: an ICON copy - its own model in flat bright green, held on one frame of its idle.
+                // An icon copy: its own model in flat bright green, held on one frame of its idle.
                 com.human.client.render.cryo.CryoIcon.mark(living);
                 return living;
             }
@@ -181,7 +175,7 @@ public class CryotubeControllerScreen extends AbstractContainerScreen<CryotubeCo
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        // [stated] Oct 3: clicking the hive nickname copies the full lineage id.
+        // Clicking the hive nickname copies the full lineage id.
         if (button == 0 && hiveX0 >= 0 && mouseX >= hiveX0 && mouseX < hiveX1 && mouseY >= hiveY0 && mouseY < hiveY1) {
             if (minecraft != null) {
                 minecraft.keyboardHandler.setClipboard(hiveFullId);
@@ -298,11 +292,7 @@ public class CryotubeControllerScreen extends AbstractContainerScreen<CryotubeCo
         }
     }
 
-    /**
-     * The hover beep's pitch. Oct 14 - player report: "too high pitched with the beep". The sound plays at its own
-     * pitch everywhere else (1.0); the recording itself is high, so the hover is played below it. Minecraft clamps
-     * pitch to 0.5-2.0. One number to change if it wants tuning again.
-     */
+    /** The hover beep's pitch: the recording itself is high, so hover plays it lower. Minecraft clamps to 0.5-2.0. */
     private static final float HOVER_PITCH = 0.75F;
 
     private void playHover() {
@@ -679,8 +669,7 @@ public class CryotubeControllerScreen extends AbstractContainerScreen<CryotubeCo
         button(g, "prio:down", Component.literal("+"), 262, 129, 273, 140, false, mouseX, mouseY);
         text(g, Component.translatable("gui.avp_human.cryo.priority_hint"), 160, 143, MUTED);
 
-        // [stated] Oct 2: empty + connected = standby, ready to take a specimen; occupied = active, and deactivating
-        // starts the thaw.
+        // Empty and connected = standby, ready for a specimen; occupied = active, and deactivating starts the thaw.
         if (occupied) {
             var key = state == CryotubeControllerBlockEntity.TUBE_DEACTIVATED
                 ? "reactivate"
@@ -688,9 +677,7 @@ public class CryotubeControllerScreen extends AbstractContainerScreen<CryotubeCo
                     ? "confirm_deactivate"
                     : "deactivate";
             button(g, "toggle", Component.translatable("gui.avp_human.cryo.action." + key), 160, 192, 282, 206, true, mouseX, mouseY);
-            // [stated] Oct 3: the hint ran off the right of the panel. Wrapped to the button's width (160-282), two
-            // lines
-            // at most, ending inside the panel's bottom border (228).
+            // The hint wraps to the button's width (160-282), two lines at most, so it stays inside the panel.
             var hint = font.split(Component.translatable("gui.avp_human.cryo.deactivate_hint"), 282 - 160);
 
             for (int line = 0; line < Math.min(2, hint.size()); line++) {
@@ -798,9 +785,8 @@ public class CryotubeControllerScreen extends AbstractContainerScreen<CryotubeCo
             WHITE
         );
 
-        // Genetic data: a xenomorph's strain / stage / hive, then [stated] Oct 2 every gene it has - its type's
-        // default genes and any bonus genes of its own. [stated] Oct 2: it scrolls - a mob with many genes is longer
-        // than the panel.
+        // Genetic data: a xenomorph's strain / stage / hive, then every gene it has (its type's defaults and its own
+        // bonus genes). The panel scrolls.
         geneticLines(g, card, mouseX, mouseY);
     }
 
@@ -825,8 +811,7 @@ public class CryotubeControllerScreen extends AbstractContainerScreen<CryotubeCo
     private int geneLineCount;
 
     /**
-     * [stated] Oct 3: the hive's lineage id ran off the panel - far too long to show. The row shows a short NICKNAME
-     * (#20B149 - the id's first six characters) and CLICKING it copies the full id. Where the row was drawn this frame
+     * The hive row shows a short nickname and clicking it copies the full lineage id. Where the row was drawn this frame
      * (screen coords, x0 = -1 when not shown), the full id, and when it was last copied (for the COPIED flash).
      */
     private int hiveX0 = -1;
@@ -1001,9 +986,8 @@ public class CryotubeControllerScreen extends AbstractContainerScreen<CryotubeCo
     }
 
     /**
-     * Moves the gene list, with a scroll blip when it actually moves. [stated] Oct 2: the same blip his avp_alien
-     * tracking PDA plays when its list scrolls - the terminal mouseover tick, quieter and higher (0.3 volume, 1.4
-     * pitch) - so a list already at its end makes no sound.
+     * Moves the gene list, with the terminal mouseover blip (quieter and higher) only when it actually moves, so a list
+     * already at its end makes no sound.
      */
     private void setGeneScroll(int target) {
         var clamped = Math.max(0, Math.min(target, Math.max(0, geneLineCount - GENE_VISIBLE)));
@@ -1017,10 +1001,7 @@ public class CryotubeControllerScreen extends AbstractContainerScreen<CryotubeCo
         }
     }
 
-    /**
-     * [stated] Oct 2: the icon is the mob's own model, shrunk in code to fit its frame - see
-     * {@link com.human.client.render.cryo.IconFit}.
-     */
+    /** The icon is the mob's own model, shrunk to fit its frame by {@link com.human.client.render.cryo.IconFit}. */
     private void entity(GuiGraphics g, LivingEntity mob, int x0, int y0, int x1, int y1, int mouseX, int mouseY) {
         com.human.client.render.cryo.IconFit.draw(
             g,

@@ -9,23 +9,13 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A slot in a marine's inventory that refuses to give up issued gear.
- * <p>
- * Everything the marine spawned with is flagged {@code MARINE_OWNED}, which is already what keeps it out of the drops
- * on death. The same flag locks the slot here: the player can see the rifle and the armour the marine was issued, and
- * cannot take them or write over them. Anything the player handed over carries no flag and behaves like any chest slot,
- * including dropping when the marine dies.
- * <p>
- * The flag is a data component, so it travels with the stack through the ordinary container sync and the client can
- * make the same judgement the server does. That is what lets the lock be predicted client-side instead of the click
- * being accepted and then snapped back.
+ * A marine inventory slot that refuses to give up issued gear. Gear flagged {@code MARINE_OWNED} (also kept out
+ * of death drops) can be seen but not taken or overwritten; anything the player handed over acts like a chest
+ * slot. The flag is a data component, so the client predicts the lock instead of snapping back.
  */
 public class MarineInventorySlot extends Slot {
 
-    /**
-     * Which row of the pack this slot belongs to. Fixed for the life of the menu - scrolling moves the slot, it never
-     * reassigns it.
-     */
+    /** Which pack row this slot belongs to. Fixed for the menu's life: scrolling moves the slot, never reassigns it. */
     private final int packRow;
 
     private boolean visible = true;
@@ -41,10 +31,8 @@ public class MarineInventorySlot extends Slot {
     }
 
     /**
-     * Hides a slot that has scrolled out of the window.
-     * <p>
-     * An inactive slot is neither drawn nor hit-tested, but it is still visited by {@code moveItemStackTo} - so
-     * shift-clicking still fills rows the player cannot currently see, which is what anyone would expect of a pack.
+     * Hides a slot scrolled out of the window. An inactive slot is neither drawn nor hit-tested, but
+     * {@code moveItemStackTo} still visits it, so shift-click fills hidden rows too.
      */
     @Override
     public boolean isActive() {
@@ -72,8 +60,8 @@ public class MarineInventorySlot extends Slot {
     }
 
     /**
-     * Judged on what is ALREADY in the slot rather than on the incoming stack, because the harm to prevent is a player
-     * swapping something over the top of issued gear - which would destroy it just as effectively as taking it.
+     * Judged on what is already in the slot: swapping something over issued gear would destroy it as surely as
+     * taking it.
      */
     @Override
     public boolean mayPlace(@NotNull ItemStack itemStack) {

@@ -13,9 +13,8 @@ public class MoveCloserToLeaderAction {
 
     public static void onStart(Action.Context<? extends Marine> context) {
         var marine = context.getActor();
-        // Free water while following, so a marine goes straight through after its leader. [stated] Oct 4: put back by
-        // Marine.tick once this stops running - the GOAP library skips onFinish for an interrupted plan, so a
-        // save-and-restore here could leave water free for good.
+        // Free water while following, so a marine goes straight through after its leader. Marine.tick puts it back
+        // once this stops running, since GOAP skips onFinish for an interrupted plan.
         marine.markFollowingLeader();
         marine.setPathfindingMalus(PathType.WATER, 0.0F);
     }
@@ -34,18 +33,15 @@ public class MoveCloserToLeaderAction {
             return Action.Signal.CONTINUE;
         }
 
-        // Oct 5 - tactic 10: walk to this marine's place in the wedge behind the leader, or to the leader when it has
-        // none (no squad, or no standable ground there).
+        // Walk to this marine's place in the wedge behind the leader, or to the leader when it has none (no squad, or
+        // no standable ground there).
         var slot = com.human.common.gameplay.entity.living.human.marine.squad.MarineSquads.formationSlot(marine, leaderOrNull);
         var destination = slot != null ? slot : leaderOrNull.position();
 
         var result = MoveToPosAction.perform(context, destination, 1);
 
-        // ⚠ Bug pass 3 - an unreachable formation place must not stop the marine following at all: it used to abort and
-        // retry the same unreachable spot forever while the leader walked off. Fall back on the leader himself.
-        // (MoveToPosAction has just set its repath cooldown, so a second perform() this tick would not path at all -
-        // ask
-        // the navigation directly.)
+        // An unreachable formation place falls back on the leader himself rather than retrying forever. Ask the
+        // navigation directly: MoveToPosAction has just set its repath cooldown, so a second perform() would not path.
         if (result == MoveToPosAction.Result.NO_PATH && slot != null) {
             var leaderPos = leaderOrNull.position();
             result = context.getActor().getNavigation().moveTo(leaderPos.x, leaderPos.y, leaderPos.z, 1)

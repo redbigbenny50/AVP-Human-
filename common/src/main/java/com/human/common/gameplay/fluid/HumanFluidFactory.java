@@ -5,24 +5,10 @@ import net.minecraft.world.level.material.Fluid;
 import java.util.function.Supplier;
 
 /**
- * Loader hook for fluids. ⭐ THIS INDIRECTION IS NOT OPTIONAL AND IT IS NOT OVER-ENGINEERING.
- * <p>
- * NeoForge requires every modded fluid to override {@code getFluidType()}, returning a {@code FluidType} registered to
- * a NeoForge-only registry. That method DOES NOT EXIST on the vanilla API that common and Fabric compile against, so
- * common physically cannot declare it. The way out is for common to ask this factory for its fluid classes, and for the
- * NeoForge entrypoint to install subclasses that add the override.
- * </p>
- * <p>
- * ⚠⚠ ORDERING. {@code BLibRegistry.createHolder} stores the supplier and only CALLS it during {@code registerAll()},
- * which runs inside {@code Human.initialize()}. So NeoForge must install its factory BEFORE it calls
- * {@code Human.initialize()}. Install it after, and the plain common fluid is registered instead, the {@code FluidType}
- * is never attached, and latex is invisible and physics-less on NeoForge while working perfectly on Fabric - a
- * difference that will not show up on the loader you happen to test.
- * </p>
- * Fabric needs no subclass at all: it takes the defaults here, and its client registers a render handler instead.
- * <p>
- * This is the pattern proven in the avp_prometheus black-goo fluid, which runs on both loaders.
- * </p>
+ * Loader hook for fluids. NeoForge needs every fluid to override {@code getFluidType()}, which does not exist in
+ * the vanilla API common compiles against, so NeoForge installs subclasses here. It must install them before
+ * {@code Human.initialize()} runs the registries, or latex is invisible and physics-less on NeoForge only. Fabric
+ * uses the defaults.
  */
 public final class HumanFluidFactory {
 

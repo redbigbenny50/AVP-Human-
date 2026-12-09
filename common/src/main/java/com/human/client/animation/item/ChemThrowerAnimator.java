@@ -12,14 +12,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Drives the chem thrower - the sniper's pattern (the working arm rig in this mod), plus two things only a stream
- * weapon with a vapor switch needs:
- * <ul>
- * <li>THE TWO RELOAD HALVES (unload, insert), gun animation events the shared animator does not know - caught here
- * first.</li>
- * <li>BACK TO IDLE WHEN THE SHOOTING STOPS. {@code fire} loops while shots keep arriving (one a tick); a few ticks
- * after the last one the idle is put back, so the arms settle instead of looping the fire clip forever.</li>
- * </ul>
+ * Drives the chem thrower on the sniper's pattern, plus the two reload halves (unload, insert), which the shared
+ * animator does not know, and a return to idle a few ticks after the last shot so the fire clip does not loop forever.
  */
 public class ChemThrowerAnimator extends GunItemAnimator {
 
@@ -63,7 +57,7 @@ public class ChemThrowerAnimator extends GunItemAnimator {
         var animationId = animatable.getOrDefault(HumanDataComponents.GUN_ANIMATION_ID.get(), 0);
         var type = animatable.getOrDefault(HumanDataComponents.GUN_ANIMATION_TYPE.get(), GunAnimationEvents.NONE);
 
-        // ⚠ Read BEFORE the shared handler below, which consumes the id change and ignores a type it does not know.
+        // Read before the shared handler below, which consumes the id change and ignores types it does not know.
         if (animationId != lastSeenAnimationId) {
             lastSeenAnimationId = animationId;
 
@@ -74,7 +68,7 @@ public class ChemThrowerAnimator extends GunItemAnimator {
             } else if (type == GunAnimationEvents.SHOOT) {
                 lastShotTick = now;
             } else if (animationId != 0 && type == GunAnimationEvents.NONE) {
-                // Oct 21 - a reload called off by switching away: back to idle, not the rest of the reload.
+                // A reload cancelled by switching away: back to idle, not the rest of the reload.
                 ChemThrowerAnimationDispatcher.INSTANCE.idle(player, animatable);
             }
         }
@@ -88,16 +82,10 @@ public class ChemThrowerAnimator extends GunItemAnimator {
     }
 
     /**
-     * [stated] Oct 18 - QUICK CHARGE plays the REMOVE and INSERT clips faster; everything else (the purge, the idle,
-     * the fire loop) at normal speed.
+     * Quick Charge speeds up the remove and insert clips; everything else plays at normal speed.
      * <p>
-     * ⚠ VERIFIED IN BLib, not assumed: a sequence STAGE's own speed is never read ({@code tryCreateAnimationQueue}
-     * takes only the play behaviour and the reverse flag from a stage), and a replay resets the track to its default
-     * speed. The speed that does work is the TRACK's, read every frame by its timer as
-     * {@code speed x time since the clip
-     * began}. So the speed is set on the track here, each time the clip on it changes - at the very start of the clip,
-     * when that product is still near zero, so the switch does not jump the pose.
-     * </p>
+     * BLib ignores a sequence stage's own speed and a replay resets the track speed, so the track's speed is set here
+     * each time its clip changes, at the clip's start so the pose does not jump.
      */
     private void applyClipSpeed(ItemStack animatable, net.minecraft.world.level.Level level) {
         var track = getAnimationTrackContainer().getOrNull(ChemThrowerAnimationDispatcher.CONTROLLER_MAIN);

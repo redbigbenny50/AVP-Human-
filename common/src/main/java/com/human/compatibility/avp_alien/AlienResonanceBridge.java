@@ -4,13 +4,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * The resonator's one call into avp_alien, kept in its own class so nothing of avp_alien is loaded unless it is
- * installed (callers check AVPAlien.MOD.isLoaded() first).
+ * The resonator's one call into avp_alien, in its own class so nothing of avp_alien loads unless it is installed
+ * (callers check AVPAlien.MOD.isLoaded() first).
  * <p>
- * ⚠ Oct 21 quality pass - an avp_alien OLDER than the resonator redesign has no Resonance class. That call would throw
- * from inside a block entity tick and take the server down, once a second, for anyone mixing an old avp_alien with this
- * avp_human. It is caught once, logged once, and the field simply stays off.
- * </p>
+ * An older avp_alien has no Resonance class; that failure is caught and logged once and the field stays off, instead of
+ * throwing from a block entity tick.
  */
 public final class AlienResonanceBridge {
 

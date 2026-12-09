@@ -40,7 +40,7 @@ public class HumanFabricClient implements ClientModInitializer {
             )
         );
 
-        // [stated] Oct 17 - the three xeno acids, the same way. Their textures are already their own colour.
+        // The three xeno acids, the same way. Their textures are already their own colour.
         for (var kind : com.human.common.gameplay.acid.AcidKind.values()) {
             FluidRenderHandlerRegistry.INSTANCE.register(
                 com.human.common.registry.init.HumanChemicals.acid(kind),

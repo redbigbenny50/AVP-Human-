@@ -51,8 +51,8 @@ public class WYCGearDecorator implements MarineDecorator {
     public void applyExclusives(Marine marine) {}
 
     public void applyExtras(Marine marine) {
-        // [stated] Oct 13 kit clean-up: the grenade, not the APE's extras - no torches or water bucket, and fire
-        // resistance stays with the APE (it goes with the flamethrower). The elite and both spec ops build on this.
+        // The grenade, not the APE's extras: no torches or water bucket, and fire resistance stays with the APE (it
+        // goes with the flamethrower). The elite and both spec ops build on this.
         MarineGearDecorator.INSTANCE.applyExtras(marine);
 
         MarineGearDecoratorUtil.giveItem(marine, Items.TOTEM_OF_UNDYING);

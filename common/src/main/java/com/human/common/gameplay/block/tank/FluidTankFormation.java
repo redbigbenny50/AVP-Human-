@@ -20,32 +20,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Forms, merges and splits multiblock fluid tanks. Runs ONLY when a tank block is placed or broken, or its windows are
- * toggled - never per tick.
- * <h2>THE STEPS</h2>
- * <ol>
- * <li><b>Region.</b> Same-edition tank blocks connected to the change, within reach of it
- * ({@link FluidTankRules#REFORM_REACH_XZ}, {@link FluidTankRules#REFORM_REACH_Y}), plus the WHOLE of every existing
- * tank that reaches into that. Bounded by the tank size limits, not by the size of a tank farm.</li>
- * <li><b>Partition.</b> Greedy, from the lowest corner up (lowest y, then x, then z): take the widest square that fits
- * (up to {@link FluidTankRules#MAX_WIDTH}), then grow it up a layer at a time (up to
- * {@link FluidTankRules#MAX_HEIGHT}). A square or layer is refused if it would put two DIFFERENT fluids in one tank, so
- * tanks holding different fluids never merge.</li>
- * <li><b>Fluid.</b> Each old tank's fluid is shared out by volume - how many of its blocks landed in each new tank. The
- * broken block's share, and anything a new tank cannot hold, is spilled and lost, as in Create. (Design section 6: flag
- * it in the changelog.)</li>
- * <li><b>Stamp.</b> Each block's position, window part and W-Y panel half go into its block state - written only where
- * something actually changed.</li>
- * </ol>
- * <h2>⚠ RE-ENTRY</h2> Stamping calls setBlock on tank blocks, and vanilla calls onPlace/onRemove on EVERY state change,
- * properties included (read in {@code LevelChunk.setBlockState}). {@link FluidTankBlock} ignores changes where the
- * block stays a tank, so stamping never re-triggers forming.
- * <h2>UNLOADED CHUNKS</h2> A re-form LOADS the few chunks it needs (it only reaches
- * {@link FluidTankRules#REFORM_REACH_XZ} blocks) rather than skipping. It used to skip - and when the broken block was
- * the CONTROLLER, the only copy of the tank's fluid, that lost the whole tank's fluid and left its other blocks
- * pointing at a controller that no longer existed. A re-form is a one-off event on a block being placed or broken,
- * never per tick, so loading a chunk for it costs nothing lasting. (Everyday use - pipes, buckets, the renderer - never
- * loads a chunk: see {@link FluidTankBlockEntity#controller()}.)
+ * Forms, merges and splits multiblock fluid tanks; runs only when a tank block is placed or broken or its windows are
+ * toggled. The region is the same-edition blocks within reach plus every tank reaching into it; it is split greedily
+ * from the lowest corner into the widest squares that fit, never mixing two fluids. Old fluid is shared out by volume;
+ * what does not fit is lost, as in Create. Block states are written only where something changed, and
+ * {@link FluidTankBlock} ignores changes where the block stays a tank, so stamping never re-triggers forming.
+ * A re-form loads the few chunks it needs: skipping them could lose a broken controller's fluid.
  */
 public final class FluidTankFormation {
 
@@ -175,8 +155,8 @@ public final class FluidTankFormation {
     }
 
     /**
-     * The region to re-form, or null when it reaches an unloaded chunk. Flood-fills same-edition blocks from the seeds
-     * inside the reach box, then adds the whole of every existing tank those blocks belong to.
+     * The region to re-form: flood-fills same-edition blocks from the seeds inside the reach box, then adds the whole of
+     * every existing tank those blocks belong to.
      */
     private static @Nullable Set<BlockPos> collectRegion(Level level, BlockPos origin, Block block, List<BlockPos> seeds) {
         var region = new HashSet<BlockPos>();
@@ -198,7 +178,7 @@ public final class FluidTankFormation {
                     continue;
                 }
 
-                // On the server this loads the chunk if needed - see UNLOADED CHUNKS above.
+                // On the server this loads the chunk if needed (see the class comment).
                 if (level.getBlockState(next).is(block)) {
                     region.add(next);
                     queue.add(next);

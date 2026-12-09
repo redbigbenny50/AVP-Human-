@@ -8,13 +8,10 @@ import com.human.common.gameplay.block.entity.CanisterBlockEntity;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * A placed canister: his {@code canister} geo model, with the liquid drawn by {@link CanisterFluidLayer}.
+ * A placed canister: the {@code canister} geo model, with the liquid drawn by {@link CanisterFluidLayer}.
  * <p>
- * ⚠ The fill groups are hidden with the renderer's BONE FILTER, not {@code AzBone.setHidden}. The baked model is shared
- * by every canister in the world; {@code setHidden} would change it for all of them, while the filter is asked per
- * canister, per frame. The builder is held in a variable because {@code setBoneVisibilityFilter} lives on the base
- * builder and returns the base type, which has no block-entity {@code build()}.
- * </p>
+ * Fill groups are hidden with the bone filter, not {@code AzBone.setHidden}: the baked model is shared by every
+ * canister. The builder is held in a variable because {@code setBoneVisibilityFilter} returns the base builder type.
  */
 public class CanisterBlockRenderer extends AzBlockEntityRenderer<CanisterBlockEntity> {
 

@@ -19,13 +19,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.Map;
 
 /**
- * The Geneticist, worked at the Geneticist Station. [stated] Oct 28: the outfit is a knee-length lab coat with goggles,
- * syringes on the belt and gene tubes in the chest pocket, and he holds a gene reader.
- * <p>
- * Trades, [stated] Oct 28: his first trades are syringes, empty gene tubes and the gene reader, then the cleanser.
- * [stated] Nov 16: the five gene machines are too complex for a crafting table - he sells their blueprint chips (5
- * diamonds each) and they are printed in a fabricator ({@code recipe/fabricating/gene_*.json}).
- * </p>
+ * The Geneticist, worked at the Geneticist Station: lab coat, goggles, a gene reader in hand. Sells syringes, empty gene
+ * tubes, the gene reader and the cleanser, then the gene machines' blueprint chips (5 diamonds each), which are printed
+ * in a fabricator ({@code recipe/fabricating/gene_*.json}).
  */
 public final class GeneticistProfession implements ColonistProfession {
 
@@ -74,7 +70,7 @@ public final class GeneticistProfession implements ColonistProfession {
             new MerchantOffer(new ItemCost(Items.EMERALD, 2), new ItemStack(HumanGeneTubes.EMPTY_GENE_TUBE.get(), 8), MAX_USES, 2, 0.05F)
         );
         offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 8), new ItemStack(HumanItems.GENE_READER.get()), MAX_USES, 5, 0.05F));
-        // [stated] Oct 29: the cleanser is pricey but not crazy - a diamond to craft; 12 emeralds from him.
+        // The cleanser: a diamond to craft, 12 emeralds from him.
         offers.add(
             new MerchantOffer(
                 new ItemCost(Items.EMERALD, 12),
@@ -84,7 +80,7 @@ public final class GeneticistProfession implements ColonistProfession {
                 0.05F
             )
         );
-        // [stated] Nov 20 - Building Better Life, the genetics manual, for 8 emeralds.
+        // Building Better Life, the genetics manual, for 8 emeralds.
         offers.add(
             new MerchantOffer(
                 new ItemCost(Items.EMERALD, 8),
@@ -94,13 +90,13 @@ public final class GeneticistProfession implements ColonistProfession {
                 0.05F
             )
         );
-        // [stated] Nov 16 - the gene machine blueprint chips, 5 diamonds each.
+        // The gene machine blueprint chips, 5 diamonds each.
         chip(offers, com.human.common.registry.init.HumanGeneAnalyzer.GENE_ANALYZER_ITEM.get());
         chip(offers, com.human.common.registry.init.HumanGeneSeparator.GENE_SEPARATOR_ITEM.get());
         chip(offers, com.human.common.registry.init.HumanGeneStorage.GENE_STORAGE_ITEM.get());
         chip(offers, com.human.common.registry.init.HumanGeneRecombinator.GENE_RECOMBINATOR_ITEM.get());
         chip(offers, com.human.common.registry.init.HumanGeneSplicer.GENE_SPLICER_ITEM.get());
-        // [stated] Nov 17: every colonist sells the W-Y faction license as one of its last trades.
+        // Every colonist sells the W-Y faction license as one of its last trades.
         com.human.common.gameplay.entity.living.human.colonist.ColonistTrades.addWyLicense(offers);
         return offers;
     }

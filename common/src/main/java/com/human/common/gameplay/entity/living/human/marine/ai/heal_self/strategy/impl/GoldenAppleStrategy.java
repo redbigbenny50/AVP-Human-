@@ -15,9 +15,7 @@ import net.minecraft.world.item.Items;
 
 import java.util.Collection;
 
-/**
- * Strategy for using golden apples. Golden apples provide absorption and regeneration effects.
- */
+/** Strategy for using golden apples, which give absorption and regeneration. */
 public class GoldenAppleStrategy implements HealingStrategy {
 
     // Estimate effective healing from golden apple (regeneration + absorption).

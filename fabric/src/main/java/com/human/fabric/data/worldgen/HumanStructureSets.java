@@ -11,19 +11,9 @@ import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 public class HumanStructureSets {
 
     /**
-     * ⚠⚠ THE SALTS ARE NOT THE NUMBERS FROM THE STRUCTURE DATAPACK, AND THEY CANNOT BE. Four of the six salts in that
-     * pack are larger than {@link Integer#MAX_VALUE} (up to 7,086,091,425). Vanilla parses this field with
-     * {@code ExtraCodecs.NON_NEGATIVE_INT}, so an oversized literal truncates to a NEGATIVE int and the codec then
-     * REJECTS the whole structure set - the structure would simply never generate, with only a line in the log to say
-     * so. Each one here is the pack's value reduced modulo Integer.MAX_VALUE, which keeps it distinct and legal.
-     * <p>
-     * ⚠ THE SPACING AND SEPARATION ARE EXACTLY THE PACK'S. Those are the deliberate part - every structure used to sit
-     * at 40/15, and the pack spreads them out by rarity (camps 50/30, outposts 80-120/45-75).
-     * </p>
-     * <p>
-     * ⚠ CHANGING A SALT OR SPACING RE-ROLLS WHERE THESE GENERATE. Existing worlds keep whatever is already placed, but
-     * ungenerated chunks will place them somewhere new.
-     * </p>
+     * The salts are the structure datapack's values reduced modulo Integer.MAX_VALUE: several exceed an int, and
+     * {@code ExtraCodecs.NON_NEGATIVE_INT} would reject the whole set. Spacing and separation match the pack. Changing a
+     * salt or spacing re-rolls where these generate in ungenerated chunks.
      */
     public static void bootstrap(BootstrapContext<StructureSet> registry) {
         var structureLookup = registry.lookup(Registries.STRUCTURE);

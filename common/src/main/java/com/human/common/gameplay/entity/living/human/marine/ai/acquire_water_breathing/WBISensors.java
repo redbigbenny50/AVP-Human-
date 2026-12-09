@@ -18,13 +18,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * The water-breathing item sensors, mirroring the fire-resistance set one for one, plus the trigger.
- * <p>
- * [stated] Sep 21: "if the player stays underwater too long or has an effect letting them breathe underwater the
- * marines will put on the pressure suit or mk50 if they have them. if they have waterbreathing potions they will use
- * them. if they have no way to breathe underwater and start drowning they will swim to the surface." The suit is the
- * armor sensor's job and takes precedence on its own: a suited marine breathes indefinitely and
- * {@link #WANTS_WATER_BREATHING} goes false. This package is the potion clause.
+ * The water-breathing item sensors, mirroring the fire-resistance set, plus the trigger. This package covers potions;
+ * a pressure suit or MK50 is the armor sensor's job and wins on its own, since a suited marine breathes indefinitely
+ * and {@link #WANTS_WATER_BREATHING} goes false.
  */
 public class WBISensors {
 

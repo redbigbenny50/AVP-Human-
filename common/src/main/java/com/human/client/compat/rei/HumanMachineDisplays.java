@@ -37,14 +37,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * REI tabs for every avp_human machine with its own recipes - the same set as the JEI side
- * ({@code HumanMachineCategories}). [stated] Oct 24 - "Jei seems to not be showing all recipes"; the REI plugin had the
- * same gap (industrial furnace only), so both viewers are fixed together.
- * <p>
- * One display class serves every machine: inputs and outputs as REI entries (items, and fluids in the platform's own
- * units: droplets on Fabric, millibuckets on NeoForge), plus the category it belongs to. One category class lays any of
- * them out: inputs left, arrow, outputs right, wrapping to rows of three.
- * </p>
+ * REI tabs for every avp_human machine with its own recipes, the same set as JEI's
+ * ({@code HumanMachineCategories}). One display class serves every machine (items, and fluids in the loader's own
+ * units); one category class lays them out: inputs left, arrow, outputs right, in rows of three.
  */
 public final class HumanMachineDisplays {
 
@@ -60,10 +55,10 @@ public final class HumanMachineDisplays {
 
     public static final CategoryIdentifier<MachineDisplay> VAPORIZING = CategoryIdentifier.of(Human.MOD_ID, "vaporizing");
 
-    /** [stated] Nov 12 - the Uranium Processor. */
+    /** The Uranium Processor. */
     public static final CategoryIdentifier<MachineDisplay> URANIUM_PROCESSING = CategoryIdentifier.of(Human.MOD_ID, "uranium_processing");
 
-    /** [stated] Oct 31 - the Cosmetic Crafter's catalogue. */
+    /** The Cosmetic Crafter's catalogue. */
     public static final CategoryIdentifier<MachineDisplay> COSMETIC_CRAFTING = CategoryIdentifier.of(Human.MOD_ID, "cosmetic_crafting");
 
     public static final CategoryIdentifier<MachineDisplay> BLUEPRINT_TABLE = CategoryIdentifier.of(Human.MOD_ID, "blueprint_table");
@@ -267,9 +262,9 @@ public final class HumanMachineDisplays {
     }
 
     /**
-     * The blueprint table: scan (item + 1 silicon = its chip) and copy (chip + 2 silicon = 2 chips). The item and chip
-     * lists are the same length and in the same order, and REI cycles every slot on one clock, so the chip shown always
-     * matches the item shown. See {@link com.human.client.compat.BlueprintTableRecipe}.
+     * The blueprint table: scan (item + 1 silicon = its chip) and copy (chip + 2 silicon = 2 chips). The item and
+     * chip lists match in length and order and REI cycles on one clock, so the chip shown matches the item. See
+     * {@link com.human.client.compat.BlueprintTableRecipe}.
      */
     public static MachineDisplay blueprintTable(com.human.client.compat.BlueprintTableRecipe recipe) {
         return new MachineDisplay(

@@ -11,19 +11,15 @@ import com.just.ai.goap.condition.expression.Expressions;
 public class FallBackActions {
 
     /**
-     * Backs away from whatever is charging while the gun runs dry.
-     * <p>
-     * MOVE is the only mask taken: firing belongs to the combat plan and must keep running alongside this one.
-     * <p>
-     * The "is it charging" test is a PLAN-TIME precondition only. As a runtime one it would unsatisfy itself the moment
-     * the marine crossed the six-block charge distance, killing the plan at six blocks instead of the eight it is
-     * trying to reach. Being low on ammunition and having a target are runtime preconditions, so the retreat ends by
-     * itself when the reload completes or the attacker dies.
+     * Backs away from whatever is charging while the gun runs dry. Takes only MOVE, so the combat plan keeps
+     * firing alongside. "Is it charging" is a plan-time precondition only: at runtime it would end the plan at the
+     * six-block charge distance, short of the eight it aims for. Low ammo and having a target are runtime, so the
+     * retreat ends when the reload completes or the attacker dies.
      */
     public static final Action<Marine> FALL_BACK_FROM_ATTACK_TARGET = BLibAction.<Marine>builder("FallBackFromAttackTargetAction")
         .addMasks(ActionMasks.MOVE)
         .addPlanTimePrecondition(FallBackSensors.IS_ATTACK_TARGET_CHARGING.key(), Expressions.Boolean.isTrue())
-        // Oct 7 - low on ammunition OR fighting a tough enemy (was low on ammunition only).
+        // Low on ammunition or fighting a tough enemy.
         .addPrecondition(FallBackSensors.SHOULD_WITHDRAW.key(), Expressions.Boolean.isTrue())
         .addPrecondition(GOAPSensors.HAS_ATTACK_TARGET.key(), Expressions.Boolean.isTrue())
         .addEffect(FallBackSensors.IS_AT_SAFE_DISTANCE.key().asDerived(), true)

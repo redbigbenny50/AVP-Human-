@@ -25,12 +25,8 @@ public interface WeaponStrategy extends ItemStrategy {
     ) {
 
         /**
-         * ⚠ RANGE CARRIES THE MOST WEIGHT, and that is the point of these numbers.
-         * <p>
-         * A marine picking the strongest gun it owns regardless of where the enemy is standing was the complaint. Raw
-         * killing power and suitability to the current distance are worth the same, and CROWD and FAMILIARITY are
-         * tie-breakers rather than drivers: enough to settle two guns that are otherwise close, never enough to hand a
-         * marine a shotgun for a target across a field.
+         * Raw killing power and suitability to the current distance weigh the same, so a marine doesn't pick its
+         * strongest gun regardless of range. Crowd control and familiarity only break ties between close guns.
          */
         public static final Weights DEFAULT = new Weights(
             new Positive(30, 30, 12, 8),

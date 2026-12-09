@@ -25,18 +25,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * avp_human's pages on BLib's shared viewer tabs (JEI, REI and EMI alike). avp_human's machine tabs stay in its own
- * plugins; these are the rest of the recipe-viewer audit.
- * <ul>
- * <li>Phase 1 - Mob Drops and Block Drops, read from the loot tables (the ores keep their block with Silk Touch).</li>
- * <li>Phase 2 - <b>Trades</b>: the Commissary villager's five levels, and every colonist profession's trades (the
- * Electrician, and the dropship mod's Navigator when it is installed); and <b>Unloading Guns</b>: a loaded gun alone in
- * a crafting grid comes back empty - a special recipe no viewer can show by itself.</li>
- * <li>Phase 3 - <b>World Interactions</b>: what the nuke turns blocks into at its crater rim (read from the nuke
- * conversion table, so a data pack's own rules show too), and the latex tap filling a cauldron from a jungle tree.</li>
- * <li>Phase 4 - <b>Information</b> pages for the items nothing else explains: dog tags (from marines), and the liquid
- * buckets (filled from a source block).</li>
- * </ul>
+ * avp_human's pages on BLib's shared viewer tabs (JEI, REI and EMI); the machine tabs stay in avp_human's own plugins.
+ * Covers mob and block drops (from the loot tables), trades (Commissary and colonist professions), gun unloading, world
+ * interactions (nuke rim conversions, the latex tap) and information pages.
  */
 public final class HumanViewers {
 
@@ -50,7 +41,7 @@ public final class HumanViewers {
 
     public static void register() {
         BLibViewers.registerLootDrops(Human.MOD_ID, Human.class);
-        // Nov 2 - the approved information pages (where each item comes from, how each mechanic works).
+        // The information pages (where each item comes from, how each mechanic works).
         HumanInfoPages.register();
 
         BLibViewers.registerCategory(
@@ -68,9 +59,9 @@ public final class HumanViewers {
         );
         BLibViewers.registerPages(HumanViewers::unloading);
 
-        // [stated] Nov 17 - the Geology Table: assaying, sieving and cracking.
+        // The Geology Table: assaying, sieving and cracking.
         GeologyViewers.register();
-        // [stated] Dec 2 - the Cryo Station: Cryofluid, Cryogel and Frost Coating.
+        // The Cryo Station: Cryofluid, Cryogel and Frost Coating.
         CryoViewers.register();
 
         BLibViewers.worldInteractions();
@@ -97,8 +88,7 @@ public final class HumanViewers {
                 List.of(Component.literal("Use an empty bucket on a source block of the liquid to fill it."))
             )
         );
-        // Oct 24 - the Create converters (NeoForge with Create only; with no Create these pages find no items and are
-        // skipped). [stated] Oct 24 - recipe viewers are part of every build.
+        // The Create converters (NeoForge with Create only; without Create these pages find no items and are skipped).
         BLibViewers.registerInfo(
             new com.blib.api.client.viewer.v1.ViewerInfo(
                 ResourceLocation.fromNamespaceAndPath(Human.MOD_ID, "alternator"),
@@ -125,9 +115,8 @@ public final class HumanViewers {
                 )
             )
         );
-        // Oct 31 - player report: "JEI doesn't tell them how to make plastic". Every coloured plastic but green is only
-        // made by dyeing another plastic, so looking one up shows "plastic + dye" and nothing else - the real start
-        // (polymer from slime balls, then green plastic) only appears on green plastic and polymer themselves.
+        // Every coloured plastic but green is made by dyeing another plastic, so this page shows the real start: polymer from
+        // slime balls, then green plastic.
         BLibViewers.registerInfo(
             new com.blib.api.client.viewer.v1.ViewerInfo(
                 ResourceLocation.fromNamespaceAndPath(Human.MOD_ID, "plastic"),
@@ -196,7 +185,7 @@ public final class HumanViewers {
                     ViewerSlot.of(new ItemStack(Items.CAULDRON))
                         .withTooltip(Component.literal("Up to 8 blocks below the tap").withStyle(ChatFormatting.GOLD))
                 ),
-                // Nov 24 - the bucket as well as the fluid, so looking up the Latex Bucket finds the tree too.
+                // The bucket as well as the fluid, so looking up the Latex Bucket finds the tree too.
                 List.of(
                     ViewerSlot.fluid(com.human.common.registry.init.HumanFluids.LATEX.get(), 1000L),
                     ViewerSlot.of(new ItemStack(com.human.common.registry.init.item.HumanItems.LATEX_BUCKET.get()))

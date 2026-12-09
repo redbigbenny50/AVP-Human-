@@ -8,19 +8,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Whether the quarry's owner may break a block - asked of the game itself, so EVERY protection mod answers ([stated]
- * Oct 15: "detect ftb chunk claims and world guard claims too").
+ * Whether the quarry's owner may break a block, asked of the game itself so every protection mod answers. Each loader
+ * fires its block-break check for a fake player carrying the owner's id (NeoForge {@code BlockEvent.BreakEvent}, Fabric
+ * {@code PlayerBlockBreakEvents.BEFORE}), so claims that stop the owner stop the quarry too.
  * <p>
- * Each loader fires its own block-break check for a fake player carrying the OWNER's id: NeoForge's
- * {@code BlockEvent.BreakEvent}, Fabric's {@code PlayerBlockBreakEvents.BEFORE}. A claim mod that would stop the owner
- * breaking that block stops the quarry too - FTB Chunks, Open Parties and Claims, vanilla spawn protection, and on
- * hybrid plugin servers possibly WorldGuard. Because the fake player carries the owner's id, the owner's own claims and
- * their teams' are allowed wherever the claim mod allows a member's fake players (FTB Chunks' "fake players by player
- * id" team setting, on by default).
- * </p>
- * <p>
- * ⚠ Never asked about an UNLOADED chunk: a protection mod answering would load it. Callers check first.
- * </p>
+ * Never asked about an unloaded chunk: a protection mod answering would load it. Callers check first.
  */
 public interface QuarryProtection {
 

@@ -16,19 +16,12 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The carving progress of every nuclear explosion that has not finished yet, per dimension.
+ * The carving progress of every unfinished nuclear explosion, per dimension. Otherwise an in-flight explosion lives only
+ * in memory, and any world unload (logging out in single-player) leaves a half-dug crater. Restarting is not an option:
+ * the terrain transform reads the block it replaces, so a second pass changes the crater. Only resuming works.
  * <p>
- * An in-flight explosion otherwise lives only in memory: the cursors inside the processor plus a queued task in the
- * server scheduler. Any world unload ends it mid-carve, and in singleplayer logging out IS a world unload, so a player
- * who quits partway through comes back to a half-dug crater that never completes.
- * <p>
- * Restarting the explosion from scratch is not an alternative. The terrain transform READS the block it is replacing,
- * so a second pass over ground that has already been carved transforms the results again and the crater changes
- * appearance. Only resuming from exactly where it stopped is correct.
- * <p>
- * What is stored is deliberately tiny - an id, the centre, two ints and the opaque cursor array, on the order of thirty
- * ints per explosion. The callbacks cannot be stored at all, being lambdas, so the consumer rebuilds the explosion with
- * its callbacks and then restores the cursor state into it.
+ * The stored state is tiny (id, centre, two ints, the opaque cursor array); callbacks are lambdas, so the consumer
+ * rebuilds the explosion and then restores the cursor state into it.
  */
 public class NuclearExplosionSavedData extends SavedData {
 
@@ -64,17 +57,9 @@ public class NuclearExplosionSavedData extends SavedData {
     ) {}
 
     /**
-     * The three-argument factory is deliberate, and the two-argument one must NOT be used here.
-     * <p>
-     * NeoForge patches {@code SavedData.Factory} with a two-argument constructor that passes a null data-fix type, and
-     * patches {@code DimensionDataStorage} to tolerate that null. Vanilla has neither. This module compiles against the
-     * vanilla jar, so the short form does not exist at compile time - and on Fabric, which runs unpatched vanilla, a
-     * null type would dereference straight into a crash on load.
-     * <p>
-     * Which type is named barely matters. {@code SavedData.save} stamps the current data version into every file it
-     * writes, so on read the fixer is asked to migrate from the current version to the current version and hands the
-     * tag back untouched. A near-empty schema is named anyway, so nothing here would be rewritten even if that ever
-     * stopped being true.
+     * The three-argument factory on purpose: the two-argument one is a NeoForge patch that passes a null data-fix type,
+     * which crashes on unpatched vanilla (Fabric). Which type is named barely matters, since the file is stamped with the
+     * current data version and never needs fixing.
      */
     public static NuclearExplosionSavedData get(ServerLevel level) {
         return level.getDataStorage()
@@ -124,10 +109,8 @@ public class NuclearExplosionSavedData extends SavedData {
     private final Map<UUID, PendingExplosion> pendingExplosions = new LinkedHashMap<>();
 
     /**
-     * Records the progress of an explosion, overwriting any earlier snapshot of the same one.
-     * <p>
-     * Called once per carving cycle. That is a field write and a dirty flag, not a file write - saved data only reaches
-     * disk when the world saves - so the cost is negligible and at most one cycle of progress can ever be lost.
+     * Records the progress of an explosion, overwriting any earlier snapshot of the same one. Called once per carving
+     * cycle; it only sets a dirty flag, so at most one cycle of progress can be lost.
      */
     public void record(UUID id, Vec3 center, int radius, int maxKnockback, int[] cursorState) {
         pendingExplosions.put(id, new PendingExplosion(id, center, radius, maxKnockback, cursorState));
@@ -140,10 +123,7 @@ public class NuclearExplosionSavedData extends SavedData {
         }
     }
 
-    /**
-     * A snapshot of what is outstanding, safe to iterate while resuming - which re-records into this map on its first
-     * cycle.
-     */
+    /** A snapshot of what is outstanding, safe to iterate while resuming (which re-records into this map). */
     public List<PendingExplosion> pendingExplosions() {
         return List.copyOf(pendingExplosions.values());
     }

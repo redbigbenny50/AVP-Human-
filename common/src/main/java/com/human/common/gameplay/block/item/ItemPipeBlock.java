@@ -14,9 +14,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The item pipe - [stated] Sep 30, "similar kind of rules as the fluid pipe". Everything visual and the flange click is
- * {@link PipeBlock}; its ports are anything that holds items on that face (chests, barrels, furnaces, our machines,
- * other mods' inventories), and its network is {@link ItemPipeSystem}.
+ * The item pipe. Visuals and the flange click are {@link PipeBlock}; its ports are anything that holds items on
+ * that face, and its network is {@link ItemPipeSystem}.
  */
 public class ItemPipeBlock extends PipeBlock {
 

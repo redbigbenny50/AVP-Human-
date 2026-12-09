@@ -22,11 +22,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Geology Table ([stated] Nov 17) - the Geologist colonist's job site. A steel workstation cabinet like the
- * electronics workstation and the machinist's workbench, its work surface exactly one block high, with a tray of ore
- * chunks, a brass magnifier on an arm, a rock hammer and a rack of sample jars on top (nothing 8px or taller, so the
- * block above stays free). It assays ores, sieves gravel and sand, and cracks geodes - see
- * {@link GeologyTableBlockEntity}. No power.
+ * The Geology Table, the Geologist's job site: a steel workstation with a one-block work surface and nothing 8 px or
+ * taller on top. It assays ores, sieves gravel and sand, and cracks geodes - see {@link GeologyTableBlockEntity}. No
+ * power.
  */
 public class GeologyTableBlock extends HorizontalDirectionalBlock implements EntityBlock {
 

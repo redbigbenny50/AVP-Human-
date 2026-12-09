@@ -27,18 +27,10 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * A cosmetic piece with a swappable interior - terrariums, specimen tanks, crystal cases. [stated] Oct 31: right-click
- * it with a sapling, mushroom, amethyst shard, prismarine crystals, emerald, redstone, bone, rotten flesh or fermented
- * spider eye to change what is inside. Only the contents its model has are accepted; anything else does nothing. The
- * item is not used up.
- * <p>
- * The choice lives in the {@code contents} state of every cell, so it saves with the world and the renderer reads it
- * from the core without any block-entity data.
- * </p>
- * <p>
- * Nov 22 - the {@code contents} state lists only the interiors this piece's own model has, instead of all nine. A piece
- * with a single interior has no {@code contents} state at all. Read it through {@link #contents(BlockState)}.
- * </p>
+ * A cosmetic piece with a swappable interior (terrariums, specimen tanks, crystal cases): right-click it with one of the
+ * contents its model has to change what is inside; the item is not used up. The choice lives in every cell's
+ * {@code contents} state, which lists only this model's interiors (none for a single interior), so read it through
+ * {@link #contents(BlockState)}.
  */
 public class CosmeticSpecimenBlock extends CosmeticBlock {
 
@@ -58,8 +50,8 @@ public class CosmeticSpecimenBlock extends CosmeticBlock {
     }
 
     /**
-     * This block's {@code contents} property, or null when it has fewer than two interiors (vanilla refuses a state
-     * property with a single value). ⚠ Asked for during construction too, before {@link #accepted} is set.
+     * This block's {@code contents} property, or null with fewer than two interiors (vanilla refuses a single-value
+     * property). Asked for during construction too, before {@link #accepted} is set.
      */
     private @Nullable EnumProperty<CosmeticContents> contentsProperty() {
         var list = accepted;

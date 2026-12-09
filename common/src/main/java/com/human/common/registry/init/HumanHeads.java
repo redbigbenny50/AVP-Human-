@@ -17,8 +17,8 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.PushReaction;
 
 /**
- * Nov 29 - the human head: [stated] "any human from the modules drops its head with its skin". One floor block, one
- * wall block, one item (its look is a component, so every human's face is the same item), one block entity.
+ * The human head: any human from the modules drops it with its skin. One floor block, one wall block, one item
+ * (the look is a component) and one block entity.
  */
 public final class HumanHeads {
 

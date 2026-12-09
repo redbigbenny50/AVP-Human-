@@ -12,10 +12,8 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * The power system's components and the tier-1 generators, exactly as [stated] Sep 24. Every ingredient already
- * existed; the seven components are the only new items. "Silicon Block" is the block registered as
- * {@code raw_silica_block} (CoreBlocks.SILICON_BLOCK). Copper nuggets come from the common tag - the mod has none of
- * its own.
+ * The power system's components and the tier-1 generators. "Silicon Block" is the block registered as
+ * {@code raw_silica_block} (CoreBlocks.SILICON_BLOCK). Copper nuggets come from the common tag; the mod has none.
  */
 public class PowerRecipeProvider {
 
@@ -54,7 +52,7 @@ public class PowerRecipeProvider {
             .requires(1, CoreBlocks.RUBBER_BLOCK)
             .into(9, HumanItems.RUBBER_GLOBULE);
 
-        // Latex Block <-> Latex Sheet - [stated] Sep 24: "latex blocks make 8 latex sheets and vice versa".
+        // Latex Block <-> Latex Sheet: a block makes 8 sheets and 8 sheets make a block.
         builder.shapeless()
             .withCategory(RecipeCategory.MISC)
             .requires(1, CoreBlocks.LATEX_BLOCK)
@@ -102,18 +100,15 @@ public class PowerRecipeProvider {
             .pattern("ANA")
             .into(1, HumanItems.ELECTRIC_MOTOR);
 
-        // Copper Coil - [stated] Sep 24: "copper coils are made from copper thats it". The rubber moved to the
-        // cable, where the jacket actually belongs.
+        // Copper Coil: copper only. The rubber jacket is on the cable instead.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('C', CommonItemTags.INGOTS_COPPER)
-            // [stated] Nov 2: three in a row, not a column - the column is vanilla's lightning rod
+            // Three in a row, not a column: the column is vanilla's lightning rod.
             .pattern("CCC")
             .into(1, HumanItems.COPPER_COIL);
 
-        // Fan (makes 4). [stated] Nov 26 - "we want to make electronics easier to make": it makes 4 (was 2). It keeps
-        // its
-        // servo - [stated] "a servo is needed for a fan".
+        // Fan (makes 4). It keeps its servo.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('A', HumanCommonItemTags.INGOTS_ALUMINUM)
@@ -146,9 +141,8 @@ public class PowerRecipeProvider {
             .pattern(" EC")
             .into(6, HumanItems.THERMAL_PLATE);
 
-        // Charging hub - the former Energy Storage Unit, renamed Sep 29. [stated] Oct 2: aluminium either side of a
-        // machine block, magnets either side of a copper coil, ferroaluminium either side of a lithium block. The
-        // machine block and the lithium block are what keep a 500,000 FE store out of early game.
+        // Charging hub (formerly the Energy Storage Unit). The machine block and lithium block keep a 500,000 FE store
+        // out of the early game.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('A', HumanCommonItemTags.INGOTS_ALUMINUM)
@@ -162,8 +156,8 @@ public class PowerRecipeProvider {
             .pattern("FLF")
             .into(1, HumanBlocks.CHARGING_HUB);
 
-        // [stated] Oct 2: the battery block - costly but easy: steel on top, lithium blocks either side of a magnet,
-        // aluminium either side of a machine block.
+        // The battery block: costly but easy. Steel on top, lithium blocks either side of a magnet, aluminium either
+        // side of a machine block.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('S', HumanCommonItemTags.INGOTS_STEEL)
@@ -176,7 +170,7 @@ public class PowerRecipeProvider {
             .pattern("AXA")
             .into(1, HumanBlocks.BATTERY);
 
-        // [stated] Oct 2: cryo. The W-Y and USCM controllers have no recipe - they come from the fabricator.
+        // Cryo. The W-Y and USCM controllers have no recipe; they come from the fabricator.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('A', HumanCommonItemTags.INGOTS_ALUMINUM)
@@ -187,7 +181,7 @@ public class PowerRecipeProvider {
             .pattern("SSS")
             .into(8, HumanBlocks.CRYOTANK);
 
-        // Nov 2 - the lab aquarium tank: a steel frame, industrial glass, a sand floor.
+        // The lab aquarium tank: a steel frame, industrial glass, a sand floor.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('S', HumanCommonItemTags.INGOTS_STEEL)
@@ -208,9 +202,8 @@ public class PowerRecipeProvider {
             .pattern("TRT")
             .into(16, HumanBlocks.CRYOCONDUIT);
 
-        // [stated] Oct 2: The steel cryotube controller - metal on top, heat sinks either side of a desk terminal,
-        // metal
-        // either side of a machine block.
+        // The steel cryotube controller: metal on top, heat sinks either side of a desk terminal, metal either side of
+        // a machine block.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('S', HumanCommonItemTags.INGOTS_STEEL)
@@ -222,9 +215,7 @@ public class PowerRecipeProvider {
             .pattern("SMS")
             .into(1, HumanBlocks.STEEL_CRYOTUBE_CONTROLLER);
 
-        // [stated] Oct 2: The standard (ferroaluminium) cryotube controller - metal on top, heat sinks either side of a
-        // desk terminal, metal
-        // either side of a machine block.
+        // The standard (ferroaluminium) cryotube controller: the same pattern in ferroaluminium.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('S', HumanCommonItemTags.INGOTS_FERROALUMINUM)
@@ -236,8 +227,7 @@ public class PowerRecipeProvider {
             .pattern("SMS")
             .into(1, HumanBlocks.CRYOTUBE_CONTROLLER);
 
-        // Cable, rubber jacket - [stated] Sep 24: "coil in the middle and a cross of rubber around it", FOUR globules
-        // not eight, 16 cables per craft.
+        // Cable, rubber jacket: a coil in a cross of four rubber, 16 cables per craft.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('C', HumanItems.COPPER_COIL)
@@ -247,14 +237,11 @@ public class PowerRecipeProvider {
             .pattern(" R ")
             .into(16, HumanBlocks.CABLE);
 
-        // Cable, polymer jacket - [stated] Sep 24: "have polymer and coil also make wires but at a 1/4 ratio so 4
-        // wires but 2 polymer". ⭐ This is the route for a player with no jungle: the coil is copper only, so nothing
-        // in this chain needs rubber at all. Worse ratio, always available.
+        // Cable, polymer jacket: a coil and 2 polymer make 4. Worse ratio, but needs no rubber (no jungle).
         builder.shapeless()
             .withCategory(RecipeCategory.MISC)
-            // ⚠⚠ A SECOND RECIPE FOR THE SAME OUTPUT NEEDS ITS OWN ID. Recipe ids default to the RESULT's name, so
-            // two cable recipes both tried to be avp_human:cable and datagen refused: "Duplicate recipe
-            // avp_human:cable". The rubber one keeps the plain id; this alternate path is suffixed.
+            // A second recipe for the same output needs its own id: ids default to the result's name, and datagen
+            // refuses duplicates.
             .withCustomName(name -> name + "_from_polymer")
             .requires(1, HumanItems.COPPER_COIL)
             .requires(2, HumanItems.POLYMER)
@@ -299,10 +286,8 @@ public class PowerRecipeProvider {
             .pattern("SMS")
             .into(1, HumanBlocks.HYDROELECTRIC_GENERATOR);
 
-        // Thermoelectric Generator
-        // ⚠ PLACEHOLDER CENTRE. [stated] Sep 24: "the recipe is going to need a new material and a way to get it. ill
-        // go into details later for now have it be a copper coil in the center of a crafting table." The copper coil
-        // is holding that slot until the new material and its acquisition are designed - swap ONE define when it is.
+        // Thermoelectric Generator. The copper coil in the centre is a placeholder until its new material is
+        // designed; swap that one define then.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('F', HumanItems.FAN)
@@ -317,14 +302,12 @@ public class PowerRecipeProvider {
     }
 
     /**
-     * [stated] Sep 30: crafting recipes for the power consumers - machine block, workstation, wiring tool, terminal,
-     * the eight electric machines, the six battery upgrade cards and four fluid tank editions (4 per craft). The W-Y
-     * and USCM tanks have NONE here: [stated] they are made in the fabricator, from their own plating blocks.
+     * Crafting recipes for the power consumers: machine block, workstation, wiring tool, terminal, the electric
+     * machines, battery upgrade cards and four fluid tank editions (4 per craft). The W-Y and USCM tanks are made in
+     * the fabricator from their own plating blocks.
      */
     private static void provideConsumers(RecipeBuilder builder) {
-        // [stated] Oct 2: the fluid pipe is BRASS PLUMBING - brass across the top and bottom rows, the middle row
-        // hollow.
-        // Sixteen pipes.
+        // The fluid pipe is brass plumbing: brass across the top and bottom rows, the middle row hollow. Sixteen pipes.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('B', HumanCommonItemTags.INGOTS_BRASS)
@@ -333,9 +316,8 @@ public class PowerRecipeProvider {
             .pattern("BBB")
             .into(16, com.human.common.registry.init.HumanBlocks.FLUID_PIPE);
 
-        // [stated] Oct 2: the item pipe is GALVANIZED STEEL - steel in the four corners, zinc between them top and
-        // bottom,
-        // the middle row hollow. Sixteen pipes.
+        // The item pipe is galvanized steel: steel in the four corners, zinc between them top and bottom, the middle row
+        // hollow. Sixteen pipes.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('S', HumanCommonItemTags.INGOTS_STEEL)
@@ -345,8 +327,8 @@ public class PowerRecipeProvider {
             .pattern("SZS")
             .into(16, com.human.common.registry.init.HumanBlocks.ITEM_PIPE);
 
-        // [stated] Oct 2: the fuse panel is NOT wireless - its devices are fed by small in-wall wiring, too small to
-        // see. So it is mostly copper: a steel case, two copper coils down the middle, a power supply at the bottom.
+        // The fuse panel is not wireless (its devices use in-wall wiring), so it is mostly copper: a steel case, two
+        // copper coils down the middle, a power supply at the bottom.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('S', HumanCommonItemTags.INGOTS_STEEL)
@@ -357,10 +339,7 @@ public class PowerRecipeProvider {
             .pattern("SPS")
             .into(1, com.human.common.registry.init.HumanBlocks.FUSE_PANEL);
 
-        // Hub chip: the card pattern, with ender pearls for the wireless link.
-        // [stated] Oct 2: the hub chip is a machine card - in-wall wiring, not wireless - so the machine-card pattern,
-        // with
-        // a copper coil (the ender pearl is gone).
+        // Hub chip: a machine card (in-wall wiring, not wireless), so the machine-card pattern with a copper coil.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('N', net.minecraft.world.item.Items.GOLD_NUGGET)
@@ -410,10 +389,8 @@ public class PowerRecipeProvider {
             .pattern("S  ")
             .into(1, com.human.common.registry.init.item.HumanItems.WIRING_TOOL);
 
-        // Desk terminal
-        // [stated] Oct 2: the desk terminal is a real computer - polymer case and an LED, then fan, motherboard and
-        // CPU,
-        // then RAM, power supply and SSD.
+        // Desk terminal: a real computer - polymer case and an LED, then fan, motherboard and CPU, then RAM, power
+        // supply and SSD.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('P', com.human.common.registry.init.item.HumanItems.POLYMER)
@@ -429,7 +406,7 @@ public class PowerRecipeProvider {
             .pattern("RWD")
             .into(1, com.human.common.registry.init.HumanBlocks.DESK_TERMINAL_BLOCK);
 
-        // [stated] Oct 2: every machine sits on a machine block, with aluminium nuggets filling the empty spots.
+        // Every machine sits on a machine block, with aluminium nuggets filling the empty spots.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('N', HumanCommonItemTags.NUGGETS_ALUMINUM)
@@ -506,8 +483,8 @@ public class PowerRecipeProvider {
             .pattern("NMN")
             .into(1, com.human.common.registry.init.HumanBlocks.ELECTRIC_HYDRATOR);
 
-        // [stated] Oct 17 - the vaporizer: the hydrator's frame, a bucket on top for the intake and a furnace in the
-        // middle for the heat. Its W-Y and USCM editions come from the fabricator (recipe/fabricating).
+        // The vaporizer: the hydrator's frame, a bucket on top for the intake and a furnace in the middle for the heat.
+        // Its W-Y and USCM editions come from the fabricator (recipe/fabricating).
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('N', HumanCommonItemTags.NUGGETS_ALUMINUM)
@@ -519,9 +496,9 @@ public class PowerRecipeProvider {
             .pattern("NMN")
             .into(1, com.human.common.registry.init.HumanVaporizer.VAPORIZER_ITEM);
 
-        // [stated] Nov 12 - the Uranium Processor, as approved: lead for the four chambers and industrial glass for the
-        // lid across the top, copper coils for the rotor motor either side of the machine block, steel and an
-        // integrated circuit (the controller) underneath. Its W-Y and USCM editions come from the fabricator.
+        // The Uranium Processor: lead for the four chambers and industrial glass for the lid across the top, copper
+        // coils for the rotor motor either side of the machine block, steel and an integrated circuit underneath. Its
+        // W-Y and USCM editions come from the fabricator.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('L', HumanCommonItemTags.INGOTS_LEAD)
@@ -535,10 +512,8 @@ public class PowerRecipeProvider {
             .pattern("SIS")
             .into(1, com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR_ITEM);
 
-        // [stated] Oct 18 - the distributor: a machine block, a fan, a furnace and an empty (aluminum) tank, the rest
-        // filled in the tier-1 way - aluminum nuggets round the sides, the machine block at the bottom. The fan sits on
-        // top (it blows the fog out), the furnace in the middle (it turns liquid to vapor) with the tank beside it
-        // (its chamber) and a copper coil on the other side to power the heater.
+        // The distributor, tier-1 style (aluminum nuggets round the sides, machine block at the bottom): a fan on top,
+        // a furnace in the middle with the aluminum tank on one side and a copper coil on the other.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('N', HumanCommonItemTags.NUGGETS_ALUMINUM)
@@ -565,8 +540,8 @@ public class PowerRecipeProvider {
             .pattern("NMN")
             .into(1, com.human.common.registry.init.HumanBlocks.ELECTRIC_FREEZER);
 
-        // [stated] Oct 2: battery cards follow the card pattern too - two silicon and an integrated circuit, with
-        // LITHIUM DUST where a machine card has its diamond. The themed ingredient on top says what the card does.
+        // Battery cards follow the card pattern: two silicon and an integrated circuit, with lithium dust where a
+        // machine card has its diamond. The themed ingredient on top says what the card does.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('N', net.minecraft.world.item.Items.GOLD_NUGGET)
@@ -639,10 +614,8 @@ public class PowerRecipeProvider {
             .pattern("NLN")
             .into(1, com.human.common.registry.init.item.HumanItems.ALARM_UPGRADE);
 
-        // [stated] Oct 2: machine and sentry cards cost more - two silicon and an integrated circuit, plus a DIAMOND
-        // for
-        // a machine card and an EMERALD for a sentry card. One themed ingredient says what the card does. The sentry
-        // cards lie on their side, so their recipe is the machine pattern turned 90 degrees clockwise.
+        // Machine and sentry cards: two silicon and an integrated circuit, plus a diamond (machine) or an emerald
+        // (sentry), and one themed ingredient. Sentry cards use the machine pattern turned 90 degrees clockwise.
 
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
@@ -716,9 +689,8 @@ public class PowerRecipeProvider {
             .pattern("NSN")
             .into(1, com.human.common.registry.init.item.HumanItems.DEFENSE_UPGRADE);
 
-        // [stated] Oct 2: lenses - a diamond in the centre, industrial glass above and below, aluminium corners, the
-        // dye
-        // for the lens colour on the left and the part that makes it work on the right.
+        // Lenses: a diamond in the centre, industrial glass above and below, aluminium corners, the dye for the colour
+        // on the left and the part that makes it work on the right.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('A', HumanCommonItemTags.INGOTS_ALUMINUM)
@@ -755,7 +727,7 @@ public class PowerRecipeProvider {
             .pattern("AGA")
             .into(1, com.human.common.registry.init.item.HumanItems.CAMERA_SENSOR);
 
-        // [stated] Oct 2: the network card - a sentry card, so the sideways emerald pattern, with a CPU.
+        // The network card: a sentry card, so the sideways emerald pattern, with a CPU.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('N', net.minecraft.world.item.Items.GOLD_NUGGET)

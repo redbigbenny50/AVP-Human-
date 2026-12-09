@@ -4,9 +4,9 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /**
- * A generator's current band, shown by its light. [stated] Sep 24: "red is underpowered, yellow is mid power, and green
- * is max power" - plus OFF for a generator that is making nothing at all (a solar panel at night). Kept as a block
- * state so the client renderer reads it for free and it changes at most once per sensing interval, never per tick.
+ * A generator's current band, shown by its light: red underpowered, yellow mid, green max, plus OFF when making nothing
+ * (a solar panel at night). A block state, so the renderer reads it for free; it changes at most once per sensing
+ * interval.
  */
 public enum PowerMode implements StringRepresentable {
 

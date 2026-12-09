@@ -13,22 +13,13 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * One block of a cryotank. Every block knows its MASTER - the lowest corner of the tank it belongs to - and only the
- * master holds anything: the tank's size and the frozen specimen.
- * <h2>The specimen is data, not an entity</h2> [stated] Oct 1: the mob's AI is off while frozen, and it must survive
- * unloads, relogs and crashes with all its NBT - genes, effects, names and so on. So it is saved here exactly as the
- * game saves an entity to disk ({@code saveAsPassenger}), and nothing of it exists in the world until it is released. A
- * frozen specimen costs the server nothing per tick. The client gets a copy only to draw it.
- * <h2>The controller drives the thaw - and a tank no controller serves thaws on its own</h2> The controller bills a
- * tank and thaws it when power or cryofluid fail. 🚨 Oct 24 - [stated, relayed] "break the cryocontroller, the mob can
- * stay there forever without consuming energy nor cryo fluids." With the controller gone nothing billed the tank AND
- * nothing thawed it, so a specimen sat frozen for free forever. Now every controller marks the tanks it serves each
- * tick, and a tank holding a specimen that no controller has served for two seconds thaws exactly as if its power had
- * failed: the glass clears over a normal thaw and the specimen breaks out awake. The same catches a tank left past a
- * controller's size caps, or cut off from its controller by a broken conduit. A controller that comes back in time
- * stops it - its next tick resets the thaw, as it does after any power cut.
+ * One block of a cryotank. Only the master (the tank's lowest corner) holds anything: the size and the frozen specimen,
+ * stored as saved entity NBT ({@code saveAsPassenger}) so it costs nothing per tick and survives unloads and crashes.
+ * Controllers bill and thaw the tanks they serve each tick; a tank with a specimen that no loaded controller has served
+ * for two seconds thaws as if its power had failed, so breaking the controller cannot keep a specimen frozen for free.
  */
-public class CryotankBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware, com.blib.api.common.block.v1.StructurePlacedBlockEntity {
+public class CryotankBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware,
+    com.blib.api.common.block.v1.StructurePlacedBlockEntity {
 
     private static final String NBT_MASTER = "master";
 
@@ -44,7 +35,7 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
 
     private @Nullable BlockPos master;
 
-    /** Dec 7 - whether {@link #master} was read from its offset (true) or from an older save's world position. */
+    /** Whether {@link #master} was read from its offset (true) or from an older save's world position. */
     private boolean masterFromOffset = true;
 
     /**
@@ -71,19 +62,15 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     private int thawTicks;
 
     /**
-     * [stated] Oct 3: how far the glass has frosted over, in ticks, out of {@link #thawTicksRequired()}. It rises while
-     * the tank runs, follows the thaw down, and is 0 when empty - so frosting over and thawing clear both take exactly
-     * a thaw's length.
+     * How far the glass has frosted over, in ticks, out of {@link #thawTicksRequired()}. Rises while running, follows the
+     * thaw down and is 0 when empty, so frosting and thawing both take a thaw's length.
      */
     private int frostTicks;
 
-    /**
-     * The controller that serves this tank. Two controllers on one conduit run would otherwise BOTH bill it and both
-     * thaw it; the first to claim it keeps it until that controller is gone.
-     */
+    /** The controller serving this tank; the first to claim it keeps it, so two controllers never both bill or thaw it. */
     private @Nullable BlockPos owner;
 
-    /** 1 = kept longest, 9 = first to go when power or batteries run short. [stated] Oct 2. */
+    /** 1 = kept longest, 9 = first to go when power or batteries run short. */
     public static final int MIN_PRIORITY = 1;
 
     public static final int MAX_PRIORITY = 9;
@@ -92,10 +79,7 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
 
     private int priority = DEFAULT_PRIORITY;
 
-    /**
-     * [stated] Oct 2: an occupied tube is active; DEACTIVATING it from the controller starts the thaw, and when the
-     * countdown ends the specimen is let out. Cleared when the tube empties.
-     */
+    /** Deactivating an occupied tube from the controller starts the thaw; the specimen is let out when it ends. */
     private boolean deactivated;
 
     /** The last game tick a controller served this tank; never saved, so a loaded tank starts with a fresh grace. */
@@ -124,14 +108,13 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
             return;
         }
 
-        // [stated] Nov 19 - a tank placed by a structure (Station G7's, with Penny in it) arrives with the master and
-        // owner positions of the world it was saved in. Once per load, a block whose master is not inside its own tank
-        // has the whole tank re-formed from the blocks as they stand - before anything below trusts isMaster().
+        // A tank placed by a structure carries the master and owner positions of the world it was saved in. Once per load, a
+        // block whose master is not inside its own tank re-forms the tank before anything below trusts isMaster().
         if (!tank.placementChecked) {
             tank.placementChecked = true;
 
-            // Dec 7 - a tank turned by a structure re-forms; one turned or moved by anything else (WorldEdit, another
-            // mod) is caught by its master not being a master of the same size any more.
+            // A tank turned by a structure re-forms; one turned or moved by anything else (WorldEdit, another mod) is caught by
+            // its master no longer being a master of the same size.
             if (tank.structureReform) {
                 tank.structureReform = false;
                 tank.setChanged();
@@ -156,11 +139,8 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
             return;
         }
 
-        // ⚠ Second pass, Oct 24: a controller in a chunk that is merely UNLOADED (the player standing at its edge) has
-        // not
-        // stopped serving - it is just not ticking. Thawing then would let a specimen break out because of where
-        // someone
-        // stood. Only a controller that is loaded and gone (broken, or no longer serving) lets the tank thaw.
+        // A controller in an unloaded chunk has not stopped serving, it just is not ticking. Only a loaded controller that is
+        // gone or no longer serving lets the tank thaw.
         if (tank.lastServedBy != null && !level.isLoaded(tank.lastServedBy)) {
             tank.lastServedTick = now;
             return;
@@ -178,7 +158,7 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
         if (CryoSpecimens.releaseFromTank(serverLevel, tank, null, true)) {
             tank.setSpecimen(null, 1.0F, 0.0F, 0.0F);
         } else {
-            // A failed release (a UUID clash, a damaged save) is not retried every tick - each try builds an entity.
+            // A failed release (UUID clash, damaged save) is not retried every tick: each try builds an entity.
             tank.setThawTicks(Math.max(0, required - 100));
         }
     }
@@ -204,12 +184,12 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     }
 
     /**
-     * [stated] Oct 21 - moved with a ship. Its master moved with it (the whole tank goes), so it follows; the tube
-     * controller that owns it follows if it came too, or lets go if it stayed behind.
+     * Moved with a ship. The whole tank moved, so the master follows; the owning controller follows if it came too, or
+     * lets go if it stayed behind.
      */
     @Override
     public void onShipMove(com.human.common.gameplay.ship.ShipMove move) {
-        // Dec 7 - read back from offsets at the new spot: follow them from where this block was.
+        // Read back from offsets at the new spot: follow them from where this block was.
         if (master != null) {
             master = move.remapLoaded(worldPosition, master);
         }
@@ -222,8 +202,8 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     }
 
     /**
-     * After the whole batch: the master re-forms its tank from the blocks as they now stand - the specimen is carried
-     * over by the re-form, and a tank that landed turned gets its master back on the corner the layout expects.
+     * After the whole batch: the master re-forms its tank from the blocks as they stand, carrying the specimen over and
+     * putting a turned tank's master back on the expected corner.
      */
     @Override
     public void afterShipMove(com.human.common.gameplay.ship.ShipMove move) {
@@ -244,9 +224,8 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     }
 
     /**
-     * @return true if anything changed. ⚠ The caller only re-sends a block whose shape changed: building a 15x15x15
-     *         tank block by block re-forms the cluster on every placement, and re-sending all 3,375 blocks each time
-     *         would be millions of packets.
+     * @return true if anything changed. The caller only re-sends blocks whose shape changed; re-sending every block of a
+     *         big tank on each placement while building it would be millions of packets.
      */
     boolean setShape(BlockPos master, int sizeX, int sizeY, int sizeZ) {
         if (master.equals(this.master) && sizeX == this.sizeX && sizeY == this.sizeY && sizeZ == this.sizeZ) {
@@ -263,11 +242,9 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     }
 
     /**
-     * True when the saved master cannot be this block's master: a master is the tank's lowest corner, so this block
-     * must lie inside the box that starts there and is the tank's size. A structure saves ABSOLUTE positions (vanilla
-     * never moves block entity data with a template), so a tank placed anywhere but where it was built - or turned with
-     * its structure - fails this. Pure arithmetic: never reads the world, so it is safe to ask with the old master far
-     * away and unloaded.
+     * True when the saved master cannot be this block's master: this block is not inside the tank-sized box starting
+     * there. Structures save absolute positions, so a tank placed elsewhere or turned fails this. Pure arithmetic, never
+     * reads the world.
      */
     boolean hasStaleMaster() {
         if (master == null) {
@@ -281,9 +258,8 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     }
 
     /**
-     * Dec 7 - true when the master this block points at is loaded but is not a cryotank master of this tank's size: the
-     * tank was turned or moved by something that does not tell block entities (WorldEdit, another mod). A master in an
-     * unloaded chunk is not judged.
+     * True when the master this block points at is loaded but is not a cryotank master of this tank's size: the tank was
+     * moved by something that does not tell block entities. A master in an unloaded chunk is not judged.
      */
     boolean hasBrokenMaster(net.minecraft.server.level.ServerLevel level) {
         if (master == null || master.equals(worldPosition) || !level.isLoaded(master)) {
@@ -295,13 +271,12 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
             || tank.sizeX != sizeX || tank.sizeY != sizeY || tank.sizeZ != sizeZ;
     }
 
-    /** Dec 7 - waiting to be re-formed after a turned structure placed it. Saved, so it survives world generation. */
+    /** Waiting to be re-formed after a turned structure placed it. Saved, so it survives world generation. */
     private boolean structureReform;
 
     /**
-     * Dec 7 - placed by a structure turned or mirrored: the links turn with it, and the tank re-forms on its first tick
-     * (its master is on a corner the layout does not expect). A tank from a structure saved before links were offsets
-     * is caught by the stale-master check as before.
+     * Placed by a turned or mirrored structure: the links turn with it and the tank re-forms on its first tick. Tanks
+     * from structures saved before links were offsets are caught by the stale-master check.
      */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
@@ -368,9 +343,8 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     }
 
     /**
-     * Replaces the stored specimen's data and NOTHING else - [stated] Nov 13, a syringe draw from a frozen specimen
-     * stores its new recovery time. Unlike {@link #setSpecimen} it keeps the frost, the thaw timer and the tank's
-     * state, so sampling never makes the tank clear and re-frost.
+     * Replaces the stored specimen's data and nothing else (e.g. a syringe draw's new recovery time). Unlike
+     * {@link #setSpecimen} it keeps the frost, thaw timer and tank state, so sampling never re-frosts the tank.
      */
     void replaceSpecimenData(CompoundTag tag) {
         if (specimen != null) {
@@ -380,9 +354,8 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     }
 
     /**
-     * [stated] Nov 14 - turns the frozen specimen to face another way. Only its saved facing changes (the "Rotation" a
-     * mob loads with), so it also comes out of the tank facing the new way. The frost, thaw timer and tank state are
-     * kept, and the change is sent to clients so the tank redraws it.
+     * Turns the frozen specimen to face another way by changing its saved "Rotation", so it also comes out facing that
+     * way. Frost, thaw timer and tank state are kept; clients are sent the change.
      */
     void turnSpecimen(float degrees) {
         if (specimen == null) {
@@ -424,9 +397,8 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     }
 
     /**
-     * One tick of frost, from the controller that keeps this tank. Running (a specimen, not deactivated, not thawing):
-     * frosts over. Thawing - a deactivation, or power or cryofluid failing - the frost follows the thaw. Empty: clear.
-     * ⚡ The blocks are only rewritten when the level STEPS (four levels), never every tick.
+     * One tick of frost from the controller: running frosts over, thawing follows the thaw, empty clears. Blocks are only
+     * rewritten when the level steps (four levels), never every tick.
      */
     void tickFrost() {
         if (level == null || level.isClientSide || !isMaster()) {
@@ -479,9 +451,8 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     }
 
     /**
-     * Lights every block of this tank while it holds a specimen, darkens it when it does not. Runs on this block - the
-     * master, the tank's lowest corner - and walks the tank's box. ⚡ Only when a specimen goes in or out, never per
-     * tick, and only blocks whose light actually changes are re-sent.
+     * Lights every block of the tank while it holds a specimen, darkens it when not. Runs on the master and walks the box;
+     * only when a specimen goes in or out, and only blocks whose light changes are re-sent.
      */
     private void lightTank(boolean lit) {
         if (level == null || level.isClientSide) {
@@ -551,17 +522,9 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     }
 
     /**
-     * How long a thaw takes - and so how long an unpowered tank holds before the specimen breaks out, and how long the
-     * glass takes to frost over or thaw clear.
-     * <p>
-     * [stated] Oct 3: it is HEAT LOSS. A bigger tank holds more cold and warms slower; a bigger creature has more body
-     * mass and warms faster. So the time follows the ratio of tank volume to the creature's HITBOX volume (width x
-     * width x height, as stored when it was frozen): {@code 10 s x cube root(tank / creature)}, between 5 seconds and 2
-     * minutes. The slowest thaw is a small creature in a huge tank. [stated] "bigger = riskier, which is why those
-     * should be high priority" - a big specimen in a snug tank breaks out in about 13 seconds without power.
-     * </p>
-     * The cube root keeps it sensible: doubling the tank adds about 26%, not 100%. Examples: a zombie in a 1x1x2 tube
-     * ~14 s, a chicken there ~26 s, a queen-size hitbox in 5x5x7 ~13 s, a chicken in 15x15x15 the full 2 minutes.
+     * How long a thaw takes: also how long an unpowered tank holds and how long the glass takes to frost or clear. Modelled
+     * as heat loss: {@code 10 s x cube root(tank volume / creature hitbox volume)}, clamped to 5 s - 2 min. Small creature
+     * in a huge tank is slowest; a big specimen in a snug tank breaks out in about 13 s without power.
      */
     public int thawTicksRequired() {
         var creature = (double) specimenWidth * specimenWidth * specimenHeight;
@@ -599,9 +562,8 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
 
-        // Dec 7 - links are saved as offsets too ([stated] "world edit rotating structure placing other mods moving
-        // them etc"), so a tank copied, pasted or moved by anything keeps its master and controller. The world
-        // positions stay for older versions of the mod.
+        // Links are also saved as offsets, so a tank copied, pasted or moved by anything keeps its master and controller.
+        // The world positions stay for older versions.
         if (master != null) {
             tag.putLong(NBT_MASTER, master.asLong());
             com.human.common.gameplay.worldgen.structure.StructurePlacement.writeLink(tag, "masterOffset", worldPosition, master);

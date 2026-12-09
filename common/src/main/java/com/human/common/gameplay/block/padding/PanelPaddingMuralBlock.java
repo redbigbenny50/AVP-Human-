@@ -14,24 +14,11 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * ⭐ PANEL PADDING MURAL - Panel Padding that joins into a 3x3 Prometheus-style wall mural. [stated] Nov 3: self-joining
- * ("place 9 blocks and they connect into the mural"), no slabs or stairs, and the existing Panel Padding left as it is.
- * [stated] Nov 4: murals form on walls, floors and ceilings, and a bigger group "tiles into repeating murals, counted
- * from the wall's corner".
- * <p>
- * <b>Per plane.</b> Each face shows the mural of the plane it lies in, so a block can be part of a wall mural on one
- * side and a floor mural on top at once. {@link #PLANE_X} drives the east/west faces (the plane running north-south and
- * up), {@link #PLANE_Y} the top and bottom (the floor/ceiling plane), {@link #PLANE_Z} the north/south faces (the plane
- * running east-west and up). Each holds 0 (plain Panel Padding) or 1-9: this block's piece of its 3x3, numbered
- * {@code 1 + column + 3 * row} along the plane's two axes in the positive world directions.
- * </p>
- * <p>
- * <b>Tiling.</b> A connected run of the same colour in a plane counts in threes from its corner: its lowest position on
- * both of the plane's axes (for a wall, the bottom and the lower east-west or north-south end). Every complete 3x3 tile
- * shows the mural; leftover edges stay plain. Recomputed only when a mural block is placed or removed (never on a
- * tick), and only blocks whose piece actually changes are rewritten, with no neighbour updates, so nothing can cascade.
- * Runs larger than {@link #MAX_RUN} blocks in one plane are left as they are rather than walked.
- * </p>
+ * Panel Padding that joins into a 3x3 Prometheus-style mural on walls, floors and ceilings. Each face shows the
+ * mural of its own plane ({@link #PLANE_X}, {@link #PLANE_Y}, {@link #PLANE_Z}): 0 plain, or 1-9 for its piece,
+ * {@code 1 + column + 3 * row}. A same-colour run tiles in threes from its lowest corner; leftovers stay plain.
+ * Recomputed only on place/remove, writing only changed blocks without neighbour updates. Runs over
+ * {@link #MAX_RUN} are left alone.
  */
 public class PanelPaddingMuralBlock extends Block {
 
@@ -85,8 +72,8 @@ public class PanelPaddingMuralBlock extends Block {
     }
 
     /**
-     * Re-joins every run that touches {@code origin} in each of the three planes through it: the run it is part of
-     * (placed), or each run it was splitting or joining (removed - its in-plane neighbours seed the walk).
+     * Re-joins every run touching {@code origin} in each of its three planes: the run it joined (placed), or each run
+     * it was splitting or joining (removed; its in-plane neighbours seed the walk).
      */
     static void rejoin(ServerLevel level, BlockPos origin, Block block) {
         for (var normal : AXES) {

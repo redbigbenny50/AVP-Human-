@@ -27,8 +27,8 @@ public final class GeneTooltips {
     }
 
     /**
-     * A gene line with the caller deciding whether it may be named - a syringe also names the genes of a profiled
-     * donor. Unnamed is ??? with no strength ([stated] Nov 1).
+     * A gene line with the caller deciding whether it may be named (a syringe also names the genes of a profiled donor).
+     * Unnamed is ??? with no strength.
      */
     public static Component line(ResourceLocation id, GeneOperationType operation, double value, boolean named) {
         var gene = GeneRegistry.getValueOrNull(id);

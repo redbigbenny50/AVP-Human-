@@ -12,17 +12,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Dec 7 - LEAVES OUT A BOTTOM-LAYER BLOCK THAT HAS NOTHING TO STAND ON.
- * <p>
- * [stated] the cryo mobile lab "should spawn ontop of the land so the metal stairs are its feet and the lanterns rest
- * on whatever block is under it. if there is no block the lantern should pop."
- * </p>
- * <p>
- * A jigsaw piece is placed with its shapes taken as known, so the game never asks a placed block whether it can stay: a
- * lantern over a dip in the ground would hang in the air for ever. This asks for it. Only the file's lowest layer is
- * checked, because that is the only layer whose support is the world itself; anything higher stands on the structure's
- * own blocks, which are not in the world yet when this runs. A block that cannot stay is simply not placed.
- * </p>
+ * Leaves out a bottom-layer block that has nothing to stand on (a lantern over a dip would otherwise hang in the air).
+ * Jigsaw placement never asks a block whether it can stay, so this does. Only the lowest layer is checked, since only it
+ * stands on the world; higher blocks stand on the structure's own, not placed yet.
  */
 public class GroundSupportProcessor extends StructureProcessor {
 

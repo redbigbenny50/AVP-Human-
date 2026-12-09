@@ -16,13 +16,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The invisible seat a player rides while sitting on cosmetic furniture ([stated] Oct 31: chairs, the sofa and other
- * seating actually seat you). It stands exactly at the cushion top: vanilla puts a rider's feet 0.6 below the seat
- * point (the player's vehicle attachment, read from the 1.21.1 jar), so the hips land on the cushion.
- * <ul>
- * <li>Never saved; it removes itself as soon as nobody sits on it, or when its furniture is gone.</li>
- * <li>Standing up puts the player in front of the furniture, not on top of it, when that spot is clear.</li>
- * </ul>
+ * The invisible seat a player rides on cosmetic seating. It sits exactly at the cushion top: vanilla puts a rider's feet
+ * 0.6 below the seat point, so the hips land on the cushion. Never saved; it removes itself once empty or when its
+ * furniture is gone. Standing up puts the player in front of the furniture when that spot is clear.
  */
 public class CosmeticSeatEntity extends Entity {
 

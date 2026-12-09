@@ -18,8 +18,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 /**
- * [stated] Dec 2 - the Cryotech: his Cryo Station, his outfit and his profession. Registered from {@code Human}'s
- * setup, after the Geologist.
+ * The Cryotech: the Cryo Station, the outfit and the profession. Registered from {@code Human}'s setup, after the
+ * Geologist.
  */
 public final class HumanCryotech {
 
@@ -46,8 +46,8 @@ public final class HumanCryotech {
     );
 
     /**
-     * [stated] Dec 2 - the outfit: "a lab coat think black gloves maybe red google". Leather-grade like the other
-     * colonists', worn by the colonist, never dropped.
+     * The outfit (lab coat, black gloves, red goggles). Leather-grade like the other colonists', worn by the colonist,
+     * never dropped.
      */
     public static final BLibHolder<Item> GOGGLES = ITEMS.createHolder(
         "cryotech_goggles",

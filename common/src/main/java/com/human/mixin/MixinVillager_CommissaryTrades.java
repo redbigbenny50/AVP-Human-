@@ -21,19 +21,10 @@ import java.util.HashSet;
 import java.util.List;
 
 /**
- * [stated] Oct 13: the commissary offers EVERY trade of each level it reaches, not vanilla's two at random. Its master
- * level holds the sentry turret (which has no recipe) and the USCM faction license, and neither may depend on luck.
- * <p>
- * Only the commissary changes; every other villager keeps vanilla's two. A commissary already in a world gets the
- * trades it is missing for the levels it has reached when it loads - its saved trades, and how often they have been
- * used, are left alone.
- * <p>
- * [stated] Oct 20 FIX - the trade list filled up with sentry turrets. The sentry turret is an AzureLib identity item:
- * BLib stamps a RANDOM {@code AZ_ID} on every new turret stack. The "is this trade already there?" check compared the
- * whole stack including components, so the saved turret (one id) never matched a freshly made one (another id), and
- * every time the commissary loaded from disk it added ANOTHER turret trade. The check now compares ITEMS only (what is
- * sold and what it costs), which is all that identifies a trade here, and a load also removes duplicates a commissary
- * already collected - the first copy, with its use count, is the one kept.
+ * The commissary offers every trade of each level it reaches, not vanilla's two at random, so the sentry turret
+ * and USCM license never depend on luck. A loaded commissary gains missing trades for its levels. Trades match
+ * by items only (turret stacks carry a random {@code AZ_ID}), and duplicates are removed on load, keeping the
+ * first with its uses.
  */
 @Mixin(Villager.class)
 public abstract class MixinVillager_CommissaryTrades extends AbstractVillager {
@@ -64,7 +55,7 @@ public abstract class MixinVillager_CommissaryTrades extends AbstractVillager {
             return;
         }
 
-        // Repair first: drop the duplicate trades the old check let pile up (keeps the first, which holds the uses).
+        // Drop duplicate trades left by the old stack-based check (keeps the first, which holds the uses).
         var seen = new HashSet<List<Object>>();
         offers.removeIf(saved -> !seen.add(avp_human$key(saved)));
 
@@ -98,8 +89,8 @@ public abstract class MixinVillager_CommissaryTrades extends AbstractVillager {
     }
 
     /**
-     * What identifies a commissary trade: the item it sells and the item it costs. Deliberately NOT the stacks'
-     * components - an identity item (the sentry turret, any gun) gets a new random id every time a stack is made.
+     * What identifies a commissary trade: the item sold and the item it costs. Not components: identity items (the
+     * sentry turret, any gun) get a new random id on every stack.
      */
     @Unique
     private static List<Object> avp_human$key(MerchantOffer offer) {

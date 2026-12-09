@@ -29,15 +29,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * A universal canister placed in the world. [stated] Sep 29: shift + left-click with a canister puts it down; the model
- * shows the fill level through its four windows.
- * <h2>IT HAS NO ITEM OF ITS OWN</h2> The block IS the canister: {@link #asItem()} answers the universal canister, and
- * breaking it drops that canister with the fluid still inside ({@link #getDrops}).
- * <h2>⚠ NO "CORRECT TOOL" REQUIREMENT</h2> Vanilla only drops a block that needs a tool when it is broken WITH that
- * tool; a canister broken by hand would drop nothing and lose its fluid - so it breaks and drops with anything, faster
- * with a pickaxe.
- * <h2>USING IT</h2> Buckets and canisters: {@link FluidContainerInteractions}, one bucket per click. Empty-handed, it
- * says what it holds. Pipes: fill through the top, drain through the bottom ({@link CanisterBlockEntity#canFill}).
+ * A universal canister placed in the world (shift + left-click with one); the model shows the fill level.
+ * <p>
+ * It has no item of its own: {@link #asItem()} is the universal canister, and breaking it drops that canister with its
+ * fluid ({@link #getDrops}). It needs no correct tool, or breaking it by hand would lose the fluid. Pipes fill through
+ * the top and drain through the bottom ({@link CanisterBlockEntity#canFill}).
  */
 public class CanisterBlock extends BaseEntityBlock {
 

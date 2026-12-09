@@ -26,27 +26,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Where every blueprint can be found, for JEI and REI.
- * <p>
- * [stated] Oct 24 - "Make sure rei and jei can properly show where to find blueprints whatever hooks they need or
- * identifiers to see the loot tables". Recipe viewers cannot see loot tables on their own: loot is server data the
- * client never receives, and four of avp_human's blueprints are not in any loot table FILE at all - they are injected
- * into vanilla chests by code (LootTableModifiers). So this reads both, on the client, the same way every time:
- * </p>
- * <ul>
- * <li><b>Our structure chests</b> - read straight from the mod jar's own loot table files (the client has the jar),
- * walking pools, weights, chances and nested loot tables. Every table any avp_human structure fills is listed below, so
- * a blueprint added to any of them shows up without touching this class.</li>
- * <li><b>Vanilla chests</b> - the loot modifiers' own pools, turned into the same JSON through the game's loot codec,
- * so the weights shown are exactly the ones the game rolls.</li>
- * </ul>
- * <p>
- * Each source is shown with the chance of at least one of each item per chest opened. Collected: every blueprint
- * ({@code blueprint_...}) and, since Oct 24, the music disc fragments ([stated] "both music disc fragments, alien and
- * predator ... these are in loot tables") - which our chests give through item TAGS
- * ({@code avp_human:loot/alien_music_disc_fragments}), so tag entries are expanded too, through this client's synced
- * tags. ⚠ A server's data pack can override a loot table; the viewers show the mod's own tables.
- * </p>
+ * Where every blueprint and music disc fragment can be found, for JEI and REI. Viewers can't see loot tables (server
+ * data), so this reads the mod jar's own structure chest tables plus the vanilla-chest loot modifiers, expanding tag
+ * entries. Each item is shown with its chance of at least one per chest. A server data pack may override a table; the
+ * viewers show the mod's own.
  */
 public final class BlueprintSources {
 
@@ -119,9 +102,8 @@ public final class BlueprintSources {
         addModifier(sources, "Bastion treasure", LootTableModifiers.BASTION_TREASURE_LOOT_TABLE_MODIFIER);
         addModifier(sources, "Nether fortresses", LootTableModifiers.NETHER_BRIDGE_LOOT_TABLE_MODIFIER);
 
-        // Oct 25 - HumanVanillaLoot: the F903WE in ruins (ocean ruin chests, trail ruins' rare suspicious gravel) and
-        // the
-        // M42A3 in pillager outpost chests.
+        // HumanVanillaLoot: the F903WE in ocean ruin chests and trail ruins' rare suspicious gravel, and the M42A3 in
+        // pillager outpost chests.
         addPools(sources, "Ocean ruins - big ruin chest", net.minecraft.world.level.storage.loot.BuiltInLootTables.UNDERWATER_RUIN_BIG);
         addPools(sources, "Ocean ruins - small ruin chest", net.minecraft.world.level.storage.loot.BuiltInLootTables.UNDERWATER_RUIN_SMALL);
         addPools(sources, "Pillager outposts - tower chest", net.minecraft.world.level.storage.loot.BuiltInLootTables.PILLAGER_OUTPOST);
@@ -263,8 +245,8 @@ public final class BlueprintSources {
                 }
             }
             case "minecraft:tag" -> {
-                // A tag entry gives ONE of the tag's items (expand) or all of them; either way each listed item is
-                // shown with the tag's share - shared out evenly when it picks one.
+                // A tag entry gives one of its items (expand) or all of them; each item is shown with the tag's
+                // share, split evenly when it picks one.
                 var id = entry.has("name") ? ResourceLocation.tryParse(entry.get("name").getAsString()) : null;
                 if (id != null) {
                     var tag = BuiltInRegistries.ITEM.getTag(

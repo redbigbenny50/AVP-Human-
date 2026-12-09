@@ -1,6 +1,6 @@
 package com.human.common.gameplay.gene.machine.splicer;
 
-/** The LABEL of the Splicer whose screen was just opened (it arrives right after the screen does). */
+/** The label of the Splicer whose screen was just opened (it arrives right after the screen does). */
 public final class ClientSplicerLabel {
 
     private static String label = "";

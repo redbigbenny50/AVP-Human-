@@ -6,9 +6,8 @@ import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Frozen solid (see {@link FrozenSolid}). Each tick: no sideways motion unless a lead, capture cord or capture chain is
- * pulling it — it falls if it is in the air, but it does not slide on its own — and fire thaws it: [stated] "frozen
- * mobs stay frozen 5 minutes unless lit on fire". Returning false from the tick is how a 1.21 effect removes itself.
+ * Frozen solid (see {@link FrozenSolid}). Each tick: no sideways motion unless a lead, capture cord or capture
+ * chain is pulling it (it still falls), and fire thaws it. Returning false from the tick removes a 1.21 effect.
  */
 public class FrozenSolidStatusEffect extends MobEffect {
 
@@ -30,10 +29,8 @@ public class FrozenSolidStatusEffect extends MobEffect {
             return false;
         }
 
-        // ⚠ Pinned in place ONLY when nothing is pulling it. A lead, the capture cord and the capture chain all drag by
-        // adding to the mob's motion, so pinning it here every tick cancelled every pull and a frozen mob could not be
-        // moved at all. [stated] Oct 4: dragging a frozen mob on any of the three is "another way of capturing them and
-        // transporting". It still makes no move of its own — its AI is stopped (MixinMob_FrozenSolid).
+        // Pinned only when nothing pulls it: leads and capture cords/chains drag by adding motion, so pinning every
+        // tick would cancel them. Its AI stays stopped (MixinMob_FrozenSolid).
         if (!FrozenSolid.isTethered(entity)) {
             var motion = entity.getDeltaMovement();
             entity.setDeltaMovement(0.0, Math.min(0.0, motion.y), 0.0);

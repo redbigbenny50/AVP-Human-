@@ -34,15 +34,10 @@ import java.util.ArrayList;
 import java.util.UUID;
 
 /**
- * The Gene Analyzer's core: the sample tray, the scan, and the clips.
- * <h2>POWER</h2> [stated] Oct 28: its idle look (tray out, bars lit) shows whenever its grid has supply, checked once a
- * second; NO idle draw. It draws {@link #SCAN_POWER} per tick only while scanning, and a scan only advances on ticks it
- * was paid for - an under-supplied grid slows it, an unpowered one pauses it (nothing is lost).
- * <h2>SCAN</h2> Scans SYRINGES ([stated] Oct 29). When it finishes, the genes in the sample and the donor species are
- * discovered for the player who loaded it ([stated] Oct 28: a tray sample counts as reading it). The DNA screens come
- * up at 50% and 100% and hold until the sample is taken.
- * <h2>CLIPS</h2> Base track: off / power_on then idle / load then scan (at 50% speed, [stated] Oct 27) / finish. A
- * second track carries progress_50 and progress_100 over the top, and is cancelled when the sample leaves.
+ * The Gene Analyzer's core: sample tray, scan and clips. Shows its idle look whenever the grid has supply
+ * (checked once a second) with no idle draw; draws {@link #SCAN_POWER} per tick only while scanning, advancing only
+ * on paid ticks. A finished scan of a syringe discovers its genes and donor for the player who loaded it. Base
+ * clips: off / power_on, idle / load, scan (50% speed) / finish; a second track carries progress_50/100.
  */
 public class GeneAnalyzerBlockEntity extends PowerConsumerBlockEntity {
 
@@ -154,12 +149,12 @@ public class GeneAnalyzerBlockEntity extends PowerConsumerBlockEntity {
     // Power and scan
     // ------------------------------------------------------------------------------------------------------------
 
-    /** [stated] Oct 31: power from underneath only. */
+    /** Power from underneath only. */
     @Override
     public boolean canConnectOn(Direction direction) {
         var state = getBlockState();
-        // [stated] Oct 31: genetic machines take power from the BOTTOM ONLY - a back port would sit over the models'
-        // counters. Every bottom block of the machine takes a cable for this core (see the block's coreThrough).
+        // Genetic machines take power from the bottom only; every bottom block takes a cable for this core (see the
+        // block's coreThrough).
         return direction == Direction.DOWN;
     }
 
@@ -204,8 +199,8 @@ public class GeneAnalyzerBlockEntity extends PowerConsumerBlockEntity {
     /** The scan is done: what the sample holds goes into the loading player's database. */
     private void finish(Level level) {
         level.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.6F, 1.6F);
-        // [stated] Nov 1: the scan decodes the syringe - stamped ANALYZED whoever loaded it and whether or not they are
-        // online. Its genes then show to anyone (names still per player: known genes, or a profiled donor).
+        // The scan stamps the syringe ANALYZED whoever loaded it, online or not. Its genes then show to anyone (names
+        // still per player).
         SyringeItem.markAnalyzed(sample());
         if (
             loader != null && level instanceof ServerLevel serverLevel && serverLevel.getServer()
@@ -220,9 +215,8 @@ public class GeneAnalyzerBlockEntity extends PowerConsumerBlockEntity {
             }
             var donor = SyringeItem.donorOf(sample);
             EntityType<?> species = donor == null ? null : EntityType.byString(donor).orElse(null);
-            // [stated] Nov 1: genes are taught only when the donor species is PROFILED (read alive with the gene
-            // reader).
-            // Otherwise the decode is partial: categories and strengths, names ???, until the species is profiled.
+            // Genes are taught only once the donor species is profiled (read alive with the gene reader); otherwise names
+            // stay ???.
             if (GeneDiscoveries.hasProfile(serverLevel.getServer(), player.getUUID(), donor)) {
                 GeneDiscoveries.discover(player, genes, species);
             }
@@ -267,7 +261,7 @@ public class GeneAnalyzerBlockEntity extends PowerConsumerBlockEntity {
 
     private static final AzCommand<GeneAnalyzerBlockEntity> LOAD = clip(BASE_TRACK, "load", AzPlayBehaviors.HOLD_ON_LAST_FRAME);
 
-    /** [stated] Oct 27: the scan clip plays at 50% (Blockbench does not save preview speed). */
+    /** The scan clip plays at 50% (Blockbench does not save preview speed). */
     private static final AzCommand<GeneAnalyzerBlockEntity> SCAN = AzCommand.<GeneAnalyzerBlockEntity>idempotent()
         .play(AzTarget.track(BASE_TRACK), "scan", AzPlayBehaviors.LOOP)
         .setSpeed(AzTarget.track(BASE_TRACK), 0.5D)
@@ -280,9 +274,8 @@ public class GeneAnalyzerBlockEntity extends PowerConsumerBlockEntity {
     private static final AzCommand<GeneAnalyzerBlockEntity> DNA_FULL = clip(DNA_TRACK, "progress_100", AzPlayBehaviors.HOLD_ON_LAST_FRAME);
 
     /**
-     * Both strands hidden. The DNA strands are animated by the dna track ONLY (the base clips no longer key them, so
-     * the two tracks never fight over them). Hidden is a held clip rather than a cancel: a cancelled track lets BLib
-     * ease the strands back to their rest pose - full size - within a tick.
+     * Both strands hidden. Only the dna track animates the strands. A held clip, not a cancel: a cancelled track
+     * lets BLib ease them back to full size within a tick.
      */
     private static final AzCommand<GeneAnalyzerBlockEntity> DNA_CLEAR = clip(DNA_TRACK, "progress_0", AzPlayBehaviors.HOLD_ON_LAST_FRAME);
 
@@ -324,9 +317,8 @@ public class GeneAnalyzerBlockEntity extends PowerConsumerBlockEntity {
                     }
                 }
                 case SCAN -> {
-                    // The DNA strands are the dna track's alone (hidden until half way, see DNA_CLEAR). Coming into
-                    // view
-                    // mid-scan, load runs for a moment first.
+                    // The DNA strands belong to the dna track (hidden until half way, see DNA_CLEAR). Coming into view mid-scan,
+                    // load runs for a moment first.
                     LOAD.dispatchForBlockEntity(this);
                     chain(SCAN, first ? 2 : 30);
                 }
@@ -404,8 +396,8 @@ public class GeneAnalyzerBlockEntity extends PowerConsumerBlockEntity {
         return tag;
     }
 
-    // [stated] Nov 16 - "machines keep storage liquids etc when broken": this machine's slots ride on its dropped item
-    // (minecraft:container, copied by its loot table) instead of spilling. Work in progress is not kept.
+    // The slots ride on the dropped item (minecraft:container, copied by its loot table) instead of spilling.
+    // Work in progress is not kept.
     @Override
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);
@@ -425,9 +417,7 @@ public class GeneAnalyzerBlockEntity extends PowerConsumerBlockEntity {
         tag.remove(NBT_ITEMS);
     }
 
-    /**
-     * Dec 7 - placed by a structure: the saved loader is whoever built the structure, so it is cleared.
-     */
+    /** Placed by a structure: the saved loader is whoever built it, so it is cleared. */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
         super.onStructurePlaced(mirror, rotation);

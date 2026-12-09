@@ -16,14 +16,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Cosmetic Crafter's screen ([stated] Oct 31 approved mockup, 320 x 248): SETS, CATALOGUE, the selected design with
- * its STYLE drawer (one license slot per faction row) and materials, then INPUT + NETWORK, the inventory, and CRAFT
- * with its output and power gauge.
+ * The Cosmetic Crafter's menu (320 x 248 screen): sets, catalogue, the selected design with its style drawer and
+ * materials, input + network, inventory, and craft with output and power gauge.
  * <p>
- * Everything the screen needs from the server rides in this menu's data slots - no extra packet. The catalogue itself
- * is the same Java table on both sides, so an entry is just its index. Every choice goes through vanilla's menu-button
- * packet and the server range-checks it.
- * </p>
+ * Server state rides in data slots, with no extra packet; the catalogue is the same table on both sides, so an entry is
+ * its index. Every choice goes through vanilla's menu-button packet and is range-checked on the server.
  */
 public class CosmeticCrafterMenu extends AbstractContainerMenu {
 
@@ -129,7 +126,7 @@ public class CosmeticCrafterMenu extends AbstractContainerMenu {
                     case 7 -> linked;
                     case 8 -> licenses;
                     case 9 -> crafter.getBlockState().getBlock() instanceof CosmeticCrafterBlock block ? block.edition().ordinal() : 0;
-                    // ⚠ Vanilla sends data slots as SHORTS - a count past 32767 would wrap negative, so it is capped.
+                    // Data slots are sent as shorts, so a count past 32767 would wrap negative: cap it.
                     default -> Math.min(Short.MAX_VALUE, have[index - DATA_HAVE]);
                 };
             }
@@ -303,7 +300,7 @@ public class CosmeticCrafterMenu extends AbstractContainerMenu {
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Refresh: ONE storage read, used for the materials, the link count and the licenses
+    // Refresh: one storage read, used for the materials, the link count and the licenses
     // ------------------------------------------------------------------------------------------------------------
 
     @Override
@@ -325,7 +322,7 @@ public class CosmeticCrafterMenu extends AbstractContainerMenu {
             return;
         }
 
-        // ONE scan of connected storage per refresh, shared by the link count, the licenses and the materials.
+        // One scan of connected storage per refresh, shared by the link count, the licenses and the materials.
         var ports = CosmeticCrafterSources.connected(level, crafter);
 
         linked = ports.size();

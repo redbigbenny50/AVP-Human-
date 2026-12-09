@@ -15,26 +15,17 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * The vaporizer. [stated] Oct 17: one bucket of liquid and one empty aluminum tank make one filled tank in 10 seconds:
- * <ul>
- * <li>cryofluid - Cryo Tank</li>
- * <li>lava - Infernium Tank</li>
- * <li>xeno acid - Acidium Tank; nether xeno acid - Nether Acidium Tank; irradiated xeno acid - Irradium Tank</li>
- * </ul>
- * The tank holds ONE liquid at a time (8 buckets) and only takes the liquids above - anything else is refused at the
- * intake, so it can never fill up with something it cannot use. A filled tank goes into the next free spot of the 3 x 3
- * grid; with all nine full it stops, drawing nothing, until one is taken.
- * <p>
- * A bucket of one of those liquids put in the empty-tank slot by hand is poured in, and the empty bucket goes to the
- * grid - the machine's shared container handling, the same as the freezer's.
- * </p>
+ * The vaporizer: one bucket of liquid and one empty aluminum tank make a filled tank in 10 seconds (cryofluid, lava and
+ * the three xeno acids each have their tank). Its tank holds one liquid at a time and refuses any other at the intake.
+ * Filled tanks go into the 3 x 3 grid; with all nine full it stops, drawing nothing. A bucket put in the empty-tank slot
+ * by hand is poured in and the empty bucket goes to the grid.
  */
 public final class VaporizerMachineLogic implements MachineLogic {
 
-    /** [stated] 1 bucket per tank. */
+    /** 1 bucket per tank. */
     public static final int FLUID_PER_TANK = FluidContent.BUCKET;
 
-    /** [stated] 10 seconds per tank. */
+    /** 10 seconds per tank. */
     public static final int TICKS_PER_TANK = 200;
 
     @Override
@@ -48,7 +39,7 @@ public final class VaporizerMachineLogic implements MachineLogic {
     public void finish(ElectricMachineBlockEntity machine, Level level) {
         var result = resultFor(machine);
 
-        // ⚠ Re-checked, not assumed: a hopper may have filled the grid since work() said yes.
+        // Re-checked: a hopper may have filled the grid since work() said yes.
         if (result == null || !machine.canInsertOutputs(List.of(new ItemStack(result)))) {
             return;
         }

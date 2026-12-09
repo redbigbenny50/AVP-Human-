@@ -15,9 +15,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * The crate screen's menu. It holds only the player's own inventory as real slots; the crate's contents are not slots
- * on the screen but a condensed list (each distinct item once, with its total), sent by the server whenever the crate
- * changes. Taking and inserting go through {@link #take} and {@link #insertCarried}.
+ * The crate screen's menu. Only the player's inventory is real slots; the crate's contents are a condensed list (each
+ * distinct item once, with its total) sent by the server on change. Taking and inserting go through {@link #take} and
+ * {@link #insertCarried}.
  */
 public class CrateMenu extends AbstractContainerMenu {
 

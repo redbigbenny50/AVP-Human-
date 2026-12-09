@@ -11,10 +11,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Uranium Processor block ([stated] Nov 12): a 1 x 1 machine in every way - facing, the off / on / working states,
- * the screen, the back breaker and spilling its contents when broken are all the shared machine block's. It differs
- * only in being drawn by its animated geo model (lid, rotor, screen) instead of a block model, and in having three
- * editions: standard (crafted), Weyland-Yutani and USCM (fabricator).
+ * The Uranium Processor: a 1x1 shared machine block (facing, states, screen, spill on break). It differs only
+ * in being drawn by an animated geo model and having standard (crafted), Weyland-Yutani and USCM editions.
  */
 public class UraniumProcessorBlock extends ElectricMachineBlock {
 

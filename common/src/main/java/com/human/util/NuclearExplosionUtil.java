@@ -52,9 +52,8 @@ public class NuclearExplosionUtil {
     public static final int FALLOUT_RADIUS_IN_CHUNKS = 16;
 
     /**
-     * How long one carving cycle may hold the server thread. The library's default is 10ms of a 50ms tick; this is 50%
-     * more, so the crater finishes proportionally sooner on any machine that can sustain it. The processor still
-     * measures each cycle and backs off on hardware that cannot, so this raises the ceiling, not the floor.
+     * How long one carving cycle may hold the server thread: 50% over the library's 10 ms default. The processor still
+     * measures each cycle and backs off on slower hardware.
      */
     public static final int CYCLE_BUDGET_IN_MILLISECONDS = 15;
 
@@ -82,11 +81,8 @@ public class NuclearExplosionUtil {
     }
 
     /**
-     * Builds the explosion under a known id, so its carving progress can be tracked across a world reload.
-     * <p>
-     * The id is what ties a snapshot in {@link NuclearExplosionSavedData} to the explosion that produced it. A resumed
-     * explosion keeps its original id rather than taking a new one, so the record is updated in place instead of
-     * accumulating a fresh entry every time the world is reloaded.
+     * Builds the explosion under a known id so its carving progress can be tracked across a reload. A resumed explosion
+     * keeps its id, so its {@link NuclearExplosionSavedData} record is updated in place.
      */
     private static Explosion createNuclearExplosion(
         ServerLevel level,
@@ -97,8 +93,8 @@ public class NuclearExplosionUtil {
     ) {
         var progressTracker = new ExplosionProgressTracker();
         var nuclearExplosionEffects = new NuclearExplosionEffects();
-        // The callbacks need the Explosion in order to snapshot it, and it does not exist until build() returns.
-        // Nothing here runs before then, so a one-slot holder filled straight afterwards is enough.
+        // The callbacks need the Explosion to snapshot it, which only exists after build(); nothing runs before then, so a
+        // one-slot holder is enough.
         var explosionHolder = new Explosion[1];
         var timerStarted = new boolean[1];
 
@@ -117,8 +113,8 @@ public class NuclearExplosionUtil {
                     var damage = ExplosionUtil.computeDamage(radius, 5, 1000, distance);
 
                     if (AVPAlien.MOD.isLoaded() && entity instanceof Alien alien) {
-                        // Aberrants are the one strain radiation can actually hurt, so the blast kills them outright
-                        // rather than transmuting them. Routed through hurt() so their loot tables still fire.
+                        // Aberrants are the one strain radiation can hurt, so the blast kills them instead of transmuting them. Through hurt()
+                        // so their loot tables still fire.
                         if (alien.getVariant() == AlienVariant.ABERRANT) {
                             alien.hurt(level.damageSources().explosion(null), Float.MAX_VALUE);
 
@@ -127,9 +123,7 @@ public class NuclearExplosionUtil {
 
                         var transition = AlienTransitionUtil.transitionIntoVariant(alien, AlienVariant.IRRADIATED);
 
-                        // A successful transmute DISCARDS this entity and spawns a replacement, so everything below
-                        // would be applied to a corpse. Skip it rather than silently burning, damaging and knocking
-                        // back something that no longer exists.
+                        // A successful transmute discards this entity and spawns a replacement, so skip the rest.
                         if (transition instanceof AlienTransitionUtil.AlienTransitionResult.Result) {
                             continue;
                         }
@@ -149,8 +143,7 @@ public class NuclearExplosionUtil {
                 progressTracker.incrementBlockDestroyCounter();
             })
             .onCycleStart(() -> {
-                // Started on the first CYCLE rather than in onExplosionStart, because a resumed explosion never
-                // fires the start callback - and an unstarted timer would report the whole Unix epoch.
+                // Started on the first cycle, not in onExplosionStart: a resumed explosion never fires the start callback.
                 if (!timerStarted[0]) {
                     timerStarted[0] = true;
 
@@ -189,11 +182,8 @@ public class NuclearExplosionUtil {
     }
 
     /**
-     * Picks up any explosion that was still carving when this dimension was last unloaded.
-     * <p>
-     * Hung off the level tick because there is no level-load event to hang it off, and guarded so it runs once per
-     * dimension per server. The guard is a set rather than a flag so that leaving one world and loading another in the
-     * same session still resumes.
+     * Picks up any explosion still carving when this dimension was last unloaded. Run from the level tick (there is no
+     * level-load event), once per dimension per server; a set, so loading another world in the same session still works.
      */
     public static void resumeUnfinishedExplosions(Level level) {
         if (level.isClientSide || !(level instanceof ServerLevel serverLevel)) {
@@ -216,10 +206,8 @@ public class NuclearExplosionUtil {
 
         for (var pendingExplosion : savedData.pendingExplosions()) {
             try {
-                // The fallout biome is the one piece of the start callback worth repeating. Writing a biome twice
-                // is a no-op, and the original spread may itself have been cut short by the same unload that
-                // stopped the carve. Everything else in that callback - the entity pass, the dose, the mushroom
-                // cloud, the flash - is one-off, and Explosion.resume deliberately never fires it.
+                // The fallout biome is the only part of the start callback worth repeating: rewriting a biome is harmless and the
+                // original spread may have been cut short. Explosion.resume never fires the rest.
                 NuclearFalloutSpreader.spread(
                     serverLevel,
                     BlockPos.containing(pendingExplosion.center()),
@@ -234,9 +222,8 @@ public class NuclearExplosionUtil {
                     pendingExplosion.id()
                 ).resume(pendingExplosion.cursorState());
             } catch (RuntimeException exception) {
-                // A snapshot that no longer fits the explosion it describes - most likely because the crater
-                // geometry changed between sessions - is discarded rather than retried, so it cannot throw on
-                // every load forever.
+                // A snapshot that no longer fits its explosion (crater geometry changed) is discarded rather than retried, so it
+                // cannot throw on every load.
                 Human.LOGGER.error(
                     "Could not resume nuclear explosion {} in {}; discarding it.",
                     pendingExplosion.id(),
@@ -250,17 +237,9 @@ public class NuclearExplosionUtil {
     }
 
     /**
-     * The procedural mushroom cloud.
-     * <p>
-     * Replaces the animated MODEL (MushroomCloudAnimator / MushroomCloudAnimDispatcher, both now deleted) with a
-     * client-rendered cloudlet field. The entity carries only radius, seed and duration, and the renderer derives every
-     * cloudlet from that seed - so the whole visual costs THREE SYNCHED VALUES on the wire rather than an animated
-     * entity streaming pose updates to everyone in range.
-     * </p>
-     * <p>
-     * Placed on the surface rather than at the blast centre. A nuke detonating in a hole would otherwise bury its own
-     * cloud; the fixed {@code -23} offset the model version used made exactly that mistake.
-     * </p>
+     * The procedural mushroom cloud: a client-rendered cloudlet field derived from a seed, so the entity syncs only
+     * radius, seed and duration. Placed on the surface rather than at the blast centre, so a nuke in a hole does not bury
+     * its own cloud.
      */
     private static void spawnMushroomCloud(ServerLevel level, Vec3 center, int radius) {
         var surfaceY = level.getHeight(
@@ -276,12 +255,8 @@ public class NuclearExplosionUtil {
     }
 
     /**
-     * Screen flash and shake, sent ONCE per detonation to players in range.
-     * <p>
-     * This fires from {@code onExplosionStart}, so it is a single packet per nearby player for the entire event - not
-     * per cycle, and emphatically not per block. Intensities are config driven; a player who sets either to zero still
-     * receives the packet and simply renders nothing, which keeps the choice client side where it belongs.
-     * </p>
+     * Screen flash and shake, one packet per nearby player per detonation (from {@code onExplosionStart}). Intensities are
+     * client config; zero just renders nothing.
      */
     private static void broadcastClientEffects(ServerLevel level, Vec3 center, int radius) {
         var payload = new S2CNukeEffectPayload(
@@ -302,25 +277,9 @@ public class NuclearExplosionUtil {
     }
 
     /**
-     * The blast's radiation dose, written for the exposure-counter system rather than as a fixed effect.
-     * <p>
-     * A nuke is the one source that contaminates INSTANTLY instead of accumulating: it adds exposure outright, scaled
-     * by how close the victim was, so ground zero lands at {@link RadiationLevel#FATAL} and the fringe at a survivable
-     * warning. Falloff uses the SQUARED distance the blast loop already has, which is both free and physically apt -
-     * intensity drops with the square of range, giving a broad lethal core and a sharp taper rather than a linear
-     * gradient.
-     * </p>
-     * <p>
-     * Roughly: ground zero {@literal ->} level V, half the radius {@literal ->} level IV, seven tenths {@literal ->}
-     * level III, nine tenths {@literal ->} level I. Anyone caught inside the radius at all is contaminated to at least
-     * level I; walking away from a nuclear detonation completely clean is not a thing.
-     * </p>
-     * <p>
-     * Exposure is ADDED, so a second blast compounds on an already-contaminated victim (clamped at the ceiling), and
-     * the ordinary 90-seconds-per-level decay is what carries survivors back down. {@code canBeIrradiated} still gates
-     * it, which means a sealed hazard suit turns the fallout aside entirely - that is the whole point of owning one -
-     * and radiation-immune entities such as xenomorphs shrug it off.
-     * </p>
+     * The blast's radiation dose, added outright to exposure with falloff by squared distance: ground zero reaches
+     * {@link RadiationLevel#FATAL}, anyone inside the radius gets at least level I. Doses stack across blasts (clamped) and
+     * decay normally. {@code canBeIrradiated} still gates it, so sealed suits and radiation-immune entities are spared.
      */
     private static void applyFalloutDose(Entity entity, double distanceSquared, int radius) {
         if (!(entity instanceof LivingEntity livingEntity) || !HumanPredicates.canBeIrradiated(livingEntity)) {

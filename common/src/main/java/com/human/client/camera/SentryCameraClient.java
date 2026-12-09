@@ -10,13 +10,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
 /**
- * Looking through a turret's camera lens. [stated] Oct 2: the view moves into the turret; the mouse aims it within its
- * field of fire, attack fires it, sneak leaves. The player's body stays where it stood - its movement keys are released
- * every tick - and can be attacked meanwhile.
- * <p>
- * The server decides everything that matters: it started the session, clamps the aim, fires, and ends the session the
- * moment anything stops being true. This side only moves the camera and passes the controls on.
- * </p>
+ * Looking through a turret's camera lens: the mouse aims within its field of fire, attack fires, sneak leaves.
+ * The body stays put (movement keys released every tick) and can be attacked. The server decides everything
+ * that matters; this side moves the camera and forwards the controls.
  */
 public final class SentryCameraClient {
 
@@ -62,12 +58,9 @@ public final class SentryCameraClient {
     }
 
     /**
-     * ⚠⚠ Nov 18 - the turret's trigger on a controller. {@code keyAttack.isDown()} alone never sees Controllable's
-     * attack button: it presses attack through {@code Minecraft.startAttack} and, while held, changes only the ANSWER
-     * to the key check inside the argument of {@code Minecraft.continueAttack} (Controllable 1.21.1's MinecraftMixin,
-     * ordinal 4) - the same trap as the gun firing fix. So the trigger also takes that resolved argument, handed over
-     * by the sentry camera mixin every tick from {@code continueAttack} (which it cancels while viewing). It is read
-     * here at the start of the NEXT tick, one tick behind - a twentieth of a second.
+     * The trigger from {@code Minecraft.continueAttack}, which also sees Controllable's attack button (it never shows
+     * in {@code keyAttack.isDown()}). Set by the sentry camera mixin each tick and read at the start of the next, one
+     * tick behind.
      */
     private static boolean attackSignal;
 
@@ -180,11 +173,8 @@ public final class SentryCameraClient {
     }
 
     /**
-     * [stated] Oct 5: remote control was jittery. The aim was applied only in {@link #tick()} - 20 times a second while
-     * the mouse moves every FRAME - and between ticks the client interpolated the turret back toward the server's
-     * slightly older rotation. Called once per frame just before the world is drawn (after the tick has interpolated),
-     * it puts the live aim on the turret and on its previous-frame rotation too, so nothing is blended and the view
-     * follows the mouse exactly. The server still clamps where the turret actually fires.
+     * Called once per frame before the world draws: puts the live aim on the turret and its previous-frame rotation,
+     * so the view follows the mouse instead of the 20 Hz tick interpolation. The server still clamps the real aim.
      */
     public static void applyViewThisFrame() {
         if (!isActive()) {

@@ -35,10 +35,10 @@ public class HumanCommonItemTags {
 
     public static final TagKey<Item> INGOTS_ALUMINUM = create("ingots/aluminum");
 
-    /** [stated] Sep 24: a c tag so any other mod's latex sheet and ours are interchangeable. */
+    /** A c tag so any mod's latex sheet and ours are interchangeable. */
     public static final TagKey<Item> LATEX = create("latex");
 
-    /** [stated] Sep 24: the same for rubber globules. */
+    /** The same for rubber globules. */
     public static final TagKey<Item> RUBBER = create("rubber");
 
     public static final TagKey<Item> INGOTS_BRASS = create("ingots/brass");
@@ -49,7 +49,7 @@ public class HumanCommonItemTags {
 
     public static final TagKey<Item> INGOTS_STEEL = create("ingots/steel");
 
-    /** [stated] Oct 3: composite - 2 polymer and a steel ingot make one. */
+    /** Composite: 2 polymer and a steel ingot make one. */
     public static final TagKey<Item> INGOTS_COMPOSITE = create("ingots/composite");
 
     public static final TagKey<Item> INGOTS_TITANIUM = create("ingots/titanium");
@@ -62,9 +62,7 @@ public class HumanCommonItemTags {
 
     public static final TagKey<Item> NUGGETS_BRASS = create("nuggets/brass");
 
-    /**
-     * [stated] Oct 3: the heat sink needs copper nuggets, and nothing filled this tag - vanilla has no copper nugget.
-     */
+    /** Vanilla has no copper nugget, so nothing else fills this tag; the heat sink needs it. */
     public static final TagKey<Item> NUGGETS_COPPER = create("nuggets/copper");
 
     public static final TagKey<Item> NUGGETS_FERROALUMINUM = create("nuggets/ferroaluminum");

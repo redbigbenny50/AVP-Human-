@@ -36,7 +36,7 @@ public final class GunKillBloodEffect {
 
         var random = RandomSource.create(payload.seed());
         var baseDirection = payload.direction().normalize();
-        // Dec 4 - a hit that only throws sparks (a machine, a golem of no colour) sprays nothing on a kill.
+        // A hit that only throws sparks (a machine, a colourless golem) sprays nothing on a kill.
         if (payload.fluidType() == FLUID_SPARKS) {
             return;
         }
@@ -125,8 +125,8 @@ public final class GunKillBloodEffect {
     }
 
     /**
-     * Dec 4 - the codes HitScanGunAttackAction.dataFluidType sends for a creature's BLib blood type: sparks only, or a
-     * colour in the low 24 bits, which may glow, or may be dry chips (bone) that leave no mark.
+     * Codes HitScanGunAttackAction.dataFluidType sends for a creature's BLib blood type: sparks only, or a colour in
+     * the low 24 bits that may glow, or may be dry chips (bone) that leave no mark.
      */
     private static final int FLUID_SPARKS = 8;
 
@@ -136,7 +136,7 @@ public final class GunKillBloodEffect {
 
     private static final int FLUID_CUSTOM_DRY = 0x10000000;
 
-    /** {@return whether this blood marks what it lands on} Bone chips do not: [stated] "No blood pools or drips". */
+    /** {@return whether this blood marks what it lands on} Bone chips do not. */
     private static boolean stains(int fluidType) {
         return (fluidType & FLUID_CUSTOM) == 0 || (fluidType & FLUID_CUSTOM_DRY) == 0;
     }
@@ -147,12 +147,9 @@ public final class GunKillBloodEffect {
     private static final float GLOW = 1.0F;
 
     /**
-     * {@return red, green, blue and splat shade for a blood type} The fourth value is how much a splat is darkened:
-     * {@link #SPLAT_SHADE} for ordinary blood, {@link #GLOW} for blood that glows. The hit shards read only the first
-     * three.
-     * <p>
-     * ⚠ Every gun blood effect is drawn with plain colour shaders (lines, debug quads) that ignore world light, so all
-     * blood is already full-bright in the dark; glowing blood stands out by being brighter and never darkened.
+     * {@return red, green, blue and splat shade for a blood type} The fourth value is {@link #SPLAT_SHADE} for ordinary
+     * blood or {@link #GLOW} for glowing blood; the hit shards read only the first three. All gun blood is drawn with
+     * unlit shaders, so it is already full-bright; glowing blood just stands out by never being darkened.
      */
     static float[] colorFor(int fluidType) {
         if ((fluidType & FLUID_CUSTOM) != 0) {
@@ -165,8 +162,8 @@ public final class GunKillBloodEffect {
                 return new float[] { red, green, blue, GLOW };
             }
 
-            // The files hold the colour of a stain on the ground, which is darker than blood in the air: lifted the way
-            // the red here (0.92) sits above the red stain (0.56), and no further.
+            // The files hold a ground-stain colour, darker than blood in the air: lift it the way the red here (0.92)
+            // sits above the red stain (0.56), and no further.
             var lift = Math.min(1.65F, 0.92F / Math.max(0.05F, Math.max(red, Math.max(green, blue))));
 
             return new float[] {
@@ -177,23 +174,19 @@ public final class GunKillBloodEffect {
         }
 
         return switch (fluidType) {
-            // These are the base RGB values used by AVP-Alien's AcidParticle, BlueAcidParticle and
-            // IrradiatedAcidParticle.
+            // Base RGB of avp_alien's AcidParticle, BlueAcidParticle and IrradiatedAcidParticle.
             case 1 -> new float[] { 160.0F / 255.0F, 158.0F / 255.0F, 9.0F / 255.0F, SPLAT_SHADE };
-            // Synthetics: milky white. Oct 18 - [stated] "synthetics would bleed white" (they shared the blue before).
+            // Synthetics: milky white.
             case 2 -> new float[] { 242.0F / 255.0F, 242.0F / 255.0F, 234.0F / 255.0F, SPLAT_SHADE };
             // Nether: blue.
             case 3 -> new float[] { 78.0F / 255.0F, 101.0F / 255.0F, 229.0F / 255.0F, SPLAT_SHADE };
-            // Irradiated: an ice blue, almost white, and it glows. Nov 30 - [stated] "nether is blue the irradiated are
-            // an
-            // ice blue almost white" (it was the nether blue). The pale tone of the irradiated glowmasks, #C6FBF7.
+            // Irradiated: an ice blue, almost white, and it glows (the irradiated glowmask tone, #C6FBF7).
             case 4 -> new float[] { 198.0F / 255.0F, 251.0F / 255.0F, 247.0F / 255.0F, GLOW };
-            // Yautja: the bright highlight green of avp_predator's yautja blood on the ground (#60ff40), never
-            // darkened - [stated] "the yautja blood would glow ... a slightly brighter green but it has to glow".
+            // Yautja: the bright green of avp_predator's yautja blood on the ground (#60ff40), glowing.
             case 5 -> new float[] { 96.0F / 255.0F, 255.0F / 255.0F, 64.0F / 255.0F, GLOW };
-            // Engineers: blue-grey. [stated] "engineers when we add them would have a blue grey blood".
+            // Engineers: blue-grey.
             case 6 -> new float[] { 127.0F / 255.0F, 147.0F / 255.0F, 168.0F / 255.0F, SPLAT_SHADE };
-            // Black goo mutants: dark charcoal - [stated] "black blood or a dark charcoal". Pure black would vanish.
+            // Black goo mutants: dark charcoal; pure black would vanish.
             case 7 -> new float[] { 38.0F / 255.0F, 38.0F / 255.0F, 43.0F / 255.0F, SPLAT_SHADE };
             // Sparks: the same orange a round throws off a block.
             case FLUID_SPARKS -> new float[] { 1.0F, 0.58F, 0.12F, GLOW };

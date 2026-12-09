@@ -20,15 +20,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * One block of a multiblock fluid tank.
- * <h2>CONTROLLER AND MEMBERS</h2> Every tank block has one of these. The CONTROLLER - the tank's bottom corner, lowest
- * x and z - holds the fluid, the size and the windows setting. Every other block only stores the offset to its
- * controller and forwards to it. Nothing ticks: the tank changes only when {@link FluidTankFormation} re-forms it on
- * place or break.
- * <h2>PORTS</h2> [stated] Sep 29: fluids default with gravity - the TOP takes fluid in, the BOTTOM gives it out (Dec 6:
- * the player may change either, see {@code topPort}). SIDES default to input for convenience and can each be switched
- * to output with the wiring tool; that switch is per block and per face, and it survives re-forming because it lives
- * here, not in the controller.
+ * One block of a multiblock fluid tank. The controller (bottom corner, lowest x and z) holds the fluid, size and
+ * windows setting; other blocks store their offset to it and forward. Nothing ticks: {@link FluidTankFormation}
+ * re-forms the tank on place or break. Top takes fluid in and bottom gives it out by default (changeable per block);
+ * sides go both ways and the pipe's flange decides.
  */
 public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, com.human.common.gameplay.ship.ShipMoveAware, com.blib.api.common.block.v1.StructurePlacedBlockEntity, com.human.common.gameplay.worldgen.structure.StructureReforms.Reformable {
 
@@ -78,11 +73,8 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
     private byte pipes;
 
     /**
-     * Dec 6 - [stated] "allow the pipes to have the top and bottom be manually changed by the player so default top is
-     * in and bottom is out but still allow a player to change the port". This block's own top and bottom ports: the top
-     * starts in-only and the bottom out-only, as fluid falls, and a bare-hand click on the port steps it through in,
-     * out and both ({@link #cyclePort}). Per block and per face, kept here and not in the controller, so it survives
-     * the tank re-forming. Asked live by our pipes and other mods' alike, so nothing has to be rebuilt.
+     * This block's own top and bottom port settings: top in-only and bottom out-only by default, stepped through in, out
+     * and both by a bare-hand click ({@link #cyclePort}). Kept per block, not in the controller, so it survives re-forming.
      */
     private byte topPort = PORT_IN;
 
@@ -119,8 +111,8 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
             return null;
         }
 
-        // A tank can span chunks. With the controller's chunk unloaded, this block simply has no tank for now - nothing
-        // is changed or lost, and looking it up must not load that chunk (on the server it would).
+        // A tank can span chunks. With the controller's chunk unloaded this block simply has no tank for now; the lookup
+        // must not load that chunk.
         var controllerPos = getControllerPos();
 
         if (!level.isLoaded(controllerPos)) {
@@ -196,12 +188,8 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
     }
 
     /**
-     * Re-checks which faces have a pipe attached. A face counts when the block beside it carries fluid towards it and
-     * is not another tank block. Called on placement and when a neighbour changes; syncs only if something changed.
-     */
-    /**
-     * [stated] Oct 21 - moved with a ship. Its controller moved with it (the whole tank goes), so the offset still
-     * points at it - unless the batch was turned, when the offset turns too.
+     * Moved with a ship. The whole tank moved, so the offset still points at the controller, unless the batch was turned,
+     * when the offset turns too.
      */
     @Override
     public void onShipMove(com.human.common.gameplay.ship.ShipMove move) {
@@ -212,9 +200,8 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
     }
 
     /**
-     * After the whole batch: a turned tank no longer has its controller on the corner the layout expects, so the
-     * controller re-forms it (fluid shared out by volume, nothing spilled - every block of it is still there). Every
-     * tank block re-checks its valves against its new neighbours.
+     * After the whole batch: a turned tank's controller is no longer on the expected corner, so it re-forms (fluid shared
+     * by volume, nothing spilled), and every block re-checks its valves.
      */
     @Override
     public void afterShipMove(com.human.common.gameplay.ship.ShipMove move) {
@@ -228,10 +215,8 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
     }
 
     /**
-     * Dec 7 - placed by a structure turned or mirrored: the offset to the controller and the faces that have a pipe
-     * turn with it. A tank one block wide needs nothing more. A wider one has its controller on a corner the layout
-     * does not expect and its blocks stamped for the old direction, so it is re-formed once all of it is loaded, as a
-     * turned ship landing is - the fluid is shared out by volume, nothing spilled (see {@link #structureReform}).
+     * Placed by a turned or mirrored structure: the controller offset and pipe faces turn with it. A tank wider than one
+     * block is then re-formed once all of it is loaded, like a turned ship (see {@link #structureReform}).
      */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
@@ -253,7 +238,7 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
         setChanged();
     }
 
-    /** Dec 7 - waiting to be re-formed after a turned structure placed it. Saved, so a restart cannot lose it. */
+    /** Waiting to be re-formed after a turned structure placed it. Saved, so a restart cannot lose it. */
     private boolean structureReform;
 
     private static final String NBT_STRUCTURE_REFORM = "structureReform";
@@ -264,7 +249,7 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
         com.human.common.gameplay.worldgen.structure.StructureReforms.joined(this, level, worldPosition);
     }
 
-    /** Dec 7 - a wide tank's controller checks itself when it loads, in case something turned it. */
+    /** A wide tank's controller checks itself when it loads, in case something turned it. */
     @Override
     public boolean checkOnJoin() {
         return isController() && width > 1;
@@ -278,9 +263,7 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
                 for (var dz = 0; dz < width; dz++) {
                     var pos = worldPosition.offset(dx, dy, dz);
 
-                    if (
-                        !(level.getBlockEntity(pos) instanceof FluidTankBlockEntity tank) || !tank.getControllerPos().equals(worldPosition)
-                    ) {
+                    if (!(level.getBlockEntity(pos) instanceof FluidTankBlockEntity tank) || !tank.getControllerPos().equals(worldPosition)) {
                         return false;
                     }
                 }
@@ -307,6 +290,10 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
         FluidTankFormation.onPlaced(level, worldPosition, getBlockState().getBlock());
     }
 
+    /**
+     * Re-checks which faces have a pipe attached (a neighbour that carries fluid towards it and is not a tank block).
+     * Called on placement and neighbour changes; syncs only if something changed.
+     */
     public void refreshPipes() {
         if (level == null || level.isClientSide) {
             return;
@@ -334,15 +321,8 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
     }
 
     /**
-     * Oct 18 - SIDES ARE BOTH WAYS; THE PIPE'S FLANGE DECIDES. [stated] "attaching a pipe to a side doesnt
-     * automatically make it a port the player has to make it one lets change that to when a fluid pipe is placed
-     * against the side of a fluid tank it automatically makes it a port thats both and the player changes the flange to
-     * determine if its an in or out or both". A side used to be strictly input (default) or output (after a
-     * right-click), and the pipe system narrows a pipe end's setting by what the face allows - so a flange set to
-     * EXTRACT on an input side, or INPUT on an output side, did nothing at all. Now every side allows both, and the
-     * flange alone picks: AUTO and BOTH = both, INPUT = in, EXTRACT = out, OFF = nothing (PipeBlockEntity.effective).
-     * Dec 6 - the top and bottom have a setting of their own ({@link #port}): in-only and out-only until the player
-     * changes them.
+     * Sides allow both ways and the attached pipe's flange picks (AUTO/BOTH both, INPUT in, EXTRACT out, OFF nothing; see
+     * PipeBlockEntity.effective). The top and bottom use their own setting ({@link #port}).
      */
     @Override
     public boolean canFill(@Nullable Direction side) {
@@ -461,8 +441,8 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
     }
 
     /**
-     * Saves and syncs the controller. Comparators are told only when the 0-15 signal actually changes: a pipe filling
-     * the tank every tick must not update the neighbours of all 800 blocks of a big tank every tick.
+     * Saves and syncs the controller. Comparators are told only when the 0-15 signal changes, so a pipe filling every tick
+     * does not update the neighbours of all 800 blocks of a big tank.
      */
     @Override
     public void notifyContentChanged() {
@@ -564,19 +544,18 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
 
         var id = ResourceLocation.tryParse(tag.getString(NBT_FLUID));
 
-        // ⚠ A fluid whose mod was removed loads as empty rather than failing.
+        // A fluid whose mod was removed loads as empty rather than failing.
         content = id == null || width <= 0
             ? FluidContent.EMPTY
             : clamp(FluidContent.of(BuiltInRegistries.FLUID.get(id), tag.getInt(NBT_AMOUNT)), width, height);
 
-        // ⚠ CLIENT: whether this block draws the tank's fluid from anywhere on screen is decided when its chunk section
-        // is rebuilt (the renderer's shouldRenderOffScreen, read in vanilla's SectionCompiler). Becoming or stopping
-        // being the controller does not always change the block's look, so ask for that rebuild ourselves.
+        // Client: whether this block draws the fluid off-screen is decided when its section is rebuilt, and controller
+        // changes do not always change its look, so request that rebuild.
         if (level != null && level.isClientSide && (wasController != isController() || oldWidth != width || oldHeight != height)) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
 
-        // Dec 7 - data replaced in a live world (WorldEdit pasting, a command): check the tank once its chunks load.
+        // Data replaced in a live world (WorldEdit, a command): check the tank once its chunks load.
         if (level != null) {
             com.human.common.gameplay.worldgen.structure.StructureReforms.joined(this, level, worldPosition);
         }

@@ -27,10 +27,8 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Genetic Research - the printout from the Analyzer ([stated] the Analyzer's PRINT tab, one paper + one black dye
- * each): the genes and species ticked when it was printed. Using it teaches all of them to whoever reads it - "THE
- * DOCUMENT TEACHES IT TO WHOEVER USES IT" - and it is used up. How discoveries get shared between players, since each
- * player's are their own.
+ * Genetic Research: the Analyzer's printout of the genes and species ticked when it was printed. Using it teaches all
+ * of them to the reader and uses it up, which is how players share discoveries.
  */
 public class GeneticResearchItem extends Item {
 

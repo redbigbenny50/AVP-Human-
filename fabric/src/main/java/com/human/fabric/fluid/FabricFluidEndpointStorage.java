@@ -11,13 +11,10 @@ import net.minecraft.core.Direction;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Any {@link FluidEndpoint} as Fabric Transfer API storage for one face.
- * <h2>TRANSACTIONS</h2> A change is made SILENTLY and snapshotted; only when the outermost transaction commits does the
- * endpoint save and sync. A cancelled transfer leaves no trace, not even a flicker of the fill level.
- * <h2>UNITS</h2> 81 droplets per millibucket, computed in {@code long} - a full 5 x 5 x 32 tank is about 4.15 billion
- * droplets, which would overflow an int. Every transfer is rounded DOWN to whole millibuckets so nothing is silently
- * lost.
- * <h2>FACE RULES</h2> Asked at the moment of each transfer, never captured - see {@link FluidEndpoint}.
+ * Any {@link FluidEndpoint} as Fabric Transfer API storage for one face. Changes are snapshotted and saved/synced
+ * only when the outermost transaction commits. 81 droplets per millibucket, in {@code long} (a full 5x5x32 tank
+ * overflows an int); transfers round down to whole millibuckets. Face rules are asked at each transfer, never
+ * cached - see {@link FluidEndpoint}.
  */
 public final class FabricFluidEndpointStorage extends SnapshotParticipant<FluidContent> implements SingleSlotStorage<FluidVariant> {
 

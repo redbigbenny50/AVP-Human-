@@ -17,20 +17,12 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * The chem thrower: his model ({@code chem_thrower.geo.json}) with the player-arm rig, his clips, and the CANISTER SKIN
- * of whatever vapor is loaded.
- * <h2>THE ARMS</h2> Nothing to do here: the rig's {@code leftArm}/{@code rightArm} bones are drawn as the player's own
- * skin arms by BLib in first person while a clip plays, and hidden everywhere else ({@code AzItemRendererPipeline}
- * hides both arm bones every frame) - the same path as the M42A3 sniper and M4RA battle rifle, the two avp_human guns
- * that already carry the rig. ⚠ So the arm boxes' own cubes never show in the GUI, the hotbar or third person.
- * <h2>THE CANISTER SKIN</h2> {@code cryomist_tank.png} is a full 256 x 128 sheet in the gun's own UV space that is
- * transparent everywhere except the propane canister. Redrawing the gun with it (the overlay layer, cutout) paints only
- * the canister - blue for cryo. Each vapor has its own ({@code textures/item/chem_thrower/<skin>.png}). [stated] Oct
- * 18: the gun's own texture has NO canister, so with no ammo nothing is drawn there and it looks empty. During a reload
- * the skin follows the clips: the old tank through remove and purge, the new one from the insert
- * ({@link ChemThrowerReloading#visibleTank}).
- * <h2>FROZEN OUTSIDE THE HANDS</h2> As the flamethrower: animated only in the four hand views, so the GUI icon and a
- * dropped gun do not move.
+ * The chem thrower model with the player-arm rig and the canister skin of whatever vapor is loaded. BLib draws the
+ * arm bones as the player's arms in first person and hides them elsewhere, as for the M42A3 and M4RA.
+ * <p>
+ * Each vapor's skin ({@code textures/item/chem_thrower/<skin>.png}) is transparent except the canister and is drawn as
+ * an overlay; with no ammo no canister shows. During a reload it follows {@link ChemThrowerReloading#visibleTank}.
+ * Animated only in the four hand views.
  */
 public class ChemThrowerItemRenderer extends AzItemRenderer {
 
@@ -42,7 +34,7 @@ public class ChemThrowerItemRenderer extends AzItemRenderer {
         super(
             AzItemRendererConfig.builder(HumanResources.itemGeoModelLocation(name), HumanResources.itemTextureLocation(name))
                 .setAnimatorProvider(ChemThrowerAnimator::new)
-                // ⚠ Like the flamethrower, this does not extend MuzzledGunItemRenderer, so it needs this line itself.
+                // Not a MuzzledGunItemRenderer (like the flamethrower), so it needs this line itself.
                 .setShouldAnimateInContext(ChemThrowerItemRenderer::animatesInContext)
                 .addRenderLayer(new AzOverlayTextureLayer<>(ChemThrowerItemRenderer::canisterSkin, false))
                 .useNewOffset(true)
@@ -51,11 +43,8 @@ public class ChemThrowerItemRenderer extends AzItemRenderer {
     }
 
     /**
-     * ⚠ Oct 21 (tester: in third person the chem thrower is "held by the bottom tank ... its supposed to hold it from
-     * the handle"). His clips are framed for the FIRST-PERSON camera: even the idle carries the whole gun 3 px left, 5
-     * px up and 6 px forward (bone gHose2). Played in third person that lifted the gun until the hand sat on the bottom
-     * canister. His display (taken from his .bbmodel) is authored on the gun at REST, so third person now shows it at
-     * rest - exactly as his Blockbench preview - and the clips play in first person only.
+     * Clips play in first person only. They are framed for the first-person camera (even the idle moves the gun), so in
+     * third person they lifted the gun until the hand held the canister; the display transform is authored at rest.
      */
     private static boolean animatesInContext(ItemDisplayContext transformType) {
         return switch (transformType) {
@@ -72,7 +61,7 @@ public class ChemThrowerItemRenderer extends AzItemRenderer {
             return null;
         }
 
-        // [stated] no ammo = no tank; the old tank stays on through remove and purge, the new one from insert.
+        // No ammo = no tank; the old tank stays on through remove and purge, the new one from insert.
         var kind = ChemThrowerReloading.visibleTank(stack, level);
 
         if (kind == null) {
@@ -88,7 +77,7 @@ public class ChemThrowerItemRenderer extends AzItemRenderer {
         return exists ? location : null;
     }
 
-    /** His cryo skin is named for the cryomist it carries; the rest follow "<vapor>_tank" until he names them. */
+    /** The cryo skin is named for the cryomist it carries; the rest follow {@code <vapor>_tank}. */
     private static String skinName(VaporKind kind) {
         return kind == VaporKind.CRYO ? "cryomist_tank" : kind.id() + "_tank";
     }

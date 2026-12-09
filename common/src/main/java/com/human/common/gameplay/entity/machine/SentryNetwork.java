@@ -18,13 +18,10 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Every turret with a network card. [stated] Oct 2: the network MUTHUR will read - for now the desk terminal lists the
- * turrets on it and lets their owner look through a camera lens. Saved with the world (in the overworld's data), so the
- * list survives a restart even before the turrets' chunks load.
- * <p>
- * A turret keeps its own entry current - it re-registers every couple of seconds while it has the card, and removes
- * itself when the card comes out or the turret goes. ⚡ The file is only marked dirty when an entry actually changes.
- * </p>
+ * Every turret with a network card; the desk terminal lists them and lets their owner look through a camera lens. Saved
+ * with the world (overworld data), so the list survives a restart before the turrets' chunks load. A turret re-registers
+ * every couple of seconds while it has the card and removes itself when the card or turret goes; the data is only
+ * marked dirty when an entry actually changes.
  */
 public final class SentryNetwork extends SavedData {
 

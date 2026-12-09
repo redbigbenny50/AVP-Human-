@@ -3,12 +3,8 @@ package com.human.client.render.hud;
 import com.human.common.gameplay.item.gun.targeting.GunTargetingProfile;
 
 /**
- * The frame's geometry, computed in ONE place so the drawing and the acquisition test can never disagree.
- * <p>
- * ⚠⚠ THIS EXISTS BECAUSE THE FRAME IS THE ACQUISITION RULE, NOT A PICTURE OF ONE. If the renderer clamped the frame to
- * the screen and the targeting scan did not, a target could sit visibly inside the drawn frame and refuse to acquire -
- * and that is the first bug report you would get. Both callers ask this class, so there is nothing to keep in sync.
- * </p>
+ * The frame's geometry, computed in one place so drawing and the acquisition test never disagree: the frame is the
+ * acquisition rule, so a target visibly inside it must always be able to lock.
  */
 public record SmartHudLayout(
     int left,

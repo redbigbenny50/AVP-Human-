@@ -15,21 +15,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Oct 7 - GIGERESQUE FACEHUGGERS ON MARINES, COLONISTS AND THE MARINE DOG SAT ON TOP OF THEM.
- * <p>
- * Since the Gigeresque host tags (avp_combined__12) its facehuggers latch onto our humans and the marine dog, but
- * Gigeresque's renderer only moves a latched hugger onto the face for host types in its own head-data table (vanilla
- * mobs only, read from the 0.8.16 jar). For anything else it returns early and the hugger stays where riding puts it:
- * on top of the head, or on the dog's back (tester screenshot).
- * <p>
- * For our hosts this does the placement itself with Gigeresque's own face math and the head numbers avp_alien uses for
- * the same bodies: the player-shaped human model (head pivot 24 px - avp_human's HumanEntityHeadData / avp_alien's
- * player profile) and the vanilla wolf model the marine dog renders with (avp_alien's wolf profile). Numbers are
- * copied, not referenced, so it works with avp_alien absent. A Gigeresque hugger is a little taller than avp_alien's,
- * so it sits that much further out, exactly as avp_alien's own renderer does for larger huggers.
- * <p>
- * {@code @Pseudo}, {@code require = 0}: without Gigeresque, or with a version that renamed the method, nothing happens.
- * The typed method and its bridge both match by name; whichever runs first places the hugger and cancels.
+ * Puts a latched Gigeresque facehugger on the face of our humans and the marine dog. Gigeresque only places huggers
+ * for host types in its own head table, so ours sat on top of the head. Uses Gigeresque's face math with avp_alien's
+ * head numbers, copied so avp_alien isn't needed. {@code @Pseudo}, {@code require = 0}: no-op without Gigeresque.
  */
 @Pseudo
 @Mixin(targets = "mods.cybercat.gigeresque.client.entity.model.FacehuggerModelRenderer", remap = false)

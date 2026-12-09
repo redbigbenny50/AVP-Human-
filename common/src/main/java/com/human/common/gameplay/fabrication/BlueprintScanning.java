@@ -16,20 +16,10 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * What the blueprint table may scan, and the chip it makes.
- * <p>
- * The table dissolves the item for good, so every refusal below exists to stop a scan losing something the player did
- * not mean to give up, or skipping a rule elsewhere:
- * <ul>
- * <li>Anything still holding something ({@link com.human.common.gameplay.storage.ContentsRules}) - its contents would
- * be lost.</li>
- * <li>Faction blocks - those are unlocked by a faction license, and a blueprint must not be a way round it.</li>
- * <li>Licenses, blank chips, and anything in {@code #avp_human:blueprint_unscannable}.</li>
- * <li>[stated] Oct 31: cosmetic furniture - every design in every style. It comes from the Cosmetic Crafter.</li>
- * <li>[stated] Oct 16: a written blueprint CHIP is not scanned but COPIED - 1 chip + 2 raw silicon = 2 of that chip
- * (see {@link #isCopy}). Faction licenses never go in at all.</li>
- * <li>Anything with no crafting recipe - a fabricator could never print it, so the scan would only waste the item.</li>
- * </ul>
+ * What the blueprint table may scan, and the chip it makes. The scan destroys the item, so it refuses anything still
+ * holding contents ({@link com.human.common.gameplay.storage.ContentsRules}), faction blocks and licenses, blank chips,
+ * {@code #avp_human:blueprint_unscannable}, cosmetic furniture (made in the Cosmetic Crafter) and anything with no
+ * crafting recipe. A written chip is copied instead (see {@link #isCopy}).
  */
 public final class BlueprintScanning {
 
@@ -78,8 +68,8 @@ public final class BlueprintScanning {
             return isCopy(stack) ? Result.OK : Result.BLANK_CHIP;
         }
 
-        // [stated] Oct 31: cosmetic furniture never becomes a blueprint chip, whatever recipes a datapack adds -
-        // it is made in the Cosmetic Crafter.
+        // Cosmetic furniture never becomes a blueprint chip, whatever recipes a datapack adds: it comes from the
+        // Cosmetic Crafter.
         if (stack.is(UNSCANNABLE) || stack.getItem() instanceof FactionLicenseItem || isCosmetic(stack)) {
             return Result.UNSCANNABLE;
         }

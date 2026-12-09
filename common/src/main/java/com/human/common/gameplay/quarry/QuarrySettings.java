@@ -3,17 +3,9 @@ package com.human.common.gameplay.quarry;
 import net.minecraft.nbt.CompoundTag;
 
 /**
- * The SETTINGS tab ([stated] Oct 15), stored on the terminal. Each option is a small index into its list of choices;
- * the screen shows the names and descriptions, the menu changes them by button id.
- * <ul>
- * <li>REDSTONE - ignore / needs a signal / a signal stops it</li>
- * <li>WHEN FINISHED - retract the frames / leave them built</li>
- * <li>ATOMIZER SWEEP - on / off (clears only where the frame will stand)</li>
- * <li>DRAIN LIQUIDS - off / collect / void (off by default)</li>
- * <li>PRESERVE STRUCTURES - on / off</li>
- * <li>PRESERVE SPAWNERS - on / off</li>
- * <li>REFILL HOLE - on / off (off by default)</li>
- * </ul>
+ * The SETTINGS tab, stored on the terminal: each option is an index into its choices. REDSTONE (ignore / needs signal /
+ * signal stops), WHEN FINISHED (retract / leave built), ATOMIZER SWEEP, DRAIN LIQUIDS (off / collect / void, off by
+ * default), PRESERVE STRUCTURES, PRESERVE SPAWNERS, REFILL HOLE (off by default).
  */
 public final class QuarrySettings {
 

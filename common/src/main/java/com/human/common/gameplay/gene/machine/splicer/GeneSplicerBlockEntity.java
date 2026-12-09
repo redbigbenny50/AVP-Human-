@@ -39,16 +39,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Gene Splicer's core: a 5-tube rack, an IN stack of empty syringes (fed by the item port), the OUT cradle, and
- * EMPTIES BACK. The rules are {@link GeneSplicing}'s ([stated] Oct 28): up to 5 genes, a gene already in is refused,
- * one mutation per category (amber warning), defects allowed (red warning), the finished syringe is SPLICED and the
- * used tubes come back empty; 6 s plus 2 s per gene.
- * <h2>RUN</h2> Starts on START only - the player picks the genes first, so it never runs by itself on a half-built
- * syringe (the approved screen has no AUTO START). It needs the plan to check out, an empty syringe in IN, OUT empty
- * and room in EMPTIES BACK. 40 FE/t while running, only on paid ticks; STOP, or changing the tubes mid-run, ends it
- * with nothing used up. The finished syringe takes the screen's LABEL as its name.
- * <h2>CLIPS</h2> One track: idle; a run plays home, then pipette_slotN for each loaded holder (spread across the run),
- * then park. Tube and syringe fluid are drawn in gene colours.
+ * The Gene Splicer's core: a 5-tube rack, an IN stack of empty syringes (fed by the item port), the OUT cradle and
+ * EMPTIES BACK. Rules are {@link GeneSplicing}'s; a run takes 6 s plus 2 s per gene at {@link #RUN_POWER} FE/t.
+ * <p>
+ * Starts on START only, so it never runs on a half-planned syringe. STOP, or changing tubes mid-run, ends it with
+ * nothing used up. The finished syringe takes the screen's LABEL as its name.
  */
 public class GeneSplicerBlockEntity extends PowerConsumerBlockEntity {
 
@@ -269,8 +264,8 @@ public class GeneSplicerBlockEntity extends PowerConsumerBlockEntity {
     @Override
     public boolean canConnectOn(Direction direction) {
         var state = getBlockState();
-        // [stated] Oct 31: genetic machines take power from the BOTTOM ONLY - a back port would sit over the models'
-        // counters. Every bottom block of the machine takes a cable for this core (see the block's coreThrough).
+        // Genetic machines take power from the bottom only. Every bottom block of the machine takes a cable for this
+        // core (see the block's coreThrough).
         return direction == Direction.DOWN;
     }
 
@@ -503,8 +498,8 @@ public class GeneSplicerBlockEntity extends PowerConsumerBlockEntity {
         return tag;
     }
 
-    // [stated] Nov 16 - "machines keep storage liquids etc when broken": this machine's slots ride on its dropped item
-    // (minecraft:container, copied by its loot table) instead of spilling. Work in progress is not kept.
+    // The slots ride on the dropped item (minecraft:container, copied by its loot table) instead of spilling. Work in
+    // progress is not kept.
     @Override
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);

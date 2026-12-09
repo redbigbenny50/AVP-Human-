@@ -1,14 +1,8 @@
 /*
- * Ported from avp_alien's FieldManualScreen (itself the dropship_transport manual) for the "Building Better Worlds"
- * series. The panel, index rail, scrolling, page buttons and every element type keep the SAME pixel layout, so a page
- * authored for the field manual renders here unchanged and the approved page mockups match the game exactly. Nov 12
- * additions, all driven from the JSON with no per-volume code: - "process": input slot -> machine icon -> output slot
- * (smelting, blasting, grinding, pressing cards). - "table": rows of text under a highlighted header row, with fixed
- * column widths. - "item" children inside a "row": a bare item icon with its tooltip. - "required_mod" on ANY element,
- * not just sections and pages, so single lines (the acid notes) can hide. - item ids may carry a count,
- * "avp_human:titanium_dust*2", drawn with the normal stack-count decoration. Nov 17 addition ([stated]
- * "a clay block with an arrow showing 4 clay balls. so it only takes up one line"): - "pairs": one-line recipes,
- * "input -> output" cells, {@code columns} to a line (3 by default), 18px a line.
+ * Ported from avp_alien's FieldManualScreen for the "Building Better Worlds" series, with the same pixel layout so a
+ * field-manual page renders here unchanged. Extra JSON element types: "process" (input -> machine -> output card),
+ * "table", "item" icons inside a "row", "pairs" (one-line recipes, {@code columns} to a line, 3 by default), item ids
+ * with a count ("avp_human:titanium_dust*2"), and "required_mod" on any element.
  */
 package com.human.client.screen.manual;
 
@@ -57,7 +51,7 @@ public class ManualScreen extends Screen {
 
     private static final int IMAGE_FILL = 0x40202020;
 
-    /** [stated] Nov 13 - a link to another page of the same book: underlined, lighter while hovered. */
+    /** A link to another page of the same book: underlined, lighter while hovered. */
     private static final int LINK = 0xFF1F5FA6;
 
     private static final int LINK_HOVER = 0xFF4A8BD6;
@@ -98,10 +92,8 @@ public class ManualScreen extends Screen {
     private int maxScroll;
 
     /**
-     * [stated] Nov 13 - the index rail scrolls: books are split into chapters where it makes sense, never squeezed to
-     * fit the panel. Nine 16px buttons at 18px steps fill the rail between y+18 and the divider's end at y+180; a book
-     * with more sections shows nine at a time beside a thin scroll bar, and one with nine or fewer looks as it always
-     * did.
+     * The index rail scrolls rather than squeezing a long book: nine 16px buttons at 18px steps fill the rail, and a
+     * book with more sections shows nine at a time beside a thin scroll bar.
      */
     private static final int RAIL_ROWS = 9;
 
@@ -460,8 +452,8 @@ public class ManualScreen extends Screen {
     }
 
     /**
-     * [stated] Nov 13 - "a link to it": {@code {"type": "link", "text": "...", "target": "Section/Page"}} opens that
-     * page of this book when clicked (the page part is optional). Drawn like text, underlined, in link blue.
+     * {@code {"type": "link", "text": "...", "target": "Section/Page"}} opens that page of this book when clicked (the
+     * page part is optional). Drawn like text, underlined, in link blue.
      */
     private int drawLink(GuiGraphics graphics, ManualElement element, int x, int y, int width, int maxY, int mouseX, int mouseY) {
         if (element.text().isBlank()) {
@@ -645,9 +637,8 @@ public class ManualScreen extends Screen {
     }
 
     /**
-     * One-line recipes, {@code columns} to a line: input icon, arrow, output icon (with its count). Each cell is
-     * centred in its share of the width - the same positions as the approved mockup. Both icons name themselves on
-     * hover.
+     * One-line recipes, {@code columns} to a line: input icon, arrow, output icon (with its count), each centred in its
+     * share of the width. Both icons name themselves on hover.
      */
     private void drawPairs(GuiGraphics graphics, ManualElement element, int x, int y, int width, int mouseX, int mouseY) {
         int columns = Math.max(1, element.columns());

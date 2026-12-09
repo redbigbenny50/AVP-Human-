@@ -13,13 +13,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Draws the braided capture cord from a held mob to whoever holds it. [stated] Oct 3 - the clean route: the cord is not
- * a vanilla leash any more, so there is no vanilla rope to cancel. This only ADDS a draw - nothing is suppressed -
- * which is why it is reliable where the old cancel was not.
- * <p>
- * {@code EntityRenderer.render} is where vanilla draws a leash, with the pose stack at the entity's origin; every
- * renderer reaches it (LivingEntityRenderer and BLib's Az renderer both call {@code super.render}).
- * </p>
+ * Draws the braided capture cord from a held mob to its holder. The cord is not a vanilla leash, so this only adds a
+ * draw. Hooks {@code EntityRenderer.render}, where vanilla draws leashes; every renderer reaches it via super.
  */
 @Mixin(EntityRenderer.class)
 public abstract class MixinEntityRenderer_CaptureCordRope {

@@ -12,21 +12,10 @@ import team.reborn.energy.api.EnergyStorage;
 import team.reborn.energy.api.EnergyStorageUtil;
 
 /**
- * The Fabric half of item charging, through Team Reborn Energy.
- * <h2>⚠⚠ WHY {@code ContainerItemContext.withConstant} IS NOT USED</h2> It is the obvious call and it is WRONG here.
- * {@code ConstantContainerItemContext} backs itself with its own {@code SingleVariantStorage}, disconnected from the
- * real slot - the insert succeeds, reports a number, and the charge is discarded on commit. The pad would appear to
- * charge and forget on reload, with no error anywhere.
- * <p>
- * {@code ofSingleSlot} over a storage that actually reads and writes OUR slot is the correct route, which is the same
- * shape Oritech uses (its {@code StackContext} is a stack plus an updater, and Fabric's context type never leaves the
- * loader boundary).
- * </p>
- * <h2>⚠ Transactions</h2> Energy's insert takes a {@link TransactionContext} and only becomes real on commit. Each
- * transfer gets its own short transaction: commit on success, and let it close unconmitted when nothing was accepted,
- * so a refusing item leaves no trace.
- * <h2>⚠ No int clamping</h2> Unlike NeoForge's capability, this API speaks {@code long} throughout - so the overflow
- * guard the NeoForge bridge needs has no counterpart here, and adding one would silently cap large transfers.
+ * The Fabric half of item charging, through Team Reborn Energy. Not {@code ContainerItemContext.withConstant}: its
+ * storage is disconnected from the real slot, so the charge is silently discarded. {@code ofSingleSlot} over a
+ * storage on our slot is used instead. Each transfer gets its own short transaction, committed only on success.
+ * This API is {@code long} throughout, so no int clamp is needed.
  */
 public final class FabricItemEnergyBridge implements ItemEnergyBridge.Bridge {
 
@@ -38,7 +27,7 @@ public final class FabricItemEnergyBridge implements ItemEnergyBridge.Bridge {
 
     @Override
     public boolean canCharge(StackSlot slot) {
-        // ⭐ Takes a bare stack - the one part of this API that needs no context at all.
+        // Takes a bare stack: the one part of this API that needs no context.
         return EnergyStorageUtil.isEnergyStorage(slot.get());
     }
 
@@ -114,12 +103,8 @@ public final class FabricItemEnergyBridge implements ItemEnergyBridge.Bridge {
     }
 
     /**
-     * A one-slot storage view over {@link StackSlot}.
-     * <p>
-     * ⚠ {@code SingleVariantStorage} is what carries the modified variant back: when the energy API changes the stack's
-     * components it exchanges the variant here, and {@link #onFinalCommit} is where that becomes our stack again.
-     * Without this method the transfer still "works" and the charge still vanishes.
-     * </p>
+     * A one-slot storage view over {@link StackSlot}. When the energy API changes the stack's components it swaps
+     * the variant here, and {@link #onFinalCommit} writes it back to our stack; without that the charge vanishes.
      */
     private static final class SlotStorage extends SingleVariantStorage<ItemVariant> {
 
@@ -131,8 +116,7 @@ public final class FabricItemEnergyBridge implements ItemEnergyBridge.Bridge {
             this.amount = slot.get().getCount();
         }
 
-        // ⚠ getBlankVARIANT, not getBlankResource. The class is SingleVariantStorage and its abstract method is
-        // named for the variant; getBlankResource does not exist and the class silently stays abstract.
+        // getBlankVariant, not getBlankResource: that is the abstract method of SingleVariantStorage.
         @Override
         protected ItemVariant getBlankVariant() {
             return ItemVariant.blank();

@@ -35,10 +35,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
-/**
- * The fabrication system: blueprint chips, faction licenses and the blueprint table's screen. The drive bay and the
- * fabricator itself register here too as they are built.
- */
+/** The fabrication system: blueprint chips, faction licenses, the drive bay, the fabricator and the blueprint table. */
 public final class HumanFabrication {
 
     private static final BLibRegistry<Item> ITEMS = Human.MOD.registries().create(BuiltInRegistries.ITEM);
@@ -64,12 +61,8 @@ public final class HumanFabrication {
     private static final BLibNetworkRegistry HANDLERS = Human.MOD.registries().createNetworkRegistry();
 
     /**
-     * The item a blueprint chip prints, as a PLAIN ID - never a registry reference and never a copy of the item.
-     * <p>
-     * ⚠ A registry-checked codec fails to load a chip naming an item whose mod was removed, and a component that fails
-     * to load can take the whole stack with it. A plain id always loads; the chip just shows the id and prints nothing
-     * until the item exists again.
-     * </p>
+     * The item a blueprint chip prints, as a plain id. A registry-checked codec would fail to load a chip whose item's
+     * mod was removed, taking the stack with it; a plain id always loads and prints nothing until the item exists.
      */
     public static final BLibHolder<DataComponentType<net.minecraft.resources.ResourceLocation>> BLUEPRINT = COMPONENTS.createHolder(
         "blueprint",
@@ -101,7 +94,7 @@ public final class HumanFabrication {
     );
 
     // ------------------------------------------------------------------------------------------------------------
-    // Drive bay - [stated] Oct 13: standard (crafted), W-Y and USCM (printed in a fabricator with their license)
+    // Drive bay: standard (crafted), W-Y and USCM (printed in a fabricator with their license)
     // ------------------------------------------------------------------------------------------------------------
 
     public static final BLibHolder<Block> DRIVE_BAY = BLOCKS.createHolder("drive_bay", () -> new DriveBayBlock(driveBayProperties()));
@@ -139,7 +132,7 @@ public final class HumanFabrication {
     );
 
     // ------------------------------------------------------------------------------------------------------------
-    // Fabricator - [stated] Oct 13: standard (crafted), W-Y and USCM (printed in a fabricator with their license)
+    // Fabricator: standard (crafted), W-Y and USCM (printed in a fabricator with their license)
     // ------------------------------------------------------------------------------------------------------------
 
     public static final BLibHolder<Block> FABRICATOR = BLOCKS.createHolder("fabricator", () -> new FabricatorBlock(fabricatorProperties()));

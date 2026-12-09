@@ -6,13 +6,9 @@ import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * avp_alien's capture chain, for the cryotank. [stated] Oct 1: a specimen can be brought to a tank on the capture chain
- * as well as on a lead or the titanium cord.
- * <p>
- * The chain is not a vanilla leash - avp_alien tracks who holds what in {@code CaptureHoldManager} - so the tank asks
- * it directly. ⚠ Every avp_alien class is touched only inside {@link Impl}, which is never loaded unless avp_alien is
- * installed; without it these simply report nothing held.
- * </p>
+ * avp_alien's capture chain, for the cryotank: a specimen can arrive on the chain as well as a lead or cord. The chain
+ * is not a vanilla leash, so this asks avp_alien's {@code CaptureHoldManager}. avp_alien classes are touched only in
+ * {@link Impl}, which loads only when avp_alien is installed.
  */
 public final class AlienCaptureChain {
 
@@ -24,16 +20,15 @@ public final class AlienCaptureChain {
     }
 
     /**
-     * The client's view of the same thing. avp_alien sends every chain hold to nearby players' games
-     * ({@code CaptureHoldClientState}), so the client can tell a chain is in play and pass the click to the server
-     * rather than placing a block. ⚠ CLIENT ONLY - the class it reads is never loaded on a dedicated server.
+     * The client's view of the same thing (avp_alien syncs chain holds as {@code CaptureHoldClientState}), so the client
+     * passes the click to the server instead of placing a block. Client only.
      */
     public static @Nullable Mob heldByOnClient(net.minecraft.world.level.Level level, Player player) {
         return AVPAlien.MOD.isLoaded() ? ClientImpl.heldBy(level, player) : null;
     }
 
     /**
-     * {@return whether this mob is on a capture chain} — held by a player, or chained to another mob. Server side. Used
+     * {@return whether this mob is on a capture chain}: held by a player, or chained to another mob. Server side. Used
      * by freezing solid, so a frozen mob on a chain can be dragged.
      */
     public static boolean isTethered(Mob mob) {

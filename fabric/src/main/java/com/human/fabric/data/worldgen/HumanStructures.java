@@ -132,7 +132,7 @@ public class HumanStructures {
         var biomeLookup = registry.lookup(Registries.BIOME);
         var templatePoolLookup = registry.lookup(Registries.TEMPLATE_POOL);
 
-        // [stated] Oct 28 - biomes come from the structure's biome tag (vanilla biomes + the matching "c" tag).
+        // Biomes come from the structure's biome tag (vanilla biomes + the matching "c" tag).
         var biomesHolder = biomeLookup.getOrThrow(biomeTag);
 
         var structureSettings = new Structure.StructureSettings.Builder(biomesHolder)

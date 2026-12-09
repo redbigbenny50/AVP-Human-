@@ -8,32 +8,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * How a bred baby's genes come from its two parents.
- * <p>
- * [stated] Oct 25, "Option A": genes blend - not climbing too fast, not stagnating. For every gene the baby takes a
- * blend that leans 70% toward the stronger parent, then wobbles between -5% and +18% of that blend. Near a gene's cap
- * the upward wobble shrinks ({@code (1 - value / cap)^0.5}) so selective breeding approaches the cap rather than
- * slamming into it. Genetic integrity does NOT lean - it is the plain average of both parents, or two degraded parents
- * would breed their way back to health.
- * </p>
- * <p>
- * A parent's DORMANT genes count on top of its active ones: injected genes sleep in the injected animal and wake in its
- * offspring. The baby's dormant map starts empty.
- * </p>
- * <p>
- * <b>Inbreeding strain</b> (Oct 25/26 design): only in a MODIFIED line - [stated] "the gene process begins for a pair
- * once the player injects it", and one injected parent is enough. Kinship comes from the family record each bred animal
- * carries (parents + grandparents):
- * </p>
- * <ul>
- * <li>siblings, or parent with child: the parents' average strain <b>+{@value #STRAIN_CLOSE}</b>;</li>
- * <li>cousins (a shared grandparent, or aunt/uncle): <b>+{@value #STRAIN_COUSIN}</b>;</li>
- * <li>unrelated: <b>halved</b> - fresh blood clears it.</li>
- * </ul>
- * <p>
- * Strain (0..1) shrinks the upward wobble by up to 60%, deepens the downward wobble from -5% to -15%, and costs the
- * baby up to {@value #STRAIN_INTEGRITY_COST} integrity at birth, scaled by strain. Unmodified lines never strain.
- * </p>
+ * How a bred baby's genes come from its parents. Each gene blends {@value #LEAN_TO_STRONGER} toward the stronger
+ * parent, then wobbles between {@value #WOBBLE_MIN} and +{@value #WOBBLE_MAX} of that blend, the upward wobble
+ * shrinking near the cap. Integrity is a plain average. Parents' dormant genes count too. In a modified line
+ * (one injected parent is enough) kinship adds strain: +{@value #STRAIN_CLOSE} close, +{@value #STRAIN_COUSIN}
+ * cousins, halved when unrelated. Strain weakens the wobble and costs up to {@value #STRAIN_INTEGRITY_COST}
+ * integrity at birth.
  */
 public final class GeneInheritance {
 
@@ -116,8 +96,8 @@ public final class GeneInheritance {
             } else {
                 var high = Math.max(va, vb);
                 var low = Math.min(va, vb);
-                // [stated] Nov 13 - harvest genes CONCENTRATE: both parents carrying one adds the two doses (the gene's
-                // cap still clamps it), so harvesting can be bred toward full strength and the shortest cooldown.
+                // Harvest genes concentrate: both parents carrying one adds the two doses (the cap still clamps), so harvesting
+                // can be bred toward full strength.
                 var bothCarryHarvest = va > 0 && vb > 0 && Genes.category(gene) == Genes.Category.HARVEST;
                 var blend = bothCarryHarvest ? va + vb : LEAN_TO_STRONGER * high + (1.0 - LEAN_TO_STRONGER) * low;
                 var wobble = wobbleMin + random.nextDouble() * (wobbleMax - wobbleMin);
@@ -130,8 +110,8 @@ public final class GeneInheritance {
                     }
                 }
 
-                // Wobble is a share of the blend's size, so a negative (weakness) gene wobbles the same way a positive
-                // one does: an upward wobble always moves it toward "better".
+                // Wobble is a share of the blend's size, so an upward wobble always moves a gene toward "better", weakness
+                // genes included.
                 value = blend + Math.abs(blend) * wobble;
             }
 
@@ -164,7 +144,7 @@ public final class GeneInheritance {
         GeneDefects.rollAtBirth(child, random);
     }
 
-    /** Active plus dormant, summed per modifier. */
+    /** The baby's strain: the parents' average, raised for close kin or cousins (capped at 1), halved if unrelated. */
     public static double childStrain(double strainA, double strainB, Kinship kinship) {
         var average = (strainA + strainB) / 2.0;
         return switch (kinship) {

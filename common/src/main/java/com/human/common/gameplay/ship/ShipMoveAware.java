@@ -1,8 +1,8 @@
 package com.human.common.gameplay.ship;
 
 /**
- * [stated] Oct 21 - a block entity whose saved data names other positions or is kept per face, and so has to be put
- * right when a ship is built or lands (see {@link ShipMove}). Called on the server once the WHOLE batch is in place.
+ * A block entity whose saved data names other positions or is kept per face, so it must be put right when a ship is
+ * built or lands (see {@link ShipMove}). Called on the server once the whole batch is in place.
  */
 public interface ShipMoveAware {
 

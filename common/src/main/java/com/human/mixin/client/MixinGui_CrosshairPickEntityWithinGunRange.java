@@ -41,9 +41,8 @@ public abstract class MixinGui_CrosshairPickEntityWithinGunRange {
             return;
         }
 
-        // Dec 1 - once a GAME TICK, not once a frame. The search runs the whole gun range (up to 128 blocks) through
-        // every entity along it; at 60+ frames a second that was dozens of long entity searches a second while merely
-        // holding a gun. What it picks only matters at tick rate, so the pick is kept and re-applied between ticks.
+        // Once a game tick, not once a frame: the search runs the whole gun range (up to 128 blocks) through every
+        // entity along it, and the pick only matters at tick rate, so it is kept and re-applied between ticks.
         var gameTime = player.level().getGameTime();
 
         if (gameTime != avp_human$pickedAt || player != avp_human$pickedBy) {

@@ -33,13 +33,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The sentry turret screen. [stated] Oct 2: cards down the left; skin, network card, sensor lens and battery down the
- * right; the turret's model and power in the middle on a MUTHUR display; nine ammo slots along the bottom. Side
- * buttons: Targeting (the marine sentry's targeting page) and Redstone.
- * <p>
- * The Targeting page is a page of THIS screen, as it is on the marine: switching to a separate screen would close the
- * container, and the server applies the page's filter to the container the player has open.
- * </p>
+ * The sentry turret screen: cards on the left; skin, network card, sensor lens and battery on the right; the
+ * turret and its power on a MUTHUR display in the middle; nine ammo slots along the bottom. The Targeting page is
+ * a page of this screen, since a separate screen would close the container the server applies the filter to.
  */
 public class SentryTurretScreen extends AbstractContainerScreen<SentryTurretMenu> {
 
@@ -204,7 +200,7 @@ public class SentryTurretScreen extends AbstractContainerScreen<SentryTurretMenu
                     (graphics, x, y) -> graphics.renderItem(new ItemStack(Items.TARGET), x, y),
                     () -> setPage(true)
                 ),
-                // [stated] Oct 2: look through the camera - with the camera lens and network card fitted.
+                // Look through the camera, with the camera lens and network card fitted.
                 OptionSideControls.Field.action(
                     Component.translatable("gui.avp_human.sentry.side.view"),
                     this::canView,
@@ -613,8 +609,7 @@ public class SentryTurretScreen extends AbstractContainerScreen<SentryTurretMenu
             line = Component.translatable("gui.avp_human.sentry.no_bullets");
             colour = 0xFFE05050;
         } else {
-            // ⚠ Oct 23 - its own shorter line: the item tooltip's "Overheated - cooling down" is 135 px in this 114 px
-            // display.
+            // Its own shorter line: the tooltip's "Overheated - cooling down" is too wide for this 114 px display.
             line = Component.translatable("gui.avp_human.sentry.overheated");
             colour = 0xFFE08A2B;
         }

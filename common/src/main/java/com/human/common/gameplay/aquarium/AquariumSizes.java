@@ -7,30 +7,46 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Nov 2 - how long a tank a creature needs. [stated] Nov 2: a creature fits when the tank's longest side is at least
- * one and a half times its length in the tank, where it is drawn at 65%. [stated] Nov 28: the largest tank is now 20
- * long (it was 7), so whale sharks and giant squid fit the big tanks.
+ * How long a tank a creature needs: it fits when the tank's longest side is at least 1.5 times its in-tank length.
+ * Creatures are drawn at 65%; one over 15 blocks long is drawn 20% smaller again.
  * <p>
- * The lengths below are each creature's in-tank length in blocks (65% of its model's longest horizontal extent),
- * MEASURED from the model each entity's renderer actually loads in Hybrid Aquatic 1.7.4 and Ben's Sharks 1.2.6 - not
- * estimated. Any other creature (vanilla, other mods) uses its hitbox width instead, which for every vanilla fish needs
- * a tank of 1.
- * </p>
+ * Lengths below are in-tank lengths in blocks, measured from the models Hybrid Aquatic 1.7.4 and Ben's Sharks 1.2.6
+ * load. Anything else uses its hitbox width, so every vanilla fish needs a tank of 1.
  */
 public final class AquariumSizes {
 
-    /** [stated] Nov 28: tanks are at most 20 long (7 before). Follows {@link AquariumFormation#MAX_LONG}. */
+    /** The longest tank side allowed. Follows {@link AquariumFormation#MAX_LONG}. */
     public static final int LONGEST_TANK = AquariumFormation.MAX_LONG;
 
     private static final Map<String, Float> LENGTHS = build();
 
+    /** Creatures longer than this, in blocks, are drawn a further 20% smaller. */
+    private static final float BIG_CREATURE_LENGTH = 15.0F;
+
+    private static final float BIG_CREATURE_SHRINK = 0.8F;
+
     private AquariumSizes() {}
+
+    /** The creature's own length in blocks: its model where measured, otherwise its hitbox width. */
+    private static float worldLength(EntityType<?> type) {
+        var length = LENGTHS.get(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
+        return length != null ? length / AquariumCreatures.TANK_SCALE : type.getWidth();
+    }
+
+    /** How much smaller a creature is drawn in a tank. */
+    public static float scale(EntityType<?> type) {
+        var scale = AquariumCreatures.TANK_SCALE;
+        return worldLength(type) > BIG_CREATURE_LENGTH ? scale * BIG_CREATURE_SHRINK : scale;
+    }
+
+    /** The creature's length as drawn in a tank, in blocks. */
+    public static float inTankLength(EntityType<?> type) {
+        return worldLength(type) * scale(type);
+    }
 
     /** The tank length a creature needs: at least 1. More than {@link #LONGEST_TANK} means it fits no tank. */
     public static int requiredLength(EntityType<?> type) {
-        var length = LENGTHS.get(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
-        var inTank = length != null ? length : type.getWidth() * AquariumCreatures.TANK_SCALE;
-        return Math.max(1, (int) Math.ceil(inTank * 1.5F - 1.0E-4F));
+        return Math.max(1, (int) Math.ceil(inTankLength(type) * 1.5F - 1.0E-4F));
     }
 
     /** True when a tank whose longest side is {@code longestSide} can hold this creature. */
@@ -168,8 +184,8 @@ public final class AquariumSizes {
         m.put("hybrid_aquatic:whale_shark", 5.06F);
         m.put("hybrid_aquatic:wrasse", 0.93F);
         m.put("hybrid_aquatic:yeti_crab", 0.33F);
-        // vanilla models are built in code, not files: lengths from their model dimensions (dolphin ~40 px nose to tail
-        // fin, adult turtle ~26 px shell and head)
+        // Vanilla models are built in code: lengths from their model dimensions (dolphin ~40 px nose to tail fin, adult
+        // turtle ~26 px shell and head).
         m.put("minecraft:dolphin", 1.63F);
         m.put("minecraft:turtle", 1.06F);
         m.put("benssharks:barracuda", 1.38F);
@@ -179,6 +195,14 @@ public final class AquariumSizes {
         m.put("benssharks:krill", 0.28F);
         m.put("benssharks:pilot_fish", 0.61F);
         m.put("benssharks:remora", 1.14F);
+        // Myths of the Sea 1.3.0: longest side of each model (abaia 8.7, bake kujira 7.0, bunyip 4.5, hippocampus
+        // 5.0, kraken 21.2 with its tentacles out, leviathan 22.7 blocks), times the 65% tank scale.
+        m.put("myths_of_the_sea:abaia", 5.66F);
+        m.put("myths_of_the_sea:bake_kujira", 4.55F);
+        m.put("myths_of_the_sea:bunyip", 2.93F);
+        m.put("myths_of_the_sea:hippocampus", 3.25F);
+        m.put("myths_of_the_sea:kraken", 13.78F);
+        m.put("myths_of_the_sea:leviathan", 14.76F);
         return m;
     }
 }

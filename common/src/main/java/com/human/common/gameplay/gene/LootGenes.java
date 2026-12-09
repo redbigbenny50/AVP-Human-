@@ -39,20 +39,11 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Loot genes (team-reviewed design, Oct 25/26): every mob's drops become genes automatically, one gene per item, read
- * from its loot table. A carrier drops extra of that item whenever it dies, on any death - no player kill needed.
- * <ul>
- * <li><b>Dose:</b> one draw gives +10% (0.1) to each loot gene. Each whole 1.0 is one guaranteed extra drop, the
- * remainder a chance at one more, capped at 3 extra per death (cap 3.0).</li>
- * <li><b>Cooked:</b> a food drop comes out cooked if the carrier dies on fire, as vanilla does.</li>
- * <li><b>Never a gene:</b> anything with durability, anything that stacks to 1, ingots / nuggets / gems / ores / raw
- * metals / dusts / arrows, anything Uncommon or rarer, any mob head, and the {@link #NO_LOOT_GENE} tag (jelly, plated
- * chitin, the elder guardian's sponge and trim, the warden's catalyst, and every piece of yautja gear - shards, scrap,
- * shurikens, darts, pellets, nets, grenades, cores). A carrier that already holds a gene for an item blocked later
- * drops nothing extra for it. {@link #LOOT_GENE_ALLOWED} lets a wrongly blocked item through. Bosses carry no genes at
- * all.</li>
- * </ul>
- * Genes are made on demand and named after their item, so modded mobs and items work with no data written.
+ * Loot genes: every mob's drops become genes, one per item, read from its loot table. A carrier drops extra of that
+ * item on any death; each draw adds {@link #DOSE}, each whole 1.0 is a guaranteed extra drop and the rest a chance, up
+ * to {@link #CAP}. Food comes out cooked if the carrier dies on fire. Gear, single-stack, metal/gem/ore, rare items,
+ * heads and the {@link #NO_LOOT_GENE} tag never become genes ({@link #LOOT_GENE_ALLOWED} overrides); bosses carry none.
+ * Made on demand, so modded mobs and items need no data.
  */
 public final class LootGenes {
 
@@ -207,7 +198,7 @@ public final class LootGenes {
         ResourceLocation.fromNamespaceAndPath("c", "bosses")
     );
 
-    /** [stated] Undead, constructs, spirits, elementals and bosses carry no genes, loot genes included. */
+    /** Undead, constructs, spirits, elementals and bosses carry no genes, loot genes included. */
     public static boolean canDonate(LivingEntity donor) {
         return canDonate(donor.getType());
     }
@@ -229,11 +220,9 @@ public final class LootGenes {
     }
 
     /**
-     * Every eligible item a species' loot table can EVER drop, read from the table itself - every item and tag entry,
-     * following loot_table references - with no entity and no rolls. This is what the Gene Analyzer lists, so a mob
-     * that has no species data file (any modded mob) still shows its loot genes. It can list more than one draw gives
-     * (a sheep's table holds all sixteen wools; a draw only finds that sheep's colour). Cached per loot table until the
-     * next datapack reload.
+     * Every eligible item a species' loot table can ever drop, read from the table itself (no rolls), for the Gene
+     * Analyzer list. It can list more than one draw gives (all sixteen wools for a sheep). Cached per loot table until
+     * the next datapack reload.
      */
     public static List<Item> possibleDrops(ServerLevel level, net.minecraft.world.entity.EntityType<?> type) {
         var key = type.getDefaultLootTable();
@@ -259,19 +248,8 @@ public final class LootGenes {
     private static volatile @Nullable Set<Item> allDrops;
 
     /**
-     * Whether ANY mob can drop this item, by the loot gene rules - which is how a specimen jar tells an organic item (a
-     * bone, rotten flesh, a feather, leather) from a rock. Dec 6, [stated] "organic items can also go in the specimen
-     * jar ... we can use the loot gene system to identify these."
-     * <p>
-     * Every entity type's loot table is read once ({@link #possibleDrops}, itself kept per table) and the answer kept
-     * until the next datapack reload, so asking costs one set lookup. Other mods' mobs and items are covered with no
-     * data written. ⚠ Server only: loot tables do not exist on a client.
-     * </p>
-     * <p>
-     * [stated] "reduce any kind of latency if server start does the job then do so": the reading is done when the
-     * server has started and again after each datapack reload ({@link #warm}), so no player's click ever pays for it.
-     * If it is somehow asked first, it still works - it reads then.
-     * </p>
+     * Whether any mob can drop this item by the loot gene rules - how a specimen jar tells an organic item from a rock.
+     * Read at server start and after each reload ({@link #warm}), so a lookup costs one set check. Server only.
      */
     public static boolean isMobDrop(ServerLevel level, Item item) {
         checkReload(level.getServer());
@@ -309,8 +287,8 @@ public final class LootGenes {
     }
 
     /**
-     * A datapack reload has put new loot tables in: read them again straight away. ⚠ Tags are also "updated" on a
-     * client when it joins, and once before the server has finished starting; neither is a reload of a running server.
+     * A datapack reload has put new loot tables in: read them again. Tags are also updated on a client join and once
+     * before the server has started; neither counts as a reload.
      */
     public static void tagsUpdated(boolean fromClientPacket) {
         var server = warmServer;

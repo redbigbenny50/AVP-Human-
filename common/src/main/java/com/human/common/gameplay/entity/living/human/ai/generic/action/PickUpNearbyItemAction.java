@@ -11,13 +11,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import java.util.function.Function;
 
 /**
- * Picks up the item entity a sensor found.
- * <p>
- * ⚠ Oct 5 audit - TAKES ONLY WHAT FITS. This used to hand the whole stack to the pack and then delete the item entity
- * whatever the pack actually accepted, so a marine with a nearly full pack destroyed the rest of every stack it picked
- * up - ammunition, totems, torches, weapons. Now the item entity keeps whatever did not fit, and is only removed once
- * it is empty.
- * </p>
+ * Picks up the item entity a sensor found. Takes only what fits: the item entity keeps the rest and is removed only once
+ * empty, so a full pack never destroys part of a stack.
  */
 public final class PickUpNearbyItemAction {
 

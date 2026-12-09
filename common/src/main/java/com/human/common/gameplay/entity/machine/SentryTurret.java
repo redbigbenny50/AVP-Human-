@@ -35,35 +35,26 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The sentry turret.
- * <h2>POWER</h2> [stated] Sep 30: the sentry "will require power" -
- * <ul>
- * <li>It stores its own charge: {@value #CAPACITY} FE, and each SHOT costs {@value #SHOT_COST} FE. Nothing is drawn
- * while it waits, tracks or has no target - the grid's no-idle-draw rule.</li>
- * <li>UNBOUND, it charges itself from a battery pack or nuclear battery in its battery slot (a drained nuclear battery
- * is used up).</li>
- * <li>BOUND to a fuse panel (wiring tool: select the panel, right-click the turret), the panel keeps it topped up and
- * the screen shows its tank instead of the battery slot.</li>
- * <li>Picking it up keeps its charge on the item; the battery in its slot drops.</li>
- * </ul>
- * Power replaces the old redstone requirement: a turret placed before this starts empty and waits for charge.
+ * The sentry turret. It stores its own charge ({@value #CAPACITY} FE) and each shot costs {@value #SHOT_COST} FE; nothing
+ * is drawn while idle. Unbound, it charges from a battery pack or nuclear battery in its slot (a drained nuclear battery
+ * is used up); bound to a fuse panel with the wiring tool, the panel keeps it topped up. Picking it up keeps its charge
+ * on the item.
  */
 public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.world.MenuProvider {
 
     /**
-     * Whether a sentry turret stands in this block. [stated] Oct 5: a cable core was placed right inside a turret.
-     * Players may walk through pipes and cables, so the placement check - run as the player - saw no collision shape
-     * and let them in. Cables and pipes ask this instead, so the walk-through stays.
+     * Whether a sentry turret stands in this block. Players walk through pipes and cables, so their placement check sees no
+     * collision; cables and pipes ask this instead so they are never placed inside a turret.
      */
     public static boolean standsIn(net.minecraft.world.level.Level level, BlockPos pos) {
         var space = new net.minecraft.world.phys.AABB(pos);
         return !level.getEntitiesOfClass(SentryTurret.class, space, SentryTurret::isAlive).isEmpty();
     }
 
-    /** [stated] Sep 30: storage on the turret - one battery pack fills it. */
+    /** The turret's own charge store. */
     public static final long CAPACITY = 100_000L;
 
-    /** [stated] Sep 30: 50 FE a shot. */
+    /** Power per shot. */
     public static final long SHOT_COST = 50L;
 
     /** The most a fuse panel refills it by in one tick. */
@@ -102,8 +93,7 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
     private static final int MAX_TURRET_FIRE_COOLDOWN_IN_TICKS = 2;
 
     // ------------------------------------------------------------------------------------------------------------
-    // [stated] Oct 2 - the sentry overhaul. The turret fires ONLY from its own loadout; the nearby-chest search (an
-    // 11x11x11 block-entity scan) is gone.
+    // The turret fires only from its own loadout.
     // ------------------------------------------------------------------------------------------------------------
 
     /** 10 s of continuous fire before the turret overheats (20 s with the cooling card), then 5 s to cool down. */
@@ -119,7 +109,7 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
     /** Caseless rounds hit half as hard again. */
     public static final float CASELESS_MULTIPLIER = 1.5F;
 
-    /** ⚡ With nothing targeted, look for something every half second rather than every shot. */
+    /** With nothing targeted, look for something every half second rather than every shot. */
     private static final int TARGET_SEARCH_INTERVAL = 10;
 
     /** The motion lens: hears movement 16 blocks beyond the turret's range, never past 80. */
@@ -141,16 +131,14 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
 
     private static final String BASE_YAW_KEY = "BaseYaw";
 
-    /**
-     * Oct 16 - which animation clip clients should play (idle / unpowered / firing); see SentryTurretAnimDispatcher.
-     */
+    /** Which animation clip clients should play (idle / unpowered / firing); see SentryTurretAnimDispatcher. */
     private static final net.minecraft.network.syncher.EntityDataAccessor<Byte> DATA_ANIM =
         net.minecraft.network.syncher.SynchedEntityData.defineId(
             SentryTurret.class,
             net.minecraft.network.syncher.EntityDataSerializers.BYTE
         );
 
-    /** [stated] Oct 2: the skin in the skin slot, synced so every client draws it - empty for the USCM default. */
+    /** The skin in the skin slot, synced so every client draws it; empty for the USCM default. */
     private static final net.minecraft.network.syncher.EntityDataAccessor<String> DATA_SKIN =
         net.minecraft.network.syncher.SynchedEntityData.defineId(
             SentryTurret.class,
@@ -158,20 +146,15 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
         );
 
     // ------------------------------------------------------------------------------------------------------------
-    // [stated] Oct 2 - the camera lens and the network card.
+    // The camera lens and the network card.
     // ------------------------------------------------------------------------------------------------------------
 
     /** Re-register on the network this often while the card is in. */
     private static final int NETWORK_REFRESH_INTERVAL = 40;
 
     /**
-     * The chunks kept running while someone looks through the camera.
-     * <p>
-     * ⚠ A region ticket's level is 33 minus its radius, and ENTITIES only tick at level 31 or below (vanilla's
-     * ChunkLevel: 33 loaded, 32 block-ticking, 31 entity-ticking). Radius 1 would load the chunks but leave the
-     * turret's own at 32 - the turret itself would stop ticking for a viewer past their simulation distance. Radius 2:
-     * the turret's chunk entity-ticking, the 3x3 round it block-ticking, the 5x5 edge only loaded.
-     * </p>
+     * The chunks kept running while someone looks through the camera. A region ticket's level is 33 minus its radius, and
+     * entities only tick at level 31 or below, so radius 2 keeps the turret's own chunk entity-ticking (radius 1 would not).
      */
     private static final int CAMERA_TICKET_RADIUS = 2;
 
@@ -200,7 +183,7 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
 
     private boolean onNetwork;
 
-    /** [stated] Oct 2: the turret's Redstone side button - ignore, fire only with a signal, or only without one. */
+    /** The Redstone setting: ignore, fire only with a signal, or only without one. */
     private com.human.common.gameplay.machine.MachineUpgrades.RedstoneMode redstoneMode =
         com.human.common.gameplay.machine.MachineUpgrades.RedstoneMode.IGNORE;
 
@@ -223,7 +206,7 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
     private com.human.common.gameplay.entity.living.human.marine.sentry.SentryTargetFilter targetFilter =
         new com.human.common.gameplay.entity.living.human.marine.sentry.SentryTargetFilter();
 
-    // ⚡ The loadout, read once whenever it changes - the turret's every tick only reads these.
+    // The loadout, read once whenever it changes; every tick only reads these.
     private int range;
 
     private double coneCosine;
@@ -359,7 +342,7 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
                 return;
             }
 
-            // ⚡ The neighbour check only runs when the mode cares.
+            // The neighbour check only runs when the mode cares.
             if (
                 redstoneMode != com.human.common.gameplay.machine.MachineUpgrades.RedstoneMode.IGNORE && !redstoneMode.allows(
                     level().hasNeighborSignal(blockPosition())
@@ -430,8 +413,8 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
     }
 
     /**
-     * [stated] Oct 2 - the motion lens: hears anything it would shoot moving within its range plus 16 blocks, all the
-     * way round, and beeps when it is outside what the turret can hit. ⚡ Once a second, not every tick.
+     * The motion lens: hears anything it would shoot moving within its range plus 16 blocks, all round, and beeps when it is
+     * outside what the turret can hit. Once a second, not every tick.
      */
     private void listenForMotion() {
         var hearing = Math.min(MOTION_MAX_RANGE, range + MOTION_EXTRA_RANGE);
@@ -527,8 +510,7 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
 
     @Override
     public boolean canBeAffected(@NotNull MobEffectInstance effectInstance) {
-        // Sentry turrets aren't affected by any effects, even positive ones. It doesn't make sense for a turret
-        // to have regeneration or absorption as much as it doesn't make sense for them to have nausea or wither.
+        // Turrets take no effects, positive or negative.
         return false;
     }
 
@@ -543,8 +525,7 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
             return false;
         }
 
-        // [stated] Oct 2 - the defence card: as tough as obsidian. Immune to explosions, half damage from everything
-        // else.
+        // The defence card: immune to explosions, half damage from everything else.
         if (defense) {
             if (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) {
                 return false;
@@ -557,9 +538,8 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
     }
 
     /**
-     * ⚠ An explosion knocks back every entity it does not ignore - isPushable is not consulted - so this, not hurt(),
-     * is what stops the turret's own rocket shoving it off its spot. With the defence card it ignores every explosion:
-     * no damage and no knockback.
+     * An explosion knocks back every entity it does not ignore (isPushable is not consulted), so this is what stops the
+     * turret's own rocket shoving it off its spot. With the defence card it ignores every explosion.
      */
     @Override
     public boolean ignoreExplosion(@NotNull net.minecraft.world.level.Explosion explosion) {
@@ -573,13 +553,9 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
 
     @Override
     protected @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
-        // Oct 14 FIX - [stated] Sep 30: "select the panel, right-click the turret" binds it to a fuse panel. The
-        // binding
-        // lives in WiringToolItem.interactLivingEntity, but vanilla's Player.interactOn asks the ENTITY first and only
-        // reaches the held item if the entity did not consume the click (verified in the 1.21.1 bytecode). This method
-        // always consumed it - it opened the screen - so the tool never got a turn and no turret could ever be bound.
-        // A wiring tool always passes the click on: with a panel selected it connects the turret, with nothing selected
-        // it selects the turret for connecting device-first ([stated] Oct 14). The screen opens from any other item.
+        // Vanilla asks the entity before the held item, so a wiring tool's click is always passed on here, or the tool's
+        // binding in WiringToolItem.interactLivingEntity would never run: with a panel selected it connects the turret,
+        // otherwise it selects the turret. Any other item opens the screen.
         if (player.getItemInHand(hand).getItem() instanceof com.human.common.gameplay.item.WiringToolItem) {
             return InteractionResult.PASS;
         }
@@ -590,19 +566,17 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
 
         var isOwner = getOwner() != null && getOwner().is(player);
 
-        // ⚠ PICKING THE TURRET UP NOW NEEDS A SNEAK. It used to be a plain right-click, but that is also the gesture
-        // for "what is wrong with this thing", and asking a turret why it is silent should never pocket it mid-fight.
-        // Sneaking is the deliberate action, which is the right way round for the destructive one.
+        // Picking the turret up needs a sneak; a plain right-click is for checking its status, which must never pocket it
+        // mid-fight.
         if (isOwner && player.isShiftKeyDown()) {
-            // [stated] Oct 2: everything travels inside the turret item, like a shulker box.
+            // Everything travels inside the turret item, like a shulker box.
             dropTurretItem();
             discard();
 
             return InteractionResult.SUCCESS;
         }
 
-        // [stated] Sep 30: a screen with the battery slot, or its tank when wired to a fuse panel. The status report
-        // moved into it.
+        // A screen with the battery slot, or its tank when wired to a fuse panel; it also shows the status report.
         player.openMenu(this);
 
         // The Targeting page shows what is actually set - sent beside the screen, as the marine's is.
@@ -641,11 +615,8 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
     private static final int PACKED_BATTERY = SentryLoadout.SIZE;
 
     /**
-     * The turret as an item, carrying its charge, loadout, battery and targeting settings.
-     * <p>
-     * ⚠ No duplication: the contents are MOVED - the turret's own slots are emptied here, before it is removed - so
-     * they exist on the item and nowhere else. Placing the item moves them back ({@link #unpackFromItem}).
-     * </p>
+     * The turret as an item, carrying its charge, loadout, battery and targeting settings. The contents are moved (the
+     * turret's slots are emptied here before it is removed), so nothing duplicates; {@link #unpackFromItem} moves them back.
      */
     private ItemStack packIntoItem() {
         var stack = getPickResult();
@@ -774,7 +745,7 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
         return !loadout.getItem(SentryLoadout.NETWORK).isEmpty();
     }
 
-    /** ⚡ Re-registers only every couple of seconds, and the saved list is only marked dirty when the entry changes. */
+    /** Re-registers only every couple of seconds, and the saved list is only marked dirty when the entry changes. */
     private void updateNetwork() {
         if (!(level() instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
             return;
@@ -1027,10 +998,8 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
     }
 
     /**
-     * What this turret is waiting on, as lines to show the player, or EMPTY when it is ready to fire.
-     * <p>
-     * Every condition is reported, not just the first: a turret dropped in a bare field needs power AND ammo, and being
-     * told about one at a time means two trips.
+     * What this turret is waiting on, as lines to show the player, or EMPTY when it is ready to fire. Every condition is
+     * reported, not just the first.
      */
     public List<Component> getStatusReport() {
         var report = new ArrayList<Component>();
@@ -1050,10 +1019,7 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
         return report;
     }
 
-    /**
-     * Tells a player what the turret is waiting on, or that it is ready. Sent as an action-bar line rather than chat:
-     * it is a glance-at-it status, not something worth keeping in the log.
-     */
+    /** Tells a player what the turret is waiting on, or that it is ready, as an action-bar line rather than chat. */
     public void sendStatusReport(Player player) {
         var report = getStatusReport();
 
@@ -1088,9 +1054,7 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
 
     public static final int STATUS_OVERHEATED = 8;
 
-    /**
-     * What the turret is waiting on, as flags - for its screen. Searches for a chest, so the menu asks once a second.
-     */
+    /** What the turret is waiting on, as flags, for its screen. */
     public int getStatusFlags() {
         var flags = hasShotPower() ? 0 : STATUS_NO_POWER;
 
@@ -1180,17 +1144,15 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
     }
 
     /**
-     * Destroyed or picked up - not merely unloaded - the turret lets go of its fuse panel, or the panel would keep it
-     * in its list, holding a device slot, forever. (The panel cannot prune missing turrets itself: a loaded chunk's
-     * entities can load a moment after the chunk, so "not found" does not mean "gone".)
+     * Destroyed or picked up (not merely unloaded): the turret lets go of its fuse panel. The panel cannot prune missing
+     * turrets itself, since a chunk's entities can load a moment after the chunk.
      */
     @Override
     public void remove(@NotNull RemovalReason reason) {
         if (!level().isClientSide) {
             stopControl();
 
-            // Destroyed or picked up - off the network. (Merely unloaded keeps its entry, so the terminal still lists
-            // it.)
+            // Destroyed or picked up: off the network. (Merely unloaded keeps its entry, so the terminal still lists it.)
             if (reason.shouldDestroy() && level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
                 SentryNetwork.get(serverLevel.getServer()).remove(getUUID());
             }
@@ -1245,9 +1207,7 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
         }
     }
 
-    /**
-     * ⚡ The nearest valid target; the line-of-sight check (a raycast) runs last, only for what passed the cheap tests.
-     */
+    /** The nearest valid target; the line-of-sight raycast runs last, only for what passed the cheap tests. */
     private void findTarget() {
         var candidates = level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range), this::canTarget);
         LivingEntity best = null;
@@ -1284,7 +1244,7 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
         energy -= SHOT_COST;
 
         if (rockets) {
-            // [stated] Oct 2: a rocket every 50 ticks. It breaks no blocks, and the turret is immune to its own blast.
+            // A rocket every ROCKET_INTERVAL ticks. It breaks no blocks, and the turret is immune to its own blast.
             level().playSound(
                 null,
                 blockPosition(),
@@ -1329,9 +1289,8 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
      * the EM lens) anything invisible, which is how a cloaked predator stays hidden.
      */
     private boolean isEnemy(LivingEntity entity) {
-        // ⚠ Oct 5 - the cloak is not vanilla invisibility (isInvisible stays false), so this check alone never hid a
-        // yautja. [stated] cloaking hides it from turrets "unless they have the em lens". The concealment test is the
-        // same zero-visibility rule the marines use.
+        // The cloak is not vanilla invisibility (isInvisible stays false), so a cloaked yautja is hidden from turrets without
+        // the EM lens by the same zero-visibility rule the marines use.
         if (
             entity == this
                 || entity instanceof SentryTurret

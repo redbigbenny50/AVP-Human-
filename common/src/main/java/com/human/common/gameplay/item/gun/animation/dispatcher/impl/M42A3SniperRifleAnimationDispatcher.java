@@ -25,17 +25,10 @@ public class M42A3SniperRifleAnimationDispatcher implements GunAnimationDispatch
 
     private static final String ANIMATION_RELOAD = "animation.reload";
 
-    /*
-     * ⚠⚠ Oct 6 - THE GIANT ARMS AFTER A SHOT. [stated] tester: "its not actually from opening the inventory its after
-     * shooting". BLib draws the player's skin arms wherever this rig's leftArm/rightArm bones are, whenever the track
-     * holds an animation - and every sniper clip keys those bones. Shoot and rechamber are play-once: when rechamber
-     * ended the track stopped with nothing driving the arm bones, so they slid back to the rig's rest pose, which sits
-     * at the camera - each face of the arm then filled the view as one flat skin colour (the yellow/brown/purple
-     * blocks). The idle was only restarted by a polling kick up to half a second later, and that gap is the bug. <p> ⭐
-     * Now each one-shot is a SEQUENCE ending in the looping idle on the same track, so the moment rechamber (or reload)
-     * ends the idle is already playing and the arm bones are never left unposed. The old SHOOT was also a compose of
-     * two separate replays, the second of which restarted the track straight away - shoot then rechamber now actually
-     * play in order. </p>
+    /**
+     * Each one-shot is a sequence ending in the looping idle on the same track. BLib draws the player's arms at this
+     * rig's arm bones while the track holds a clip, so an empty track after a shot leaves the arms at the rest pose
+     * filling the camera view.
      */
     private static final AzCommand<ItemStack> SHOOT = AzCommand.<ItemStack>replay()
         .playSequence(

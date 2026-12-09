@@ -27,7 +27,7 @@ public class PatrolSpawner {
         PositionSelector positionSelector,
         Spawner spawner
     ) {
-        this.conditions = Collections.unmodifiableList(conditions);
+        this.conditions = Collections.unmodifiableList(new java.util.ArrayList<>(conditions));
         this.positionSelector = positionSelector;
         this.spawner = spawner;
     }

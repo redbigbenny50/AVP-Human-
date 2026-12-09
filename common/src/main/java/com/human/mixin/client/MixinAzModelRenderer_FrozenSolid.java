@@ -11,17 +11,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * [stated] Oct 19 (tester): "When frozen ... the xenos continue their idle animations". A mob frozen solid is a statue:
- * its animation stops on whatever frame it froze in.
- * <p>
- * Every BLib model is posed through {@code AzModelRenderer.handleAnimation}. For a frozen mob it is posed WITHOUT
- * ticking its animation clock ({@code animate(..., false)}): every track reads that clock, so the pose holds exactly
- * where it was. It is still posed every frame - skipping the pose entirely would leave the model's shared bones in
- * whatever pose the last OTHER mob of that kind was drawn in. The clock's "last ticked" time is kept at the present, so
- * on thawing it carries on from the same frame instead of jumping ahead by the time it spent frozen.
- * </p>
- * New clips are not started while frozen either - {@code MixinAzAnimator_CryoPose} skips the animator's own clip choice
- * for a frozen mob, so it cannot begin an attack or a new idle.
+ * A mob frozen solid holds its animation on the frame it froze in. It is still posed every frame (the model's bones are
+ * shared between mobs) but without ticking its clock, whose "last ticked" time is kept at the present so thawing
+ * doesn't jump ahead. {@code MixinAzAnimator_CryoPose} stops new clips from starting while frozen.
  */
 @Mixin(value = AzModelRenderer.class, remap = false)
 public abstract class MixinAzModelRenderer_FrozenSolid {
@@ -32,8 +24,8 @@ public abstract class MixinAzModelRenderer_FrozenSolid {
             return;
         }
 
-        // [stated] Oct 19 - "The net pose takes priority if it has to choose how its posed": a netted mob is posed by
-        // its own animator (the net pose), frozen or not. The frost and the net are both still drawn over it.
+        // The net pose takes priority: a netted mob is posed by its own animator, frozen or not. Frost and net are
+        // both still drawn over it.
         if (com.human.compatibility.avp_predator.HumanPredatorNet.isNettedOnClient(entity)) {
             return;
         }

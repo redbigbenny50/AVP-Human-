@@ -18,16 +18,14 @@ import net.minecraft.world.entity.player.Player;
 public class HumanServerListener {
 
     public static void handleGunFirePayload(C2SGunFirePayload gunFirePayload, Player serverPlayer) {
-        // Dec 4 - [stated, with a video] "You can still shoot the smartgun in spectator mode": a spectator kept the gun
-        // it was holding, the trigger still sent this packet, and nothing here asked. A spectator fires, reloads and
-        // stabs nothing (the client no longer asks either: GunInputHandler, SmartTargetingClient).
+        // A spectator fires, reloads and stabs nothing; the client does not ask either (GunInputHandler,
+        // SmartTargetingClient).
         if (serverPlayer.isSpectator()) {
             return;
         }
 
-        // AIM SANITY GATE. The server now owns the ray (HitScanGunAttackAction), so it must also be satisfied the
-        // shot came from where the client claims it did. A packet whose yaw or pitch disagrees with the player's
-        // server-side rotation by more than 35 degrees is discarded rather than traced.
+        // Aim sanity gate: the server traces the ray, so a packet whose yaw or pitch is more than 35 degrees off the
+        // player's server-side rotation is discarded.
         if (
             Math.abs(net.minecraft.util.Mth.wrapDegrees(gunFirePayload.yaw() - serverPlayer.getYRot())) > 35.0F
                 || Math.abs(gunFirePayload.pitch() - serverPlayer.getXRot()) > 35.0F
@@ -38,8 +36,8 @@ public class HumanServerListener {
         var itemStack = serverPlayer.getItemInHand(InteractionHand.MAIN_HAND);
 
         if (itemStack.getItem() instanceof GunItem gunItem) {
-            // ⭐ Old Painless spins its barrels from the FIRE path, not from onUseTick - a player's trigger is the
-            // attack button and never makes the item "in use". Server-side so every tracking client sees the spin.
+            // Old Painless spins its barrels from the fire path: a player's trigger never makes the item "in use".
+            // Server-side so every tracking client sees the spin.
             if (gunItem instanceof com.human.common.gameplay.item.old_painless.OldPainlessItem oldPainless) {
                 oldPainless.onFired(itemStack, serverPlayer, gunFirePayload.tickProgress());
             }
@@ -57,8 +55,8 @@ public class HumanServerListener {
     }
 
     /**
-     * [stated] Oct 18 - the vapor picked on the chem thrower's wheel: the insert. Range-checked; the tank, an empty gun
-     * and no reload in progress are all re-checked by insert().
+     * The vapor picked on the chem thrower's wheel. Range-checked; the tank, an empty gun and no reload in progress are
+     * re-checked by insert().
      */
     public static void handleChemReloadPayload(com.human.common.network.packet.C2SChemReloadPayload payload, Player serverPlayer) {
         if (serverPlayer.isSpectator()) {
@@ -83,11 +81,8 @@ public class HumanServerListener {
     }
 
     /**
-     * Resolves a strike from the off-hand dagger.
-     * <p>
-     * ⚠ EVERY PRECONDITION IS RE-CHECKED HERE. The packet names a target and nothing else, so a client cannot use it to
-     * hit something out of reach, hit with a hand that is empty, or hit faster than the cooldown allows - the server
-     * decides all three from its own copy of the player.
+     * Resolves a strike from the off-hand dagger. Reach, a non-empty hand and the cooldown are all re-checked from the
+     * server's copy of the player; the packet only names a target.
      */
     public static void handleDaggerOffHandAttackPayload(C2SDaggerOffHandAttackPayload payload, Player player) {
         if (player.isSpectator()) {
@@ -136,14 +131,8 @@ public class HumanServerListener {
     }
 
     /**
-     * Applies a target filter to whichever marine's screen this player has open.
-     * <p>
-     * The open container IS the authorisation: a player who is not looking at that marine has no container to name it
-     * with. Also re-checks leadership, so someone else's open screen cannot be used to retask their marines.
-     */
-    /**
-     * Oct 8 - a pipe end's edited filter. The open pipe-end screen is the authorisation: the filter goes to that
-     * screen's end, and only while the player is still in reach.
+     * A pipe end's edited filter. The open pipe-end screen is the authorisation: the filter goes to that screen's end,
+     * and only while the player is still in reach.
      */
     public static void handlePipeFilterPayload(
         com.human.common.network.packet.C2SPipeFilterPayload payload,
@@ -157,9 +146,13 @@ public class HumanServerListener {
         }
     }
 
+    /**
+     * Applies a target filter to whichever marine's screen this player has open. The open container is the
+     * authorisation, and leadership is re-checked.
+     */
     public static void handleMarineSentryFilterPayload(C2SMarineSentryFilterPayload payload, Player player) {
-        // [stated] Oct 2: the sentry turret's Targeting button opens the same page, so the same packet applies to
-        // whichever turret's screen is open - the open container is the authorisation here too, plus ownership.
+        // The sentry turret's Targeting button opens the same page, so this also applies to an open turret screen,
+        // with ownership checked.
         if (player.containerMenu instanceof com.human.common.gameplay.menu.sentry.SentryTurretMenu turretMenu) {
             var turret = turretMenu.getTurret();
 
@@ -203,9 +196,8 @@ public class HumanServerListener {
     }
 
     /**
-     * [stated] Oct 2: look through a turret's camera. Honoured only from an open desk terminal or that turret's own
-     * screen - the open container is the authorisation - and only for a turret the player owns, which the turret checks
-     * along with its lens, card, power and range.
+     * Look through a turret's camera. Only from an open desk terminal or that turret's own screen, for a turret the
+     * player owns; the turret checks its lens, card, power and range.
      */
     public static void handleSentryViewPayload(com.human.common.network.packet.C2SSentryViewPayload payload, Player player) {
         if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) || !player.containerMenu.stillValid(player)) {

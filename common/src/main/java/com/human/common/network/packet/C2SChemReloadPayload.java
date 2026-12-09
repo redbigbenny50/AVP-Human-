@@ -9,8 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The vapor picked in the chem thrower's ammo menu, by {@code VaporKind} ordinal. ⚠ The server re-checks that the
- * player really carries that tank before loading it.
+ * The vapor picked in the chem thrower's ammo menu, by {@code VaporKind} ordinal. The server re-checks that the player
+ * carries that tank before loading it.
  */
 public record C2SChemReloadPayload(int vapor) implements CustomPacketPayload {
 

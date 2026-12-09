@@ -14,8 +14,8 @@ import net.minecraft.world.level.block.state.properties.RotationSegment;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 29 - draws a placed human head with vanilla's player head model and vanilla's own skull placement
- * ({@link SkullBlockRenderer#renderSkull}), so it sits on the floor and the wall exactly where a player head does.
+ * Draws a placed human head with vanilla's player head model and skull placement
+ * ({@link SkullBlockRenderer#renderSkull}), so it sits exactly where a player head does.
  */
 public class HumanHeadRenderer implements BlockEntityRenderer<HumanHeadBlockEntity> {
 

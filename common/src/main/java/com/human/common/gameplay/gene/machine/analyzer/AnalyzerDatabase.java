@@ -31,20 +31,11 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The Gene Analyzer's database, sent to a player when they open one ([stated] Oct 27: totals are dynamic - whatever
- * genes and species are loaded, datapack and mod-compat included).
- * <p>
- * It carries the catalogue (every gene with its kind, cap, who it applies to, and a mutation's recipe), every species
- * with gene data (its genes and values, the biomes it spawns in) and this player's draw counts. It does NOT carry what
- * the player has discovered - their client already has that ({@code ClientGeneDiscoveries}) - so the screen decides
- * what to name and what to show as ???. Undiscovered names never reach the screen as text; the client only ever turns
- * ids it knows into names.
- * </p>
- * <p>
- * Plain text lines, tab-separated, split into payloads of {@link #CHUNK} characters:
- * {@code G id kind cap op who category recipe replaces}, {@code S id biomes draws}, {@code D species gene value}. Built
- * once per opening; nothing per tick.
- * </p>
+ * The Gene Analyzer's database, sent when a player opens one: every loaded gene (kind, cap, who it applies to,
+ * mutation recipe), every species with its genes and biomes, and this player's draw counts. Not discoveries: the
+ * client has those and only turns ids it knows into names. Tab-separated lines, {@link #CHUNK} characters per
+ * payload: {@code G id kind cap op who category recipe replaces}, {@code S id biomes draws},
+ * {@code D species gene value}.
  */
 public final class AnalyzerDatabase {
 
@@ -68,12 +59,8 @@ public final class AnalyzerDatabase {
         var out = new StringBuilder();
         var lootGenes = new LinkedHashSet<ResourceLocation>();
 
-        // Species and their genes.
-        // ⚠ EVERY SPECIES, NOT ONLY THE ONES WITH A SPECIES FILE. Loot and harvest-product genes are read from the mob
-        // itself when it is drawn (its loot table, its harvest_products entry), so a modded mob needs no gene data to
-        // give them. The Analyzer used to list only species with a gene_bonus_data file and only the loot genes that
-        // happened to have been drawn already this session - so a modded mob and its loot never showed. Both are now
-        // worked out here the same way a draw works them out.
+        // Species and their genes: every species, not only those with a gene file. Loot and harvest-product genes come
+        // from the mob itself (loot table, harvest_products), worked out the same way a draw does.
         var all = GeneBonusDataRegistry.all();
         var biomes = biomesBySpecies(player);
         var draws = player.getServer() == null
@@ -114,8 +101,8 @@ public final class AnalyzerDatabase {
             }
         }
 
-        // Genes this player has already discovered always resolve, so one whose source has since changed (a datapack
-        // edit, a removed mob) is still in the catalogue rather than vanishing from it.
+        // Genes this player already discovered always resolve, so one whose source changed (datapack edit, removed mob)
+        // stays in the catalogue.
         if (player.getServer() != null) {
             for (var known : GeneDiscoveries.get(player.getServer()).genesOf(player.getUUID())) {
                 var id = ResourceLocation.tryParse(known);
@@ -177,8 +164,8 @@ public final class AnalyzerDatabase {
     }
 
     /**
-     * The loot and harvest-product genes a draw from this species gives, with the dose one draw gives - the same rules
-     * SyringeItem uses, worked out from the species instead of a live mob. Registers each gene so the catalogue has it.
+     * The loot and harvest-product genes a draw from this species gives, with the dose per draw, by SyringeItem's
+     * rules. Registers each gene so the catalogue has it.
      */
     private static Map<ResourceLocation, Double> drawnFromTheMob(
         ServerPlayer player,

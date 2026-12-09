@@ -15,8 +15,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The redstone generator - [stated] Oct 3: a small, endless power source, 16 FE a tick (see
- * {@link RedstoneGeneratorBlockEntity}). It used to be a plain block that only gave off particles and produced nothing.
+ * The redstone generator: a small, endless power source of 16 FE a tick (see {@link RedstoneGeneratorBlockEntity}).
  */
 public class RedstoneGeneratorBlock extends PowerNodeEntityBlock<RedstoneGeneratorBlockEntity> {
 
@@ -36,13 +35,13 @@ public class RedstoneGeneratorBlock extends PowerNodeEntityBlock<RedstoneGenerat
         return new RedstoneGeneratorBlockEntity(blockPos, blockState);
     }
 
-    /** ⚠ An entity block is INVISIBLE by default (BaseEntityBlock) - draw the block's model, as it did before. */
+    /** An entity block is invisible by default (BaseEntityBlock), so draw the block's model. */
     @Override
     protected @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
         return RenderShape.MODEL;
     }
 
-    /** The red dust it always gave off, kept. */
+    /** The red dust particles it gives off. */
     @Override
     public void animateTick(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull RandomSource random) {
         level.addParticle(DustParticleOptions.REDSTONE, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 1.0, 0.0, 0.0);

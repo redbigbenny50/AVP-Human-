@@ -10,17 +10,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Bunk beds that work as beds ([stated] Oct 31): two sleepers, one per bunk, players or NPCs. Sleeping through the
- * night and sleeping itself are vanilla's own; this class answers the questions vanilla asks of a bed, which the bed
- * mixins route here because the bunk is a cosmetic multiblock, not a BedBlock.
- * <ul>
- * <li>Each bunk's sleeping block is the PILLOW END of its level (cell {1, 0, 0} bottom, {1, 1, 0} top) - two different
- * positions, so two sleepers never share one.</li>
- * <li>Sleepers lie along the bunk, head at the pillow (orientation = the facing's clockwise side, the model's +X).</li>
- * <li>Lying height is the mattress top + 2 px, as vanilla does for its own bed (mattress 9 px, body at 11 px): the
- * lower mattress tops out at 7 px, the upper at 20 px (4 px into its own block).</li>
- * <li>Getting up puts the sleeper on the floor in front of the bunk, when that spot is clear.</li>
- * </ul>
+ * Bunk beds that work as beds: two sleepers, players or NPCs. The bed mixins route vanilla's bed questions here, since
+ * a bunk is a cosmetic multiblock. Each bunk sleeps at the pillow end of its level, head toward the facing's clockwise
+ * side, at mattress top + 2 px (as vanilla's bed); getting up puts the sleeper in front of the bunk when clear.
  */
 public final class CosmeticBunks {
 
@@ -103,7 +95,7 @@ public final class CosmeticBunks {
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // NPC claims - [stated] Oct 31: colonists, marines and W-Y troops sleep in free bunks at night
+    // NPC claims: colonists, marines and W-Y troops sleep in free bunks at night
     // ------------------------------------------------------------------------------------------------------------
 
     /** How far an NPC looks for a free bunk, horizontally and vertically (blocks). */
@@ -121,14 +113,12 @@ public final class CosmeticBunks {
     }
 
     /**
-     * The nearest bunk sleeping block around {@code origin} that no other NPC has claimed and nobody sleeps in, or
-     * null. Cheap by construction: only LOADED chunks are read, and a section's palette is checked first
-     * ({@code maybeHas}) - a section without a bunk in it is skipped without reading a single block.
+     * The nearest bunk sleeping block around {@code origin} that no other NPC has claimed and nobody sleeps in, or null.
+     * Only loaded chunks are read, and sections whose palette has no bunk ({@code maybeHas}) are skipped.
      */
     public static @Nullable BlockPos findFree(net.minecraft.server.level.ServerLevel level, BlockPos origin, LivingEntity claimant) {
-        // Collect the bunk blocks first (cheap: palette check, then block reads), then test them nearest-first and stop
-        // at the first free one - so a barracks of fifty bunks costs one claims lookup and usually one occupancy check,
-        // not an entity search per bunk.
+        // Collect bunks first, then test nearest-first and stop at the first free one: one claims lookup, not an entity
+        // search per bunk.
         var candidates = new java.util.ArrayList<BlockPos>();
         int minChunkX = (origin.getX() - SEARCH_RADIUS) >> 4, maxChunkX = (origin.getX() + SEARCH_RADIUS) >> 4;
         int minChunkZ = (origin.getZ() - SEARCH_RADIUS) >> 4, maxChunkZ = (origin.getZ() + SEARCH_RADIUS) >> 4;
@@ -176,8 +166,8 @@ public final class CosmeticBunks {
 
         candidates.sort(java.util.Comparator.comparingDouble(pos -> pos.distSqr(origin)));
 
-        // Every claim that could matter, in ONE entity search: a claimant is within its own search radius of its bunk,
-        // and the bunk within ours, so it is within twice that of us.
+        // All relevant claims in one entity search: a claimant is within its search radius of its bunk, and the bunk within
+        // ours, so it is within twice that of us.
         var claimed = new java.util.HashSet<BlockPos>();
 
         for (

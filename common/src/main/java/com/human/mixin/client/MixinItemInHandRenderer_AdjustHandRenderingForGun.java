@@ -119,11 +119,8 @@ public abstract class MixinItemInHandRenderer_AdjustHandRenderingForGun {
     }
 
     /**
-     * [stated] Oct 19 - aiming the chem thrower, the camera ended up inside it and saw through the tank: "it needs to
-     * move down and more center when aiming down sights you should be looking over the tank not just next to the gun".
-     * On top of the shared aim offset: further toward the middle of the screen (so the tank sits under the crosshair),
-     * lower (so the eye looks over the tank's top), and further forward (so the camera is no longer inside the model).
-     * ⚠ First guesses, to be tuned in game - each is one number, in blocks.
+     * Extra chem thrower aim-down-sights offsets, in blocks, on top of the shared ones: toward the screen centre, lower
+     * so the eye looks over the tank, and forward so the camera isn't inside the model.
      */
     private static final float CHEM_ADS_SIDEWAYS = -0.10F;
 

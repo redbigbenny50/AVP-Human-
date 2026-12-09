@@ -36,8 +36,7 @@ public class AdsSightCalibrationScreen extends Screen {
         var centerY = this.height / 2;
         graphics.fill(centerX - 1, centerY - 18, centerX + 1, centerY + 19, 0xFFFFD600);
         graphics.fill(centerX - 18, centerY - 1, centerX + 19, centerY + 1, 0xFFFFD600);
-        // ⚠ Oct 23 - wrapped to the screen: the first line is 324 px, wider than the whole screen at a large GUI scale.
-        // Each line starts below whatever the line above it took.
+        // Wrapped to the screen width: the first line is wider than the screen at large GUI scales.
         var textWidth = this.width - 20;
         var y = 16;
         y += 3 + com.human.client.screen.widget.GuiText.LINE_HEIGHT * com.human.client.screen.widget.GuiText.drawCenteredWrapped(

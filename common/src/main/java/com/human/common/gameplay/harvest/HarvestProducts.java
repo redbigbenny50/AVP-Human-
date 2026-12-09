@@ -20,28 +20,12 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * What a mob gives when it is brushed, sheared, milked or bowl-fed ([stated] Nov 13).
- * <h2>DATA FIRST</h2> Any data pack, mod or KubeJS script can say what a mob gives, in
- * {@code data/<namespace>/harvest_products/<name>.json} - see {@code README.txt} beside the shipped files:
- *
- * <pre>
- * { "entity": "somemod:yeti",                 (one mob, a list, or "#tag")
- *   "shear": { "item": "somemod:yeti_fur", "count": [1, 3] },
- *   "brush": { "item": "minecraft:snowball" },
- *   "bowl": "suspicious",                      (a random suspicious stew)
- *   "milk": "none" }                           ("none" turns a tool off for this mob)
- * </pre>
- *
- * A file always beats the defaults. Listing a product also makes the mob DONATE it: a syringe draw takes the tool's
- * action gene and a product gene for it, even from a modded mob with no gene data of its own.
- * <h2>THE DEFAULTS</h2> For a mob no file mentions:
- * <ul>
- * <li>shears - wool from anything in {@code #avp_human:harvest/fluffy} (sheep, llamas, goats and the like), leather
- * from everything else (hide, skin, players and humanoids);</li>
- * <li>bowl - mushroom stew from passive animals, a random suspicious stew from anything else;</li>
- * <li>brush and bucket - nothing (brushing comes from files; buckets keep their substance genes).</li>
- * </ul>
- * Rabbits (their own hide, rabbit stew) and armadillos (scutes) are shipped as files.
+ * What a mob gives when brushed, sheared, milked or bowl-fed. Data packs define it in {@code
+ * data/<namespace>/harvest_products/<name>.json} (see the README beside the shipped files), and a file always beats the
+ * defaults. Listing a product also makes the mob donate its genes to a syringe.
+ * <p>
+ * Defaults: shears give wool from {@code #avp_human:harvest/fluffy} and leather from anything else; a bowl gives
+ * mushroom stew from passive animals, suspicious stew otherwise; brushes and buckets give nothing by default.
  */
 public final class HarvestProducts {
 
@@ -84,9 +68,7 @@ public final class HarvestProducts {
         }
     }
 
-    /**
-     * One file's say: which mobs (ids and tags) and, per tool, a product - or an empty Optional for "none".
-     */
+    /** One file's say: which mobs (ids and tags) and, per tool, a product - or an empty Optional for "none". */
     public record Rule(
         ResourceLocation file,
         int priority,
@@ -128,8 +110,8 @@ public final class HarvestProducts {
     }
 
     static void setRules(List<Rule> loaded) {
-        // Applied low to high, so for each tool the highest priority wins; equal priorities go by file name - never by
-        // the order files happened to load in.
+        // Applied low to high, so for each tool the highest priority wins; equal priorities go by file name, never by
+        // load order.
         var sorted = new java.util.ArrayList<>(loaded);
         sorted.sort(java.util.Comparator.comparingInt(Rule::priority).thenComparing(rule -> rule.file().toString()));
         rules = List.copyOf(sorted);
@@ -172,10 +154,9 @@ public final class HarvestProducts {
     }
 
     /**
-     * Every mob worth listing and what it gives, for the recipe viewers (sent with HarvestTableRecipe): each tool a
-     * mob's harvest_products file names, and each tool a species naturally carries the action gene for (its default
-     * product). Buckets list only file products - substances have their own rows. Undead are left out: they carry no
-     * genes.
+     * Every mob worth listing and what it gives, for the recipe viewers (sent with HarvestTableRecipe): each tool its
+     * file names, plus each tool a species naturally carries the action gene for. Buckets list only file products.
+     * Undead are left out: they carry no genes.
      */
     public static List<HarvestTableRecipe.Entry> listing() {
         var rows = new java.util.ArrayList<HarvestTableRecipe.Entry>();

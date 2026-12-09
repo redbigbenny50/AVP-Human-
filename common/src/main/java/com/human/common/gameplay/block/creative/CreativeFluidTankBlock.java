@@ -26,9 +26,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * [stated] Oct 20 - the Creative Fluid Tank. A filled bucket SETS its fluid (the bucket is kept); an empty bucket draws
- * a full one of that fluid; sneak + empty hand clears it. Anything else that holds fluid (canisters) uses the shared
- * container rules against its endless supply. See CreativeFluidTankBlockEntity.
+ * The Creative Fluid Tank. A filled bucket sets its fluid (the bucket is kept); an empty bucket draws a full one; sneak
+ * with an empty hand clears it. Other fluid holders (canisters) use the shared container rules against its endless
+ * supply. See CreativeFluidTankBlockEntity.
  */
 public class CreativeFluidTankBlock extends BaseEntityBlock {
 

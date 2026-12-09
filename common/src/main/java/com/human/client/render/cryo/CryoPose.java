@@ -12,18 +12,11 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * The pose a frozen specimen is held in. [stated] Oct 2: adult xenomorphs curl into their {@code molt.loop},
- * facehuggers lie in their dead pose, and bursters and adolescents use their own molt loop.
+ * The pose a frozen specimen is held in: adults curl into {@code molt.loop}, facehuggers lie in their dead pose,
+ * bursters and adolescents use their own molt loop.
  * <p>
- * The clip is chosen by what the specimen's OWN animation file contains, first match wins - so every strain of a caste
- * works without a list of entity ids, and a new caste with a {@code molt.loop} gets the pose for free. A specimen with
- * none of these clips (anything not an alien, and any caste still without one) keeps its normal idle, frozen in the
- * tank.
- * </p>
- * <p>
- * The clip plays once and holds its last frame, so the specimen settles into the pose and stays perfectly still. ⚠ It
- * is dispatched on the {@code body} track, which every avp_alien animator registers.
- * </p>
+ * The clip is the first match in the mob's own animation file, so new strains and castes need no list. A mob with none
+ * keeps its idle. The clip plays once and holds its last frame.
  */
 public final class CryoPose {
 
@@ -39,11 +32,9 @@ public final class CryoPose {
     private static final String TRACK = "body";
 
     /**
-     * ⚠⚠ Oct 19 (his report: "Face hugger animation isnt working in cryotank"). The pose was always played on a track
-     * called "body" - and the facehugger has none (its tracks are legs / lungs / tail), so the clip went nowhere and it
-     * froze in its idle. The chestbursters (head / tail), boiler and ovomorph have no "body" either. Now: "body" where
-     * the animator has one, otherwise its FIRST track - a held pose clip moves every bone it names whichever track it
-     * is on. Worked out once per entity type.
+     * Track the pose is played on: "body" when the animator has one, otherwise its first track (the facehugger,
+     * chestbursters, boiler and ovomorph have no body track). A held clip moves every bone it names on any track.
+     * Worked out once per entity type.
      */
     private static final Map<EntityType<?>, String> POSE_TRACK = new HashMap<>();
 
@@ -73,8 +64,8 @@ public final class CryoPose {
     private static final double ICON_FREEZE_TICK = 10.0;
 
     /**
-     * First match wins. [stated] Oct 2: the facehugger's idle leaves its tail straight, so its tail-sway clip comes
-     * before its idle - frozen half a second in, the tail is curled up behind it.
+     * First match wins. The facehugger's tail-sway clip comes before its idle so the frozen tail curls up behind it
+     * instead of sticking straight out.
      */
     private static final String[] ICON_CANDIDATES = { "idle", "animation.tailsway", "animation.idle", "animation.eggclosehold" };
 
@@ -83,9 +74,8 @@ public final class CryoPose {
     private static final Map<String, AzCommand<Object>> ICON_COMMANDS = new HashMap<>();
 
     /**
-     * Extra layers frozen alongside the body, on their own tracks, for mobs whose parts are not in any body clip.
-     * [stated] Oct 2: the harbinger's back whips stuck straight out - its whips run on their own "leftwhip" /
-     * "rightwhip" tracks, so they get their resting idle sway too. A mob without the clip is untouched.
+     * Extra layers frozen alongside the body, on their own tracks, for parts no body clip moves (the harbinger's
+     * "leftwhip" / "rightwhip"). A mob without the clip is untouched.
      */
     private static final String[][] ICON_LAYERS = {
         { "leftwhip", "idle.leftwhip" },
@@ -95,8 +85,8 @@ public final class CryoPose {
     private static final Map<EntityType<?>, java.util.List<String[]>> ICON_LAYERS_FOUND = new HashMap<>();
 
     /**
-     * The screen icon's pose: [stated] Oct 2 the idle, baked to ONE frame - its tail curls in the idle, where the bind
-     * pose leaves it straight out. A mob with no idle clip keeps whatever it does normally.
+     * The screen icon's pose: the idle baked to one frame, since the bind pose leaves tails straight out. A mob with no
+     * idle clip keeps its normal pose.
      */
     private static AzCommand<Object> iconCommand(String track, String clip) {
         return ICON_COMMANDS.computeIfAbsent(
@@ -150,9 +140,8 @@ public final class CryoPose {
     private static Map<String, String> overrides;
 
     /**
-     * [stated] Oct 19 - "i tried to center the pivot best i could for the molt.loop animation that should be the point
-     * centered in the cryotank". A cryo_poses.json entry may name a CENTRE BONE: that bone's pivot, where the frozen
-     * pose puts it, goes in the middle of the tank instead of the mob's feet-and-box placement. Entity id -> bone.
+     * Optional centre bone per entity id from cryo_poses.json: that bone's posed pivot goes in the middle of the tank
+     * instead of the usual feet-and-box placement.
      */
     private static Map<String, String> centres;
 
@@ -177,7 +166,7 @@ public final class CryoPose {
         var loadedCentres = new HashMap<String, String>();
         var location = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("avp_human", "cryo_poses.json");
 
-        // ⚠ Every pack's copy is read, lowest priority first, so a higher pack can override single entries.
+        // Every pack's copy is read, lowest priority first, so a higher pack can override single entries.
         for (var resource : net.minecraft.client.Minecraft.getInstance().getResourceManager().getResourceStack(location)) {
             try (var reader = resource.openAsReader()) {
                 var json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
@@ -186,8 +175,7 @@ public final class CryoPose {
                     if (entry.getValue().isJsonPrimitive()) {
                         loaded.put(entry.getKey(), entry.getValue().getAsString());
                     } else if (entry.getValue().isJsonObject()) {
-                        // { "clip": "...", "center": "root" } - either part optional; a missing clip keeps the
-                        // default choice.
+                        // { "clip": "...", "center": "root" } - either part optional; a missing clip keeps the default.
                         var object = entry.getValue().getAsJsonObject();
 
                         if (object.has("clip") && object.get("clip").isJsonPrimitive()) {
@@ -229,9 +217,8 @@ public final class CryoPose {
 
         COMMANDS.computeIfAbsent(
             track + "|" + clip.get(),
-            // Into the pose in one tick, not the track's usual blend: a copy that has just been built would otherwise
-            // be
-            // seen unfolding out of its bind pose into the curl (Oct 19).
+            // Into the pose in one tick, not the track's usual blend, so a fresh copy is never seen unfolding out of
+            // its bind pose.
             key -> AzCommand.<Object>idempotent()
                 .setTransitionSpeed(AzTarget.track(track), 1.0F)
                 .play(AzTarget.track(track), clip.get(), AzPlayBehaviors.HOLD_ON_LAST_FRAME)
@@ -253,9 +240,8 @@ public final class CryoPose {
     }
 
     /**
-     * Where the named bone's pivot is in the posed model, in blocks - the same chain of transforms BLib's model
-     * renderer applies (RenderUtil: move by the bone's position, to its pivot, rotate Z-Y-X, scale, back off the
-     * pivot), parent first. Null if the model has no such bone.
+     * Where the named bone's pivot is in the posed model, in blocks, using the same transform chain as BLib's model
+     * renderer (parent first). Null if the model has no such bone.
      */
     private static @org.jetbrains.annotations.Nullable org.joml.Vector3f posedPivot(
         AzAnimator<Object, Object> animator,
@@ -299,10 +285,8 @@ public final class CryoPose {
     }
 
     /**
-     * The posed model's box in model space: every cube's eight corners (its own baked rotation included) through its
-     * bone's posed transform - the same chain posedPivot uses, walked down the whole bone tree. Hidden bones are
-     * skipped. Null if the model is not baked yet or has nothing in it. A few hundred corners for a big caste; only for
-     * a specimen being drawn in a tank.
+     * The posed model's box in model space: every cube corner through its bone's posed transform, hidden bones skipped.
+     * Null if the model is not baked yet or is empty. Only used for specimens drawn in a tank.
      */
     private static float @org.jetbrains.annotations.Nullable [] posedBounds(AzAnimator<Object, Object> animator) {
         var bakedModel = animator.context().boneCache().getBakedModel();

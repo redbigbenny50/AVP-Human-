@@ -4,16 +4,10 @@ import com.human.common.gameplay.power.PowerNode;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The stand-ins our grid uses for another mod's block on a cable face. The grid only knows its own node kinds, so each
- * external face becomes one of them:
- * <ul>
- * <li>{@link Consumer} (OUT) - a machine our grid powers.</li>
- * <li>{@link Producer} (IN) - a generator feeding our grid.</li>
- * <li>{@link Store} (BOTH) - a battery: the grid charges it from surplus and draws on it when short, exactly as it
- * treats our own batteries. Why a two-way block is a STORE and not a consumer plus a producer: as both, the grid would
- * pour power into an energy cube and pull it straight back out every tick.</li>
- * </ul>
- * 1 of our units = 1 FE. Each face moves at most {@value #MAX_PER_TICK} a tick either way.
+ * Stand-ins our grid uses for another mod's block on a cable face: {@link Consumer} (OUT, a machine we power),
+ * {@link Producer} (IN, a generator feeding us) or {@link Store} (BOTH, a battery). Two-way blocks are stores, or the
+ * grid would pour power in and pull it straight back every tick. 1 unit = 1 FE; at most {@value #MAX_PER_TICK} a tick
+ * per face either way.
  */
 public final class ExternalPortNodes {
 

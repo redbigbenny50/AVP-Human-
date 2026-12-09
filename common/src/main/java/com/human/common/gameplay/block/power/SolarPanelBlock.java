@@ -11,10 +11,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * No FACING on purpose: [stated] "the panel faces east to west so no matter when you stand when you place it it places
- * the same direction." The only state is the power light.
- */
+/** No FACING on purpose: the panel always faces east-west, however it is placed. The only state is the power light. */
 public class SolarPanelBlock extends PowerNodeEntityBlock<SolarPanelBlockEntity> {
 
     public static final MapCodec<SolarPanelBlock> CODEC = simpleCodec(SolarPanelBlock::new);

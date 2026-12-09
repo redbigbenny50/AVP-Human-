@@ -17,38 +17,17 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * Freezing SOLID — the shared freeze rule for avp_human, avp_alien and avp_predator, owned here. [stated] "anything
- * that drops to 10% health, or any passive mob, becomes frozen with the cryochamber frost effect layer; frozen mobs
- * stay frozen 5 minutes unless lit on fire."
- * <h2>The rule</h2>
- * <ul>
- * <li>A freeze source (cryofluid, the yautja freeze grenade, any later freeze weapon) calls {@link #tryFreeze}.</li>
- * <li>It takes a mob at 10% health or less, or any mob that is not hostile. Marines count as hostile.</li>
- * <li>Never a player — [stated] players only get vanilla's freeze.</li>
- * <li>Never anything cryo-immune: the {@code cryofluid_immune} tag (vanilla's freeze-immune mobs included), a full
- * cryo-protective suit, anything that refuses cryofluid damage (how the alien strain rules reach this — irradiated
- * xenos), or the {@code freeze_solid_immune} tag (the Ender Dragon and the Wither — [stated] "dragon and wither no
- * warden and elder guardian yes"). Queens and the empress CAN be frozen: [stated] "we plan to make them all cryotube
- * storable".</li>
- * <li>Frozen: {@link HumanMobEffects#getFrozenSolidHolder() the Frozen Solid effect} for {@link #FROZEN_TICKS} (5 min).
- * Its AI is switched off (MixinMob_FrozenSolid), it does not move, and it can still be hurt. Fire thaws it at once
- * (FrozenSolidStatusEffect). A statue does not shatter: it is meant to be storable.</li>
- * </ul>
- * <h2>For the other mods</h2> avp_predator and avp_alien have no compile dependency on avp_human. They call
- * {@code com.human.common.gameplay.freeze.FrozenSolid.tryFreeze(LivingEntity)} by name, the same arrangement as
- * radiation, and use a stand-in of their own when avp_human is not installed.
- * <h2>The frost overlay on clients</h2> Mob effects are not sent to players watching a mob, only to the mob's own
- * player. So every frozen mob is announced to everyone tracking it once a second ({@link #tickLevel}); a client forgets
- * a mob it has not heard about for two seconds. That covers thawing, mobs coming into view, and joins, with no hooks.
- * The overlay itself is the cryotank's frost (FrostOverlayLayer for vanilla models, AzFrostOverlay for BLib models),
- * already attached to every renderer.
+ * Freezing solid, the shared rule for avp_human, avp_alien and avp_predator. A freeze source calls {@link #tryFreeze}:
+ * non-hostile mobs, or hostiles at 10% health or less, get the Frozen Solid effect for {@link #FROZEN_TICKS} ticks (AI
+ * off, still hurtable; fire thaws it). Never players or cryo-immune mobs. The other mods call it by name. Frozen mobs
+ * are announced to watchers once a second ({@link #tickLevel}) so clients can draw the frost.
  */
 public final class FrozenSolid {
 
-    /** [stated] five minutes. */
+    /** Five minutes. */
     public static final int FROZEN_TICKS = 6000;
 
-    /** [stated] "anything that drops to 10% health". */
+    /** Mobs at or below this share of their health can be frozen. */
     public static final float HEALTH_FRACTION = 0.10F;
 
     /** How often watchers are told which mobs are frozen. */
@@ -68,10 +47,8 @@ public final class FrozenSolid {
     }
 
     /**
-     * [stated] Oct 19 - the yautja freeze grenade "instantly freeze[s] anything regardless of hp amount" ("the grenades
-     * from predator badlands instantly froze things"). As {@link #tryFreeze} with the health rule dropped: any mob that
-     * can be frozen solid at all is, at once. Still never a player and never anything cold-immune, and the strain rules
-     * still apply (a nether egg shatters; a nether adult freezes or bursts, 50/50). avp_predator calls this by name.
+     * As {@link #tryFreeze} without the health rule (the yautja freeze grenade): any mob that can be frozen solid is, at
+     * once. Never a player or anything cold-immune, and strain rules still apply. avp_predator calls this by name.
      * {@return whether it is frozen solid now}
      */
     public static boolean forceFreeze(LivingEntity target) {
@@ -87,7 +64,7 @@ public final class FrozenSolid {
             return true;
         }
 
-        // [stated] Oct 19 - "nether ovomorphs flat out die when blasted with cryo". Not for a strain immune to cold.
+        // Nether eggs die outright from cryo, unless the strain is immune to cold.
         if (target.getType().is(HumanEntityTypeTags.SHATTERS_FROM_COLD)) {
             if (!isImmune(target)) {
                 target.kill();
@@ -96,8 +73,8 @@ public final class FrozenSolid {
             return false;
         }
 
-        // Nov 30 - BLib's freeze rules: some mobs are never frozen solid though cold still hurts them (yautja Hunters
-        // and Champions). Kept out of isImmune on purpose - that one also stops cold damage.
+        // BLib's freeze rules: some mobs (yautja Hunters and Champions) are never frozen solid though cold still hurts
+        // them. Kept out of isImmune, which also stops cold damage.
         var allowed = anyHealth
             ? !(target instanceof Player) && !isImmune(target) && !com.blib.api.common.capture.v1.FreezeRules.isSolidImmune(target)
             : canFreezeSolid(target);
@@ -106,7 +83,7 @@ public final class FrozenSolid {
             return false;
         }
 
-        // [stated] Oct 19 - nether adults at 10 %: "either freeze or explode its a 50 50 chance".
+        // Nether adults: a 50/50 chance to freeze or burst.
         if (target.getType().is(HumanEntityTypeTags.FREEZE_OR_EXPLODE) && target.getRandom().nextBoolean()) {
             coldBurst(target);
             return false;
@@ -114,14 +91,12 @@ public final class FrozenSolid {
 
         target.addEffect(new MobEffectInstance(HumanMobEffects.getFrozenSolidHolder(), FROZEN_TICKS, 0, false, false, true));
         track(target);
-        // Nov 30 - remember whether it was already caught: a yautja caught only because it is frozen breaks out if it
-        // thaws over 15%; one caught before it froze stays caught.
+        // Remember whether it was already caught: a yautja caught only because it is frozen breaks out if it thaws over
+        // 15%; one caught before it froze stays caught.
         com.blib.api.common.capture.v1.CaptureRules.noteFrozen(target);
 
-        // [stated] Oct 19 - "play this when enemies freeze solid". Once, at the moment it freezes: an already-frozen
-        // mob returned above, so a cryo stream held on it does not replay it. Not for a specimen pulled out of a
-        // cryotank (freezeOutOfCryo) - that one was frozen already. A slight pitch spread so a group frozen at once
-        // does not sound like one sample stacked.
+        // Played once, as it freezes (an already-frozen mob returned above), and not for a specimen pulled out of a
+        // cryotank. A slight pitch spread so a group frozen at once doesn't sound like one stacked sample.
         target.level()
             .playSound(
                 null,
@@ -137,11 +112,9 @@ public final class FrozenSolid {
         return true;
     }
 
-    /** {@return whether the rule lets this mob be frozen solid right now} */
     /**
-     * [stated] Oct 19 - a specimen pulled out of a cryotank on a lead, cord or chain comes out FROZEN SOLID with a
-     * fresh thaw timer, whatever its health: it has just left cryo. Not the Ender Dragon or the Wither (they never go
-     * in a tank anyway). Server side.
+     * A specimen pulled out of a cryotank on a lead, cord or chain comes out frozen solid with a fresh thaw timer,
+     * whatever its health. Server side.
      */
     public static void freezeOutOfCryo(LivingEntity target) {
         if (target.level().isClientSide || !target.isAlive() || target instanceof Player) {
@@ -154,37 +127,24 @@ public final class FrozenSolid {
 
         target.addEffect(new MobEffectInstance(HumanMobEffects.getFrozenSolidHolder(), FROZEN_TICKS, 0, false, false, true));
         track(target);
-        // Dec 1 - NOT noted again here. The specimen keeps the record made when it was first frozen (or when the tank
-        // took it, CryotankBlock), saved with it in the tank. Noting it now would see shackles put on AFTER a freeze
-        // and wrongly count the yautja as caught before it froze, so it would never break out. The lead or cord the
-        // caller ties next is never counted either way: the record was made before it.
+        // Not noted again here: the specimen keeps the record made when it was first frozen (or taken by the tank).
+        // Noting now would count shackles put on after the freeze, and the yautja would never break out.
     }
 
-    /**
-     * A real attack on a frozen mob breaks it free of the ice; small damage does not. [stated] Oct 19: "when an enemy
-     * that is frozen is hit or takes damage not just minor but an actual attack or heavy fall they can unfreeze".
-     */
+    /** A real attack on a frozen mob can break it free of the ice; smaller damage does not. */
     public static final float BREAK_ATTACK_DAMAGE = 2.0F;
 
     /** A fall dealing this much (a drop of about seven blocks) breaks the ice too - always. */
     public static final float BREAK_FALL_DAMAGE = 4.0F;
 
-    /** [stated] Oct 19 - an attack on a frozen mob "has a good chance to break free lets say 70% chance". */
+    /** The chance an attack on a frozen mob breaks it free. */
     public static final float BREAK_ATTACK_CHANCE = 0.70F;
 
     /**
-     * Called after a frozen mob has actually taken damage (MixinLivingEntity_FrozenAttacker). If the hit counts, the
-     * mob thaws on the spot - the same as the effect running out, so a lead it was only on because it was frozen still
-     * lets go - and the ice-break sound plays. Server side.
-     * <ul>
-     * <li>Counts: a hit from a mob or player (melee, or anything it fired or threw) or an explosion, of at least
-     * {@link #BREAK_ATTACK_DAMAGE} - a {@link #BREAK_ATTACK_CHANCE} chance each time; a fall of at least
-     * {@link #BREAK_FALL_DAMAGE} - always.</li>
-     * <li>Never: cold of any kind (the cryofluid and cryo vapor that froze it, vanilla freezing) - otherwise the cryo
-     * stream that keeps it frozen would break it out; the acid and infernium vapor clouds (gas, though credited to the
-     * shooter); damage over time with no attacker (poison, wither, radiation, acid, drowning, cactus...); a mob the hit
-     * killed.</li>
-     * </ul>
+     * Called after a frozen mob takes damage (MixinLivingEntity_FrozenAttacker). An attack or explosion of at least
+     * {@link #BREAK_ATTACK_DAMAGE} breaks the ice with {@link #BREAK_ATTACK_CHANCE} chance; a fall of at least
+     * {@link #BREAK_FALL_DAMAGE} always does. Cold, vapor clouds and damage with no attacker never do. The mob thaws as
+     * if the effect ran out. Server side.
      */
     public static void onHurt(LivingEntity target, net.minecraft.world.damagesource.DamageSource source, float amount) {
         if (target.level().isClientSide || !target.isAlive() || !isFrozen(target) || !breaksIce(source, amount)) {
@@ -215,10 +175,9 @@ public final class FrozenSolid {
     private static final int KEEP_FROZEN_MARGIN_TICKS = 100;
 
     /**
-     * Keeps an already-frozen mob frozen while cold keeps reaching it (the distributor fog, a chem thrower stream,
-     * standing in cryofluid): its thaw timer is put back to full - but only once it has run down by
-     * {@value #KEEP_FROZEN_MARGIN_TICKS} ticks. ⚡ Re-adding the effect every call would send every watching client an
-     * effect-update packet for every frozen mob, every tick it stands in cryofluid; this sends one every five seconds.
+     * Keeps an already-frozen mob frozen while cold keeps reaching it (distributor fog, a chem thrower stream,
+     * cryofluid). The thaw timer is reset only after it has run down {@value #KEEP_FROZEN_MARGIN_TICKS} ticks, so
+     * watchers get one effect update every five seconds instead of every tick.
      */
     public static void keepFrozen(LivingEntity target) {
         var current = target.getEffect(HumanMobEffects.getFrozenSolidHolder());
@@ -259,27 +218,23 @@ public final class FrozenSolid {
         return isAttack && amount >= BREAK_ATTACK_DAMAGE;
     }
 
+    /** {@return whether the rule lets this mob be frozen solid right now} */
     public static boolean canFreezeSolid(LivingEntity target) {
         if (target instanceof Player || isImmune(target) || com.blib.api.common.capture.v1.FreezeRules.isSolidImmune(target)) {
             return false;
         }
 
-        // [stated] Oct 19 - eggs freeze at any health: "ovomorphs are instantly frozen they dont open".
+        // Eggs freeze at any health, so they don't open.
         if (target.getType().is(HumanEntityTypeTags.FREEZES_INSTANTLY)) {
             return true;
         }
 
-        // Nov 30 - a mob may have its own share through BLib's freeze rules: [stated] a yautja freezes at 15%.
+        // A mob may have its own fraction through BLib's freeze rules (a yautja freezes at 15%).
         var fraction = com.blib.api.common.capture.v1.FreezeRules.healthFraction(target, HEALTH_FRACTION);
 
         return !isHostile(target) || target.getHealth() <= target.getMaxHealth() * fraction;
     }
 
-    /**
-     * {@return whether this mob follows the 10% rule rather than freezing at once} — every vanilla hostile, and the
-     * marines: [stated] "marines are hostile and should follow the 10%". A marine is a PathfinderMob, not an Enemy, so
-     * it has to be named here; without it any freeze would turn a full-health marine into a statue.
-     */
     /**
      * Whether cryo touching this does its whole job at once (freeze an egg solid, or kill a nether egg) instead of
      * damaging it first. Callers check this BEFORE dealing cryo damage: avp_alien eggs open when they are hurt, so a
@@ -305,12 +260,9 @@ public final class FrozenSolid {
     private static final double LIMB_VERTICAL_VELOCITY = 0.14;
 
     /**
-     * [stated] Oct 19 - the nether "explode" half of the 50/50: "explosion wont break blocks but would cause damage and
-     * it grows with the size of the mob with a drone being basic creeper then scales up from there. and if possible
-     * have its limbs blow off". Power is a creeper's at drone size and grows with the square root of the mob's side-on
-     * area (so a mob twice as big each way blasts twice as hard), capped at {@value #BURST_MAX_POWER}. Breaks no blocks
-     * ({@code ExplosionInteraction.NONE}). Its limbs are blown off first - the same BLib call and launch speeds
-     * avp_alien's boiler uses - then it dies, dropping what it would.
+     * The "explode" half of the nether 50/50: no block damage, power a creeper's at drone size growing with the square
+     * root of the mob's side-on area, capped at {@value #BURST_MAX_POWER}. Limbs are blown off first (as avp_alien's
+     * boiler does), then it dies and drops what it would.
      */
     private static void coldBurst(LivingEntity target) {
         var level = target.level();
@@ -335,6 +287,10 @@ public final class FrozenSolid {
         target.kill();
     }
 
+    /**
+     * {@return whether this mob follows the 10% rule rather than freezing at once} Every Enemy, plus marines, which are
+     * not Enemy and would otherwise freeze at full health.
+     */
     public static boolean isHostile(LivingEntity target) {
         return target instanceof Enemy || target instanceof com.human.common.gameplay.entity.living.human.marine.Marine;
     }
@@ -350,10 +306,8 @@ public final class FrozenSolid {
     }
 
     /**
-     * {@return whether something is pulling this mob} — a lead, the titanium capture cord, or avp_alien's capture chain
-     * (held, or chained to another mob). [stated] Oct 4: any of the three can be put on a frozen mob to drag it —
-     * "another way of capturing them and transporting". A tethered frozen mob is not pinned in place, so the pull moves
-     * it; it still cannot move itself.
+     * {@return whether something is pulling this mob} A lead, the titanium capture cord, or avp_alien's capture chain
+     * (held, or chained to another mob). A tethered frozen mob can be dragged by the pull but still can't move itself.
      */
     public static boolean isTethered(LivingEntity target) {
         return target instanceof net.minecraft.world.entity.Mob mob

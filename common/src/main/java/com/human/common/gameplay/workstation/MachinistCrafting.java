@@ -7,17 +7,10 @@ import net.minecraft.world.item.Item;
 import java.util.List;
 
 /**
- * The Machinist's Workbench's lists. [stated] Nov 16 - it works the same way as the electronics workstation (see
- * {@link ElectronicsCrafting}): pick a machine or an upgrade card, and it is built from what its storage holds.
- * <ul>
- * <li>It makes {@code #avp_human:machinist} - the base edition of each machine, and the upgrade cards.</li>
- * <li>On the way it crafts {@code #avp_human:machinist_parts} when storage lacks them: vanilla furnaces, pistons,
- * buckets and the like, nuggets and storage blocks from ingots.</li>
- * <li>Everything else - machine blocks, desk terminals, electronics, tanks, canisters, smelted materials - must already
- * be in its storage.</li>
- * </ul>
- * Machines are listed by id, as in the approved mock. [stated] Nov 16 - the cards are grouped: machine cards, then
- * battery and charging hub cards, then sentry cards.
+ * The Machinist's Workbench lists, worked like the electronics workstation ({@link ElectronicsCrafting}). It makes
+ * {@code #avp_human:machinist} (base machines and upgrade cards), crafting {@code #avp_human:machinist_parts} on the
+ * way when storage lacks them; everything else must already be in storage. Cards are grouped: machine, then battery
+ * and charging hub, then sentry.
  */
 public final class MachinistCrafting {
 

@@ -36,9 +36,8 @@ public class GunRecipeProvider {
     }
 
     /**
-     * The machine guns' magazines. Brass for Old Painless's heavy cannister, clay for the smartgun's caseless drum,
-     * both packed with gunpowder. The brass block is taken by COMMON TAG rather than by item, so a pack that gets its
-     * brass from another mod can still feed the gun.
+     * The machine guns' magazines: brass for Old Painless's cannister, clay for the smartgun's caseless drum, both with
+     * gunpowder. The brass block is matched by common tag so brass from another mod works.
      */
     private static void createDrumRecipes(RecipeBuilder builder) {
         builder.shaped()
@@ -150,8 +149,8 @@ public class GunRecipeProvider {
             .pattern("AAA")
             .into(1, HumanItems.FUEL_TANK);
 
-        // [stated] Oct 18 - a second way to the fuel tank: an empty aluminum tank and one magma cream. The ring recipe
-        // above stays. ⚠ A second recipe for the same item needs its own id, or datagen refuses the duplicate.
+        // A second way to the fuel tank: an empty aluminum tank and one magma cream. A second recipe for the same item needs
+        // its own id, or datagen refuses the duplicate.
         builder.shapeless()
             .withCategory(RecipeCategory.COMBAT)
             .withCustomName(name -> name + "_from_aluminum_tank")
@@ -159,7 +158,7 @@ public class GunRecipeProvider {
             .requires(1, Items.MAGMA_CREAM)
             .into(1, HumanItems.FUEL_TANK);
 
-        // [stated] Oct 17 - the empty aluminum tank: the fuel tank's ring of aluminum nuggets with nothing inside it.
+        // The empty aluminum tank: the fuel tank's ring of aluminum nuggets with nothing inside.
         builder.shaped()
             .withCategory(RecipeCategory.COMBAT)
             .define('A', HumanCommonItemTags.NUGGETS_ALUMINUM)
@@ -171,14 +170,14 @@ public class GunRecipeProvider {
 
     private static void createGunRecipes(RecipeBuilder builder) {
         createGenericGunRecipe(builder, HumanItems.BLUEPRINT_F903WE_RIFLE, HumanGunItems.F903WE_RIFLE.get(), true);
-        // [stated] Oct 18 - the flamethrower now takes a stock and an empty aluminum tank as well.
+        // The flamethrower takes a stock and an empty aluminum tank.
         createTankGunRecipe(
             builder,
             HumanItems.BLUEPRINT_FLAMETHROWER_SEVASTOPOL,
             HumanGunItems.FLAMETHROWER_SEVASTOPOL.get(),
             true
         );
-        // [stated] Oct 18 - the chem thrower: the flamethrower's recipe without the stock.
+        // The chem thrower: the flamethrower's recipe without the stock.
         createTankGunRecipe(builder, HumanItems.BLUEPRINT_CHEM_THROWER, HumanGunItems.CHEM_THROWER.get(), false);
         createGenericGunRecipe(builder, HumanItems.BLUEPRINT_M37_12_SHOTGUN, HumanGunItems.M37_12_SHOTGUN.get(), true);
         createGenericGunRecipe(builder, HumanItems.BLUEPRINT_ZX_76_SHOTGUN, HumanGunItems.ZX_76_SHOTGUN.get(), true);
@@ -329,9 +328,8 @@ public class GunRecipeProvider {
     }
 
     /**
-     * [stated] Oct 18 - the tank-fed guns (flamethrower, chem thrower): the usual blueprint, barrel, grip and receiver
-     * (and stock, where the gun has one), plus an empty aluminum tank - the vaporizer's empty tank, the same nugget
-     * ring the fuel tank is made from.
+     * The tank-fed guns (flamethrower, chem thrower): blueprint, barrel, grip and receiver (and stock, where the gun has
+     * one), plus an empty aluminum tank.
      */
     private static void createTankGunRecipe(RecipeBuilder builder, Supplier<Item> blueprintItem, Item result, boolean hasStock) {
         var shapeless = builder.shapeless()

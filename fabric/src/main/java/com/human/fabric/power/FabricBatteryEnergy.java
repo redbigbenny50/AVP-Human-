@@ -8,12 +8,10 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import team.reborn.energy.api.EnergyStorage;
 
 /**
- * The battery pack and nuclear battery as Team Reborn Energy items on Fabric - so our charging hub (through
- * {@link FabricItemEnergyBridge}) and other mods' chargers and machines can fill and drain them.
- * <h2>⚠ THE CHANGE GOES BACK THROUGH THE CONTEXT</h2> An item storage on Fabric must never edit a stack in place: the
- * stack it reads is a copy. Each transfer works on a copy, then EXCHANGES the context's item for the updated one inside
- * the caller's transaction - so an aborted transfer leaves the cell untouched. A nuclear cell drained to zero is
- * EXTRACTED from the context instead: consumed.
+ * The battery pack and nuclear battery as Team Reborn Energy items on Fabric, so our charging hub
+ * ({@link FabricItemEnergyBridge}) and other mods can fill and drain them. Each transfer works on a copy and exchanges
+ * the context's item inside the caller's transaction, so an aborted transfer changes nothing; a drained nuclear cell
+ * is extracted (consumed) instead.
  */
 public final class FabricBatteryEnergy implements EnergyStorage {
 
@@ -32,7 +30,7 @@ public final class FabricBatteryEnergy implements EnergyStorage {
             HumanItems.BATTERY_PACK.get(),
             HumanItems.NUCLEAR_BATTERY.get()
         );
-        // [stated] Nov 13 - the charged hand tools, registered here so no entrypoint changes.
+        // The charged hand tools, registered here so no entrypoint changes.
         FabricToolEnergy.register();
     }
 

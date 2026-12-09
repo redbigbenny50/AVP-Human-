@@ -9,21 +9,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Keeps BLib's territory claim readout off the screen while a smart optic is up.
- * <p>
- * ⚠⚠ THE CLAIM TEXT IS AN ACTION-BAR MESSAGE, NOT A HUD ELEMENT. {@code BLibClaimHud.tick} ends in
- * {@code LocalPlayer.displayClientMessage(component, true)}, so there is nothing to reposition or hide at draw time -
- * by then it is just the vanilla overlay message, indistinguishable from any other. The only precise place to stop it
- * is BEFORE it is sent, which is why this cancels the tick rather than a render.
- * </p>
- * <p>
- * ⚠ CANCELLING THE TICK IS SAFE. Everything it does is derived fresh from the player's current chunk each time; there
- * is no accumulated state to corrupt by skipping it, and it resumes normally the moment the weapon is stowed.
- * </p>
- * <p>
- * ⚠ A MESSAGE ALREADY ON SCREEN WILL FINISH FADING - vanilla owns that timer, and yanking it would mean clearing the
- * overlay message outright, which would also eat unrelated messages from other mods.
- * </p>
+ * Keeps BLib's territory claim readout off the screen while a smart optic is up. The claim text is an action-bar
+ * message, so the tick that sends it is cancelled; that is safe since it rebuilds from the current chunk each time. A
+ * message already on screen still finishes fading.
  */
 @Mixin(BLibClaimHud.class)
 public class MixinBLibClaimHud_HideForSmartHud {

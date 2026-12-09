@@ -17,9 +17,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Gene Splicer screen's menu (approved gene_splicer_ingame_scale3.png, 384x334, Oct 28). Slots at the mockup's
- * cells: the five rack holders, IN (empty syringes), OUT (take only), EMPTIES BACK (take only) and the inventory.
- * NETWORK STORAGE is the shared {@link NetworkTubeList}; the LABEL travels by its own small packets.
+ * The Gene Splicer screen's menu. Slots at the mockup's cells: the five rack holders, IN (empty syringes), OUT (take
+ * only), EMPTIES BACK (take only) and the inventory. Network storage is the shared {@link NetworkTubeList}; the label
+ * travels by its own small packets.
  */
 public class GeneSplicerMenu extends AbstractContainerMenu implements NetworkTubeList.Menu {
 

@@ -18,16 +18,9 @@ import java.util.HashSet;
 import java.util.List;
 
 /**
- * The Gene Splicer's work. [stated] Oct 28 rulings:
- * <ul>
- * <li>up to 5 genes per syringe;</li>
- * <li>a gene already in the syringe is REFUSED - stacking doses is the Recombinator's job;</li>
- * <li>at most one mutation per category (combat / movement / body), with an amber warning that it replaces the target's
- * mutation in that category;</li>
- * <li>defect tubes are allowed, with a red warning;</li>
- * <li>the finished syringe is labelled SPLICED, and the used tubes come back empty;</li>
- * <li>6 seconds plus 2 seconds per gene (it pipettes one tube at a time).</li>
- * </ul>
+ * The Gene Splicer's work: up to {@value #MAX_GENES} genes per syringe; a gene already in it is refused (stacking
+ * doses is the Recombinator's job); at most one mutation per category, with a warning; defect tubes allowed with
+ * a warning. The result is labelled SPLICED and the tubes come back empty. Takes 6 seconds plus 2 per gene.
  */
 public final class GeneSplicing {
 

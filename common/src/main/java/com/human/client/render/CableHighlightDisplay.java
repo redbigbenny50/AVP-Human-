@@ -31,25 +31,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * [stated] Nov 13 - "highlighting wires to find breaks behind walls". While a wiring tool is in either hand, every
- * cable within {@value #SHOW_RADIUS} blocks is drawn as a wire trace with the depth test OFF, so it shows through
- * walls, floors and facades.
- * <ul>
- * <li>One colour per connected grid. A cut cable splits its grid in two, so the run changes colour at the break.</li>
- * <li>A cable that leads nowhere - its only arm (or none) goes to another cable, and it meets no block - is a dead end
- * and is boxed in RED. A cut leaves a red end on each side of the gap.</li>
- * </ul>
- * Grids are found with the server's own rules ({@link PowerGridExploreUtil#portsOpen},
- * {@link PowerGridExploreUtil#isConnectable} and the machine-part steps of {@link PowerParts}), so a battery or fuse
- * panel in the path joins the cables on its two sides just as it does on the server. A closed breaker splits the colour
- * too - which is what the grid really does.
- * <h2>COST</h2> Nothing unless a wiring tool is in hand. Then one bounded walk once a second (or after moving
- * {@value #MOVE_REFRESH} blocks), capped at {@value #MAX_NODES} positions, and a line batch per frame. Client only;
- * drawn from MixinLevelRenderer_CableHighlight.
+ * While a wiring tool is in either hand, every cable within {@value #SHOW_RADIUS} blocks is drawn through walls, one
+ * colour per connected grid, so a cut shows as a colour change. A cable that leads nowhere is boxed in red.
  * <p>
- * The walk reaches {@value #WALK_RADIUS} blocks out - further than it draws - so two runs that join just out of sight
- * still show as one grid. Runs that only join further away than that show as two colours.
- * </p>
+ * Grids use the server's rules ({@link PowerGridExploreUtil}, {@link PowerParts}). The walk reaches
+ * {@value #WALK_RADIUS} blocks, capped at {@value #MAX_NODES} positions, and refreshes once a second or after moving
+ * {@value #MOVE_REFRESH} blocks. Client only; drawn from MixinLevelRenderer_CableHighlight.
  */
 public final class CableHighlightDisplay {
 

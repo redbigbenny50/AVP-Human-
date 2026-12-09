@@ -13,11 +13,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * The press: one input, an item into the output slot and/or fluid into its tank ({@link PressRecipe}).
- * <h2>THE KEEP / DISCARD SWITCHES</h2> [stated] readme: "you can disable liquid extraction to destroy liquids and just
- * get blocks; you can disable block extraction to destroy blocks and just get liquids". A switched-off output is thrown
- * away every time, so it never needs room - a press making latex with its item output switched off never stops for a
- * full slot.
+ * The press: one input, an item into the output slot and/or fluid into its tank ({@link PressRecipe}). A switched-off
+ * output is thrown away every time, so it never needs room.
  */
 public final class PressMachineLogic implements MachineLogic {
 
@@ -35,7 +32,7 @@ public final class PressMachineLogic implements MachineLogic {
     public void finish(ElectricMachineBlockEntity machine, Level level) {
         var recipe = recipe(machine, level);
 
-        // ⚠ Room re-checked: a pipe may have filled the tank's last space since work() said yes.
+        // Room re-checked: a pipe may have filled the tank's last space since work() said yes.
         if (recipe == null || !hasRoom(machine, recipe.value())) {
             return;
         }

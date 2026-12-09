@@ -13,20 +13,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * [stated] Oct 19 - the chem thrower's spray, three sounds cut from one steam-leak recording: "one that fades in when
- * it starts being used. one thats a loop as its consistently being used and one that fades out when you let go".
- * <p>
- * Driven by the blast packets the server already sends every tick a chem thrower fires (to the shooter and everyone
- * watching), so it is heard the same for a player or a marine and on every client:
- * <ol>
- * <li>The first blast plays the START (a 0.6-second rise) and, under it, this LOOP - silent until the start has risen,
- * then blended up to full over a few ticks.</li>
- * <li>Each further blast keeps it going.</li>
- * <li>When the blasts stop for {@value #RELEASE_TICKS} ticks - the trigger let go, the tank empty, the gun put away -
- * the loop stops and the STOP (a 0.8-second fall) plays. Let go during the rise and the rise is cut too.</li>
- * </ol>
- * All three follow the shooter. One loop per shooter at a time; the shooter dying or unloading ends it the same way.
- * </p>
+ * The chem thrower's spray: a start clip (0.6 s rise), this loop, and a stop clip (0.8 s fall), driven by the blast
+ * packets the server sends each tick a chem thrower fires, so players and marines sound the same on every client. The
+ * loop fades in under the start; after {@value #RELEASE_TICKS} ticks without a blast it stops and the stop clip plays.
+ * One loop per shooter; all three follow the shooter.
  */
 public class ChemThrowerSound extends AbstractTickableSoundInstance {
 
@@ -120,10 +110,9 @@ public class ChemThrowerSound extends AbstractTickableSoundInstance {
     }
 
     /**
-     * ⚠⚠ Oct 19 crash: this runs inside {@link #tick}, and the sound engine calls tick() while it is walking its own
-     * list of ticking sounds. Starting a sound from here (the fade-out is entity-bound, so it ticks too) added to that
-     * list mid-walk and crashed the game with a ConcurrentModificationException. So only this loop stops itself here;
-     * the start cut-off and the fade-out are handed to the client to run straight after the sound engine's tick.
+     * Runs inside {@link #tick} while the sound engine walks its ticking list, so starting a sound here would throw
+     * ConcurrentModificationException. Only this loop stops itself here; the start cut-off and fade-out are handed to
+     * the client to run after the sound engine's tick.
      */
     private void finish(boolean fadeOut) {
         stop();

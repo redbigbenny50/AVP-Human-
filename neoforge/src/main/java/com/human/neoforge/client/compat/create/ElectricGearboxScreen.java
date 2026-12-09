@@ -9,11 +9,8 @@ import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The electric gearbox's reading screen: the speed it is set to, power drawn, stress supplied, the buffer and a status
- * line. No slots and no inventory - its speed is set on the block's front with Create's value box.
- * <p>
- * Labels end before x 70; values run 70-164; nothing can overlap or cross the frame.
- * </p>
+ * The electric gearbox's reading screen: set speed, power drawn, stress supplied, buffer and a status line. No slots;
+ * the speed is set on the block's front with Create's value box. Labels end before x 70, values run 70-164.
  */
 public class ElectricGearboxScreen extends AbstractContainerScreen<ElectricGearboxMenu> {
 

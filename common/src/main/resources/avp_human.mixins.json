@@ -65,7 +65,8 @@
     "compat.MixinLostCitiesConfig_KeepOurStructures",
     "MobBucketItemAccessor",
     "EntityWaterAccessor",
-    "MixinStructureTemplate_StructurePlacement"
+    "MixinStructureTemplate_StructurePlacement",
+    "MixinMob_SpecimenCatchFirst"
   ],
   "client": [
     "client.MixinGigFacehuggerModelRenderer_HumanFace",

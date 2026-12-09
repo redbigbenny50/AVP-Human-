@@ -10,9 +10,8 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Other mods' energy blocks on NeoForge: the energy capability, through a {@link BlockCapabilityCache} per port so a
- * lookup each tick costs almost nothing and follows the block being replaced. The capability speaks {@code int}; every
- * amount is clamped.
+ * Other mods' energy blocks on NeoForge via the energy capability, with a {@link BlockCapabilityCache} per port so the
+ * per-tick lookup is cheap and follows block replacement. The capability uses {@code int}, so every amount is clamped.
  */
 public final class NeoForgeExternalEnergy implements ExternalEnergy {
 

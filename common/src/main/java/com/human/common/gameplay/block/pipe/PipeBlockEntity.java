@@ -13,21 +13,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A pipe that touches a port - fluid or item. It holds nothing ([stated] pipes are dumb). Per face it keeps:
- * <ul>
- * <li>the MODE its flange shows - {@link #IN} green (the pipe puts things into the block), {@link #OUT} red (it takes
- * them out), {@link #BOTH} yellow - worked out by its network;</li>
- * <li>the player's SETTING for that end ([stated] Sep 30, the flange click): {@link #AUTO}, {@link #PULL},
- * {@link #PUSH}, {@link #SET_BOTH} or {@link #OFF}.</li>
- * </ul>
- * {@link #effective} turns what the block allows plus the setting into the end's working mode, and both networks use
- * it.
- * <h2>FILTERS</h2> Each end has a {@link PipeFilter} (Oct 8): any number of entries - exact items or fluids, tags,
- * whole mods - an allow / block switch and a priority. With no entries everything passes, as with the machine filter.
+ * A pipe that touches a port, fluid or item. It holds nothing. Per face it keeps the mode its flange shows
+ * ({@link #IN} green, {@link #OUT} red, {@link #BOTH} yellow, set by its network), the player's setting
+ * ({@link #AUTO}, {@link #PULL}, {@link #PUSH}, {@link #SET_BOTH}, {@link #OFF}) and a {@link PipeFilter}.
+ * {@link #effective} combines what the block allows with the setting.
  */
 public abstract class PipeBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware, com.blib.api.common.block.v1.facade.FacadeCoverHolder, com.blib.api.common.block.v1.StructurePlacedBlockEntity {
 
-    /** Nov 4 - the facade cover this pipe carries, if any (BLib facade covers). */
+    /** The facade cover this pipe carries, if any (BLib facade covers). */
     private final com.blib.api.common.block.v1.facade.FacadeCover facadeCover = new com.blib.api.common.block.v1.facade.FacadeCover();
 
     @Override
@@ -55,11 +48,7 @@ public abstract class PipeBlockEntity extends BlockEntity implements com.human.c
 
     private final byte[] overrides = new byte[6];
 
-    /**
-     * Oct 8 - each end's filter: any number of entries (items, tags, mods, each with a "Not enchanted" toggle), allow
-     * or block, and a priority. See {@link PipeFilter}. Replaces the nine fixed slots; old saves load into it
-     * unchanged.
-     */
+    /** Each end's filter (see {@link PipeFilter}). Old nine-slot saves load into it unchanged. */
     private final PipeFilter[] filters = new PipeFilter[6];
 
     protected PipeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -127,7 +116,6 @@ public abstract class PipeBlockEntity extends BlockEntity implements com.human.c
         return overrides[face.get3DDataValue()];
     }
 
-    /** The flange click: Auto, Pull, Push, Both, Off, and round again. @return the new setting */
     /** The pipe-end screen's mode buttons. */
     public void setOverride(Direction face, byte setting) {
         if (setting >= AUTO && setting <= OFF && overrides[face.get3DDataValue()] != setting) {
@@ -169,8 +157,8 @@ public abstract class PipeBlockEntity extends BlockEntity implements com.human.c
     }
 
     /**
-     * [stated] Oct 21 - landed from a ship rotated: every end's setting, colour override and filter turns to the face
-     * it now points at. The network itself is rebuilt from the pipes after any change, so nothing else is needed.
+     * Landed from a rotated ship: every end's setting, colour override and filter turns to the face it now points at.
+     * The network is rebuilt from the pipes after any change.
      */
     @Override
     public void onShipMove(com.human.common.gameplay.ship.ShipMove move) {
@@ -181,15 +169,14 @@ public abstract class PipeBlockEntity extends BlockEntity implements com.human.c
         move.rotateFaces(modes);
         move.rotateFaces(overrides);
         move.rotateFaces(filters);
-        // Nov 4 - the facade cover turns with the pipe.
+        // The facade cover turns with the pipe.
         facadeCover.rotate(move.rotation());
         changed();
     }
 
     /**
-     * Dec 7 - placed by a structure turned or mirrored: every end's setting, colour override and filter turns to the
-     * face it now points at (the facade cover is turned by BLib as it loads). The network is built from the pipes as
-     * they stand, so nothing else is needed.
+     * Placed by a rotated or mirrored structure: every end's setting, colour override and filter turns to the face it
+     * now points at (BLib turns the facade cover as it loads).
      */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
@@ -248,7 +235,7 @@ public abstract class PipeBlockEntity extends BlockEntity implements com.human.c
             filters[face] = face < list.size() ? PipeFilter.load(list.getCompound(face)) : null;
         }
 
-        // Nov 4 - the facade cover (and, on a client, a re-mesh when its look changed).
+        // The facade cover (and, on a client, a re-mesh when its look changed).
         facadeCover.load(tag, registries, this);
     }
 

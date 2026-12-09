@@ -13,18 +13,18 @@ import net.minecraft.world.item.CreativeModeTab;
 import java.util.function.Consumer;
 
 /**
- * [stated] Sep 28 - the Weyland-Yutani faction tab, the same pattern as the USCM one: the W-Y LICENSE in the first
- * slot, then the W-Y building set, then its machines and crates.
+ * The Weyland-Yutani faction tab, like the USCM one: the W-Y license first, then the W-Y building set, its machines and
+ * crates.
  */
 public class WyCreativeModeTabInitializer {
 
     public static final Consumer<CreativeModeTab.Output> OUTPUT_CONSUMER = output -> {
         CreativeModeTabUtil.accept(output, HumanFabrication.WY_FACTION_LICENSE);
 
-        // [stated] Oct 20 - the W-Y building set, in its build order: walls, patterns, panels, screens, lights, vents,
-        // structure, floors, ceiling, locker, window.
+        // The W-Y building set in build order: walls, patterns, panels, screens, lights, vents, structure, floors,
+        // ceiling, locker, window.
         HumanWyBlocks.ALL.forEach(block -> CreativeModeTabUtil.accept(output, block));
-        // [stated] Oct 30: their slabs, stairs and walls, after the full blocks.
+        // Their slabs, stairs and walls, after the full blocks.
         HumanWyBlocks.SHAPES.forEach(shape -> CreativeModeTabUtil.accept(output, shape.block()));
 
         // Machines
@@ -45,7 +45,7 @@ public class WyCreativeModeTabInitializer {
             }
         });
 
-        // [stated] Oct 31 - cosmetic furniture, this faction's editions.
+        // Cosmetic furniture, this faction's editions.
         com.human.common.registry.init.HumanCosmetics.decorItems(com.human.common.gameplay.cosmetic.CosmeticStyle.WY)
             .forEach(item -> CreativeModeTabUtil.accept(output, item));
     };

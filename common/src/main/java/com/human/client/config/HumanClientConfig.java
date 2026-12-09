@@ -9,16 +9,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Client-only display preferences, read once from {@code config/avp_human-client.json}.
- * <p>
- * ⚠ CLIENT-ONLY BY DESIGN. Nothing here may ever affect damage, spawning or anything a server arbitrates - these are
- * preferences about what a player looks at, so a server has no business in them and they need no syncing.
- * </p>
- * <p>
- * ⚠ MISSING FILE IS NOT AN ERROR. First run has no file; every option falls back to its default and the file is written
- * so the player has something to edit. A malformed file is also non-fatal - defaults win and the game keeps running
- * rather than dying over a stray comma in a cosmetic setting.
- * </p>
+ * Client-only display preferences from {@code config/avp_human-client.json}. Must never affect anything a server
+ * decides, so nothing is synced. A missing or malformed file is not an error: defaults are used, and a missing one
+ * is written for the player to edit.
  */
 public final class HumanClientConfig {
 
@@ -35,9 +28,8 @@ public final class HumanClientConfig {
     private static boolean loaded;
 
     /**
-     * ⭐ BOTH TOGGLES EXIST BECAUSE THESE TWO EFFECTS ARE THE MOST LIKELY TO GRATE. A half-second startup sweep is
-     * characterful the first fifty times and tiresome for someone who swaps weapons constantly, and a flicker during
-     * the overheat lockout is exactly the sort of thing that bothers a minority of players a great deal.
+     * Both toggles exist because these two effects are the most likely to grate: the boot sweep on every weapon
+     * swap, and the flicker during the overheat lockout.
      */
     public static boolean smartHudBootAnimation() {
         load();
@@ -49,7 +41,7 @@ public final class HumanClientConfig {
         return smartHudOverheatFlicker;
     }
 
-    /** Nov 30 - reads the file again, after the settings screen changed it. */
+    /** Reads the file again after the settings screen changed it. */
     public static synchronized void reload() {
         loaded = false;
         load();

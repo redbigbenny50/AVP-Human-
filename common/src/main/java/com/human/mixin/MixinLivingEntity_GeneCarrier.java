@@ -71,8 +71,8 @@ public abstract class MixinLivingEntity_GeneCarrier extends Entity implements Ge
     }
 
     /**
-     * [stated] Oct 19 - a mob whose cold resistance gene is at 100% never freezes: no frost meter from powder snow or
-     * anything else that uses vanilla's freezing.
+     * A mob whose cold resistance gene is at 100% never freezes: no frost meter from powder snow or anything else using
+     * vanilla's freezing.
      */
     @Inject(method = "canFreeze", at = @At("HEAD"), cancellable = true)
     private void avp_human$fullColdResistanceNeverFreezes(CallbackInfoReturnable<Boolean> cir) {
@@ -192,9 +192,7 @@ public abstract class MixinLivingEntity_GeneCarrier extends Entity implements Ge
 
     @Unique
     private boolean avp_human$shouldTeleportRandomly(double warpStrength) {
-        // If warp strength is 0.1, then this is 1.
-        // If warp strength is 0.5, then this is 0.6.
-        // If warp strength is 1, then this is 0.1.
+        // Warp strength 0.1 -> 1, 0.5 -> 0.6, 1 -> 0.1.
         var randomTeleportPoolSizeMultiplier = Math.clamp(1.1 - warpStrength, 0, 1.0);
         var randomTeleportPoolSize = (int) (100 * randomTeleportPoolSizeMultiplier);
 
@@ -244,8 +242,7 @@ public abstract class MixinLivingEntity_GeneCarrier extends Entity implements Ge
                 .getActiveGeneMap()
                 .getValue(Genes.THORNS, GeneOperationType.ADDITIVE);
 
-            // ⚠ Was ">= 0", so every mob WITHOUT the gene (value 0) still fired a 0-damage thorns hit back at every
-            // attacker on every hit.
+            // Only with the gene: mobs without it (value 0) must not send a 0-damage thorns hit back.
             if (thornsDamage > 0) {
                 livingEntity.hurt(livingEntity.damageSources().thorns(this), (float) thornsDamage);
             }

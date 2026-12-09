@@ -16,9 +16,8 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * ⭐ PANEL PADDING MURALS - one per colour, joining into 3x3 murals ({@link PanelPaddingMuralBlock}). [stated] Nov 3:
- * full blocks only, no slabs or stairs; Panel Padding itself stays as it is. Same properties as that colour's Panel
- * Padding. Recipes: 1-to-1 with Panel Padding of the same colour, both ways, in the stonecutter.
+ * Panel Padding murals, one per colour, joining into 3x3 murals ({@link PanelPaddingMuralBlock}). Full blocks only,
+ * with the same properties as that colour's Panel Padding; stonecutter recipes convert 1-to-1 both ways.
  */
 public final class HumanMuralBlocks {
 

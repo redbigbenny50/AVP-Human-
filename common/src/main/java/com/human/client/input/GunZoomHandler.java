@@ -55,12 +55,9 @@ public class GunZoomHandler {
     }
 
     /**
-     * Oct 6 - whether the local player is using (aiming) the sniper, WITH OR WITHOUT a screen open. The renderer hides
-     * the sniper on this, not on {@link #isAimingSniper}: the aim pose that pulls the gun up to the eye
-     * (MixinItemInHandRenderer_AdjustHandRenderingForGun) follows {@code isUsingItem()} alone, so whenever the scope
-     * test failed for any other reason - an open inventory being the one testers found - the rifle drew in that pose
-     * with the camera inside it: giant stock and scope pieces filling the view. Hiding it on exactly the pose's own
-     * condition means the two can never disagree again. The scope overlay and zoom still switch off behind a screen.
+     * Whether the local player is aiming the sniper, with or without a screen open. The renderer hides the sniper on
+     * this rather than {@link #isAimingSniper}, because the aim pose follows {@code isUsingItem()} alone; otherwise the
+     * rifle drew with the camera inside it while an inventory was open.
      */
     public static boolean isUsingSniper(Minecraft minecraft) {
         return minecraft.player != null
@@ -78,17 +75,8 @@ public class GunZoomHandler {
             && minecraft.getOverlay() == null
             && minecraft.player != null
             && minecraft.player.isUsingItem()
-            // ⚠⚠ DO NOT REINSTATE `&& minecraft.options.keyUse.isDown()` HERE. It broke the sniper scope AND the FOV
-            // zoom on Steam Deck and on every controller setup: KeyMapping.isDown() reflects only Minecraft's OWN
-            // keybinding state, and Steam Input / Controllable / MidnightControls drive the USE action without ever
-            // leaving that mapping flagged down. So isUsingItem() was TRUE while keyUse.isDown() was FALSE, and every
-            // caller of this method (SniperScopeOverlay.render via isAimingSniper, and MixinGameRenderer_GunZoom)
-            // silently did nothing.
-            // <p>
-            // It was redundant anyway: isUsingItem() already means the use action is being held, and the instanceof
-            // below already identifies WHAT is being held. The keybind added no information on keyboard-and-mouse and
-            // excluded every other input device.
-            // </p>
+            // Don't add `&& minecraft.options.keyUse.isDown()`: controllers (Steam Input, Controllable,
+            // MidnightControls) drive the use action without setting that mapping, which broke scope and zoom.
             && minecraft.player.getUseItem().getItem() instanceof GunItem;
     }
 

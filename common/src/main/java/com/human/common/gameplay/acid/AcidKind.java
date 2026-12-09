@@ -7,17 +7,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The three xeno acids, poured as fluids. [stated] Oct 17: each behaves like the blood it comes from in avp_alien - it
- * eats blocks at the blood's rate with the blood's immunities, and does to anything standing in it what the blood does.
- * <ul>
- * <li>{@link #XENO} - normal acid blood: burns and smokes.</li>
- * <li>{@link #NETHER} - the nether xenos' blue blood: burns, smokes and sets fire.</li>
- * <li>{@link #IRRADIATED} - irradiated blood: no burning, no smoke - it FREEZES, turns what it eats to blue ice, and
- * irradiates whoever stands in it.</li>
- * </ul>
- * <h2>NO HARD avp_alien DEPENDENCY</h2> Every avp_alien tag is named by id, never imported, so these fluids load and
- * work without avp_alien; its tags are then simply empty. Without avp_alien the fluids cannot be MADE (the press
- * recipes only load with it) and are hidden from creative and the recipe viewers - see {@link AcidAvailability}.
+ * The three xeno acids as fluids, each acting like its avp_alien blood: same block-eating rate and immunities, same
+ * effect on anything in it. Xeno burns and smokes, nether also sets fire, irradiated freezes (blocks to blue ice) and
+ * irradiates. avp_alien tags are named by id, so the fluids load without it; then they cannot be made and are hidden
+ * (see {@link AcidAvailability}).
  */
 public enum AcidKind {
 
@@ -45,10 +38,7 @@ public enum AcidKind {
         this.immune = alienBlockTag(immuneTag);
     }
 
-    /**
-     * The fluid's id, and its liquid block's: {@code xeno_acid}, {@code nether_xeno_acid},
-     * {@code irradiated_xeno_acid}.
-     */
+    /** The fluid's id, and its liquid block's: {@code xeno_acid}, {@code nether_xeno_acid}, {@code irradiated_xeno_acid}. */
     public String id() {
         return id;
     }
@@ -59,8 +49,8 @@ public enum AcidKind {
     }
 
     /**
-     * Whether this acid eats {@code state} - avp_alien's own rule (AcidBlockDamageUtil.canAcidDestroyBlock), the same
-     * immunity tag per strain. Irradiated acid always takes nether resin, which it turns to netherrack.
+     * Whether this acid eats {@code state}, by avp_alien's own rule (AcidBlockDamageUtil.canAcidDestroyBlock). Irradiated
+     * acid always takes nether resin, turning it to netherrack.
      */
     public boolean canEat(BlockState state) {
         if (state.isAir()) {

@@ -22,29 +22,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One Geology Table job ([stated] Nov 17). The table picks its job from what goes in:
- * <ul>
- * <li><b>assay</b> - an ore block. Its MAIN output is the ore's own loot table rolled as if mined with a Fortune III
- * pickaxe, never fewer than two of its main drop ([stated] Nov 17, "Fortune III roll, min 2"), so any mod's ore works
- * without being listed. On top of that ONE roll picks at most one impurity from {@code results}: their chances add up,
- * so 12% + 8% + 6% + 1% + 0.5% means a 27.5% chance of some impurity and 72.5% of none. Impurity counts lean low.</li>
- * <li><b>sieve</b> - gravel and sand. Every result rolls on its own; the input is used up.</li>
- * <li><b>crack</b> - a geode. Every result rolls on its own.</li>
- * </ul>
- * <h2>DATA, NOT CODE</h2> Every recipe is a JSON file, so pack makers can add their own:
- *
- * <pre>
- * { "type": "avp_human:geology",
- *   "kind": "assay",
- *   "ingredient": { "tag": "c:ores/iron" },
- *   "results": [ { "result": { "id": "minecraft:raw_copper" }, "chance": 0.12, "min": 1, "max": 3 } ],
- *   "time": 200,
- *   "priority": 0 }
- * </pre>
- *
- * A result's {@code chance} defaults to 1, {@code min}/{@code max} to the stack's own count. {@code priority} picks
- * between two recipes that both take an item: the ore-specific lists sit at 0, the catch-all list for every other
- * {@code #c:ores} at -1.
+ * One Geology Table job, chosen by input: assay (an ore block: its loot table rolled as Fortune III, at least two
+ * of its main drop, plus one roll for at most one impurity from {@code results}, chances added), sieve (gravel and
+ * sand) or crack (a geode), where every result rolls on its own. JSON-driven; a result's {@code chance} defaults
+ * to 1 and {@code min}/{@code max} to the stack count. {@code priority} breaks ties: ore-specific lists at 0, the
+ * {@code #c:ores} catch-all at -1.
  */
 public class GeologyRecipe implements Recipe<SingleRecipeInput> {
 
@@ -95,10 +77,7 @@ public class GeologyRecipe implements Recipe<SingleRecipeInput> {
             return Math.max(lowest(), max > 0 ? max : stack.getCount());
         }
 
-        /**
-         * How many this time. Leaning low ([stated] Nov 17: "the amount can vary between 1-5", rare finds rare): the
-         * square of a uniform roll, so of 1-5 about 45% are 1, 18% 2, 14% 3, 12% 4 and 11% 5.
-         */
+        /** How many this time, leaning low: the square of a uniform roll, so of 1-5 about 45% are 1 and 11% are 5. */
         public int rollCount(RandomSource random) {
             var span = highest() - lowest() + 1;
             if (span <= 1) {
@@ -163,8 +142,8 @@ public class GeologyRecipe implements Recipe<SingleRecipeInput> {
     }
 
     /**
-     * The extra outputs of one job. An assay makes ONE roll against all its impurities (their chances added); a sieve
-     * or a crack rolls each result on its own.
+     * The extra outputs of one job. An assay makes one roll against all its impurities (chances added); a sieve or
+     * crack rolls each result on its own.
      */
     public List<ItemStack> rollExtras(RandomSource random) {
         var out = new ArrayList<ItemStack>();
@@ -211,7 +190,7 @@ public class GeologyRecipe implements Recipe<SingleRecipeInput> {
         return results.isEmpty() ? ItemStack.EMPTY : results.get(0).stack();
     }
 
-    /** ⚠ Keeps vanilla's recipe book out of it - otherwise the client logs "unknown recipe category" for each. */
+    /** Keeps vanilla's recipe book out of it; otherwise the client logs "unknown recipe category" for each. */
     @Override
     public boolean isSpecial() {
         return true;

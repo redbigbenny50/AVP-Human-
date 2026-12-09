@@ -18,21 +18,10 @@ import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Liquid latex. [stated] Sep 24: "liquid latex spreads like lava flows slowly and if left alone the source block
- * hardens into latex blocks and the flowing blocks vanish."
- * <h2>The numbers and why</h2>
- * <ul>
- * <li>{@value #SLOPE_FIND_DISTANCE} spread, {@value #DROP_OFF} drop-off - a puddle reaches about 3 blocks, tighter than
- * water (4 at drop-off 1) and closer to overworld lava (2 at drop-off 2). Latex should pool, not sheet.</li>
- * <li>{@value #TICK_DELAY} tick delay - 3x slower than lava in the overworld and 6x slower than water, which is what
- * "flows slowly" comes to. ⚠ This is also a PERFORMANCE dial: a slower fluid ticks its spread less often, so a big
- * spill costs far less than the same volume of water.</li>
- * <li>Never converts to a source ({@link #canConvertToSource}), so two streams cannot breed infinite latex the way
- * water does. Latex is a resource - an infinite-source trick would make the whole tapping system pointless.</li>
- * </ul>
- * ⭐ The hardening is NOT here. It lives in {@link com.human.common.gameplay.block.LatexLiquidBlock}, because it is a
- * property of a placed block sitting still, and doing it in the fluid would mean random-ticking every flowing block for
- * a result only the source can produce.
+ * Liquid latex: spreads like lava, flows slowly, and never forms new sources (it is a tapped resource). With
+ * {@value #SLOPE_FIND_DISTANCE} spread and {@value #DROP_OFF} drop-off a puddle reaches about 3 blocks;
+ * {@value #TICK_DELAY} ticks makes it 6x slower than water, which also keeps big spills cheap. Hardening lives in
+ * {@link com.human.common.gameplay.block.LatexLiquidBlock}, so flowing blocks need no random ticks.
  */
 public abstract class LatexFluid extends FlowingFluid {
 
@@ -40,7 +29,7 @@ public abstract class LatexFluid extends FlowingFluid {
 
     public static final int DROP_OFF = 2;
 
-    /** Water is 5, overworld lava 10. */
+    /** Water is 5, overworld lava 30 (10 in the Nether). */
     public static final int TICK_DELAY = 30;
 
     private static final float EXPLOSION_RESISTANCE = 100.0F;

@@ -23,31 +23,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The electronics workstation's screen, laid out as he described it on Sep 30:
- * <ul>
- * <li>TOP LEFT - the ITEMS TO CRAFT, as slots, 3 x 3, with a scrollbar. Click one to pick it.</li>
- * <li>Under it - the RESULT: take the finished item from here.</li>
- * <li>TOP RIGHT - the PARTS window: one row per part the picked item takes - icon, amount, name - with a scrollbar. Red
- * rows are parts storage does not have enough of. The status line sits under it.</li>
- * <li>STORAGE - two rows of eight; its scrollbar takes the ninth column, inside the window.</li>
- * </ul>
- * All three scrollbars also follow the mouse wheel over their area. The parts list is planned here on the client from
- * the synced storage, by the same code the server crafts with ({@link ElectronicsCrafting}), so it shows exactly what a
- * craft will use.
+ * The electronics workstation's screen: items to craft (3 x 3 with a scrollbar) and the result on the left, the parts
+ * list on the right (amber rows are short in storage, names on hover), the status line under it, and storage below.
+ * The parts list is planned on the client from the synced storage with the server's own {@link ElectronicsCrafting}.
  * <p>
- * [stated] Oct 16: coloured like the blueprint table - "both are work stations". The vanilla frame and the player's
- * inventory stay grey; everything above them is the MUTHUR green screen, drawn here over the texture in the blueprint
- * table's own colours and slot-well bevel (sampled from its texture). Parts rows show icon and amount only (the full
- * name was cut off in the 72 px window; hovering still names it), short rows turn amber, and the status line sits under
- * the parts window, beside the result. Every text at full size, no shadow. Slot positions and crafting are unchanged.
- * </p>
- * <p>
- * [stated] Nov 16: two TABS down the left side of the frame - Electronics and Generators - "to aid in navigation". A
- * tab only filters the items-to-craft grid (by {@link HumanItemTags#WORKSTATION_GENERATORS}); storage, the parts list
- * and the result are shared. Switching tab clears the pick. The tab column is inside the screen's width
- * ({@link ElectronicsWorkstationMenu#FRAME_X}), so recipe-viewer panels never cover it; everything else is drawn from
- * {@link #frameLeft()}, the frame's own left edge. The last tab used is remembered while the game runs.
- * </p>
+ * Tabs down the left filter only the items-to-craft grid (by {@link HumanItemTags#WORKSTATION_GENERATORS}); they sit
+ * inside the screen's width ({@link ElectronicsWorkstationMenu#FRAME_X}) so recipe viewers never cover them.
  */
 public class ElectronicsWorkstationScreen extends AbstractContainerScreen<ElectronicsWorkstationMenu> {
 
@@ -112,7 +93,7 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
 
     private static final int PARTS_ROWS = 4;
 
-    // One pixel left of where it was, so it sits inside the green screen's edge.
+    // One pixel in, so it sits inside the green screen's edge.
     private static final Bar PARTS_BAR = new Bar(156, 18, 70);
 
     // Under the parts window, beside the result slot: room for the longest message at full size.
@@ -594,8 +575,8 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
     }
 
     /**
-     * Whether an item shows on a tab. [stated] Nov 16 - the Machinist's Workbench overrides the tab methods below with
-     * its own two (Machines, Upgrades); the layout, list and drawing are shared.
+     * Whether an item shows on a tab. The Machinist's Workbench overrides the tab methods below with its own two (Machines,
+     * Upgrades); the layout, list and drawing are shared.
      */
     protected boolean onTab(ItemStack item, int tab) {
         var generators = item.is(HumanItemTags.WORKSTATION_GENERATORS);

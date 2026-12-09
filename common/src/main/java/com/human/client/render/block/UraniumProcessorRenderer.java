@@ -12,15 +12,9 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Uranium Processor ([stated] Nov 12): its geo model in its edition's skin, plus a full-bright glow pass chosen by
- * the machine's state - the same rule as every machine's power LED:
- * <ul>
- * <li>OFF (no power): nothing glows;</li>
- * <li>ON (powered, idle): only the power LED, green;</li>
- * <li>WORKING: the LED, the three screen bars, the amber lamps and the heat in the four lead chambers.</li>
- * </ul>
- * The glow sheets are in the model's own UV space, transparent everywhere else, so the overlay paints only those parts
- * (see {@link AzOverlayTextureLayer}). Full-bright on both loaders, so they read at night on Fabric too.
+ * The Uranium Processor: its geo model in the edition's skin plus a full-bright glow pass by machine state - OFF
+ * nothing, ON the green power LED, WORKING the LED, screen bars, amber lamps and chamber heat. The glow sheets
+ * share the model's UV space (see {@link AzOverlayTextureLayer}).
  */
 public class UraniumProcessorRenderer extends AzBlockEntityRenderer<ElectricMachineBlockEntity> {
 

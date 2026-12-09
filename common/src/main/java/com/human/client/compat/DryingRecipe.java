@@ -13,23 +13,9 @@ import net.minecraft.world.level.material.Fluid;
 import java.util.List;
 
 /**
- * Liquids that dry or harden into something on their own, for JEI and REI.
- * <p>
- * [stated] Oct 24 - "there should be a tab for drying liquids like for example latex and honey or any block that turns
- * into something else when left exposed or in a cauldron." Every such change in the AVP mods, found by searching every
- * block that ticks on its own:
- * </p>
- * <ul>
- * <li>a liquid LATEX source block left standing hardens into a latex block ({@link LatexLiquidBlock});</li>
- * <li>a cauldron FULL of latex cures, and a right-click then gives a latex block ({@link LatexCauldronBlock});</li>
- * <li>a liquid HONEY source block left standing hardens into a honey block ({@link HoneyLiquidBlock}).</li>
- * </ul>
- * <p>
- * Only source blocks harden - flowing liquid just drains away when its source does, which each page says. The times are
- * the averages at the default random tick speed: one random tick about every 68 seconds per block, each with the
- * blocks' own 50% chance, so a little over two minutes. (Yautja blood also "dries", but it simply disappears, so it has
- * no page.)
- * </p>
+ * Liquids that harden on their own, for JEI and REI: latex and honey source blocks, and a full latex cauldron
+ * ({@link LatexLiquidBlock}, {@link HoneyLiquidBlock}, {@link LatexCauldronBlock}). Only source blocks harden. Times are
+ * averages at the default random tick speed: about one random tick per 68 seconds per block with a 50% chance each.
  */
 public record DryingRecipe(
     Fluid liquid,

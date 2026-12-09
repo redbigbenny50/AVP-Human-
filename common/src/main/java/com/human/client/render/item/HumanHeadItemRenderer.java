@@ -18,21 +18,11 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 29 - the human head item: vanilla's player head model with the head's own painted skin.
+ * The human head item: vanilla's player head model with the head's own painted skin, drawn as vanilla's item renderer
+ * draws a skull. Worn, vanilla places it as an ordinary item, so for HEAD this undoes that transform and applies a
+ * skull's (both read from CustomHeadLayer), putting it exactly where a worn player head sits.
  * <p>
- * The item model is vanilla's template_skull, so in the hand, the slot, on the ground and in a frame it is placed just
- * like a player head, and this draws it as vanilla's item renderer draws a skull (renderSkull at 180 degrees).
- * </p>
- * <p>
- * Worn, vanilla treats it as an ordinary item, not a skull: CustomHeadLayer moves to the head ({@code translateToHead}:
- * down 0.25, turned 180, scaled 0.625 / -0.625 / -0.625) and the item renderer then shifts by -0.5. A real skull
- * instead gets scale 1.1875 / -1.1875 / -1.1875 and -0.5 / 0 / -0.5 (read in CustomHeadLayer's source). So for HEAD
- * this undoes the first and applies the second, and the head sits exactly where a worn player head does.
- * </p>
- * <p>
- * Extends AzItemRenderer only to use BLib's item renderer registration on both loaders; it never draws through the geo
- * pipeline, so the config's model is never loaded.
- * </p>
+ * Extends AzItemRenderer only for BLib's renderer registration; the geo model is never loaded.
  */
 public class HumanHeadItemRenderer extends AzItemRenderer {
 

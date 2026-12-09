@@ -15,8 +15,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 29 - a placed human head: only its look. The look comes from the item when placed and goes back onto the item
- * when broken (the loot table copies the component) or picked.
+ * A placed human head: only its look, taken from the item when placed and copied back onto the item when broken or
+ * picked.
  */
 public class HumanHeadBlockEntity extends BlockEntity {
 

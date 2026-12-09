@@ -34,9 +34,8 @@ public class ApePatrolSpawnHandle {
                     return position;
                 }
 
-                // [stated] Oct 13 - "the ape units should appear in xenomorph territory if avp alien is installed even
-                // if
-                // its not their usual biome". Without avp_alien no hive claim exists and this never passes.
+                // APE units also appear in xenomorph territory outside their usual biomes. Without avp_alien no hive
+                // claim exists and this never passes.
                 if (
                     player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel
                         && com.human.common.gameplay.entity.living.human.soldier.HiveTerritory.isHiveTerritory(serverLevel, position)

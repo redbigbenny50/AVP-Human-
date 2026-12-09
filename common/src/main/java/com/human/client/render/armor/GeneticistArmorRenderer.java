@@ -6,9 +6,8 @@ import com.human.HumanResources;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The Geneticist's goggles, lab coat and coat tails, on the colonist work-armour rig (same bones as the electrician).
- * [stated] Oct 28: the coat drapes over the legs to the knee - the tails are on the leg bones so they swing with the
- * legs instead of clipping through them.
+ * The Geneticist's goggles, lab coat and coat tails on the colonist work-armour rig. The tails sit on the leg
+ * bones so they swing with the legs instead of clipping through them.
  */
 public class GeneticistArmorRenderer extends AzArmorRenderer {
 

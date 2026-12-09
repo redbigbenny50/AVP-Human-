@@ -12,8 +12,8 @@ import net.neoforged.neoforge.common.loot.LootModifier;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * [stated] Oct 19 - spiders and cave spiders have a 20% chance to drop a cobweb. NeoForge's side of
- * {@link LootTableModifiers#SPIDER_COBWEB_LOOT_TABLE_MODIFIER}; Fabric injects the same pool in HumanFabric.
+ * Spiders and cave spiders have a 20% chance to drop a cobweb. NeoForge's side of {@link
+ * LootTableModifiers#SPIDER_COBWEB_LOOT_TABLE_MODIFIER}; Fabric injects the same pool in HumanFabric.
  */
 public class SpiderCobwebLootModifier extends LootModifier {
 

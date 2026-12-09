@@ -13,20 +13,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The chem thrower on the client: the reload key, the selection wheel, and drawing the blast.
- * <h2>RELOAD - [stated] Oct 18</h2>
- * <ul>
- * <li>A tank on the gun: the key goes to the server, which plays remove + purge and then either loads the only kind
- * carried or tells this client to open the wheel ({@link #onOpenWheel}).</li>
- * <li>An EMPTY gun with more than one kind carried: the key opens the wheel here and now
- * ({@link ChemWheelScreen}).</li>
- * <li>[stated] The wheel only ever opens from the reload key (or straight after a purge). Switching item closes it; the
- * gun stays empty until the key is pressed again - so it can be carried empty, ready, with no menu in the way.</li>
- * </ul>
- * <h2>THE BLAST</h2> The server says, every tick of firing, where the blast is ({@link S2CChemBlastPayload}); this
- * scatters dust in the vapor's colour through the cone - 1 block wide at the nozzle, 3 x 3 at the end, fading at the
- * edges like the distributor's fog. Denser than the fog ([stated] 80 % against 45 %). Placeholder, like the fog, until
- * the real vapor visuals.
+ * The chem thrower on the client: reload key, selection wheel, and the blast. With a tank on, reload goes to the
+ * server, which purges then loads the only kind carried or opens the wheel ({@link #onOpenWheel}). An empty gun
+ * with several kinds opens {@link ChemWheelScreen} here. The wheel only opens from the reload key. The blast is
+ * placeholder dust in the vapor's colour through the cone ({@link S2CChemBlastPayload}).
  */
 public final class ChemThrowerClient {
 
@@ -82,7 +72,7 @@ public final class ChemThrowerClient {
             return;
         }
 
-        // [stated] Oct 19 - the spray's sound: fades in, loops while it is held, fades out on release.
+        // The spray's sound: fades in, loops while held, fades out on release.
         com.human.client.sound.ChemThrowerSound.onBlast(payload.shooter());
 
         var nozzle = new Vec3(payload.x(), payload.y(), payload.z());
@@ -117,7 +107,7 @@ public final class ChemThrowerClient {
                 continue;
             }
 
-            // [stated] Oct 18 - each vapor's own mix: one style near the nozzle, another further out.
+            // Each vapor's own mix: one style near the nozzle, another further out.
             var style = look.blastStyle(along, random.nextFloat());
             var puff = com.human.common.gameplay.vapor.VaporParticleOptions.of(kind, style, 0.35F, 1.1F, 0);
 

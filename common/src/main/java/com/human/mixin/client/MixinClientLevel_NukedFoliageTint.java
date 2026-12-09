@@ -13,18 +13,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Gives {@link NukedFoliageTint#FALLOUT_WEIGHT_RESOLVER} a tint cache, so it can be used at all.
- * <p>
- * {@code ClientLevel.getBlockTint} looks its cache up with {@code tintCaches.get(resolver)} and does not null-check the
- * result, so an unregistered resolver is not merely uncached - it throws. Vanilla only ever puts three in (grass,
- * foliage, water). NeoForge exposes {@code ColorResolverManager} for this, but avp_human is multiloader and Fabric has
- * no equivalent, so registering here covers both loaders with one file.
- * </p>
- * <p>
- * Injected at the END of the constructor: the map is built in a field initializer, so it exists by then. Using
- * vanilla's own cache also means our weights are invalidated by the same chunk-reload and biome-resend paths - which
- * this feature depends on, since a nuke rewrites biomes while players are watching.
- * </p>
+ * Registers a tint cache for {@link NukedFoliageTint#FALLOUT_WEIGHT_RESOLVER}: {@code ClientLevel.getBlockTint} doesn't
+ * null-check the cache lookup, so an unregistered resolver throws. Done here rather than NeoForge's
+ * {@code ColorResolverManager} so it covers both loaders; vanilla's cache also gets invalidated on chunk reload and
+ * biome resend, which a nuke relies on.
  */
 @Mixin(ClientLevel.class)
 public abstract class MixinClientLevel_NukedFoliageTint {

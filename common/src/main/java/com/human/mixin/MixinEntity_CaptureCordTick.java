@@ -9,15 +9,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Ticks a mob's capture cord on the server - the pull, the snap, the holder sync. [stated] Oct 3: the cord is its own
- * tether now, not vanilla's leash, so it ticks here rather than beside vanilla's leash tick.
+ * Ticks a mob's capture cord on the server: the pull, the snap, the holder sync. The cord is its own tether, not
+ * vanilla's leash, so it ticks here.
  */
 @Mixin(Entity.class)
 public abstract class MixinEntity_CaptureCordTick {
 
     @Inject(method = "baseTick", at = @At("HEAD"))
     private void avp_human$tickCaptureCord(CallbackInfo callbackInfo) {
-        // ⚡ One instanceof and one level check for every other entity; the tether's own first check is the cord tag.
+        // One instanceof and one level check for every other entity; the tether's own first check is the cord tag.
         if ((Object) this instanceof Mob mob && !mob.level().isClientSide) {
             CaptureCordTether.tick(mob);
         }

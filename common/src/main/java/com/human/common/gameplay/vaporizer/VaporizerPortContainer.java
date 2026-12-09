@@ -9,14 +9,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The vaporizer's item ports, as one of its two blocks shows them to a pipe or hopper. [stated] Oct 17: the item ports
- * are on the TOP block - empty tanks in through its top, filled tanks out of its left and right. The bottom block has
- * windows, the liquid intake and the power socket, and no item port at all.
- * <p>
- * Everything else - which slots, the filter, the recipe check, IN / OUT / BOTH / OFF per side - is the machine's own
- * rule ({@link ElectricMachineBlockEntity#getSlotsForFace}), so the port settings on its screen still apply; they apply
- * to the top block's sides. Its underside touches the bottom block and is never a port.
- * </p>
+ * The vaporizer's item ports as one of its two blocks shows them to a pipe or hopper. Only the top block has ports:
+ * empty tanks in through its top, filled tanks out of its sides. The machine's own rule
+ * ({@link ElectricMachineBlockEntity#getSlotsForFace}) decides slots and side settings.
  */
 public final class VaporizerPortContainer implements WorldlyContainer {
 

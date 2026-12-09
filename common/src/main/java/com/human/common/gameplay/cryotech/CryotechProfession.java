@@ -24,18 +24,9 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * The Cryotech, worked at the Cryo Station ([stated] Dec 2: "another profession for colonists called the cryotech.
- * Their trades would be cryo based items and can by fuel"). His outfit, as armour on the colonist like the other
- * professions: red-lensed goggles worn over the eyes on a black strap, a white insulated lab coat with an ice-blue
- * collar and cuffs, a cryo badge, black gloves, and a frosted canister clipped at the hip.
- * <h2>TRADES</h2>
- * <ul>
- * <li>SELLS Cryogel, a Cryofluid bucket, a Powder Snow Canister, Blue Ice, Rubber Globules, Cryotanks, Cryoconduit, a
- * Cryotube Controller, a filled Cryo Tank and his book, The Cold Shoulder.</li>
- * <li>BUYS ice, packed ice, snowballs, slime balls, powder snow buckets (the bucket comes back) and empty Aluminum
- * Tanks.</li>
- * <li>[stated] Nov 17 - like every colonist, the W-Y faction license as his last trade.</li>
- * </ul>
+ * The Cryotech colonist, worked at the Cryo Station. His outfit is armour on the colonist like the other professions:
+ * red-lensed goggles, a white insulated lab coat, gloves and a frosted canister at the hip. He sells cryo gear and his
+ * book, buys freezing supplies and empty Aluminum Tanks, and offers the W-Y faction license as his last trade.
  */
 public final class CryotechProfession implements ColonistProfession {
 
@@ -79,8 +70,7 @@ public final class CryotechProfession implements ColonistProfession {
     public MerchantOffers createOffers(ColonistEntity colonist) {
         var offers = new MerchantOffers();
 
-        // SELLS - [stated] Dec 3: "cryo stuff ingredients and cryotank blocks and controllers and conduits maybe even
-        // rubber". Cryofluid 4, powder snow canister 10, no fuel tank, no powder snow bucket.
+        // SELLS - cryo ingredients, cryotank blocks, controllers, conduits and rubber.
         sell(offers, 3, HumanItems.CRYOGEL, 4);
         sell(offers, 4, HumanItems.CRYOFLUID_BUCKET, 1);
         sell(offers, 10, HumanItems.POWDER_SNOW_CANISTER, 1);
@@ -90,14 +80,14 @@ public final class CryotechProfession implements ColonistProfession {
         sell(offers, 4, HumanBlockItems.CRYOCONDUIT, 16);
         sell(offers, 24, HumanBlockItems.CRYOTUBE_CONTROLLER, 1);
         sell(offers, 10, HumanChemicals.CRYO_TANK, 1);
-        // [stated] Dec 3 - his book, The Cold Shoulder: Cryogenics and You.
+        // His book, The Cold Shoulder: Cryogenics and You.
         sell(offers, 10, HumanManuals.THE_COLD_SHOULDER, 1);
 
-        // BUYS - what he freezes with. [stated] Dec 3: a powder snow bucket for an emerald, and the empty bucket goes
-        // back to the player (ColonistTrades.returnContainers, from ColonistEntity.notifyTrade).
+        // BUYS - what he freezes with. A powder snow bucket's empty bucket goes back to the player
+        // (ColonistTrades.returnContainers, from ColonistEntity.notifyTrade).
         buy(offers, () -> Items.ICE, 16, 1);
         buy(offers, () -> Items.PACKED_ICE, 8, 1);
-        // Dec 3 - 16, not 32: snowballs stack to 16, so 32 could never fit the trade slot.
+        // 16, not 32: snowballs stack to 16, so 32 could never fit the trade slot.
         buy(offers, () -> Items.SNOWBALL, 16, 1);
         buy(offers, () -> Items.SLIME_BALL, 8, 1);
         buy(offers, () -> Items.POWDER_SNOW_BUCKET, 1, 1);

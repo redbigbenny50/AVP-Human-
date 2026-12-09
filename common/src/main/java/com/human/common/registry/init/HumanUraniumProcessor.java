@@ -19,14 +19,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /**
- * The Uranium Processor ([stated] Nov 12) - a four-chamber lead centrifuge that heats and pressurises uranium dust into
- * ingots, running on the shared machine code as {@link ElectricMachineKind#URANIUM_PROCESSOR}. Three editions, as with
- * the distributor and the vaporizer: the standard one (crafted), and Weyland-Yutani and USCM (fabricator only) - one
- * machine, three skins, one block entity type.
- * <p>
- * ⚠ The block entity type is typed as {@link ElectricMachineBlockEntity} - the shared machine code (ticker, menu,
- * pipes, wiring tool) is written against it - and builds a {@link UraniumProcessorBlockEntity}, which is one.
- * </p>
+ * The Uranium Processor - a four-chamber lead centrifuge that turns uranium dust into ingots, on the shared machine code
+ * as {@link ElectricMachineKind#URANIUM_PROCESSOR}. Standard (crafted), W-Y and USCM (fabricator only) editions share
+ * one block entity type, typed as {@link ElectricMachineBlockEntity} for the shared code and building a
+ * {@link UraniumProcessorBlockEntity}.
  */
 public final class HumanUraniumProcessor {
 
@@ -105,9 +101,12 @@ public final class HumanUraniumProcessor {
 
     private HumanUraniumProcessor() {}
 
-    /** Exactly the other tier-1 machines' properties (the distributor, freezer, press, grinder...). */
+    /**
+     * The tier-1 machine properties plus noOcclusion: the processor is drawn by a geo renderer lit at the block's own
+     * spot, and a solid full block holds no light, so it would render black.
+     */
     private static BlockBehaviour.Properties properties() {
-        return HumanBlockProperties.STEEL.build();
+        return HumanBlockProperties.STEEL.build().noOcclusion();
     }
 
     public static void initialize() {

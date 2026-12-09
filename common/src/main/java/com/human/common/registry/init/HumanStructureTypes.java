@@ -26,21 +26,21 @@ public class HumanStructureTypes {
     private static final BLibRegistry<net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<?>> PROCESSOR_REGISTRY =
         Human.MOD.registries().create(BuiltInRegistries.STRUCTURE_PROCESSOR);
 
-    /** [stated] Oct 23 - edge trees keep their branches and canopy over a mining camp's open ground. */
+    /** Edge trees keep their branches and canopy over a mining camp's open ground. */
     public static final BLibHolder<net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<com.human.common.gameplay.worldgen.structure.MiningCampEdgeTreesProcessor>> MINING_CAMP_EDGE_TREES =
         PROCESSOR_REGISTRY.createHolder(
             com.human.common.gameplay.worldgen.structure.MiningCampEdgeTreesProcessor.NAME,
             () -> () -> com.human.common.gameplay.worldgen.structure.MiningCampEdgeTreesProcessor.CODEC
         );
 
-    /** Dec 7 - a bottom-layer block with nothing under it is left out (the cryo mobile lab's lanterns). */
+    /** Leaves out a bottom-layer block with nothing under it (the cryo mobile lab's lanterns). */
     public static final BLibHolder<net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<com.human.common.gameplay.worldgen.structure.GroundSupportProcessor>> GROUND_SUPPORT =
         PROCESSOR_REGISTRY.createHolder(
             com.human.common.gameplay.worldgen.structure.GroundSupportProcessor.NAME,
             () -> () -> com.human.common.gameplay.worldgen.structure.GroundSupportProcessor.CODEC
         );
 
-    /** [stated] Oct 23 - a single pool element whose ground is not its bottom block (the mining camps). */
+    /** A single pool element whose ground is not its bottom block (the mining camps). */
     public static final BLibHolder<net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementType<com.human.common.gameplay.worldgen.structure.GroundedSinglePoolElement>> GROUNDED_SINGLE_POOL_ELEMENT =
         POOL_ELEMENT_REGISTRY.createHolder(
             com.human.common.gameplay.worldgen.structure.GroundedSinglePoolElement.NAME,
@@ -57,7 +57,7 @@ public class HumanStructureTypes {
         HumanMarineCampStructure.CODEC
     );
 
-    /** [stated] Oct 23 - the swamp and jungle mining camps: shallow water allowed, deep water refused. */
+    /** The swamp and jungle mining camps: shallow water allowed, deep water refused. */
     public static final BLibHolder<StructureType<com.human.common.gameplay.worldgen.structure.HumanMiningCampStructure>> MINING_CAMP =
         create(
             com.human.common.gameplay.worldgen.structure.HumanMiningCampStructure.NAME,

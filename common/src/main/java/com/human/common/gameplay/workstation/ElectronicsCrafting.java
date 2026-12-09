@@ -20,22 +20,11 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * What the electronics workstation can make, and the plan for making one.
- * <h2>ONLY THE ELECTRONICS TAG</h2> [stated] Sep 29: it makes the items in {@code #avp_human:electronics}, using their
- * ordinary crafting-table recipes - and it only ever CRAFTS a tagged item. Anything else a recipe needs must already be
- * in its storage. A cheap recipe another mod adds for a non-electronics item, or a loop between recipes, can therefore
- * never turn it into a duplicator.
- * <h2>HOW A CRAFT IS RESOLVED</h2> For each ingredient: take matching items from storage first - finished components
- * included - and for any shortfall, craft a tagged item that satisfies it, the same way, all the way down the tree.
- * What a nested craft makes beyond what was needed (a diode recipe makes eight) goes back into storage. The result is a
- * {@link Plan}: everything taken from storage, everything missing, and what storage holds afterwards. A craft is
- * committed only when nothing is missing - it completes entirely or uses nothing.
- * <h2>SAME ANSWER ON BOTH SIDES</h2> The server plans to craft; the client plans the same thing, from the same synced
- * storage and recipes, to draw the material list. Everything here is deterministic: recipes are picked by id order,
- * candidates by registry order.
- * <p>
- * ⚠ Container remainders (a recipe that hands back a bucket) are not returned - no electronics recipe has one.
- * </p>
+ * What the electronics workstation can make, and the plan for making one. It only ever crafts items in
+ * {@code #avp_human:electronics} from their crafting-table recipes, so it can never become a duplicator. Each
+ * ingredient comes from storage first, then from crafting a tagged item; surplus goes back to storage. A {@link Plan}
+ * commits only when nothing is missing. Deterministic (recipes by id, candidates by registry order), so the client
+ * draws the same plan. Container remainders are not returned; no electronics recipe has one.
  */
 public final class ElectronicsCrafting {
 
@@ -45,11 +34,8 @@ public final class ElectronicsCrafting {
     private ElectronicsCrafting() {}
 
     /**
-     * Which bench is asking. [stated] Nov 16 - the Machinist's Workbench works exactly like the electronics
-     * workstation, with its own lists: it MAKES the items in {@code list} and, on the way, crafts any item in
-     * {@code parts} an ingredient needs (vanilla parts, nuggets and storage blocks from ingots). Everything else must
-     * be in its storage. The anti-duplication rule is unchanged: only tagged items are ever crafted, and no tagged part
-     * is made from anything this bench also crafts back.
+     * Which bench is asking. The Machinist's Workbench works like the electronics workstation with its own lists: it
+     * makes the items in {@code list} and crafts items in {@code parts} along the way. Only tagged items are crafted.
      *
      * @param list  what the screen lists
      * @param parts what may be crafted along the way - the list's own items count too
@@ -164,9 +150,8 @@ public final class ElectronicsCrafting {
     }
 
     /**
-     * What storage actually LOSES: before minus after, per item. Intermediates crafted and used inside the same plan
-     * net to nothing, and a surplus left over (the other five diodes) is not a loss - so this is the honest material
-     * list.
+     * What storage actually loses: before minus after, per item. Intermediates used in the same plan net to nothing and
+     * surplus is not a loss, so this is the honest material list.
      */
     private static Map<Item, Integer> netUse(List<ItemStack> before, List<ItemStack> after) {
         var counts = new LinkedHashMap<Item, Integer>();
@@ -277,7 +262,7 @@ public final class ElectronicsCrafting {
             for (var index = 0; index < storage.size() && taken < count; index++) {
                 var stack = storage.get(index);
 
-                // [stated] Nov 16 - a canister with fluid in it, or a machine carrying its contents, is never used up.
+                // A canister with fluid in it, or a machine carrying its contents, is never used up.
                 if (stack.isEmpty() || !ingredient.test(stack) || com.human.common.gameplay.storage.StoredContents.isProtected(stack)) {
                     continue;
                 }

@@ -15,19 +15,10 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * One face of a block that holds items, as an item pipe sees it.
- * <h2>WHICH WAY A FACE WORKS</h2> [stated] Sep 30:
- * <ul>
- * <li>A block WITH DEDICATED PORTS keeps them - our machines: in at the top and left, out at the bottom and right, as
- * each machine's kind says.</li>
- * <li>Any other storage - chests, barrels, furnaces, other mods' inventories: the TOP takes items in, the BOTTOM gives
- * them out, and the SIDES take items in, as hoppers treat them.</li>
- * </ul>
- * The player can change any end with the flange click.
- * <h2>HOW ITEMS MOVE</h2> Vanilla-style containers - ours, vanilla's, and most mods' - go through vanilla's own hopper
- * insert, which respects each block's per-face slot rules and merges double chests. Other mods' inventories go through
- * the loader's item API. An item is only taken from its source AFTER its destination has taken it, so nothing is ever
- * duplicated or lost.
+ * One face of a block that holds items, as an item pipe sees it. Our machines keep their dedicated ports; any other
+ * storage takes in at the top and sides and gives out at the bottom, as hoppers do. The flange click overrides any end.
+ * Vanilla-style containers go through vanilla's hopper insert (per-face rules, double chests), others through the
+ * loader's item API. An item is only taken from its source after its destination has taken it.
  */
 public interface PipeItemAccess {
 
@@ -40,9 +31,8 @@ public interface PipeItemAccess {
         /**
          * Takes {@code count} of the offered stack out for real.
          *
-         * @return how many really came out - Oct 13 hardening: a caller that already put items somewhere must check it,
-         *         or a misbehaving inventory that gives less than its own dry run promised would duplicate the
-         *         difference
+         * @return how many really came out; a caller that already placed items must check it, or an inventory that
+         *         gives less than its dry run promised would duplicate the difference
          */
         int take(int count);
     }
@@ -52,9 +42,8 @@ public interface PipeItemAccess {
         boolean present();
 
         /**
-         * Oct 13 hardening - removes up to {@code count} items matching {@code like} (same item and components) again,
-         * to undo an insert whose source then gave less than promised. Ignores face rules: it only ever takes back what
-         * the pipe itself just put in.
+         * Removes up to {@code count} items matching {@code like} (same item and components), to undo an insert whose
+         * source then gave less than promised. Ignores face rules: it only takes back what the pipe just put in.
          *
          * @return how many were removed
          */
@@ -79,10 +68,8 @@ public interface PipeItemAccess {
         Object storage();
 
         /**
-         * Oct 8 - whether this is a MACHINE rather than STORAGE, for routing ([stated] Oct 7: machines default to
-         * Normal priority and storage to Low, and machines win ties). Our machines and vanilla furnaces, brewing stands
-         * and the like are machines; chests, barrels, shulker boxes, hoppers and other mods' inventories are storage
-         * unless the player sets the end's priority.
+         * Whether this is a machine rather than storage, for routing: machines default to Normal priority and storage
+         * to Low, and machines win ties. Storage is chests, barrels, shulker boxes, hoppers and other mods' inventories.
          *
          * @return whether this port belongs to a machine
          */
@@ -90,9 +77,14 @@ public interface PipeItemAccess {
             return false;
         }
 
+        /** Destroys what goes in (a trash bin). On Auto it goes last, or first for the items on an allow list. */
+        default boolean isVoid() {
+            return false;
+        }
+
         /**
-         * Oct 13 - everything this inventory holds, each item with its count, for the fabricator's network storage view
-         * and its material planning. Read only; nothing moves. An inventory that cannot be listed lists nothing.
+         * Everything this inventory holds, with counts, for the fabricator's network storage view and planning. Read
+         * only. An inventory that cannot be listed lists nothing.
          */
         default void listContents(java.util.function.ObjIntConsumer<ItemStack> sink) {}
     }
@@ -101,7 +93,7 @@ public interface PipeItemAccess {
     @Nullable
     Port openForeign(Level level, BlockPos pos, Direction side);
 
-    /** [stated] Sep 30 - the default for storage without dedicated ports: top and sides in, bottom out. */
+    /** The default for storage without dedicated ports: top and sides in, bottom out. */
     static boolean defaultIn(Direction side) {
         return side != Direction.DOWN;
     }
@@ -118,10 +110,9 @@ public interface PipeItemAccess {
             return NONE;
         }
 
-        // Storage crates answer for EVERY one of their blocks with one shared inventory and one identity, so a pipe
-        // network sees a 3x3 or a container as a single storage. Checked before vanilla containers on purpose: a
-        // crate holds 64 of anything per slot, which the vanilla container path would cap at one unstackable.
-        // Oct 13 - the fabricator: pipes push materials into its storage and pull finished prints from its output.
+        // Storage crates answer for every one of their blocks with one shared inventory, so a network sees a 3x3 as one
+        // storage. Checked before vanilla containers: a crate holds 64 of anything per slot.
+        // The fabricator: pipes push materials into its storage and pull finished prints from its output.
         if (
             state.getBlock() instanceof com.human.common.gameplay.fabrication.FabricatorBlock
                 && level.getBlockEntity(
@@ -131,8 +122,8 @@ public interface PipeItemAccess {
             return fabricator.pipePort();
         }
 
-        // [stated] Nov 1 - the Cosmetic Crafter: ONE item port, on its pillar side (the clockwise side's front-bottom
-        // block). A pipe connects there and nowhere else on the machine; through it, finished pieces come out.
+        // The Cosmetic Crafter: one item port, on its pillar side (the clockwise side's front-bottom block), where
+        // finished pieces come out.
         if (state.getBlock() instanceof com.human.common.gameplay.cosmetic.CosmeticCrafterBlock crafterBlock) {
             if (
                 com.human.common.gameplay.cosmetic.CosmeticCrafterBlock.isItemPort(state, side)
@@ -146,9 +137,8 @@ public interface PipeItemAccess {
             return NONE;
         }
 
-        // Oct 15 - the quarry terminal: its ITEM port is the TOP of its back-row clockwise block ([stated] Oct 13: item
-        // port top left, facing the screen). It gives mined items from the internal slots and takes frame blocks in.
-        // Every other face of the terminal is no item port at all.
+        // The quarry terminal: its item port is the top of its back-row clockwise block. It gives mined items and takes
+        // frame blocks in; no other face is an item port.
         if (state.getBlock() instanceof com.human.common.gameplay.quarry.QuarryTerminalBlock) {
             if (
                 side == Direction.UP && state.getValue(
@@ -164,11 +154,9 @@ public interface PipeItemAccess {
             return NONE;
         }
 
-        // [stated] Nov 24 - an item pipe UNDER a cauldron, to take the latex block once it hardens. Only the bottom
-        // face
-        // is a port. An empty vanilla cauldron is a port too (with nothing to give yet), so the pipe joins it before
-        // the
-        // tap fills it; the latex cauldron itself answers below as a container (LatexCauldronBlock.getContainer).
+        // An item pipe under a cauldron takes the latex block once it hardens; only the bottom face is a port. An empty
+        // cauldron counts too, so the pipe joins before the tap fills it; the latex cauldron answers below as a
+        // container (LatexCauldronBlock.getContainer).
         if (
             state.getBlock() instanceof com.human.common.gameplay.block.LatexCauldronBlock || state.is(
                 net.minecraft.world.level.block.Blocks.CAULDRON
@@ -315,7 +303,7 @@ public interface PipeItemAccess {
 
         private final boolean machine;
 
-        /** Oct 17 - a vaporizer face with no item port at all: not a port, so a pipe does not even connect to it. */
+        /** A vaporizer face with no item port at all: a pipe does not even connect to it. */
         private final boolean noPort;
 
         ContainerPort(Container container, Direction side, Object storage, @Nullable Object blockEntity) {
@@ -323,25 +311,22 @@ public interface PipeItemAccess {
             this.side = side;
             this.storage = storage;
 
-            // Oct 17 - the vaporizer's two blocks answer through VaporizerPortContainer, which only gives the TOP
-            // block's ports ([stated] items in at the top, out of the left and right of the top block). It is still
-            // our machine, with dedicated ports, whichever of its blocks the pipe touches.
+            // The vaporizer's two blocks answer through VaporizerPortContainer, which gives only the top block's ports
+            // (in at the top, out at its left and right).
             var vaporizer = container instanceof com.human.common.gameplay.vaporizer.VaporizerPortContainer port ? port : null;
 
             if (vaporizer != null) {
                 blockEntity = vaporizer.machine();
             }
 
-            // Oct 8: storage is anything built on the vanilla storage base (chests, barrels, shulker boxes, hoppers,
-            // dispensers - and most modded chests, which extend it); every other inventory is a machine.
-            this.machine = blockEntity != null
+            // Storage is anything built on the vanilla storage base (chests, barrels, shulker boxes, hoppers,
+            // dispensers and most modded chests); every other inventory is a machine.
+            this.machine = blockEntity != null && !(container instanceof com.human.common.gameplay.cosmetic.TrashIntake)
                 && !(blockEntity instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity);
 
             // Our machines have DEDICATED ports: the face gives its input slot or its output slots, or nothing.
             if (blockEntity instanceof ElectricMachineBlockEntity machine) {
-                // Oct 8 - FIX: a face set to BOTH lists the input slot first and the outputs after it, and this used
-                // to judge the face by its FIRST slot only - so a Both face could take in but never give out. Judge by
-                // all of the face's slots.
+                // Judge the face by all its slots: a Both face lists the input first, then the outputs.
                 var slots = vaporizer != null ? vaporizer.getSlotsForFace(side) : machine.getSlotsForFace(side);
                 var input = false;
                 var output = false;
@@ -385,6 +370,11 @@ public interface PipeItemAccess {
         }
 
         @Override
+        public boolean isVoid() {
+            return container instanceof com.human.common.gameplay.cosmetic.TrashIntake;
+        }
+
+        @Override
         public @Nullable Offer peek(int max, java.util.function.Predicate<ItemStack> allowed) {
             var worldly = container instanceof WorldlyContainer sided ? sided : null;
             var slots = worldly != null ? worldly.getSlotsForFace(side) : null;
@@ -400,7 +390,7 @@ public interface PipeItemAccess {
                     continue;
                 }
 
-                // [stated] Oct 7 MOST WORN FIRST: a damageable item gives the most damaged copy of that item.
+                // Most worn first: a damageable item gives the most damaged copy of that item.
                 if (found < 0) {
                     found = slot;
 
@@ -465,7 +455,7 @@ public interface PipeItemAccess {
             return before - remainder.getCount();
         }
 
-        /** Oct 13 - every slot, for the fabricator's view. Reading moves nothing. */
+        /** Every slot, for the fabricator's view. Reading moves nothing. */
         @Override
         public void listContents(java.util.function.ObjIntConsumer<ItemStack> sink) {
             for (int slot = 0; slot < container.getContainerSize(); slot++) {

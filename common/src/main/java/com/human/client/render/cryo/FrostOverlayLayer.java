@@ -16,14 +16,9 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 
 /**
- * The frost overlay on vanilla-model specimens frozen in a cryotank. [stated] Oct 2: a frozen layer like the predator's
- * net. This is avp_predator's {@code NetOverlayLayer} with the frost texture: it re-draws the mob's own posed model, so
- * the frost follows the silhouette exactly, scaled to a consistent density on every mob, drawn with the armour render
- * type so it sits on the surface, and with the villager-hat fix so an unemployed villager does not grow a frosted hat.
- * <p>
- * ⚠ Only cryo display copies ever have it; the first line returns for everything else, because this layer is added to
- * every living-entity renderer in the game.
- * </p>
+ * The frost overlay on vanilla-model mobs frozen in a cryotank or frozen solid. Like avp_predator's
+ * {@code NetOverlayLayer}: it redraws the mob's own posed model with the frost texture, so the frost follows the
+ * silhouette. Added to every living-entity renderer, so it returns at once for everything else.
  */
 public class FrostOverlayLayer<T extends Entity, M extends EntityModel<T>> extends RenderLayer<T, M> {
 
@@ -46,17 +41,13 @@ public class FrostOverlayLayer<T extends Entity, M extends EntityModel<T>> exten
         float netHeadYaw,
         float headPitch
     ) {
-        // ⚠ First line is a set lookup that returns immediately. This layer is on EVERY living renderer in the game,
-        // so the not-netted case has to cost nothing.
-        // A cryotank specimen, or a live mob frozen solid (FrozenSolid).
+        // This layer is on every living renderer, so leave immediately unless the mob is a cryotank specimen or a
+        // live mob frozen solid (FrozenSolid).
         if (!CryoDisplay.isDisplay(entity) && !com.human.client.freeze.FrozenSolidClient.isFrozen(entity)) {
             return;
         }
 
         var scale = FrostTextureScale.forEntity(entity, this::textureFor);
-        // ⚠⚠ armorCutoutNoCull, NOT entityCutoutNoCull. This is the render type vanilla uses to draw ARMOUR over
-        // skin without z-fighting, and it is the same problem: VIEW_OFFSET_Z_LAYERING nudges the geometry toward
-        // the camera so it always wins the depth test, and EQUAL_DEPTH_TEST draws it exactly on the surface.
         // Translucent and see-through, as on the Az path - see AzFrostOverlay.FROST_COLOUR.
         var type = RenderType.entityTranslucent(TEXTURE);
         var scaling = scale != 1.0F;
@@ -67,30 +58,8 @@ public class FrostOverlayLayer<T extends Entity, M extends EntityModel<T>> exten
 
         poseStack.pushPose();
 
-        // ⚠⚠ NO INFLATE. It used to scale the whole model by 1.04, and a SCALE moves a face proportionally to its
-        // distance from the model ORIGIN — so the head top (y~8) gained 0.32 units while an arm's top face (y~2
-        // from its pivot) gained only 0.08. That is not enough separation to win the depth test, which is why the
-        // TOPS of arms and small mobs like the chicken showed no net while outer sides and heads did.
-        //
-        // EQUAL_DEPTH_TEST requires the geometry to be COPLANAR with the surface it covers, and the layering state
-        // handles the separation instead. Constant coverage on every face regardless of where it sits.
-
-        // ⚠ The parent model is already posed for this frame by the renderer that owns it, so the net inherits the
-        // mob's current animation with no work.
-        // ⚠⚠ A VILLAGER'S HAT IS GEOMETRY EVEN WHEN NOTHING IS DRAWN ON IT. Villagers and zombie villagers render
-        // "hat" and "hat_rim" every frame; the TEXTURES decide whether anything shows (an unemployed plains villager's
-        // hat region is transparent). The net texture has no transparent region, so those parts came out as a giant
-        // mesh headdress with a brim. Ask vanilla's own hat metadata whether the hat is real, and hide the parts for
-        // this pass only when it is not. ⚠ Villagers ONLY: for illagers, witches and everything else the part's
-        // visible flag already says whether vanilla draws it, and the net follows that as it always did.
-        //
-        // Dec 6 - AND A WITCH HAS A VILLAGER'S HAT RIM. [stated] "witches when frozen have a weird artifact on their
-        // head": a big flat sheet of frost standing off the hat. The witch's model is built on the villager's, and
-        // replacing a part keeps the old part's children, so the witch's hat still carries the villager's "hat_rim" - a
-        // 16x16 flat sheet. Its patch of the witch's texture is empty (checked: 0 of 612 texels), so nothing shows
-        // until an overlay with no empty patch is drawn on it. The wandering trader is the same (hood drawn, rim
-        // empty). So the rule above was wrong for these two: for any mob with that part that is NOT a villager, the
-        // rim is left out; villagers still go by their hat metadata.
+        // No inflate: drawn coplanar with the already-posed parent model. Villagers hide their hat parts per their hat
+        // metadata (drawn even when the texture is empty); other mobs, like witches, hide an inherited hat_rim.
         var hidden = entity instanceof net.minecraft.world.entity.npc.VillagerDataHolder
             ? VillagerHatMeta.hasHat(entity) ? java.util.List.<ModelPart>of() : hideHatParts(getParentModel(), true)
             : hideHatParts(getParentModel(), false);
@@ -115,7 +84,7 @@ public class FrostOverlayLayer<T extends Entity, M extends EntityModel<T>> exten
         }
     }
 
-    /** ⚠ {@code getTextureLocation} is protected on the layer, so it is reached through a method reference. */
+    /** {@code getTextureLocation} is protected on the layer, so it is reached through a method reference. */
     private ResourceLocation textureFor(T entity) {
         return getTextureLocation(entity);
     }

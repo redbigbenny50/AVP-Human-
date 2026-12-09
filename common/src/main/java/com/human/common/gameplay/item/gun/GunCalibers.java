@@ -5,15 +5,9 @@ import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Classifies a gun's ammunition into a CALIBER, for armour rules that care what hit them.
- * <p>
- * Derived from the ammunition item rather than stored on {@link GunConfig}, so no gun definition has to be edited and a
- * gun added later is classified automatically by what it eats.
- * </p>
- * <p>
- * ⚠ The names are the wire format shared with avp_alien - see {@code BulletResistance}. Changing one means changing
- * both, so they are constants rather than an enum whose ordinal or name could drift.
- * </p>
+ * Classifies a gun's ammunition into a caliber, for armour rules that care what hit them. Derived from the ammunition
+ * item, so guns added later are classified automatically. The names are the wire format shared with avp_alien's
+ * {@code BulletResistance}, so they are constants that must change in both places together.
  */
 public final class GunCalibers {
 
@@ -57,11 +51,8 @@ public final class GunCalibers {
             return SHELL;
         }
 
-        // ⭐⭐ THE DRUMS CLASSIFY BY WHAT THEY FEED, NOT BY BEING A DRUM. [stated] "smartgun counts as caseless and
-        // oldpainless would be medium actually." A drum is a magazine, not a round - the smartgun still fires
-        // caseless and Old Painless still fires a medium round, so armour must see them that way. Deriving the
-        // caliber purely from the item would have filed both under OTHER and exempted the two highest-volume
-        // weapons in the game from every armour rule, which is the opposite of what a heavy is for.
+        // Drums classify by the round they feed: the smartgun fires caseless and Old Painless a medium round. Classed
+        // by item alone, both would fall under OTHER and skip every armour rule.
         if (ammunitionItem == HumanItems.DRUM_CARTRIDGE.get()) {
             return CASELESS;
         }

@@ -10,24 +10,23 @@ public class EnUsTooltipProvider {
     public static final Consumer<FabricLanguageProvider.TranslationBuilder> CONSUMER = builder -> {
         builder.add("message.avp.reload_too_early", "Your training tells you it's too early to reload.");
 
-        // Power breakers. ⚠ The direction is a separate key so the message reads naturally in languages that inflect
-        // it - concatenating "Port closed: " + "north" would not translate.
+        // Power breakers. The direction is a separate key so it translates in languages that inflect it.
         builder.add("message.avp_human.port_closed", "%s port closed");
-        // [stated] Oct 20 - the creative test blocks.
+        // The creative test blocks.
         builder.add("tooltip.avp_human.creative_only", "Creative only - cannot be crafted");
-        // [stated] Nov 12 - the Building Better Worlds manuals: the subtitle under the item name, and the screen title.
+        // The Building Better Worlds manuals: the subtitle under the item name, and the screen title.
         builder.add("item.avp_human.building_better_worlds_1.subtitle", "Basic Materials and Processing");
         builder.add("screen.avp_human.building_better_worlds_1", "Building Better Worlds, Volume 1");
         builder.add("item.avp_human.building_better_worlds_2.subtitle", "Electronics, Power, and You");
         builder.add("screen.avp_human.building_better_worlds_2", "Building Better Worlds, Volume 2");
         builder.add("item.avp_human.building_better_worlds_3.subtitle", "Machines of Industry");
         builder.add("screen.avp_human.building_better_worlds_3", "Building Better Worlds, Volume 3");
-        // [stated] Nov 20 - the Furnishing Better Worlds furniture catalogues.
+        // The Furnishing Better Worlds furniture catalogues.
         builder.add("item.avp_human.furnishing_better_worlds_1.subtitle", "Home and Habitat");
         builder.add("screen.avp_human.furnishing_better_worlds_1", "Furnishing Better Worlds, Volume 1");
         builder.add("item.avp_human.furnishing_better_worlds_2.subtitle", "Science and Industry");
         builder.add("screen.avp_human.furnishing_better_worlds_2", "Furnishing Better Worlds, Volume 2");
-        // [stated] Nov 20 - the genetics manual.
+        // The genetics manual.
         builder.add("item.avp_human.building_better_life_1.subtitle", "A Field Manual of Applied Genesis");
         builder.add("screen.avp_human.building_better_life_1", "Building Better Life, Volume 1");
         builder.add("item.avp_human.the_cold_shoulder.subtitle", "Cryogenics and You");
@@ -36,7 +35,7 @@ public class EnUsTooltipProvider {
         builder.add("message.avp_human.creative_fluid_tank.cleared", "Creative Fluid Tank cleared");
         builder.add("message.avp_human.soldier.contract_only", "Weyland-Yutani personnel only work under a company contract.");
         builder.add("message.avp_human.port_opened", "%s port opened");
-        // Oct 21 - the resonator's right-click status.
+        // The resonator's right-click status.
         builder.add("message.avp_human.resonator.active", "Resonator running - field reaches %s blocks (sneak + right-click to show it)");
         builder.add("message.avp_human.resonator.no_alien", "Resonator: no effect - AVP Alien is not installed");
         builder.add("message.avp_human.resonator.panel_unpowered", "Resonator: no power from its fuse panel (needs %s FE/t)");
@@ -52,8 +51,7 @@ public class EnUsTooltipProvider {
         builder.add("message.avp_human.direction.up", "Top");
         builder.add("message.avp_human.direction.down", "Bottom");
 
-        // Fluid names - NeoForge shows these wherever a fluid is named (tank readouts, JEI/Jade). Neither fluid had
-        // one.
+        // Fluid names: NeoForge shows these wherever a fluid is named (tank readouts, JEI/Jade).
         builder.add("fluid_type.avp_human.latex", "Latex");
         builder.add("fluid_type.avp_human.honey", "Honey");
         builder.add("fluid_type.avp_human.cryofluid", "Cryofluid");
@@ -175,7 +173,7 @@ public class EnUsTooltipProvider {
             "message.avp_human.cryo.over_capacity",
             "This cryotube controller already serves its maximum of 8 tanks or 3,375 tank blocks"
         );
-        // [stated] Nov 14 - sneak + right-click with empty hands turns a frozen specimen.
+        // Sneak + right-click with empty hands turns a frozen specimen.
         builder.add("message.avp_human.cryo.turned", "Specimen turned.");
         builder.add("message.avp_human.cryo.too_big", "The specimen does not fit in this cryotank");
         builder.add("message.avp_human.cryo.cannot_freeze", "The specimen could not be frozen");
@@ -191,13 +189,13 @@ public class EnUsTooltipProvider {
         // The universal canister.
         builder.add("item.avp_human.canister.filled", "%s Canister");
         builder.add("tooltip.avp_human.canister.amount", "%s / %s buckets");
-        // [stated] Oct 23 - the Weyland-Yutani music disc.
+        // The Weyland-Yutani music disc.
         builder.add("item.avp_human.wy_music_disc_1", "Music Disc");
         builder.add("item.avp_human.wy_music_disc_1_fragment", "Disc Fragment");
         builder.add("item.avp_human.wy_music_disc_1_fragment.desc", "Music Disc - Building Better Worlds");
         builder.add("jukebox_song.avp_human.building_better_worlds", "Rotch Gwylt - Building Better Worlds");
         builder.add("subtitles.jukebox_sounds.building_better_worlds", "Building Better Worlds plays");
-        // [stated] Oct 23 - how to use a canister, one line per click.
+        // How to use a canister, one line per click.
         builder.add("tooltip.avp_human.canister.use.fill", "Right-click a fluid: fill it");
         builder.add("tooltip.avp_human.canister.use.tank", "Right-click a tank: pour in or draw out");
         builder.add("tooltip.avp_human.canister.use.pour", "Shift + right-click: pour it out");
@@ -242,7 +240,7 @@ public class EnUsTooltipProvider {
         builder.add("gui.avp_human.battery.stored", "Stored: %s FE");
         builder.add("gui.avp_human.battery.capacity", "Max: %s FE");
         builder.add("gui.avp_human.battery.rate", "Rate: %s FE/t");
-        // [stated] Oct 2: the battery's side buttons.
+        // The battery's side buttons.
         builder.add("gui.avp_human.battery.side.mode", "Mode");
         builder.add("gui.avp_human.battery.side.reserve", "Emergency Reserve");
         builder.add("gui.avp_human.battery.side.redstone", "Redstone Control");
@@ -306,7 +304,7 @@ public class EnUsTooltipProvider {
         builder.add("gui.avp_human.pipe_end.mode.push.desc", "Input: the pipe puts into this block (connect to its input)");
         builder.add("gui.avp_human.pipe_end.mode.both.desc", "A buffer: fills from Output ends, empties into Input ends");
         builder.add("gui.avp_human.pipe_end.mode.off.desc", "This end does nothing");
-        // Oct 8: the filter page.
+        // The filter page.
         builder.add("gui.avp_human.pipe_end.search.hint", "Item, #tag or @mod");
         builder.add("gui.avp_human.pipe_end.filter", "Filter (%s)");
         builder.add("gui.avp_human.pipe_end.filter.desc", "Open the full filter: search, tags, mods and as many lines as you need");
@@ -324,7 +322,7 @@ public class EnUsTooltipProvider {
         builder.add("gui.avp_human.pipe_end.clear_all", "Clear");
         builder.add("gui.avp_human.pipe_end.done", "Done");
         builder.add("gui.avp_human.pipe_end.lines", "%s lines");
-        // Oct 23 - shortened: the filter editor draws it beside the Done button, with 102 px of room (it was 139 px).
+        // Kept short: the filter editor has 102 px beside the Done button.
         builder.add("gui.avp_human.pipe_end.empty_filter", "No lines: all pass");
         builder.add("gui.avp_human.pipe_end.any", "Any");
         builder.add("gui.avp_human.pipe_end.not_enchanted.short", "Plain");
@@ -344,10 +342,8 @@ public class EnUsTooltipProvider {
         builder.add("gui.avp_human.pipe_end.hot.food", "Food");
         builder.add("message.avp_human.pipe_end", "%s end: %s");
         builder.add("message.avp_human.pipe_end.auto", "Auto");
-        // [stated] Oct 14 - named from the block's side: Extract takes out of the block, Input puts into it. The ids
-        // stay "pull" / "push", so saved pipes and every flange setting in existing worlds are unchanged.
-        // [stated] Oct 23 - "change the name extract back to output so it fits": the pull mode is Output everywhere -
-        // the end's button, its tooltip and the chat message - and fits its 31 px button.
+        // Named from the block's side: Output takes out of the block, Input puts into it. The ids stay "pull" / "push"
+        // so saved pipes are unchanged. "Output" fits the 31 px button.
         builder.add("message.avp_human.pipe_end.pull", "Output");
         builder.add("message.avp_human.pipe_end.push", "Input");
         builder.add("message.avp_human.pipe_end.both", "Both");
@@ -378,13 +374,13 @@ public class EnUsTooltipProvider {
         builder.add("gui.avp_human.sentry.no_power", "No power");
         builder.add("gui.avp_human.sentry.no_chest", "No ammo chest nearby");
         builder.add("gui.avp_human.sentry.no_bullets", "Out of ammo");
-        // Oct 23 - the turret screen's own line; the tooltip's "Overheated - cooling down" is wider than its display.
+        // The turret screen's own line; the tooltip's "Overheated - cooling down" is wider than its display.
         builder.add("gui.avp_human.sentry.overheated", "Overheated: cooling");
         builder.add("gui.avp_human.sentry.wired", "Wired to a fuse panel");
         builder.add("gui.avp_human.sentry.battery", "Battery");
         builder.add("tooltip.avp_human.hub_upgrade", "In a machine: lets it be wired to a fuse panel - no cable needed, only range");
         builder.add("gui.avp_human.fuse_panel.devices", "%s / %s devices");
-        // Oct 23 - shortened to fit the 144 px device list ("Bind devices with the wiring tool" was 159 px).
+        // Kept short to fit the 144 px device list.
         builder.add("gui.avp_human.fuse_panel.empty", "Bind with the wiring tool");
         builder.add("gui.avp_human.fuse_panel.unknown", "Unknown device");
         builder.add("gui.avp_human.fuse_panel.unbind", "Unbind");
@@ -394,7 +390,7 @@ public class EnUsTooltipProvider {
             "gui.avp_human.machine.upgrade.desc",
             "Speed and efficiency cards (they stack), a hub chip for in-wall wiring to a fuse panel, or a redstone card"
         );
-        // [stated] Oct 2: the side buttons and their pop-ups.
+        // The side buttons and their pop-ups.
         builder.add("gui.avp_human.machine.side.priority", "Power Priority");
         builder.add("gui.avp_human.machine.side.filter", "Input Filter");
         builder.add("gui.avp_human.machine.side.redstone", "Redstone Control");
@@ -421,7 +417,7 @@ public class EnUsTooltipProvider {
             "message.avp_human.fuse.selected",
             "Fuse panel selected (%s/%s devices) - please right-click the device you wish to connect"
         );
-        // Oct 7 - wiring tool tooltip, and the desk terminal's power messages.
+        // Wiring tool tooltip, and the desk terminal's power messages.
         builder.add("tooltip.avp_human.wiring_tool.selected", "Selected fuse panel: %s, %s, %s");
         builder.add("tooltip.avp_human.wiring_tool.readout", "Right-click a power block or cable: show its power and grid");
         builder.add(
@@ -443,7 +439,7 @@ public class EnUsTooltipProvider {
         builder.add("message.avp_human.fuse.full", "Connection failed: the fuse panel is full (%s devices)");
         builder.add("message.avp_human.fuse.other_dimension", "Connection failed: the selected fuse panel is in another dimension");
         builder.add("message.avp_human.fuse.gone", "The selected fuse panel is gone - select one again");
-        // [stated] Oct 14 - wiring feedback: device-first prompts, the no-power warning, the device-side failures.
+        // Wiring feedback: device-first prompts, the no-power warning, the device-side failures.
         builder.add(
             "message.avp_human.fuse.device_selected",
             "Device selected - please right-click the fuse panel you wish to connect it to"
@@ -461,7 +457,7 @@ public class EnUsTooltipProvider {
         builder.add("tooltip.avp_human.wiring_tool.selected_device", "Selected device: %s, %s, %s");
         builder.add("tooltip.avp_human.wiring_tool.selected_sentry", "Selected device: a sentry turret");
         builder.add("tooltip.avp_human.battery.charge", "Charge: %s / %s FE");
-        // [stated] Nov 13 - the wiring tool and gene reader run on charge: 500 FE a use, 100,000 FE full.
+        // The wiring tool and gene reader run on charge: 500 FE a use, 100,000 FE full.
         builder.add("tooltip.avp_human.tool.charge", "Charge: %s uses (%s / %s FE)");
         builder.add("message.avp_human.tool.no_charge", "Out of charge. Recharge it on a charging hub.");
         builder.add("tooltip.avp_human.battery.rechargeable", "Rechargeable");
@@ -471,20 +467,20 @@ public class EnUsTooltipProvider {
         builder.add("gui.avp_human.workstation.missing", "MISSING MATERIALS.");
         builder.add("gui.avp_human.workstation.full", "STORAGE TOO FULL.");
         builder.add("gui.avp_human.workstation.ready", "READY. TAKE IT.");
-        // [stated] Nov 16 - what a machine broken with something in it carries.
+        // What a machine broken with something in it carries.
         builder.add("tooltip.avp_human.machine.kept.items", "Holds %s stacks");
         builder.add("tooltip.avp_human.machine.kept.fluid", "%s: %s mB");
         builder.add("tooltip.avp_human.machine.kept.settings", "Settings kept");
-        // [stated] Nov 16 - the workstation's two tabs.
+        // The workstation's two tabs.
         builder.add("gui.avp_human.workstation.tab.electronics", "Electronics");
         builder.add("gui.avp_human.workstation.tab.generators", "Generators");
         builder.add("gui.avp_human.machinist_workbench.tab.machines", "Machines");
         builder.add("gui.avp_human.machinist_workbench.tab.upgrades", "Upgrades");
-        // [stated] Nov 17 - the Geology Table's job, under its input slot.
+        // The Geology Table's job, under its input slot.
         builder.add("gui.avp_human.geology_table.assaying", "Assaying");
         builder.add("gui.avp_human.geology_table.sieving", "Sieving");
         builder.add("gui.avp_human.geology_table.cracking", "Cracking");
-        // [stated] Dec 2 - the Cryo Station's screen: its tabs, status, what goes in each slot, and Frost Coating.
+        // The Cryo Station's screen: its tabs, status, what goes in each slot, and Frost Coating.
         builder.add("container.avp_human.cryo_station", "Cryo Station");
         builder.add("gui.avp_human.cryo_station.tab.cryofluid", "CRYOFLUID");
         builder.add("gui.avp_human.cryo_station.tab.cryogel", "CRYOGEL");
@@ -586,14 +582,11 @@ public class EnUsTooltipProvider {
         builder.add(HumanTooltipTranslationKeys.EFFECT_AUTO_EQUIP_ARMOR_STAND_ARMOR_SET, "Auto-Equips Armor Stand Armor Sets");
         builder.add(HumanTooltipTranslationKeys.EFFECT_AUTO_STORE_IRRADIATED_ITEMS, "Irradiated Items Auto-Stored in Chest");
         builder.add(HumanTooltipTranslationKeys.EFFECT_GUNS_AUTO_RELOAD_FROM_CHEST, "Guns Auto-Reload Ammo from Chest");
-        builder.add(
-            HumanTooltipTranslationKeys.EFFECT_NEARBY_TURRETS_USE_AMMO_FROM_CHEST,
-            "In a Sentry Turret's ammo slot: feeds the turret"
-        );
+        builder.add(HumanTooltipTranslationKeys.EFFECT_NEARBY_TURRETS_USE_AMMO_FROM_CHEST, "In a Sentry Turret's ammo slot: feeds the turret");
         builder.add(HumanTooltipTranslationKeys.EFFECT_RADIATION_RESISTANCE, "Radiation Resistance");
 
         builder.add(HumanTooltipTranslationKeys.REQUIRES_REDSTONE_POWER, "Redstone Power");
-        // [stated] Oct 2: the turret fires only from its own ammo slots now (loose rounds or filled ammo chests).
+        // The turret fires only from its own ammo slots (loose rounds or filled ammo chests).
         builder.add(
             HumanTooltipTranslationKeys.REQUIRES_NEARBY_AMMO_CHEST_WITH_AMMO,
             "Ammo in its ammo slots - rounds or a filled Ammo Chest"

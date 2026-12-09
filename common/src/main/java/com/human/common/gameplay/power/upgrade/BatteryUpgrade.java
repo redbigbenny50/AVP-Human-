@@ -1,12 +1,9 @@
 package com.human.common.gameplay.power.upgrade;
 
 /**
- * What can go in a battery's upgrade slots. [stated] Sep 29 - colour-coded cards: red redstone, grey armoured, green
- * capacity, purple emergency, blue transfer, white alarm.
- * <p>
- * STACKABLE upgrades (capacity, transfer) add up across slots; MODULES (the rest) either are installed or are not, so a
- * second copy is refused rather than silently doing nothing.
- * </p>
+ * What can go in a battery's upgrade slots. Colour-coded cards: red redstone, grey armoured, green capacity, purple
+ * emergency, blue transfer, white alarm. Stackable upgrades (capacity, transfer) add up across slots; modules (the
+ * rest) are installed or not, so a second copy is refused.
  */
 public enum BatteryUpgrade {
 

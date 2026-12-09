@@ -134,7 +134,7 @@ public class BlocksCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanMetalFixtures.COMPOSITE_BARS);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanMetalFixtures.COMPOSITE_CHAIN);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanMetalFixtures.COMPOSITE_LADDER);
-        // [stated] Oct 23 - the metal signs, each metal's sign then its hanging sign.
+        // The metal signs, each metal's sign then its hanging sign.
         for (var set : com.human.common.registry.init.HumanSigns.all()) {
             CreativeModeTabUtil.accept(output, set.signItem());
             CreativeModeTabUtil.accept(output, set.hangingSignItem());
@@ -231,10 +231,10 @@ public class BlocksCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, CoreBlocks.RUBBER_BLOCK);
         CreativeModeTabUtil.accept(output, HumanBlocks.DESK_TERMINAL_BLOCK);
         CreativeModeTabUtil.accept(output, HumanBlocks.RESONATOR_BLOCK);
-        // Nov 29 - the human head (the default face; real ones drop from humans with their own look).
+        // The human head (the default face; real ones drop from humans with their own look).
         output.accept(com.human.common.registry.init.HumanHeads.HUMAN_HEAD_ITEM.get());
 
-        // [stated] Oct 31 - cosmetic furniture, Industrial editions (W-Y and USCM editions are in their faction tabs).
+        // Cosmetic furniture, Industrial editions (W-Y and USCM editions are in their faction tabs).
         com.human.common.registry.init.HumanCosmetics.decorItems(com.human.common.gameplay.cosmetic.CosmeticStyle.INDUSTRIAL)
             .forEach(item -> CreativeModeTabUtil.accept(output, item));
     };

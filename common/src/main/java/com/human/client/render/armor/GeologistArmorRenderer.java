@@ -6,11 +6,8 @@ import com.human.HumanResources;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * [stated] Nov 17 - the Geologist's hard hat, coat and trousers, on the colonist work-armour rig like the Electrician,
- * Geneticist and Machinist: full armour layers over the colonist with a few small 3D extras. A white hard hat with a
- * ridge, a brim and a headlamp; a slate-blue coat with reflective bands, a belt, sample pouches at both hips, a hand
- * lens on his chest and a rock hammer strapped to his back; canvas trousers with knee pads, the coat's colour carried
- * down to the knee.
+ * The Geologist's hard hat, coat and trousers, on the colonist work-armour rig like the other professions: full armour
+ * layers plus a few small 3D extras (headlamp, sample pouches, hand lens, rock hammer, knee pads).
  */
 public class GeologistArmorRenderer extends AzArmorRenderer {
 

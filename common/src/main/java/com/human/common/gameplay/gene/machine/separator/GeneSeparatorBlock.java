@@ -33,13 +33,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Gene Separator - the centrifuge, 2x2 footprint and 2 tall like the Gene Storage, in bare-metal, W-Y and USCM
- * editions ([stated] Oct 29). One class for all three; the edition decides only the texture.
- * <p>
- * Power from underneath, through any of its bottom blocks ([stated] Oct 31). [stated] the Separator also takes an ITEM
- * PORT for empty tubes: the clockwise outer face of its two bottom side blocks (where the model's port stub sits),
- * feeding the tube bay. Breaking it drops the sample, the tube bay and the output.
- * </p>
+ * The Gene Separator: a centrifuge, 2x2 and 2 tall like the Gene Storage, in bare-metal, W-Y and USCM editions
+ * (texture only). Power from any bottom block. Empty tubes go in through an item port on the clockwise outer face
+ * of its two bottom side blocks. Broken, it keeps its contents in the dropped item.
  */
 public class GeneSeparatorBlock extends HorizontalDirectionalBlock implements EntityBlock, net.minecraft.world.WorldlyContainerHolder, com.human.common.gameplay.power.PowerParts.PartBlock {
 
@@ -60,9 +56,7 @@ public class GeneSeparatorBlock extends HorizontalDirectionalBlock implements En
 
     public static final EnumProperty<GeneStoragePart> PART = EnumProperty.create("part", GeneStoragePart.class);
 
-    /**
-     * The bottom blocks are solid machine; the top blocks are the crown and lift, so only their lower half collides.
-     */
+    /** The bottom blocks are solid machine; the top blocks are the crown and lift, so only their lower half collides. */
     private static final VoxelShape TOP_SHAPE = Block.box(0, 0, 0, 16, 8, 16);
 
     private final Edition edition;
@@ -108,7 +102,7 @@ public class GeneSeparatorBlock extends HorizontalDirectionalBlock implements En
             ) {
                 return null;
             }
-            // Nobody standing in the space - a part placed into a player or mob would trap them inside it.
+            // Nobody standing in the space: a part placed into a player or mob would trap them.
             if (!level.isUnobstructed(defaultBlockState(), pos, CollisionContext.empty())) {
                 return null;
             }
@@ -134,8 +128,7 @@ public class GeneSeparatorBlock extends HorizontalDirectionalBlock implements En
                 level.setBlock(part.fromCore(pos, facing), state.setValue(PART, part), Block.UPDATE_ALL);
             }
         }
-        // Oct 31 - the core linked to the grid the moment it was placed, before these blocks existed; cables at their
-        // faces can only reach it now.
+        // The core linked to the grid before these blocks existed; cables at their faces can only reach it now.
         if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             com.human.common.gameplay.power.PowerSystem.get(serverLevel).relink(serverLevel, pos);
         }
@@ -168,7 +161,7 @@ public class GeneSeparatorBlock extends HorizontalDirectionalBlock implements En
         @NotNull BlockState state,
         @NotNull Player player
     ) {
-        // Creative skips the loot table; a machine holding anything still drops with it (Nov 16).
+        // Creative skips the loot table; a machine holding anything still drops with it.
         if (!level.isClientSide) {
             var corePos = state.getValue(PART) == GeneStoragePart.CORE ? pos : corePos(pos, state);
             var entity = level.getBlockEntity(corePos);
@@ -194,8 +187,7 @@ public class GeneSeparatorBlock extends HorizontalDirectionalBlock implements En
         return super.playerWillDestroy(level, pos, state, player);
     }
 
-    /** Everything inside drops when the core goes. */
-    /** What a carried machine holds (Nov 16). */
+    /** What a carried machine holds. */
     @Override
     public void appendHoverText(
         @NotNull net.minecraft.world.item.ItemStack stack,
@@ -220,7 +212,7 @@ public class GeneSeparatorBlock extends HorizontalDirectionalBlock implements En
                 pos
             ) instanceof GeneSeparatorBlockEntity separator
         ) {
-            // [stated] Nov 16 - the contents ride on the dropped machine now; nothing spills.
+            // The contents ride on the dropped machine; nothing spills.
         }
         super.onRemove(state, level, pos, newState, moved);
     }
@@ -298,9 +290,8 @@ public class GeneSeparatorBlock extends HorizontalDirectionalBlock implements En
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * [stated] Oct 31: the genetic machines take power from the BOTTOM ONLY - any of their bottom blocks. A back port
-     * would have sat over the models' counters. The core's own faces are its block entity's ({@code canConnectOn});
-     * this answers for the other blocks.
+     * Genetic machines take power from the bottom only, through any bottom block. The core's own faces are its block
+     * entity's ({@code canConnectOn}); this answers for the other blocks.
      */
     @Override
     public @Nullable BlockPos coreThrough(

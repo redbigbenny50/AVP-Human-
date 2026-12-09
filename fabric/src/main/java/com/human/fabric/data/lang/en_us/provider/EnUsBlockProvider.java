@@ -23,8 +23,8 @@ public class EnUsBlockProvider {
     private static final HashSet<Block> TOUCHED_ENTRIES = new HashSet<>();
 
     public static final Consumer<FabricLanguageProvider.TranslationBuilder> CONSUMER = builder -> {
-        // Oct 24 - the Create converters. NeoForge-with-Create only, so this Fabric datagen cannot reach their holders;
-        // their keys go in by name.
+        // The Create converters are NeoForge-with-Create only, so Fabric datagen can't reach their holders; their keys
+        // go in by name.
         builder.add("block.avp_human.steel_alternator", "Steel Alternator");
         builder.add("block.avp_human.steel_electric_gearbox", "Steel Electric Gearbox");
         builder.add("block.avp_human.wy_alternator", "Weyland-Yutani Alternator");
@@ -58,7 +58,7 @@ public class EnUsBlockProvider {
         addBlock(builder, HumanBlocks.CRYOCONDUIT, "Cryoconduit");
         addBlock(builder, HumanBlocks.CRYOTANK, "Cryotank");
         addBlock(builder, com.human.common.registry.init.HumanAquarium.AQUARIUM_TANK, "Aquarium Tank");
-        // Nov 29 - the human head (the wall head uses this name too).
+        // The human head (the wall head uses this name too).
         addBlock(builder, com.human.common.registry.init.HumanHeads.HUMAN_HEAD, "Human Head");
         builder.add("info.avp_human.human_head.title", "Human Head");
         builder.add(
@@ -81,6 +81,7 @@ public class EnUsBlockProvider {
         builder.add("tooltip.avp_human.specimen_net.holds", "Holds: %s");
         builder.add("tooltip.avp_human.specimen_net.empty", "Use on a sea creature to catch it");
         builder.add("tooltip.avp_human.specimen_net.release", "Use on a block to let it go, or on an aquarium to put it in");
+        builder.add("tooltip.avp_human.specimen_net.release_jar", "Use on a block to let it go, or on an empty specimen jar to put it in");
         addBlock(builder, HumanBlocks.CRYOTUBE_CONTROLLER, "Cryotube Controller");
         addBlock(builder, HumanBlocks.STEEL_CRYOTUBE_CONTROLLER, "Steel Cryotube Controller");
         addBlock(builder, HumanBlocks.WY_CRYOTUBE_CONTROLLER, "Weyland-Yutani Cryotube Controller");
@@ -345,10 +346,8 @@ public class EnUsBlockProvider {
         addBlock(builder, CoreBlocks.SILICA_GRAVEL, "Silica Gravel");
         addBlock(builder, HumanSteelBlocks.STEEL_BARS, "Steel Bars");
         addBlock(builder, com.human.common.registry.init.HumanMetalFixtures.STEEL_CHAIN, "Steel Chain");
-        // [stated] Oct 23 - metal signs.
-        // Only the standing and ceiling-hanging signs are named: vanilla's wall and wall-hanging sign blocks answer
-        // with
-        // their item's (the standing sign's) translation key, so naming them too is a duplicate key and datagen fails.
+        // Metal signs. Only the standing and ceiling-hanging signs are named: the wall variants use their item's key,
+        // so naming them too would be a duplicate key and fail datagen.
         addBlock(builder, com.human.common.registry.init.HumanSigns.STEEL.sign(), "Steel Sign");
         addBlock(builder, com.human.common.registry.init.HumanSigns.STEEL.hangingSign(), "Steel Hanging Sign");
         addBlock(builder, com.human.common.registry.init.HumanSigns.TITANIUM.sign(), "Titanium Sign");
@@ -418,7 +417,7 @@ public class EnUsBlockProvider {
         addBlock(builder, HumanBlocks.ELECTRIC_PRESS, "Electric Press");
         addBlock(builder, HumanBlocks.ELECTRIC_HYDRATOR, "Electric Hydrator");
         addBlock(builder, HumanBlocks.ELECTRIC_FREEZER, "Electric Freezer");
-        // [stated] Nov 12 - the Uranium Processor and its faction editions.
+        // The Uranium Processor and its faction editions.
         addBlock(builder, com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR, "Uranium Processor");
         addBlock(builder, com.human.common.registry.init.HumanUraniumProcessor.WY_URANIUM_PROCESSOR, "Weyland-Yutani Uranium Processor");
         addBlock(builder, com.human.common.registry.init.HumanUraniumProcessor.USCM_URANIUM_PROCESSOR, "USCM Uranium Processor");
@@ -433,7 +432,7 @@ public class EnUsBlockProvider {
         addBlock(builder, HumanBlocks.TITANIUM_FLUID_TANK, "Titanium Fluid Tank");
         addBlock(builder, HumanBlocks.WY_FLUID_TANK, "Weyland-Yutani Fluid Tank");
         addBlock(builder, HumanBlocks.USCM_FLUID_TANK, "USCM Fluid Tank");
-        // [stated] Oct 20 - renamed so nobody takes it for a real generator (id unchanged).
+        // Named "Creative Generator" so nobody takes it for a real generator (id unchanged).
         addBlock(builder, HumanBlocks.INFINITE_POWER_GENERATOR, "Creative Generator");
         addBlock(builder, com.human.common.registry.init.HumanCreativeBlocks.CREATIVE_BATTERY, "Creative Battery");
         addBlock(builder, com.human.common.registry.init.HumanCreativeBlocks.CREATIVE_FLUID_TANK, "Creative Fluid Tank");
@@ -503,11 +502,11 @@ public class EnUsBlockProvider {
         addBlock(builder, HumanCompositeBlocks.COMPOSITE_FASTENED_SIDING_STAIRS, "Composite Fastened Siding Stairs");
         addBlock(builder, HumanTitaniumBlocks.TITANIUM_FASTENED_SIDING_SLAB, "Titanium Fastened Siding Slab");
         addBlock(builder, HumanTitaniumBlocks.TITANIUM_FASTENED_SIDING_STAIRS, "Titanium Fastened Siding Stairs");
-        // [stated] Sep 28 - the USCM base set; names live beside the blocks in HumanUscmBlocks.
+        // The USCM base set; names live beside the blocks in HumanUscmBlocks.
         com.human.common.registry.init.block.HumanUscmBlocks.ENGLISH_NAMES.forEach((block, name) -> addBlock(builder, block, name));
-        // [stated] Oct 20 - the W-Y building set; names live beside the blocks in HumanWyBlocks.
+        // The W-Y building set; names live beside the blocks in HumanWyBlocks.
         com.human.common.registry.init.block.HumanWyBlocks.ENGLISH_NAMES.forEach((block, name) -> addBlock(builder, block, name));
-        // [stated] Oct 30 - the W-Y and USCM slabs, stairs and walls.
+        // The W-Y and USCM slabs, stairs and walls.
         com.human.common.registry.init.block.HumanWyBlocks.SHAPES.forEach(shape -> addBlock(builder, shape.block(), shape.name()));
         com.human.common.registry.init.block.HumanUscmBlocks.SHAPES.forEach(shape -> addBlock(builder, shape.block(), shape.name()));
     };

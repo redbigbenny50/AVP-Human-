@@ -13,16 +13,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Bunk beds as beds, for players and NPCs alike ([stated] Oct 31). Vanilla asks a sleeper's bed four questions through
- * LivingEntity, all of them answered only for a BedBlock; a bunk is a cosmetic multiblock, so each is answered here:
- * <ul>
- * <li>{@code checkBedExists} - is the bed still there (else the sleeper is woken every tick);</li>
- * <li>{@code getBedOrientation} - which way the sleeper lies (head at the pillow);</li>
- * <li>{@code setPosToBed} - how high the sleeper lies (on the right mattress);</li>
- * <li>{@code stopSleeping} - where they stand up (in front of the bunk, not inside it).</li>
- * </ul>
- * Only bunks are touched; every other bed goes the vanilla (or NeoForge) way. All four are hooked at their start or
- * end, which NeoForge's own patches to these methods leave in place. Method names checked against the 1.21.1 jar.
+ * Lets bunk beds work as beds for players and NPCs. Vanilla answers four bed questions only for a BedBlock, so they are
+ * answered here for bunks: {@code checkBedExists}, {@code getBedOrientation}, {@code setPosToBed} (which mattress) and
+ * {@code stopSleeping} (stand up in front, not inside). Hooked at method start or end, which NeoForge's patches leave
+ * in place; every other bed is untouched.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_CosmeticBunk {

@@ -19,15 +19,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The harvest products table, carried to clients by vanilla's recipe sync ([stated] Nov 13 - the recipe viewers list
- * every mob's products). Product files are server data and never reach a client on their own; recipes always do, and
- * always before JEI, REI and EMI load - so one recipe ({@code data/avp_human/recipe/harvest_products_table.json}) whose
- * NETWORK codec writes the server's current table is how the table gets there, rebuilt on every reload.
- * <p>
- * Not a real recipe: it matches nothing, makes nothing and stays out of the recipe book. On a singleplayer world
- * vanilla hands the object across without encoding it, so {@link #entries()} works the table out itself when it was not
- * decoded from the network.
- * </p>
+ * The harvest products table, carried to clients by vanilla's recipe sync so recipe viewers can list every mob's
+ * products. Product files never reach a client, but recipes do, so this one recipe's network codec writes the server's
+ * current table. Not a real recipe: it matches nothing. In singleplayer it isn't encoded, so {@link #entries()} works
+ * the table out itself.
  */
 public final class HarvestTableRecipe implements Recipe<SingleRecipeInput> {
 

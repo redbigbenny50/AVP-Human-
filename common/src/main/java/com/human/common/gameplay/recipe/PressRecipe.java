@@ -22,20 +22,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 
 /**
- * An electric press recipe: one input, an ITEM result, a FLUID result, or both. [stated] readme + Sep 29/30 - jungle
- * log to latex (the log is used up), magma to lava and a block, mud to water and dirt.
- * <h2>DATA, NOT CODE</h2>
- *
- * <pre>
- * { "type": "avp_human:pressing",
- *   "ingredient": { "item": "minecraft:magma_block" },
- *   "result": { "id": "minecraft:netherrack" },
- *   "fluid": { "fluid": "minecraft:lava", "amount": 250 },
- *   "time": 200 }
- * </pre>
- *
- * {@code result} and {@code fluid} are each optional, but a recipe needs at least one. {@code count} (how many inputs
- * are used, default 1) and {@code time} (ticks, default {@value #DEFAULT_TIME}) are optional.
+ * An electric press recipe: one input, an item result, a fluid result, or both (e.g. magma to lava and
+ * netherrack). {@code result} and {@code fluid} are each optional but one is required; {@code count} (inputs used,
+ * default 1) and {@code time} (ticks, default {@value #DEFAULT_TIME}) are optional.
  */
 public class PressRecipe implements Recipe<SingleRecipeInput> {
 
@@ -109,7 +98,7 @@ public class PressRecipe implements Recipe<SingleRecipeInput> {
         return result;
     }
 
-    /** ⚠ Keeps vanilla's recipe book out of it - otherwise the client logs "unknown recipe category" for each. */
+    /** Keeps vanilla's recipe book out of it; otherwise the client logs "unknown recipe category" for each. */
     @Override
     public boolean isSpecial() {
         return true;

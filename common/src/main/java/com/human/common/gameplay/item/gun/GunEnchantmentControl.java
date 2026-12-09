@@ -11,24 +11,12 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 
 /**
- * [stated] Nov 26 - the gunEnchantmentControl game rule: "Its on by default and uses a json list what it does is block
- * enchantments on that list from applying to guns. Now if its off infinity and mending are not allowed on the same
- * weapon like vanilla bow rules."
- * <ul>
- * <li><b>ON</b> (default): every enchantment in {@code #avp_human:gun_blocked} - Infinity and Mending out of the box,
- * editable by data pack - is refused by guns at the anvil and enchanting table, and taken off any gun that has
- * one.</li>
- * <li><b>OFF</b>: guns take Infinity and Mending, but not both together. Vanilla already keeps them apart (Infinity's
- * exclusive set is {@code #minecraft:exclusive_set/bow}, which holds Mending), so the anvil and enchanting table never
- * combine them; a gun that gets both some other way (a command, another mod) loses Infinity and keeps Mending.</li>
- * </ul>
+ * Applies the gunEnchantmentControl game rule. ON (default): every enchantment in {@code #avp_human:gun_blocked}
+ * (Infinity and Mending, editable by data pack) is refused by guns and removed from any gun that has one. OFF: guns
+ * take Infinity and Mending but not both; one that gets both some other way loses Infinity.
  * <p>
- * WHY A REMEMBERED VALUE. An item's "can this take that enchantment" check is given no world, so it cannot read a game
- * rule. The server copies the rule here whenever a gun ticks in a player's inventory, which is constantly while anyone
- * carries one. Until the first tick it is ON, the safe default. On a dedicated server the player's own game never
- * learns the rule, so the anvil preview there may hide a combination the server then allows; the server decides the
- * real result, and the tooltip strip runs on the server only so nothing flickers.
- * </p>
+ * The rule is copied here as guns tick server-side, because the item's enchantability check gets no world. Until then
+ * it is ON. A dedicated-server client never learns it, so its anvil preview can differ; the server decides.
  */
 public final class GunEnchantmentControl {
 
@@ -64,8 +52,8 @@ public final class GunEnchantmentControl {
             return;
         }
 
-        // Dec 1 - this runs every tick for every gun in every inventory (GunItem.inventoryTick), so it looks before
-        // it copies: the copy below is only made when something actually has to come off.
+        // Runs every tick for every gun in every inventory (GunItem.inventoryTick), so it checks first and only copies
+        // when something has to come off.
         if (!needsSanitizing(enchantments)) {
             return;
         }

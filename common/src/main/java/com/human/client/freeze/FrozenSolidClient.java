@@ -8,8 +8,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Which mobs the client should draw frozen solid. Each report holds for {@link #HOLD_TICKS}; the server repeats them
- * every second while a mob stays frozen, so a thawed mob loses its frost within two seconds of thawing.
+ * Which mobs the client draws frozen solid. Each report holds for {@link #HOLD_TICKS}; the server repeats them
+ * every second while frozen, so a thawed mob loses its frost within two seconds.
  */
 public final class FrozenSolidClient {
 
@@ -20,9 +20,8 @@ public final class FrozenSolidClient {
     private FrozenSolidClient() {}
 
     /**
-     * The world the stored timers belong to. Oct 13 audit: they are game times and entity ids of ONE world - joining a
-     * world whose clock is behind the last one made any reused id look frozen until the old time came round. A world
-     * change now clears them.
+     * The world the stored timers belong to (they are game times and entity ids of one world); a world change
+     * clears them so a reused id never looks frozen.
      */
     private static java.lang.ref.WeakReference<net.minecraft.world.level.Level> owner = new java.lang.ref.WeakReference<>(null);
 
@@ -41,7 +40,7 @@ public final class FrozenSolidClient {
     }
 
     private static void claim(net.minecraft.world.level.Level level) {
-        // A WEAK reference: a static strong one would keep a whole old world in memory after disconnecting.
+        // Weak reference: a static strong one would keep the old world in memory after disconnecting.
         if (owner.get() != level) {
             owner = new java.lang.ref.WeakReference<>(level);
             UNTIL.clear();

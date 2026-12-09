@@ -21,10 +21,8 @@ public class HumanBiomeTagProvider extends FabricTagProvider<Biome> {
 
     @Override
     protected void addTags(HolderLookup.Provider wrapperLookup) {
-        // [stated] Oct 28 - the structures read their biomes from these tags (they used to carry their own vanilla-only
-        // lists, so with Terralith or another biome mod they had almost nowhere to spawn - the badlands outpost worst).
-        // Each keeps exactly its old vanilla biomes, plus the shared "c" convention tag for that biome family, which
-        // biome mods add their own biomes to. Optional, so a pack without the tag loses nothing.
+        // Structures read their biomes from these tags. Each keeps its vanilla biomes plus the shared "c" tag for that
+        // family, so biome mods like Terralith add theirs. Optional, so a pack without the tag loses nothing.
         getOrCreateTagBuilder(HumanBiomeTags.HAS_MARINE_CAMP_GRASS)
             .add(Biomes.BIRCH_FOREST)
             .add(Biomes.FLOWER_FOREST)
@@ -40,8 +38,8 @@ public class HumanBiomeTagProvider extends FabricTagProvider<Biome> {
         applyStandardMarineBiomes(HumanBiomeTags.HAS_MARINE_PATROLS)
             .addOptionalTag(BiomeTags.IS_SAVANNA);
 
-        // Dec 7 - snowy plains left this list: the cryo mobile lab takes the snowy biomes now (its tags are
-        // hand-written in resources: has_cryo_mobile_lab and cryo_mobile_lab_excluded).
+        // No snowy plains: the cryo mobile lab takes the snowy biomes (its tags are hand-written in resources:
+        // has_cryo_mobile_lab and cryo_mobile_lab_excluded).
         getOrCreateTagBuilder(HumanBiomeTags.HAS_MOBILE_LAB)
             .add(Biomes.BADLANDS)
             .add(Biomes.DESERT)
@@ -83,8 +81,8 @@ public class HumanBiomeTagProvider extends FabricTagProvider<Biome> {
             .add(Biomes.MANGROVE_SWAMP)
             .add(Biomes.SWAMP);
 
-        // [stated] Oct 13 - "space out the biomes": one family per W-Y unit, none shared between them, and dark forest
-        // left to the tactical marine. The APE also turns up in avp_alien hive territory (ApePatrolSpawnHandle).
+        // One biome family per W-Y unit, none shared, and dark forest left to the tactical marine. The APE also turns
+        // up in avp_alien hive territory (ApePatrolSpawnHandle).
         getOrCreateTagBuilder(HumanBiomeTags.HAS_WY_APE_PATROLS)
             .addOptionalTag(BiomeTags.IS_BADLANDS);
         getOrCreateTagBuilder(HumanBiomeTags.HAS_WY_COMMANDO_PATROLS)

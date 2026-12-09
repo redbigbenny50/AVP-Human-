@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 
 import java.util.function.Consumer;
 
-/** Names and screen text for the fabrication system: blueprint chips, faction licenses and the blueprint table. */
+/** Names and screen text for the fabrication system: chips, licenses, the fabricator, drive bay and blueprint table. */
 public final class EnUsFabricationProvider {
 
     public static final Consumer<FabricLanguageProvider.TranslationBuilder> CONSUMER = builder -> {
@@ -35,7 +35,7 @@ public final class EnUsFabricationProvider {
         builder.add("gui.avp_human.fabricator.brand.wy", "WEYLAND-YUTANI");
         builder.add("gui.avp_human.fabricator.brand.uscm", "USCM ENGINEERING");
         builder.add("gui.avp_human.fabricator.search", "Search, or @mod");
-        // Oct 16 layout: PRINT / BLUEPRINTS / STORAGE / SYSTEM. Every label fits its box at full size.
+        // Tabs: PRINT / BLUEPRINTS / STORAGE / SYSTEM. Every label fits its box at full size.
         builder.add("gui.avp_human.fabricator.tab.print", "PRINT");
         builder.add("gui.avp_human.fabricator.tab.blueprints", "BLUEPRINTS");
         builder.add("gui.avp_human.fabricator.tab.storage", "STORAGE");
@@ -91,8 +91,7 @@ public final class EnUsFabricationProvider {
         builder.add("gui.avp_human.fabricator.status.missing", "MISSING MATERIALS");
         builder.add("gui.avp_human.fabricator.status.no_blueprint", "BLUEPRINT UNAVAILABLE");
         builder.add("gui.avp_human.fabricator.status.redstone", "HELD BY REDSTONE");
-        // Oct 16: one CONFIRM button; every message fits the window (three short lines, full size). The item is
-        // "Silicon".
+        // One CONFIRM button; every message fits the window in three short lines. The item is "Silicon".
         builder.add("gui.avp_human.blueprint_table.confirm", "CONFIRM");
         builder.add("gui.avp_human.blueprint_table.status.ok", "ITEM WILL BE BROKEN DOWN.");
         builder.add("gui.avp_human.blueprint_table.status.copy", "CHIP WILL BE COPIED.");

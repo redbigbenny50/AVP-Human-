@@ -31,12 +31,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * One block class for every tier-1 cooking machine; {@link ElectricMachineKind} says which.
- * <p>
- * ⚠ The codec rebuilds with {@link ElectricMachineKind#FURNACE}. Block codecs exist for data-driven block definitions
- * and are never used to recreate a registered block, so the kind passed there is never read - but every block must
- * provide one.
- * </p>
+ * One block class for every tier-1 cooking machine; {@link ElectricMachineKind} says which. The codec's
+ * {@link ElectricMachineKind#FURNACE} is never read: block codecs never recreate a registered block, but one is required.
  */
 public class ElectricMachineBlock extends PowerNodeEntityBlock<ElectricMachineBlockEntity> {
 
@@ -96,8 +92,7 @@ public class ElectricMachineBlock extends PowerNodeEntityBlock<ElectricMachineBl
         @NotNull net.minecraft.world.InteractionHand hand,
         @NotNull BlockHitResult hitResult
     ) {
-        // Oct 10 - the wiring tool always reaches its own logic (readout, fuse binding, toggles) - see
-        // PowerNodeEntityBlock#useItemOn.
+        // The wiring tool always reaches its own logic (readout, fuse binding, toggles); see PowerNodeEntityBlock.
         if (isWiringTool(stack)) {
             return net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
@@ -191,9 +186,8 @@ public class ElectricMachineBlock extends PowerNodeEntityBlock<ElectricMachineBl
         @NotNull BlockState newState,
         boolean movedByPiston
     ) {
-        // ⚠ Only when the BLOCK goes. A STATE change (off / on / working) is the same block.
-        // [stated] Nov 16: the slots, cards, tank and settings no longer spill - they ride on the dropped machine
-        // (ElectricMachineBlockEntity#collectImplicitComponents, copied by its loot table). Experience still drops.
+        // Only when the block goes, not on a state change. Slots, cards, tank and settings ride on the dropped machine
+        // (ElectricMachineBlockEntity#collectImplicitComponents); only experience drops here.
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ElectricMachineBlockEntity machine) {
             if (level instanceof ServerLevel serverLevel) {
                 machine.dropExperience(serverLevel, Vec3.atCenterOf(pos));
@@ -239,7 +233,7 @@ public class ElectricMachineBlock extends PowerNodeEntityBlock<ElectricMachineBl
         );
     }
 
-    /** ⚠ BaseEntityBlock defaults to INVISIBLE - the baked model is only drawn when this says MODEL. */
+    /** BaseEntityBlock defaults to INVISIBLE, so the baked model needs MODEL here. */
     @Override
     protected @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
         return RenderShape.MODEL;

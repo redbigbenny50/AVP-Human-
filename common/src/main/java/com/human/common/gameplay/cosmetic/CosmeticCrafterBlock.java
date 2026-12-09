@@ -23,10 +23,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Cosmetic Crafter - 3 wide, 2 deep, 2 tall; standard, W-Y and USCM editions.
- * <h2>CORE</h2> The core is the BACK-MIDDLE block. [stated] Nov 1: power on the BACK only, through any of the three
- * bottom-row back blocks (one port centred on each); nothing reaches the underside. The player places the FRONT-middle
- * block.
+ * The Cosmetic Crafter: 3 wide, 2 deep, 2 tall; standard, W-Y and USCM editions. The core is the back-middle block;
+ * power comes in on the back only, through any of the three bottom-row back blocks. The player places the front-middle.
  */
 public class CosmeticCrafterBlock extends CosmeticMultiblock implements EntityBlock, com.human.common.gameplay.power.PowerParts.PartBlock {
 
@@ -50,9 +48,8 @@ public class CosmeticCrafterBlock extends CosmeticMultiblock implements EntityBl
     public static final int ANCHOR = 2;
 
     /**
-     * [stated] Nov 1: the ITEM PORT, on the pillar side - the clockwise side's front-bottom block (cell 1, 0, -1). An
-     * item pipe connects only there, which is how the crafter reaches a pipe network's storage; finished pieces can
-     * also be pulled out through it.
+     * The item port, on the pillar side: the clockwise side's front-bottom block (cell 1, 0, -1). An item pipe connects only
+     * there, which is how the crafter reaches a pipe network's storage; finished pieces can be pulled out through it.
      */
     public static final int ITEM_PORT_CELL = 3;
 
@@ -89,10 +86,8 @@ public class CosmeticCrafterBlock extends CosmeticMultiblock implements EntityBl
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Power through the machine's other blocks - the same mechanism 0.1.12f gave the gene machines: a cable against a
-    // port face of a non-core block feeds the core (the only block with the power data).
-    // [stated] Nov 1: BACK ONLY, on any of the three bottom-row back blocks - one port is modelled centred on each.
-    // No underside: the gap under the machine means nothing can reach it.
+    // Power through the other blocks, as on the gene machines: a cable on the back face of a bottom-row back block feeds
+    // the core (the only block with power data). Nothing reaches the underside.
     // ------------------------------------------------------------------------------------------------------------
 
     /** Whether a cell's {@code face} takes a cable: the back face of a bottom-row back block (the three ports). */

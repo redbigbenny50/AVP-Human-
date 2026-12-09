@@ -20,17 +20,11 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 
 /**
- * Draws a machine's WORKING front on the machine's own clock, and its power LED full-bright.
- * <h2>⭐ WHY THE FRONT IS DRAWN HERE AND NOT BY THE BLOCK MODEL</h2> An animated block texture runs on one clock for
- * every copy of the block in the world. [stated] Sep 29: machines must not animate in lockstep. So the block model
- * always shows the still front, and while the machine works this draws the animation over it, one flat square a hair in
- * front of the face, choosing the frame from the tick THIS machine started ({@code clientWorkStart}).
- * <h2>COST</h2> Idle and switched-off machines return before drawing anything. A working machine draws one square, two
- * for the furnace fronts that blend between frames, plus the LED - less than a chest. Nothing is allocated per frame.
- * And it only draws within {@value #VIEW_DISTANCE} blocks; beyond that the model's still front shows, which at that
- * distance looks the same.
- * <h2>THE LED</h2> Drawn at full brightness whenever the machine is ON or WORKING, on BOTH loaders. The block model's
- * own emissive setting only works on NeoForge; this makes the light read at night on Fabric too.
+ * Draws a machine's working front on its own clock, and its power LED full-bright.
+ * <p>
+ * A block-model animation would run in lockstep for every copy, so the model shows the still front and this draws the
+ * animation over it from the tick this machine started ({@code clientWorkStart}). Idle machines draw nothing, and
+ * nothing draws beyond {@value #VIEW_DISTANCE} blocks. The LED is drawn here because model emission is NeoForge-only.
  */
 public class ElectricMachineRenderer implements BlockEntityRenderer<ElectricMachineBlockEntity> {
 
@@ -42,10 +36,8 @@ public class ElectricMachineRenderer implements BlockEntityRenderer<ElectricMach
     private static final ResourceLocation LED = HumanResources.location("textures/block/machine_led_glow.png");
 
     /**
-     * Each machine block's working strip, {@code textures/machine/<block id>_working.png}, looked up once. ⚠ Keyed by
-     * the BLOCK, not the kind: [stated] Oct 18 the distributor has W-Y and USCM editions - one kind, three skins - so
-     * each edition needs its own strip. For every single-edition machine the block id IS the kind id, so their strips
-     * are unchanged.
+     * Each machine block's working strip, {@code textures/machine/<block id>_working.png}, looked up once. Keyed by
+     * block, not kind, because editions of one kind (e.g. the distributor) each have their own strip.
      */
     private static final Map<net.minecraft.world.level.block.Block, ResourceLocation> STRIPS = new java.util.HashMap<>();
 
@@ -88,7 +80,7 @@ public class ElectricMachineRenderer implements BlockEntityRenderer<ElectricMach
         var pose = poseStack.last();
 
         if (machineState == MachineState.WORKING) {
-            // ⚠ The machine's own block is solid, so its packed light is dark. Light the front by the block it faces.
+            // The machine's own block is solid, so its packed light is dark. Light the front by the block it faces.
             var light = LevelRenderer.getLightColor(level, machine.getBlockPos().relative(facing));
 
             drawWorkingFront(machine, level.getGameTime(), partialTick, pose, buffers, light);
@@ -115,8 +107,8 @@ public class ElectricMachineRenderer implements BlockEntityRenderer<ElectricMach
             )
         );
 
-        // Ticks since THIS machine started, into its own cycle. Before the client has seen it start (a frame drawn in
-        // the same tick the chunk arrived), clientWorkStart is 0 and this is simply some frame - harmless for a tick.
+        // Ticks since this machine started, into its own cycle. Before the client has seen it start, clientWorkStart
+        // is 0 and this picks an arbitrary frame for a tick.
         var elapsed = (gameTime - machine.clientWorkStart) + partialTick;
         var cycle = animation.cycleTicks();
         var inCycle = (float) (elapsed % cycle);

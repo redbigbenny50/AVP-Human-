@@ -44,27 +44,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * [stated] Nov 20 - the furniture that now DOES something, approved with the Furnishing Better Worlds catalogues:
- * <ul>
- * <li>sink, water cooler, water dispenser - fill a glass bottle or a bucket with water; the sink also washes dye off
- * leather armour and the top pattern off a banner, as a cauldron does, without ever running dry;</li>
- * <li>[stated] Nov 21 - sink: an empty-hand click on it turns the faucet on and the basin fills with water; click again
- * and it drains ({@link #FILLED}). A placed sink starts empty;</li>
- * <li>microwave, ration warmer - cook one raw food on the spot, by the smoker's recipes;</li>
- * <li>stove - up to 4 raw foods on the burners, cooked by the campfire's recipes and times, popped out done;</li>
- * <li>vending machine, food dispenser - one emerald buys a random snack;</li>
- * <li>trash, recycling and biohazard bins - 9 slots, emptied for good when the last viewer closes the lid
- * ({@link CosmeticStorage});</li>
- * <li>counter unit - 9 slots under the counter ({@link CosmeticStorage});</li>
- * <li>desk lamp, work light, portable light, surgical light - real light, switched with a right-click;</li>
- * <li>switch panel - a lever; keypad and access panel - a button;</li>
- * <li>toilet, exam bed - seats, added here because the generated seat table has none for them;</li>
- * <li>maintenance and geology workbenches - the crafting grid; bench grinder - the grindstone; table saw - the
- * stonecutter (sneak + right-click still starts and stops their wheels and blade);</li>
- * <li>decontamination shower - clears radiation; wall clock - tells the time.</li>
- * </ul>
- * Everything runs on a click; only the stove ticks, and only while something is cooking. Kept in this hand-written
- * class so regenerating the model tables never loses it.
+ * The furniture that does something: water sources (sink, cooler, dispenser; the sink also washes dye and banner
+ * patterns and its faucet fills the basin), microwave and ration warmer (smoker recipes), stove (4 campfire burners),
+ * vending machines (an emerald for a snack), bins and counter storage, switchable lights, redstone panels, extra seats,
+ * vanilla work screens (crafting, grindstone, stonecutter), the decontamination shower and the wall clock.
+ * <p>
+ * Everything runs on a click; only the stove ticks. Hand-written so regenerating the model tables never loses it.
  */
 public final class CosmeticFunctions {
 
@@ -74,7 +59,7 @@ public final class CosmeticFunctions {
     /** Switch panel, keypad and access panel. */
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
-    /** [stated] Nov 21 - the sink's basin: filled by turning the faucet on, drained by turning it off. */
+    /** The sink's basin: filled by turning the faucet on, drained by turning it off. */
     public static final BooleanProperty FILLED = BooleanProperty.create("filled");
 
     /** Light level of a lit piece - a torch's worth less one, so torches still read as the brighter source. */
@@ -111,14 +96,12 @@ public final class CosmeticFunctions {
         CosmeticDesign.GEOLOGY_WORKBENCH
     );
 
-    /**
-     * Seats the generated table does not have: {x, surfaceY, z, turn} in model pixels, as CosmeticModelTables.SEATS.
-     */
+    /** Seats the generated table lacks: {x, surfaceY, z, turn} in model pixels, as CosmeticModelTables.SEATS. */
     private static final Map<CosmeticDesign, float[][]> EXTRA_SEATS = Map.of(
-        // seat lid top at 10 px, centred on the bowl
+        // Seat lid top at 10 px, centred on the bowl
         CosmeticDesign.TOILET,
         new float[][] { { 0.0F, 10.0F, -1.0F, 0.0F } },
-        // mattress top at 12 px, sat on the mattress's middle
+        // Mattress top at 12 px, seated on its middle
         CosmeticDesign.EXAM_BED,
         new float[][] { { 6.0F, 12.0F, 0.0F, 0.0F } }
     );
@@ -421,7 +404,7 @@ public final class CosmeticFunctions {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
-        // [stated] Nov 21 - the faucet: on fills the basin, off drains it.
+        // The faucet: on fills the basin, off drains it.
         if (state.hasProperty(FILLED)) {
             if (!level.isClientSide) {
                 var filled = !state.getValue(FILLED);

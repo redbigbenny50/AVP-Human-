@@ -12,19 +12,10 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * BLib's glow layer for the cosmetic pieces, drawn only for a skin whose {@code _glowmask} exists AND has at least one
- * visible pixel.
+ * BLib's glow layer for cosmetic pieces, drawn only when the skin's {@code _glowmask} exists and has a visible pixel.
  * <p>
- * ⚠ Nov 1 crash: 60 cosmetic glowmasks (20 designs x 3 editions - storage cabinet, lockers, fridge, specimen jars...)
- * were entirely transparent, and BLib refuses an empty glow layer: "Invalid glow layer texture provided, must have at
- * least one pixel!" the first time one was drawn (an inventory slot was enough). Deleting the file is not a fix on its
- * own: with no glowmask, BLib uses a copy of the WHOLE base texture as the glow, so the piece would draw full-bright.
- * One shared renderer draws every design, so the choice is made per skin as it is drawn: no usable glowmask, no glow.
- * </p>
- * <p>
- * Each glowmask is checked once and remembered (a resource pack swapped in mid-game is picked up on restart). Render
- * thread only.
- * </p>
+ * BLib crashes on an empty glowmask, and with no glowmask at all it glows the whole base texture, so pieces without a
+ * usable one get no glow. Each glowmask is checked once and remembered. Render thread only.
  */
 public class CosmeticGlowLayer<K, T> extends AzAutoGlowingLayer<K, T> {
 
@@ -32,7 +23,7 @@ public class CosmeticGlowLayer<K, T> extends AzAutoGlowingLayer<K, T> {
 
     @Override
     public void render(AzRendererPipelineContext<K, T> context) {
-        // Nov 20 - a lamp switched off (LIT false) does not glow either.
+        // A lamp switched off (LIT false) does not glow either.
         if (
             (Object) context.animatable() instanceof com.human.common.gameplay.cosmetic.CosmeticBlockEntity decor
                 && decor.getBlockState().hasProperty(com.human.common.gameplay.cosmetic.CosmeticFunctions.LIT)
@@ -47,13 +38,10 @@ public class CosmeticGlowLayer<K, T> extends AzAutoGlowingLayer<K, T> {
     }
 
     /**
-     * Whether the glowmask BLib would use for {@code texture} is there and lights at least one pixel.
+     * Whether the glowmask BLib would use for {@code texture} exists and lights at least one pixel.
      * <p>
-     * ⚠ Nov 1 (second crash): the glowmask's NAME comes from {@code appendToPath}, which only builds the name. The
-     * first version asked {@code AzAbstractTexture.getEmissiveResource} for it, which also REGISTERS AND LOADS the glow
-     * texture - so this check loaded the empty glowmask it was meant to keep BLib away from, and crashed the same way.
-     * Nothing here may load the texture; only BLib's own layer does, and only after this says the glowmask is usable.
-     * </p>
+     * Builds the name with {@code appendToPath} only: {@code getEmissiveResource} would register and load the texture,
+     * which crashes on an empty glowmask. Nothing here may load it.
      */
     public static boolean hasGlow(ResourceLocation texture) {
         return USABLE.computeIfAbsent(AzAbstractTexture.appendToPath(texture, "_glowmask"), CosmeticGlowLayer::check);

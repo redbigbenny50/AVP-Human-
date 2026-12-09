@@ -20,14 +20,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * [stated] Oct 24 - recipe viewers are part of every build. The Cryo Station's tab on JEI, REI and EMI alike (through
- * BLib's shared viewer layer), one page per job, read from {@link CryoStationJob} so it always matches the station:
- * <ul>
- * <li>powder snow bucket to a Cryofluid bucket;</li>
- * <li>water bucket and a Cryogel to a Cryofluid bucket;</li>
- * <li>slime ball to Cryogel;</li>
- * <li>a melee weapon and a Cryogel to the same weapon, Frost Coated - every coatable weapon cycles through it.</li>
- * </ul>
+ * The Cryo Station's tab on JEI, REI and EMI (through BLib's shared viewer layer), one page per job, read from
+ * {@link CryoStationJob} so it always matches the station: a powder snow bucket, or a water bucket plus Cryogel, to Cryofluid, slime ball to
+ * Cryogel, and a melee weapon plus Cryogel to the same weapon, Frost Coated.
  */
 public final class CryoViewers {
 
@@ -101,8 +96,7 @@ public final class CryoViewers {
                     List.of(
                         ViewerSlot.of(coated)
                             .withTooltip(
-                                Component.literal(FrostCoating.HITS + " hits: 1.5x damage to mobs weak to cold,")
-                                    .withStyle(ChatFormatting.AQUA),
+                                Component.literal(FrostCoating.HITS + " hits: 1.5x damage to mobs weak to cold,").withStyle(ChatFormatting.AQUA),
                                 Component.literal("chills, puts out fire, may freeze a weak mob solid.").withStyle(ChatFormatting.AQUA)
                             )
                     ),

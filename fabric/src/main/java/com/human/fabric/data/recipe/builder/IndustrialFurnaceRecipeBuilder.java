@@ -176,14 +176,12 @@ public class IndustrialFurnaceRecipeBuilder implements RecipeBuilder {
             emit(recipeOutput, recipeId, Ingredient.of(input), output, has(input));
         }
 
-        // ⚠⚠ TAG RECIPES NEED THEIR OWN LOOP, and their absence is why the resin recipe was invisible. The loop above
-        // builds its id and its unlock criterion from BuiltInRegistries.ITEM.getKey(input) - a tag has no item key, so
-        // it can never come through that path. Without this, a tag melt works in the furnace but appears in no recipe
-        // book and no JEI listing, which looks exactly like a broken recipe.
+        // Tag recipes need their own loop: the one above builds ids and unlock criteria from the input's item key,
+        // which a tag doesn't have, so tag melts would work in the furnace but show in no recipe book or JEI.
         for (var entry : IndustrialFurnaceRecipe.MELTING_TAG_RECIPES.entrySet()) {
             var tag = entry.getKey();
-            // ⚠ .get() IS SAFE HERE - datagen runs long after registration, unlike the static initialiser that fills
-            // the map, which is why the map stores a supplier rather than the item itself.
+            // .get() is safe here: datagen runs long after registration. The map stores a supplier because it is
+            // filled in a static initialiser.
             var output = entry.getValue().get();
 
             var recipeId = ResourceLocation.fromNamespaceAndPath(
@@ -194,9 +192,8 @@ public class IndustrialFurnaceRecipeBuilder implements RecipeBuilder {
                     "_industrial_furnace"
             );
 
-            // ⚠ UNLOCKS ON THE RESULT, NOT THE INPUT. `has(tag)` would be the obvious choice and is wrong here: the
-            // tag's members come from an OPTIONAL sibling mod, so on an install without it the criterion could never
-            // be met and the advancement would sit unearnable forever.
+            // Unlocks on the result, not the input: the tag's members come from an optional sibling mod, so has(tag)
+            // could never be met without it.
             emit(recipeOutput, recipeId, Ingredient.of(tag), output, has(output));
         }
     }

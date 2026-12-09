@@ -40,9 +40,8 @@ public class HumanBlockItems {
     public static final BLibHolder<BlockItem> KELP_BLOCK = create("kelp_block", CoreBlocks.KELP_BLOCK);
 
     /**
-     * ⚠ WITHOUT THIS THE TAP IS UNOBTAINABLE AND ITS RECIPE CRASHES DATAGEN. A Block with no BlockItem resolves
-     * {@code asItem()} to AIR, so {@code new ItemStack(block, 1)} becomes air with count 0 and the recipe codec rejects
-     * it: "Value must be within range [1;99]: 0; Item must not be minecraft:air".
+     * Without a BlockItem the tap is unobtainable and its recipe crashes datagen: {@code asItem()} is AIR, so the
+     * recipe's result stack has count 0.
      */
     public static final BLibHolder<BlockItem> LATEX_TAP = create("latex_tap", CoreBlocks.LATEX_TAP);
 
@@ -53,10 +52,8 @@ public class HumanBlockItems {
     public static final BLibHolder<BlockItem> AUTUNITE_ORE = create("autunite_ore", CoreBlocks.AUTUNITE_ORE);
 
     /**
-     * ⚠⚠ STACKS TO ONE, AND THAT IS A CORRECTNESS RULE NOT A FLAVOUR ONE. A store carries its charge on the item, and
-     * two stacks whose components differ only by a number are still two different stacks - but a player holding a full
-     * one and an empty one would expect them to merge, and any code path that DID merge them would silently destroy one
-     * battery's charge. One per stack removes the question. Same for the charging hub.
+     * Stacks to one: a store carries its charge on the item, and merging two would lose one battery's charge. Same for
+     * the charging hub.
      */
     public static final BLibHolder<BlockItem> BATTERY = create(
         "battery",
@@ -163,8 +160,8 @@ public class HumanBlockItems {
     );
 
     /**
-     * [stated] Oct 20 - shown as the "Creative Generator" (renamed so nobody takes it for a real one); the id stays
-     * infinite_power_generator so placed ones keep working. Creative-only tooltip, epic (magenta) name.
+     * Shown as the "Creative Generator"; the id stays infinite_power_generator so placed ones keep working.
+     * Creative-only tooltip, epic (magenta) name.
      */
     public static final BLibHolder<BlockItem> INFINITE_POWER_GENERATOR = REGISTRY.createHolder(
         "infinite_power_generator",
@@ -200,7 +197,7 @@ public class HumanBlockItems {
 
     public static final BLibHolder<BlockItem> REDSTONE_GENERATOR = create("redstone_generator", HumanBlocks.REDSTONE_GENERATOR);
 
-    // Oct 29: a model block that must stack - see StackableModelBlockItem.
+    // A model block that must stack - see StackableModelBlockItem.
     public static final BLibHolder<BlockItem> RESONATOR_BLOCK = createWithSupplier(
         "resonator",
         () -> new com.human.common.gameplay.block_item.StackableModelBlockItem(HumanBlocks.RESONATOR_BLOCK.get(), new Item.Properties())
@@ -213,10 +210,7 @@ public class HumanBlockItems {
     // TODO: Change this to "silicon_block" with 0.2.0.
     public static final BLibHolder<BlockItem> SILICON_BLOCK = create("raw_silica_block", CoreBlocks.SILICON_BLOCK);
 
-    /**
-     * ⚠ Custom BlockItem: the hub - which is the block itself, and so the CABLE PORT - sits a full block above the
-     * surface clicked. See HydroelectricGeneratorBlockItem.
-     */
+    /** Custom BlockItem: the hub (the block itself, and the cable port) sits a block above the surface clicked. */
     public static final BLibHolder<BlockItem> HYDROELECTRIC_GENERATOR = createWithSupplier(
         "hydroelectric_generator",
         HydroelectricGeneratorBlockItem::new
@@ -291,9 +285,7 @@ public class HumanBlockItems {
 
     public static void initialize() {
         REGISTRY.registerAll();
-        // Oct 29 BUG FIX: the resonator and sentry turret are no longer AzureLib identity items. An identity item gets
-        // a
-        // RANDOM animation id on every new stack, so no two stacks were equal and they would not stack anywhere
-        // (inventory, chests, Refined Storage). Neither item renderer has an animator, so the id did nothing for them.
+        // The resonator and sentry turret are not AzureLib identity items: those get a random animation id per stack,
+        // so stacks would never merge.
     }
 }

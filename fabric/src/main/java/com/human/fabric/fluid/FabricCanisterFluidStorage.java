@@ -12,15 +12,10 @@ import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleVariantItemStorage
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 
 /**
- * The universal canister as Fabric Transfer API fluid storage, so any mod's tank, pipe or machine can fill and drain
- * it.
- * <h2>⚠ UNITS: 81 DROPLETS TO THE MILLIBUCKET</h2> Fabric counts 81,000 droplets per bucket; the canister stores
- * millibuckets. Every transfer is rounded DOWN to a whole number of millibuckets before it happens. Without that, a
- * pipe offering, say, 100 droplets would move them and the canister would store one millibucket (81), silently deleting
- * the other 19.
- * <h2>HOW THE STACK CHANGES</h2> Fabric never edits the stack directly: {@code getUpdatedVariant} describes the new
- * canister, and the context swaps it in - one item at a time, so a stack of empties is handled by Fabric splitting one
- * off.
+ * The universal canister as Fabric Transfer API fluid storage. Fabric counts 81 droplets per millibucket and the
+ * canister stores millibuckets, so every transfer rounds down to whole millibuckets first (else the remainder is
+ * lost). The stack is never edited directly: {@code getUpdatedVariant} describes the new canister and the context
+ * swaps it in.
  */
 public final class FabricCanisterFluidStorage extends SingleVariantItemStorage<FluidVariant> {
 

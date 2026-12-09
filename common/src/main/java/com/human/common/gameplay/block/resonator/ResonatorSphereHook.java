@@ -5,10 +5,8 @@ import net.minecraft.core.BlockPos;
 import java.util.function.BiConsumer;
 
 /**
- * Quality pass, Oct 21 - the wiring tool (shared code, loaded on dedicated servers too) shows a resonator's sphere on
- * the client. It used to call the client-only sphere renderer directly; that call only ever ran on the client, but a
- * shared class naming a client class is exactly what crashed dedicated servers before. Now the shared side only knows
- * this hook: it does nothing until the client sets it (HumanClient.initialize), and on a server it is never set.
+ * Lets the shared wiring tool show a resonator's sphere without naming the client-only renderer, which would crash
+ * dedicated servers. Does nothing until the client sets it (HumanClient.initialize); never set on a server.
  */
 public final class ResonatorSphereHook {
 

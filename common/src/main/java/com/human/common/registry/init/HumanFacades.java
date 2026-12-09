@@ -23,21 +23,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * ⭐ PLASTIC FACADES - frame blocks in the 14 BLib facade shapes. [stated] Nov 3: one smooth plastic frame in the
- * quarry-frame style, see-through until disguised (hiding pipes and cables is phase 3).
- * <p>
- * Shapes, placement, collision and the generated model all come from BLib ({@link FacadeBlock}); BLib swaps the model
- * in for every facade at bake, so each block here only needs a blockstate pointing at {@code block/plastic_facade}.
- * Disguising ([stated] Nov 3: right-click with a solid full block, sneak + right-click with empty hands to take it
- * back) is BLib's too; the one {@link FacadeBlockEntity} type below covers all 14 shapes (Nov 5: plus the vertical slab
- * and its two corners).
- * </p>
- * <p>
- * [stated] Nov 3 recipes, stonecutter only: any of the 88 full plastic blocks ({@link #FACADE_SOURCES}) gives 4 Plastic
- * Facades; a Plastic Facade gives 2 of each half-height shape or 1 of each full-height shape.
- * </p>
- * Acid-proof like all plastic: the facades join the {@code avp_human:plastic} block tag, which avp_alien's
- * {@code acid_immune} and {@code xenomorph_immune} tags already include (see {@code HumanBlockTagProvider}).
+ * Plastic facades: smooth plastic frame blocks in the 14 BLib facade shapes, see-through until disguised. Shapes,
+ * collision, models and disguising come from BLib ({@link FacadeBlock}, {@link FacadeBlockEntity}). Stonecutter only: a
+ * full plastic block ({@link #FACADE_SOURCES}) gives 4 facades; a facade gives 2 of a half-height or 1 of a full-height
+ * shape. Acid-proof via the {@code avp_human:plastic} block tag.
  */
 public final class HumanFacades {
 
@@ -80,7 +69,7 @@ public final class HumanFacades {
 
     public static final BLibHolder<Block> PLASTIC_FACADE_SLAB_TRIANGLE = create(FacadeShape.SLAB_TRIANGLE);
 
-    // Nov 5 - [stated] vertical half slabs and their corners.
+    // Vertical half slabs and their corners.
     public static final BLibHolder<Block> PLASTIC_FACADE_VERTICAL_SLAB = create(FacadeShape.VERTICAL_SLAB);
 
     public static final BLibHolder<Block> PLASTIC_FACADE_VERTICAL_OUTSIDE_CORNER = create(FacadeShape.VERTICAL_OUTSIDE_CORNER);
@@ -130,10 +119,8 @@ public final class HumanFacades {
     }
 
     /**
-     * Plastic's own values (HumanBlockProperties.PLASTIC: stone sound, strength 4, needs the right tool), built FRESH:
-     * the shared PLASTIC builder is mutable (it has copy()), so chaining onto it could change every plastic block. ⚠ NO
-     * noOcclusion(): FacadeBlock's occlusion shape switches with the disguise (see-through frame, solid when
-     * disguised), and noOcclusion would switch that off for good. Never blocks vision, suffocates or conducts redstone.
+     * Plastic's own values (stone sound, strength 4, needs the right tool), built fresh because the shared PLASTIC builder
+     * is mutable. No noOcclusion(): FacadeBlock's occlusion switches with the disguise, and noOcclusion would disable that.
      */
     private static BlockPropertyBuilder properties() {
         return BlockPropertyBuilder.of()

@@ -35,28 +35,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * A piece of cosmetic furniture: one {@link CosmeticDesign} in one {@link CosmeticStyle}.
- * <p>
- * Baked designs draw through their blockstate model on the core cell. Animated designs (glow, see-through glass,
- * contents, doors or spinners) draw through {@link CosmeticBlockEntity}'s AzureLib renderer instead. Every other cell
- * is invisible and only gives the footprint its collision.
- * </p>
- * <h2>Per-design properties</h2> A block carries only what its design uses:
- * <ul>
- * <li>{@link #FABRIC} - dyeable fabric ([stated] Oct 31: right-click with a dye; not used up; no reset);</li>
- * <li>{@link #MOUNT} - wall pieces: wall, floor or ceiling ([stated] Oct 31: the six faces);</li>
- * <li>{@link #OPEN} - doors and lids, toggled by right-clicking;</li>
- * <li>{@link #SPINNING} - fans and rotors, toggled by right-clicking ([stated] Oct 31);</li>
- * <li>contents - see {@link CosmeticSpecimenBlock}.</li>
- * </ul>
- * Vanilla builds a block's state definition inside the Block constructor, before any field is set - so the design and
- * edition are handed over through {@link #BUILDING} by {@link #create}, the one way these blocks are made.
- * <p>
- * Nov 22 - the {@code cell} state is sized to the design's footprint (see {@link CosmeticMultiblock}), and a specimen
- * piece's {@code contents} state lists only the interiors its own model has (see {@link CosmeticSpecimenBlock}).
- * </p>
+ * A piece of cosmetic furniture: one {@link CosmeticDesign} in one {@link CosmeticStyle}. Baked designs draw through
+ * their blockstate model on the core cell, animated ones through {@link CosmeticBlockEntity}; other cells are invisible
+ * and only give the footprint collision. A block carries only the properties its design uses ({@link #FABRIC},
+ * {@link #MOUNT}, {@link #OPEN}, {@link #SPINNING}, cell, contents). Vanilla builds the state definition before any
+ * field is set, so the design and edition are handed over through {@link #BUILDING} by {@link #create}.
  */
-public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
+public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock, net.minecraft.world.WorldlyContainerHolder {
 
     public static final EnumProperty<CosmeticFabric> FABRIC = EnumProperty.create("fabric", CosmeticFabric.class);
 
@@ -100,7 +85,7 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
             state = state.setValue(SPINNING, false);
         }
 
-        // Nov 20 - lamps start switched on (a lamp is placed to light the room); panels start unpowered.
+        // Lamps start switched on (a lamp is placed to light the room); panels start unpowered.
         if (state.hasProperty(CosmeticFunctions.LIT)) {
             state = state.setValue(CosmeticFunctions.LIT, true);
         }
@@ -109,7 +94,7 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
             state = state.setValue(CosmeticFunctions.POWERED, false);
         }
 
-        // [stated] Nov 21 - a sink starts with an empty basin; the faucet fills it.
+        // A sink starts with an empty basin; the faucet fills it.
         if (state.hasProperty(CosmeticFunctions.FILLED)) {
             state = state.setValue(CosmeticFunctions.FILLED, false);
         }
@@ -190,6 +175,16 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
         }
     }
 
+    /** A trash, recycling or biohazard bin takes items from pipes and hoppers and destroys them; others give nothing. */
+    @Override
+    public net.minecraft.world.@Nullable WorldlyContainer getContainer(
+        @NotNull BlockState state,
+        net.minecraft.world.level.@NotNull LevelAccessor level,
+        @NotNull BlockPos pos
+    ) {
+        return CosmeticFunctions.isTrash(design) ? TrashIntake.INSTANCE : null;
+    }
+
     public CosmeticDesign design() {
         return design;
     }
@@ -204,8 +199,8 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
     }
 
     /**
-     * ⚠ Asked for during construction too (the state definition is built before {@link #design} is set), so it falls
-     * back to the design handed over through {@link #BUILDING}.
+     * Also asked during construction, before {@link #design} is set, so it falls back to the design handed over
+     * through {@link #BUILDING}.
      */
     @Override
     protected int cellCount() {
@@ -269,14 +264,9 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * The armor stand: armor (helmet, chestplate, leggings, boots, a head) goes into its slot, swapping with what is
-     * there; an empty hand takes the top-most piece off. Null for anything else, so other items act as usual.
-     * <p>
-     * Nov 7 - [stated] "please do that now": an ARMOR CASE swaps its whole set with the stand at once, exactly as it
-     * does on a vanilla armor stand (ArmorCaseItem.swapArmorSlots) - the case's four pieces go on, the stand's four go
-     * into the case. Empty slots swap too, so an empty case strips the stand and a full one dresses a bare stand.
-     * Nothing is dropped or destroyed.
-     * </p>
+     * The armor stand: armor goes into its slot, swapping with what is there; an empty hand takes the top-most piece off.
+     * An armor case swaps its whole set with the stand, as on a vanilla armor stand; nothing is dropped or destroyed.
+     * Null for anything else, so other items act as usual.
      */
     private @org.jetbrains.annotations.Nullable ItemInteractionResult useArmorStand(
         ItemStack stack,
@@ -369,7 +359,7 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
     }
 
     /**
-     * The specimen jar (Dec 6, see {@link CosmeticJarPlants}): right-click with a plant or an organic item and it is
+     * The specimen jar (see {@link CosmeticJarPlants}): right-click with a plant or an organic item and it is
      * shown inside; an empty hand empties the jar. The item is NOT used up - it only picks what is shown - so nothing
      * is given back and nothing drops. Null for anything else, so other items act as usual.
      */
@@ -409,6 +399,173 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
         }
 
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /**
+     * A mob in the specimen jar (see {@link JarSpecimens}): a full Specimen Net holding a small land mob puts it in an
+     * empty or item-showing jar; an empty net takes it out. While a mob is inside nothing else goes in or out. Null when
+     * none of this applies, so the jar's item handling runs.
+     */
+    private @org.jetbrains.annotations.Nullable ItemInteractionResult useSpecimenJarMob(
+        ItemStack stack,
+        BlockState state,
+        Level level,
+        BlockPos pos,
+        Player player,
+        InteractionHand hand
+    ) {
+        if (!(level.getBlockEntity(corePos(pos, state)) instanceof CosmeticBlockEntity jar)) {
+            return null;
+        }
+
+        var heldNet = stack.getItem() instanceof com.human.common.gameplay.aquarium.SpecimenNetItem held ? held : null;
+        var mob = jar.jarMob();
+
+        if (mob != null) {
+            if (heldNet != null && !heldNet.isFull()) {
+                if (!level.isClientSide) {
+                    var full = com.human.common.gameplay.aquarium.SpecimenNetItem.withJarCreature(mob);
+                    jar.setJarMob(null);
+                    giveInPlace(player, hand, stack, full);
+                    level.playSound(null, pos, net.minecraft.sounds.SoundEvents.BUCKET_FILL_FISH, SoundSource.BLOCKS, 1.0F, 1.0F);
+                }
+
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            }
+
+            if (!level.isClientSide) {
+                player.displayClientMessage(Component.translatable("message.avp_human.cosmetic.jar_mob_inside"), true);
+            }
+
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        if (heldNet == null || !heldNet.isFull()) {
+            return null;
+        }
+
+        if (!level.isClientSide) {
+            var creature = com.human.common.gameplay.aquarium.SpecimenNetItem.jarCreature(stack);
+
+            if (com.human.common.gameplay.aquarium.SpecimenNetItem.holdsSeaCreature(stack)) {
+                player.displayClientMessage(Component.translatable("message.avp_human.cosmetic.jar_needs_water"), true);
+            } else if (creature == null || !JarSpecimens.fits(player, (net.minecraft.server.level.ServerLevel) level, creature)) {
+                player.displayClientMessage(Component.translatable("message.avp_human.cosmetic.jar_mob_refused"), true);
+            } else {
+                jar.setJarMob(creature);
+
+                if (!player.getAbilities().instabuild) {
+                    player.setItemInHand(hand, new ItemStack(com.human.common.registry.init.HumanAquarium.SPECIMEN_NET.get()));
+                }
+
+                level.playSound(null, pos, net.minecraft.sounds.SoundEvents.BUCKET_EMPTY_FISH, SoundSource.BLOCKS, 1.0F, 1.0F);
+            }
+        }
+
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /**
+     * Swaps one of the held stack for {@code result} without ever leaving the hand empty: the game wipes a hand whose
+     * stack it sees emptied after a use. In creative the held item is kept and the result added.
+     */
+    static void giveInPlace(Player player, InteractionHand hand, ItemStack held, ItemStack result) {
+        if (player.getAbilities().instabuild) {
+            if (!player.getInventory().add(result)) {
+                player.drop(result, false);
+            }
+        } else if (held.getCount() <= 1) {
+            player.setItemInHand(hand, result);
+        } else {
+            held.shrink(1);
+
+            if (!player.getInventory().add(result)) {
+                player.drop(result, false);
+            }
+        }
+    }
+
+    /** A jar placed from an item carrying a mob keeps that mob. */
+    @Override
+    public void setPlacedBy(
+        @NotNull Level level,
+        @NotNull BlockPos pos,
+        @NotNull BlockState state,
+        @org.jetbrains.annotations.Nullable net.minecraft.world.entity.LivingEntity placer,
+        @NotNull ItemStack stack
+    ) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+
+        if (!level.isClientSide && design == CosmeticDesign.SPECIMEN_JAR) {
+            var mob = JarSpecimens.fromItem(stack);
+
+            if (mob != null && level.getBlockEntity(corePos(pos, state)) instanceof CosmeticBlockEntity jar) {
+                jar.setJarMob(mob);
+
+                // The game also copied the item's components onto the jar, mob and all. That copy is dropped: the jar
+                // keeps its mob in one place only, so it can never be copied back out (creative pick-block) twice.
+                var rest = net.minecraft.core.component.DataComponentMap.builder().addAll(jar.components());
+                rest.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, null);
+                jar.setComponents(rest.build());
+            }
+        }
+    }
+
+    /**
+     * A broken jar's dropped item carries its mob. If the drop rules give no jar (an explosion), one is added anyway, so
+     * a mob is never lost.
+     */
+    @Override
+    protected @NotNull List<ItemStack> getDrops(
+        @NotNull BlockState state,
+        net.minecraft.world.level.storage.loot.LootParams.@NotNull Builder params
+    ) {
+        var drops = super.getDrops(state, params);
+
+        if (
+            design != CosmeticDesign.SPECIMEN_JAR
+                || !(params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)
+                    instanceof CosmeticBlockEntity jar)
+                || jar.jarMob() == null
+        ) {
+            return drops;
+        }
+
+        var out = new java.util.ArrayList<>(drops);
+
+        for (var drop : out) {
+            if (drop.is(asItem())) {
+                if (drop.getCount() > 1) {
+                    drop.shrink(1);
+                    break;
+                }
+
+                JarSpecimens.toItem(drop, jar.jarMob());
+                return out;
+            }
+        }
+
+        var carrier = new ItemStack(asItem());
+        JarSpecimens.toItem(carrier, jar.jarMob());
+        out.add(carrier);
+        return out;
+    }
+
+    /** Broken in creative (which drops nothing), a jar with a mob still drops, carrying it - as a shulker box does. */
+    @Override
+    protected void beforeCoreBroken(Level level, BlockPos core, Player player) {
+        super.beforeCoreBroken(level, core, player);
+
+        if (
+            player.isCreative()
+                && design == CosmeticDesign.SPECIMEN_JAR
+                && level.getBlockEntity(core) instanceof CosmeticBlockEntity jar
+                && jar.jarMob() != null
+        ) {
+            var carrier = new ItemStack(asItem());
+            JarSpecimens.toItem(carrier, jar.jarMob());
+            Block.popResource(level, core, carrier);
+        }
     }
 
     /** The old aquarium's fish handling, or null when the item is not a fish or an empty bucket. */
@@ -501,8 +658,7 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
         @NotNull InteractionHand hand,
         @NotNull BlockHitResult hit
     ) {
-        // [stated] Nov 2 - "armor stand doesnt show the armor placed on it": armor goes on, and comes off with an empty
-        // hand.
+        // Armor goes on, and comes off with an empty hand.
         if (design == CosmeticDesign.ARMOR_STAND) {
             var standResult = useArmorStand(stack, state, level, pos, player, hand);
 
@@ -511,17 +667,20 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
             }
         }
 
-        // Dec 6 - a plant or an organic item goes into the specimen jar; an empty hand empties it.
+        // The specimen jar: a mob via the net, else a plant or organic item goes in; an empty hand empties it.
         if (design == CosmeticDesign.SPECIMEN_JAR) {
-            var jarResult = useSpecimenJar(stack, state, level, pos);
+            var jarResult = useSpecimenJarMob(stack, state, level, pos, player, hand);
+
+            if (jarResult == null) {
+                jarResult = useSpecimenJar(stack, state, level, pos);
+            }
 
             if (jarResult != null) {
                 return jarResult;
             }
         }
 
-        // [stated] Nov 2 - the old 2-wide aquarium: same fish rules as the lab tank, at most 2, nothing too big for 2
-        // long.
+        // The old 2-wide aquarium: same fish rules as the lab tank, at most 2, nothing too big for 2 long.
         if (design == CosmeticDesign.AQUATIC_TERRARIUM) {
             var tankResult = useOldAquarium(stack, state, level, pos, player, hand);
 
@@ -530,7 +689,7 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
             }
         }
 
-        // Nov 20 - water, the sink's wash, quick cooking, the stove's burners and the vending machines.
+        // Water, the sink's wash, quick cooking, the stove's burners and the vending machines.
         var function = CosmeticFunctions.useItem(this, stack, state, level, pos, player, hand);
 
         if (function != null) {
@@ -588,7 +747,7 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
                 );
             }
 
-            // [stated] Oct 31: the dye is not used up.
+            // The dye is not used up.
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
@@ -607,7 +766,7 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
             return sleep(state, level, pos, player, hit);
         }
 
-        // Nov 20 - work screens, lamps, switch panels and buttons, the decontamination shower and the clock.
+        // Work screens, lamps, switch panels and buttons, the decontamination shower and the clock.
         var function = CosmeticFunctions.useEmpty(this, state, level, pos, player);
 
         if (function != null) {
@@ -694,7 +853,7 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Weapon racks - [stated] Oct 31: right-click the mount you are looking at to put a gun in or take it out; no lock
+    // Weapon racks - right-click the mount you are looking at to put a gun in or take it out; no lock
     // ------------------------------------------------------------------------------------------------------------
 
     /** The rack result, or null when this is not a rack or no mount was aimed at (so other interactions run). */
@@ -737,9 +896,8 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
 
-            // [stated] Nov 2: pistols go only on the single (wall) rack, refused with a message on the tall racks. The
-            // armory
-            // display case lays guns flat on its shelves, so a pistol fits there too.
+            // Pistols go only on the single (wall) rack and are refused on the tall racks; the armory display case
+            // lays guns flat, so a pistol fits there too.
             if (
                 stack.is(com.human.common.registry.tag.HumanItemTags.SIDEARMS)
                     && design != CosmeticDesign.WALL_WEAPON_RACK
@@ -889,13 +1047,12 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Bunk beds - [stated] Oct 31: work as beds (sleep through the night, set the respawn point), two sleepers
+    // Bunk beds - sleep through the night and set the respawn point; two sleepers
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * Sleeps the player in the bunk they clicked: the top one when the click is on the upper block. Every refusal
-     * (daytime, monsters, too far, wrong dimension) is vanilla's own, with vanilla's message. On success the respawn
-     * point becomes the floor in front of the bunk, FORCED - vanilla's /spawnpoint route, so respawning needs no hook.
+     * Sleeps the player in the bunk they clicked (the top one for a click on the upper block). Refusals are vanilla's
+     * own. On success the respawn point is forced to the floor in front of the bunk, so respawning needs no hook.
      */
     private InteractionResult sleep(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) {
@@ -931,7 +1088,7 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Seating - [stated] Oct 31: chairs, the sofa and other seating actually seat the player
+    // Seating - chairs, the sofa and other seating seat the player
     // ------------------------------------------------------------------------------------------------------------
 
     /** Sits the player on the free seat nearest the click; null when this piece has no seats (or the player sneaks). */
@@ -1085,6 +1242,15 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
         }
 
         if (design == CosmeticDesign.SPECIMEN_JAR) {
+            var mob = JarSpecimens.fromItem(stack);
+
+            if (mob != null) {
+                tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.jar_holds", JarSpecimens.name(mob)).withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.jar_release_hint").withStyle(ChatFormatting.DARK_GRAY));
+            } else {
+                tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.jar_catch_hint").withStyle(ChatFormatting.GRAY));
+            }
+
             tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.jar_hint").withStyle(ChatFormatting.GRAY));
             tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.jar_empty_hint").withStyle(ChatFormatting.GRAY));
         }
@@ -1117,7 +1283,7 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Redstone - Nov 20: the switch panel is a lever, the keypad and access panel are buttons
+    // Redstone - the switch panel is a lever, the keypad and access panel are buttons
     // ------------------------------------------------------------------------------------------------------------
 
     @Override
@@ -1146,9 +1312,8 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
     }
 
     /**
-     * Nov 20 - [stated] "add the food on top sizzle noises and smoke": while the stove cooks, each loaded burner puffs
-     * smoke and the stove sizzles now and then. Client-side random display ticks only, like a campfire's - no server
-     * cost, and nothing at all while the burners are empty.
+     * While the stove cooks, each loaded burner puffs smoke and the stove sizzles now and then. Client-side display
+     * ticks only, like a campfire's.
      */
     @Override
     public void animateTick(
@@ -1253,7 +1418,7 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
             };
         }
 
-        // Nov 20 - the stove cooks on the server; its tick returns at once while the burners are empty.
+        // The stove cooks on the server; its tick returns at once while the burners are empty.
         if (design == CosmeticDesign.STOVE) {
             return (tickLevel, tickPos, tickState, entity) -> {
                 if (entity instanceof CosmeticBlockEntity stove) {
@@ -1275,8 +1440,8 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock {
 
     @Override
     public @Nullable BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
-        // Animated pieces, and storage on any piece (a baked crate keeps a block entity just for its contents).
-        // Nov 2 - the armor stand keeps the armor put on it, so it needs one too.
+        // Animated pieces, storage on any piece (a baked crate keeps a block entity for its contents), and the armor
+        // stand, which keeps the armor put on it.
         return (design.animated() || CosmeticStorage.has(design) || design == CosmeticDesign.ARMOR_STAND) && cell(state) == 0
             ? new CosmeticBlockEntity(pos, state)
             : null;

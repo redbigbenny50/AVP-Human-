@@ -26,16 +26,14 @@ public abstract class MixinEntity_ForceInteractions {
 
         if (self instanceof LivingEntity livingSelf) {
 
-            // ⚠ Both sides must give the SAME answer here. The syringe check used to read the species gene registry,
-            // which is data-pack data the server loads and a dedicated-server client never has - so the client said
-            // "not mine", fell through to the item's own use() (mode cycling on shift), and the server ran the syringe
-            // as well: two actions from one click. Now any living target is claimed on both sides and the SERVER
-            // decides what happens (SyringeItem.interact reports "no genetic data" itself).
+            // Both sides must give the same answer. Species gene data is server-only, so any living target is claimed
+            // on both sides and the server decides (SyringeItem.interact reports "no genetic data" itself); otherwise
+            // the client fell through to the item's use() and one click ran two actions.
             if (avp_human$syringeCheck(itemstack) || avp_human$geneReaderCheck(itemstack)) {
                 var item = itemstack.getItem();
 
-                // Nov 8 - [stated] "Genes cannot be extracted from arena mobs": a mob fighting in an avp_predator arena
-                // carries the plain entity tag avp_arena (read as a string, so nothing of avp_predator is needed here).
+                // Genes can't be extracted from arena mobs: avp_predator tags them with the plain entity tag avp_arena
+                // (read as a string, so nothing of avp_predator is needed).
                 if (!livingSelf.level().isClientSide && livingSelf.getTags().contains("avp_arena")) {
                     player.displayClientMessage(
                         net.minecraft.network.chat.Component.translatableWithFallback(

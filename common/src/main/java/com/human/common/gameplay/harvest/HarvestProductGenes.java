@@ -15,11 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Harvest PRODUCT genes ([stated] Nov 13): "what this carrier gives" for one tool, so an armadillo's brushing travels
- * to a pig as Brushable + "brushes scutes". One gene per tool and item -
- * {@code avp_human:product/<tool>/<namespace>/<item>} - made the first time its id is seen, exactly like loot genes, so
- * any mod's item works with no registration. They are HARVEST genes: active straight away when injected, and they
- * concentrate when both parents carry them.
+ * Harvest product genes: what a carrier gives for one tool, so an armadillo's brushing can travel to a pig. One gene
+ * per tool and item ({@code avp_human:product/<tool>/<namespace>/<item>}), made the first time its id is seen like loot
+ * genes, so any mod's item works. They are active as soon as injected and concentrate when both parents carry them.
  */
 public final class HarvestProductGenes {
 

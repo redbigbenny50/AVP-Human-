@@ -4,9 +4,9 @@ import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Where a wall piece is mounted - [stated] Oct 31: on any of the six faces. Wall pieces are modelled flush against the
- * wall behind them; on a FLOOR they lie face-up, on a CEILING face-down, and their FACING sets which way they are
- * turned. The model turns about X first (floor +90, ceiling -90 - vanilla blockstate x 270 / 90), then by its facing.
+ * Where a wall piece is mounted: any of the six faces. Pieces are modelled flush against the wall behind them; on the
+ * floor they lie face-up, on the ceiling face-down, and FACING sets their turn. The model turns about X first (floor
+ * +90, ceiling -90, i.e. blockstate x 270 / 90), then by its facing.
  */
 public enum CosmeticMount implements StringRepresentable {
 

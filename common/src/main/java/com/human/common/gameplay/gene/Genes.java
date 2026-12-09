@@ -17,19 +17,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Every gene, its CAP and the ONE operation it is dosed in.
- * <p>
- * [stated] Oct 25/26 genetics design:
- * <ul>
- * <li>Every gene has a new, lower cap. A syringe draw extracts 100% of the donor's species value, and a Prime donor
- * maxes a gene in 8 draws (Strong 12, Average 16, Weak 32) - see {@link GeneTier}.</li>
- * <li>Species weaknesses are real: every gene accepts negative values down to minus its cap.</li>
- * <li>Each gene is dosed in exactly one operation ({@link #operation}): ADDITIVE genes are flat amounts (hearts, armour
- * points, blocks), MULTIPLICATIVE genes are fractions (0.25 = 25%).</li>
- * </ul>
- * ⚠ The caps are the tuning dials. Changing one rescales every species value and dose for that gene automatically,
- * because species data is generated from {@link #cap} and the tier (see GeneTier).
- * </p>
+ * Every gene, its cap and the one operation it is dosed in. A Prime donor maxes a gene in 8 draws (Strong 12,
+ * Average 16, Weak 32; see {@link GeneTier}); genes accept negatives down to minus the cap. ADDITIVE genes are
+ * flat amounts, MULTIPLICATIVE ones fractions (0.25 = 25%). The caps are the tuning dials: species values and
+ * doses are generated from {@link #cap} and the tier.
  */
 public class Genes {
 
@@ -40,7 +31,7 @@ public class Genes {
         PLAYERS
     }
 
-    /** Reader grouping. LOOT and HARVEST arrive with the loot/harvest gene pass. */
+    /** Reader grouping. */
     public enum Category {
         STAT,
         ADVANCED,
@@ -65,11 +56,11 @@ public class Genes {
 
     private static final Map<String, Gene> BY_NAME = new HashMap<>();
 
-    // ---------------------------------------------------------------- existing genes (ids unchanged)
+    // ---- existing genes (ids unchanged)
 
     public static final Gene ACID_RESISTANCE = simple("acid_resistance", GeneOperationType.MULTIPLICATIVE, 1.0, Who.ALL);
 
-    // Controls how explosive xenomorph acid is. This results in boilers.
+    // Controls how explosive xenomorph acid is (boilers).
     public static final Gene ACID_VOLATILITY = simple("acid_volatility", GeneOperationType.MULTIPLICATIVE, 1.0, Who.MOBS);
 
     public static final Gene ACIDIC_BLOOD = simple("acidic_blood", GeneOperationType.MULTIPLICATIVE, 1.0, Who.ALL);
@@ -137,14 +128,13 @@ public class Genes {
 
     public static final Gene POISONOUS_BARBS = simple("poisonous_barbs", GeneOperationType.MULTIPLICATIVE, 0.6, Who.ALL);
 
-    /** [stated] Reflect merged into Thorns. Flat damage returned to melee attackers. */
+    /** Flat damage returned to melee attackers (Reflect merged in). */
     public static final Gene THORNS = simple("thorns", GeneOperationType.ADDITIVE, 4, Who.ALL);
 
     public static final Gene WARP = simple("warp", GeneOperationType.ADDITIVE, 1.0, Who.ALL);
 
-    // ---------------------------------------------------------------- new base genes (Oct 25 final list)
-    // Vanilla stat = backed by a vanilla attribute and working now. Hook = registered and readable now; its effect is
-    // wired in the next genetics pass.
+    // ---- base genes
+    // Vanilla stat = backed by a vanilla attribute. Hook = registered and readable; its effect is wired separately.
 
     public static final Gene SWIM_SPEED = attribute(
         "swim_speed",
@@ -154,7 +144,7 @@ public class Genes {
         Who.ALL
     );
 
-    /** ⚠ Never applied to xenomorphs: their step height is pinned to the crusher charge and chrysalis roll. */
+    /** Never applied to xenomorphs: their step height is pinned for the crusher charge and chrysalis roll. */
     public static final Gene STEP_HEIGHT = attribute("step_height", Attributes.STEP_HEIGHT, GeneOperationType.ADDITIVE, 1.0, Who.ALL);
 
     public static final Gene JUMP_HEIGHT = attribute("jump_height", Attributes.JUMP_STRENGTH, GeneOperationType.ADDITIVE, 0.3, Who.ALL);
@@ -263,9 +253,9 @@ public class Genes {
     /** See in the dark. (hook, players) */
     public static final Gene NIGHT_VISION = simple("night_vision", GeneOperationType.MULTIPLICATIVE, 1.0, Who.PLAYERS);
 
-    // ---------------------------------------------------------------- advanced genes (see AdvancedGenes)
-    // Never dosed and never in species data: a mob has one while its recipe's base genes are all above threshold
-    // (a MUTATION), or because a machine locked it in (ENGINEERED). One per category.
+    // ---- advanced genes (see AdvancedGenes)
+    // Never dosed or in species data: a mob has one while its recipe's base genes are all above threshold (a
+    // MUTATION), or because a machine locked it in (ENGINEERED). One per category.
 
     public static final Gene BERSERKER = advanced("berserker", Who.ALL);
 
@@ -291,7 +281,7 @@ public class Genes {
 
     public static final Gene VOLATILE_ACID = advanced("volatile_acid", Who.ALL);
 
-    // ---------------------------------------------------------------- defect genes (see GeneDefects)
+    // ---- defect genes (see GeneDefects)
     // Stored like any gene (1.0 = carried) so they pass down; a carrier is anything at 0.5 or more.
 
     public static final Gene PHOTOPHOBIA = defect("photophobia");
@@ -304,9 +294,9 @@ public class Genes {
 
     public static final Gene SHORT_LIVED = defect("short_lived");
 
-    // ---------------------------------------------------------------- harvest genes (see HarvestGenes)
-    // ACTION genes decide how a carrier is harvested and how often (concentration shortens the cooldown); SUBSTANCE
-    // genes decide what comes out. Dosed like stats; donors are all Prime.
+    // ---- harvest genes (see HarvestGenes)
+    // ACTION genes decide how and how often a carrier is harvested; SUBSTANCE genes decide what comes out. Dosed
+    // like stats; donors are all Prime.
 
     public static final Gene MILKABLE = harvest("milkable");
 
@@ -314,7 +304,7 @@ public class Genes {
 
     public static final Gene SHEARABLE = harvest("shearable");
 
-    /** [stated] Nov 13 - brushed with a brush, like an armadillo (which vanilla keeps doing its own way). */
+    /** Brushed with a brush, like an armadillo (which vanilla keeps doing its own way). */
     public static final Gene BRUSHABLE = harvest("brushable");
 
     public static final Gene EGG_LAYING = harvest("egg_laying");
@@ -330,8 +320,8 @@ public class Genes {
     public static final Gene INK = harvest("ink");
 
     /**
-     * Called from Human.initialize, inside the mod's registration window. It also registers the harvest-gene items,
-     * recipe, synced flag and packets (HumanHarvest) so this build needs no change to Human.java.
+     * Called from Human.initialize during registration. Also registers the harvest-gene items, recipe, synced flag
+     * and packets (HumanHarvest).
      */
     public static void initialize() {
         com.human.common.registry.init.HumanHarvest.initialize();
@@ -351,12 +341,11 @@ public class Genes {
         return spec == null ? Category.STAT : spec.category();
     }
 
-    // ---------------------------------------------------------------- lookups
+    // ---- lookups
 
     /**
-     * A snapshot of every gene's spec, in registration order. ⚠ A COPY, taken under the map's lock: loot genes are
-     * registered at runtime from the server thread AND the client thread (in singleplayer both at once), and walking
-     * the live map while the other thread adds one throws mid-loop. Look one gene up with {@link #spec} instead.
+     * A copy of every gene's spec, in registration order, taken under the map's lock: loot genes are registered at
+     * runtime from server and client threads, so walking the live map can throw. Use {@link #spec} for one gene.
      */
     public static Map<Gene, Spec> specs() {
         synchronized (SPECS) {
@@ -402,7 +391,7 @@ public class Genes {
         return BY_NAME.get(name);
     }
 
-    // ---------------------------------------------------------------- registration
+    // ---- registration
 
     private static Gene attribute(String name, Holder<Attribute> attribute, GeneOperationType operation, double cap, Who who) {
         return attribute(name, attribute, operation, cap, who, 1.0);

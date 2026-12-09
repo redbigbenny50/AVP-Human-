@@ -5,9 +5,8 @@ import com.human.common.gameplay.entity.living.human.marine.Marine;
 import com.just.ai.goap.action.Action;
 
 /**
- * An idle camp marine that has strayed walks back to its camp. [stated] Oct 5: "if its an option yes otherwise wait on
- * shore" - a marine stranded in water gets out at the nearest shore first (GetOutOfWaterAction), then this brings it
- * home. A marine with no home never runs this (its precondition), so it waits where it is, as before.
+ * An idle camp marine that has strayed walks back to its camp; a marine stranded in water gets to shore first
+ * (GetOutOfWaterAction). A marine with no home never runs this, so it waits where it is.
  */
 public class ReturnHomeAction {
 

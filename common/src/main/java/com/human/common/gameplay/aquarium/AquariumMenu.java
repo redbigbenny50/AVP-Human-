@@ -13,13 +13,11 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 2 - the aquarium's screen: [stated] "two tables with scrollbars that grow with the size" - decorations and fish
- * (fish shown as their buckets) - above the player's inventory, laid out exactly as the approved mockup.
+ * The aquarium's menu: a decorations table and a fish table (fish shown as buckets) that scroll and grow with the tank,
+ * above the player's inventory.
  * <p>
- * The container is a view of the tank master's two lists: indices 0..209 are decorations, 210..233 fish. The tables'
- * slots move with their scroll rows; a slot past the tank's capacity is inactive. Scrolling is a menu button (vanilla's
- * own channel), so it needs no packets of its own.
- * </p>
+ * A view of the tank master's two lists: the first {@link #DECOR_MAX} indices are decorations, the next {@link
+ * #FISH_MAX} fish. Slots past capacity are inactive; scrolling uses menu buttons, so it needs no packets.
  */
 public class AquariumMenu extends AbstractContainerMenu {
 
@@ -33,7 +31,7 @@ public class AquariumMenu extends AbstractContainerMenu {
 
     public static final int FISH_ROWS = 2;
 
-    // data: 0 decor capacity, 1 fish capacity, 2 decor scroll row, 3 fish scroll row, 4-6 tank size
+    // Data: 0 decor capacity, 1 fish capacity, 2 decor scroll row, 3 fish scroll row, 4-6 tank size
     private final ContainerData data;
 
     private final Container container;
@@ -193,13 +191,13 @@ public class AquariumMenu extends AbstractContainerMenu {
         int tableSlots = (DECOR_ROWS + FISH_ROWS) * COLUMNS;
 
         if (index < tableSlots) {
-            // table -> player inventory
+            // Table -> player inventory
             if (!moveItemStackTo(stack, tableSlots, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
             slot.set(ItemStack.EMPTY);
         } else {
-            // inventory -> the first free place in the right table (one at a time: every tank slot holds one)
+            // Inventory -> the first free place in the right table (one at a time: every tank slot holds one)
             var fish = AquariumCreatures.isFishBucket(stack);
             var allowed = fish
                 ? AquariumCreatures.fits(stack, Math.max(sizeX(), sizeZ()))

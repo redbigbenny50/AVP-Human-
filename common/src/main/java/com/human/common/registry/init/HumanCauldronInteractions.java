@@ -12,18 +12,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 
 /**
- * Buckets in and out of a latex cauldron. [stated] Sep 24: "if you attach a liquid pipe to it or bucket the liquid
- * before it hardens into a block you get liquid latex."
+ * Buckets in and out of a latex cauldron, so liquid latex can be bucketed before it hardens.
  * <p>
- * ⚠⚠ CALL {@link #initialize()} FROM MOD INIT. Vanilla's interaction maps are a plain static map populated at class
- * load; ours is built here and registered into the EMPTY cauldron's map so a latex bucket can be poured into a plain
- * cauldron. Miss this call and the block still exists and still cures - it just cannot be filled or emptied by hand,
- * which reads as "the bucket does nothing" rather than as a missing registration.
- * </p>
- * <p>
- * ⚠ Emptying is refused once the latex has CURED. By then it is a solid block, and the right-click on the cauldron
- * hands it over instead.
- * </p>
+ * Call {@link #initialize()} from mod init: it also registers into the empty cauldron's map so a latex bucket can be
+ * poured in. Without it the bucket silently does nothing. Emptying is refused once the latex has cured.
  */
 public final class HumanCauldronInteractions {
 
@@ -38,9 +30,8 @@ public final class HumanCauldronInteractions {
             if (!level.isClientSide) {
                 var item = stack.getItem();
 
-                // Nov 24 - ItemUtils, like vanilla's buckets: one bucket of latex becomes one empty bucket, whatever
-                // else
-                // is in the hand, and creative keeps its bucket.
+                // ItemUtils, like vanilla's buckets: one latex bucket becomes one empty bucket, and creative keeps its
+                // bucket.
                 if (!player.isCreative() && ItemStack.isSameItem(stack, new ItemStack(item))) {
                     player.setItemInHand(
                         hand,
@@ -71,10 +62,9 @@ public final class HumanCauldronInteractions {
             }
 
             if (!level.isClientSide) {
-                // 🚨 Nov 24 BUG FIX - [stated] "when picking up latex out of a couldron ... it eats a full stack of
-                // buckets." The whole stack in the hand was REPLACED by one latex bucket. ItemUtils takes one empty
-                // bucket, puts the latex bucket in the inventory (or drops it if full), and leaves the rest - exactly
-                // what vanilla does for water and lava. In creative it adds a latex bucket and keeps the empty one.
+                // ItemUtils takes one empty bucket and puts the latex bucket in the inventory (or drops it), leaving
+                // the rest of the stack, as vanilla does for water and lava. Creative adds a latex bucket and keeps the
+                // empty one.
                 player.setItemInHand(
                     hand,
                     net.minecraft.world.item.ItemUtils.createFilledResult(stack, player, new ItemStack(HumanItems.LATEX_BUCKET.get()))

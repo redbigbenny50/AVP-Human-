@@ -30,7 +30,7 @@ public class CablePortModes extends SavedData {
     /** Three bits a face, face i at bit i*3 - see {@link #get}. */
     public static final int BITS_PER_FACE = 3;
 
-    /** [stated] Oct 21 - a cable's modes as stored, so a ship move can carry them (see ShipMoves). 0 = all default. */
+    /** A cable's modes as stored, so a ship move can carry them (see ShipMoves). 0 = all default. */
     public int packed(BlockPos cable) {
         return modes.getOrDefault(cable.asLong(), 0);
     }

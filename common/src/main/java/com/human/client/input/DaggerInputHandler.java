@@ -28,15 +28,14 @@ public class DaggerInputHandler {
         var player = minecraft.player;
 
         if (player == null || !DaggerCombat.isDualWielding(player)) {
-            // Not duel wielding. Leave the click alone entirely and reset, so picking the daggers back up always starts
-            // on the main hand rather than mid-rhythm.
+            // Not duel wielding: reset so picking the daggers back up always starts on the main hand.
             nextSwingIsOffHand = false;
 
             return false;
         }
 
         if (!nextSwingIsOffHand) {
-            // The main hand's turn. Vanilla handles it, and the NEXT click belongs to the off hand.
+            // The main hand's turn. Vanilla handles it, and the next click belongs to the off hand.
             nextSwingIsOffHand = true;
 
             return false;
@@ -51,8 +50,8 @@ public class DaggerInputHandler {
             return false;
         }
 
-        // ⚠ Checked on the client too, purely so a click on a hand that has not recovered falls through to vanilla and
-        // swings the main hand instead of silently doing nothing. The server checks it again and is the authority.
+        // Also checked on the client so a click on an unrecovered hand falls through to a vanilla main-hand swing
+        // instead of doing nothing. The server checks again and is the authority.
         if (!((OffHandAttacker) player).avp_human$isOffHandAttackReady()) {
             return false;
         }
@@ -86,9 +85,7 @@ public class DaggerInputHandler {
         return true;
     }
 
-    /**
-     * Whatever the crosshair is on, if it is something that can be hit.
-     */
+    /** Whatever the crosshair is on, if it can be hit. */
     private static LivingEntity pickTargetOrNull(Minecraft minecraft) {
         return minecraft.hitResult instanceof EntityHitResult entityHitResult
             && entityHitResult.getEntity() instanceof LivingEntity target

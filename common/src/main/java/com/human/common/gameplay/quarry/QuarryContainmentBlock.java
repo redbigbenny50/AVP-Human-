@@ -5,14 +5,9 @@ import net.minecraft.world.level.block.HalfTransparentBlock;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The quarry's CONTAINMENT FIELD ([stated] Oct 15: "edge fluids held back by a containment field that clears when the
- * drill moves on"). A see-through energy block the drill leaves in place of a dug block that liquid touches. It is
- * solid and not replaceable, so water and lava cannot flow into it - that is the whole of how it holds them back, with
- * no ticking and no scanning.
- * <p>
- * It drops nothing, has no item, and breaks easily by hand, so a player is never trapped by one. The quarry takes its
- * own field down a few blocks a tick when the drill moves on, and all of it if the terminal is broken.
- * </p>
+ * The quarry's containment field: a see-through energy block the drill leaves in place of a dug block that liquid
+ * touches. Solid and not replaceable, so liquids can't flow into it, with no ticking. It drops nothing, breaks easily
+ * by hand, and the quarry takes it down a few blocks a tick when the drill moves on (all of it if the terminal breaks).
  */
 public class QuarryContainmentBlock extends HalfTransparentBlock {
 

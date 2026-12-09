@@ -26,7 +26,7 @@ public class HumanDamageTypeTagProvider extends FabricTagProvider<DamageType> {
                 HumanDamageTypeKeys.FLAMETHROW
             );
 
-        // [stated] Oct 18 - vapor "ignores armour": the mist reaches the whole body. Armour and toughness only;
+        // Vapor ignores armour: the mist reaches the whole body. Only armour and toughness are skipped;
         // protection enchantments and Resistance still count.
         getOrCreateTagBuilder(DamageTypeTags.BYPASSES_ARMOR)
             .add(
@@ -74,7 +74,7 @@ public class HumanDamageTypeTagProvider extends FabricTagProvider<DamageType> {
                 HumanDamageTypeKeys.ACID_VAPOR
             );
 
-        // All missing damage types here were excluded on purpose. Yes, including lava. Lava melts machinery.
+        // Damage types missing here are left out on purpose, lava included: lava melts machinery.
         getOrCreateTagBuilder(HumanDamageTypesTags.DOES_NOT_HURT_SENTRY_TURRETS)
             .add(
                 DamageTypes.FREEZE,

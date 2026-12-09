@@ -22,11 +22,8 @@ import java.util.Locale;
 
 /**
  * The battery screen: the charge bar with the emergency-reserve and alarm lines marked on it, stored power and rate,
- * and the four upgrade slots.
- * <p>
- * [stated] Oct 2: its settings are side buttons now, each opening a sub-menu - mode always, and reserve, redstone and
- * alarm only with their card fitted (the button appears when the card goes in).
- * </p>
+ * and the four upgrade slots. Settings are side buttons, each opening a sub-menu: mode always, and reserve, redstone and
+ * alarm only with their card fitted.
  */
 public class BatteryScreen extends AbstractContainerScreen<BatteryMenu> {
 
@@ -242,9 +239,8 @@ public class BatteryScreen extends AbstractContainerScreen<BatteryMenu> {
     protected void renderLabels(@NotNull GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
 
-        // Dec 6 - [stated] "the E for fe is overlapping the box": stored and capacity shared one line, which ran under
-        // the upgrade slots. Each has its own line now, and a line that still would not fit (a very large battery)
-        // is written short (1.5M) rather than drawn over the slots or shrunk.
+        // Stored and capacity each get their own line so they never run under the upgrade slots; a line that still would not
+        // fit (a very large battery) is written short (1.5M) rather than shrunk.
         line(graphics, "gui.avp_human.battery.stored", menu.stored(), 0);
         line(graphics, "gui.avp_human.battery.capacity", menu.capacity(), 1);
         line(graphics, "gui.avp_human.battery.rate", menu.rate(), 2);

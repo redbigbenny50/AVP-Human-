@@ -4,41 +4,36 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * The machine and sentry upgrade cards. [stated] Oct 2: every machine has four visible upgrade slots holding ONE card
- * each; a STACKABLE card adds up across slots (four speed cards are four times the effect), a single-use MODULE counts
- * once and a second copy is refused, and cards in the same exclusive GROUP (the sentry's ammo cards) cannot be fitted
- * together.
- * <p>
- * The battery's own cards (capacity, transfer, emergency, redstone, alarm, armoured) are {@link BatteryUpgrade}; the
- * hub chip is {@code HubChipItem}. They keep working exactly as before.
- * </p>
+ * Machine and sentry upgrade cards: {@value #SLOTS} slots of one card each. Stackable cards add up across slots,
+ * a module counts once (a second copy is refused), and cards in one group (the sentry's ammo cards) cannot be
+ * fitted together. Battery cards are {@link BatteryUpgrade}; the hub chip is {@code HubChipItem}.
  */
 public enum UpgradeCard {
 
-    /** [stated] Oct 2: 1.5x speed per card - four cards is 6x - for +5% energy per item per card. */
+    /** 1.5x speed per card (four cards 6x), for +5% energy per item per card. */
     SPEED("speed", true, null, Target.MACHINE),
 
-    /** [stated] Oct 2: -25% power draw per card, multiplied - four cards is about a third of the energy per item. */
+    /** -25% power draw per card, multiplied: four cards is about a third of the energy per item. */
     EFFICIENCY("efficiency", true, null, Target.MACHINE),
 
-    // [stated] Oct 2: the turret takes ONE of each card - none of them stack.
+    // The turret takes one of each card; none stack.
 
-    /** +32 blocks of range: 32 -> 64. */
+    /** +32 blocks of range (32 -&gt; 64 at the default range). */
     RANGE("range", false, null, Target.SENTRY),
 
     /** +45 degrees each side: a 90-degree field of fire becomes 180. */
     WIDE_CONE("wide_cone", false, null, Target.SENTRY),
 
-    /** Twice as long firing before the turret overheats: 10 s -> 20 s. */
+    /** Twice as long firing before the turret overheats: 10 s -&gt; 20 s. */
     COOLING("cooling", false, null, Target.SENTRY),
 
     /** As tough as obsidian: immune to explosions, half damage from everything else. */
     DEFENSE("defense", false, null, Target.SENTRY),
 
-    /** [stated] Oct 2: fires caseless bullets at 1.5x damage. One ammo card at a time. */
+    /** Fires caseless bullets at 1.5x damage. One ammo card at a time. */
     CASELESS_AMMO("caseless_ammo", false, "ammo", Target.SENTRY),
 
-    /** [stated] Oct 2: fires rockets every 50 ticks; immune to its own blasts, which break no blocks. One ammo card. */
+    /** Fires rockets every 50 ticks; immune to its own blasts, which break no blocks. One ammo card. */
     ROCKET_AMMO("rocket_ammo", false, "ammo", Target.SENTRY);
 
     /** What a card can be fitted to. */
@@ -50,9 +45,7 @@ public enum UpgradeCard {
     /** Upgrade slots on every machine and on the sentry. */
     public static final int SLOTS = 4;
 
-    // ------------------------------------------------------------------------------------------------------------
-    // The numbers [stated] Oct 2. Machine draw and recipe times scale from these; nothing else hard-codes them.
-    // ------------------------------------------------------------------------------------------------------------
+    // The numbers. Machine draw and recipe times scale from these; nothing else hard-codes them.
 
     /** Speed added by each speed card: 1 card 1.5x, 4 cards 6x. */
     public static final double SPEED_PER_CARD = 1.5;

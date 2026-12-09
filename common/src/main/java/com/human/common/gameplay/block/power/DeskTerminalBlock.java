@@ -107,8 +107,8 @@ public class DeskTerminalBlock extends PowerNodeEntityBlock<DeskTerminalBlockEnt
     }
 
     /**
-     * [stated] Oct 2: right-click opens the terminal - a list of the turrets on the network. Sneak-right-click stays
-     * the power-port toggle every power block has.
+     * Right-click opens the terminal (the turrets on the network); sneak-right-click is the usual power-port
+     * toggle.
      */
     @Override
     protected @NotNull net.minecraft.world.InteractionResult useWithoutItem(
@@ -122,7 +122,7 @@ public class DeskTerminalBlock extends PowerNodeEntityBlock<DeskTerminalBlockEnt
             return super.useWithoutItem(state, level, pos, player, hitResult);
         }
 
-        // Oct 7 - it only opens with power from its fuse panel; see DeskTerminalBlockEntity.
+        // Only opens with power from its fuse panel; see DeskTerminalBlockEntity.
         if (
             player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
                 && level.getBlockEntity(pos) instanceof DeskTerminalBlockEntity terminal

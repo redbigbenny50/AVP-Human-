@@ -11,15 +11,8 @@ public class StructureUtil {
     private static final int FOOTPRINT_STEP = 12;
 
     /**
-     * Whether the WHOLE site is dry. [stated] Oct 4: a marine camp generated in a lake - the old check
-     * ({@code hasAtLeast1NonWaterCorner}) tested ONE block at the chunk's corner, so a site with water under the rest
-     * of it still passed. This samples a 3x3 grid across the site - centre, four corners and four edges,
-     * {@value #FOOTPRINT_STEP} blocks apart - and refuses the site if ANY of them is water. A lake, river or pond
-     * inside an otherwise allowed biome no longer gets a camp in it.
-     * <p>
-     * ⚡ getBaseColumn is the expensive call - nine of them, once per candidate site (structures are tens of chunks
-     * apart), and it stops at the first wet sample.
-     * </p>
+     * Whether the whole site is dry: samples a 3x3 grid {@value #FOOTPRINT_STEP} blocks apart around the centre and
+     * refuses the site if any is water, so camps don't generate in lakes. Stops at the first wet sample.
      */
     public static boolean isSiteDry(@NotNull Structure.GenerationContext generationContext) {
         var chunkPos = generationContext.chunkPos();
@@ -58,18 +51,9 @@ public class StructureUtil {
     private static final int MAX_DEEP_SAMPLES = 3;
 
     /**
-     * Whether a site is mostly shallow - the rule for the swamp and jungle mining camps.
-     * <p>
-     * [stated] Oct 23 - "swamps are normally 60% water", so {@link #isSiteDry} (any water at all refuses the site)
-     * would keep the swamp camp out of almost every swamp. This allows shallow water anywhere on the site - marsh and
-     * puddles - and refuses only a site that sits on DEEP water ({@value #DEEP_WATER_BLOCKS}+ blocks): the centre deep,
-     * or more than {@value #MAX_DEEP_SAMPLES} of the same nine samples ({@value #FOOTPRINT_STEP} blocks apart) deep.
-     * That keeps both camps off lakes, rivers and ocean edges inside their biomes.
-     * </p>
-     * <p>
-     * ⚡ Same cost as isSiteDry: one raw-terrain column per sample, at most nine, once per candidate site, and it stops
-     * as soon as the answer is known.
-     * </p>
+     * Whether a site is mostly shallow, for the swamp and jungle mining camps, where {@link #isSiteDry} would refuse
+     * almost every site. Refuses only deep water ({@value #DEEP_WATER_BLOCKS}+ blocks) at the centre or at more than
+     * {@value #MAX_DEEP_SAMPLES} of the nine samples. Stops as soon as the answer is known.
      */
     public static boolean isSiteMostlyShallow(@NotNull Structure.GenerationContext generationContext) {
         var chunkPos = generationContext.chunkPos();

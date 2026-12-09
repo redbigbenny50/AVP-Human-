@@ -12,18 +12,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Gene Storage network ([stated] Oct 27/28): machines see every Gene Storage on their network unless it is set
- * ISOLATED; with several storages the NEAREST fills first, and each storage gets a fill order automatically when it is
- * placed (shown on its screen, NEVER when isolated).
- * <p>
- * Storages register themselves here when their block entity loads and leave when it unloads or breaks, so this only
- * ever lists storages in loaded chunks - nothing is scanned.
- * </p>
- * <p>
- * [stated] Oct 29: "on the network" means on the SAME POWER NETWORK - a storage counts for a machine only when both are
- * wired into the same power grid. Grid membership is asked of the power system's union-find (gridAt), which is cheap
- * and never walks the world.
- * </p>
+ * The Gene Storage network: machines see every non-isolated Gene Storage on the same power grid, nearest filling first,
+ * each with a fill order assigned on placement. Storages register when their block entity loads and leave on unload or
+ * break, so only loaded ones are listed and nothing is scanned. Grid membership comes from the power system's
+ * union-find (gridAt).
  */
 public final class GeneStorageNetwork {
 
@@ -51,8 +43,7 @@ public final class GeneStorageNetwork {
     private GeneStorageNetwork() {}
 
     public static synchronized void join(Level level, Member member) {
-        // Server only: in singleplayer the client's copy of a storage has the same dimension key, and must never be
-        // mistaken for the real one.
+        // Server only: in singleplayer the client's copy has the same dimension key and must never be mistaken for the real one.
         if (level.isClientSide()) {
             return;
         }
@@ -86,7 +77,7 @@ public final class GeneStorageNetwork {
         return onGrid(level, pos, gridPos, false);
     }
 
-    /** Every storage on the same grid as {@code gridPos}, ISOLATED ones included - for the screen's figures. */
+    /** Every storage on the same grid as {@code gridPos}, isolated ones included, for the screen's figures. */
     public static synchronized List<Member> allOnGrid(Level level, BlockPos pos, BlockPos gridPos) {
         return onGrid(level, pos, gridPos, true);
     }
@@ -158,5 +149,10 @@ public final class GeneStorageNetwork {
             total += member.rack().tubeCount();
         }
         return total;
+    }
+
+    /** Server stopped: drop every storage so an old singleplayer world's block entities are not kept in memory. */
+    public static synchronized void clear() {
+        MEMBERS.clear();
     }
 }

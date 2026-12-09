@@ -8,18 +8,13 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Presents a marine's {@link BLibInventory} to the container-menu system.
- * <p>
- * Only one inventory exists per marine and this exposes all of it. Issued gear is not hidden or split off into a second
- * inventory; it is shown and locked, by {@link MarineInventorySlot}. Splitting was the obvious-looking design and it is
- * the wrong one - {@code getInventory()} is what every AI package searches, including the reload in
- * {@code GunStrategy}, so anything moved out of it becomes invisible to the marine that owns it.
+ * Presents a marine's {@link BLibInventory} to the container-menu system, all of it. Issued gear is shown and locked by
+ * {@link MarineInventorySlot}, not split off: every AI package (including {@code GunStrategy}'s reload) searches
+ * {@code getInventory()}, so anything moved out would be invisible to the marine.
  */
 public class MarineInventoryContainer implements Container {
 
-    /**
-     * How close a player has to stay to keep the screen open. Matches the leash vanilla puts on a chest.
-     */
+    /** How close a player has to stay to keep the screen open, as for a chest. */
     private static final double MAXIMUM_INTERACTION_DISTANCE = 8.0;
 
     private final Marine marine;
@@ -84,12 +79,8 @@ public class MarineInventoryContainer implements Container {
     }
 
     /**
-     * Re-files every slot in the inventory's item index.
-     * <p>
-     * Menu code is entitled to grow and shrink the live stacks it is handed and then simply report a change, without
-     * ever writing the slot back. That leaves the index describing stacks that no longer look the way it thinks, and
-     * the index is what {@code hasItem} and the AI's item sensors read - so a marine could end up unable to find gear
-     * sitting in its own inventory. Rewriting all twenty-seven slots on a click is cheap next to being wrong.
+     * Re-files every slot in the inventory's item index. Menu code may change live stacks and only report a change, which
+     * leaves the index (read by {@code hasItem} and the AI's sensors) stale, so a marine could miss its own gear.
      */
     @Override
     public void setChanged() {

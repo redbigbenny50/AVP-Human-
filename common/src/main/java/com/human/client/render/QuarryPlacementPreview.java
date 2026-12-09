@@ -19,15 +19,10 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The placement hologram: while a player holds a quarry terminal and looks at a block, show where it would go.
- * <ul>
- * <li>The terminal's six blocks where it would land - GREEN when it can go there, AMBER when it fits but is not at a
- * chunk edge, RED when something is in the way.</li>
- * <li>When it is not at an edge, the same outline in green where it WOULD fit, so the player sees how far to move.</li>
- * <li>The chunk it would start mining (cyan) and the frame ring around it (yellow), at the terminal's level.</li>
- * </ul>
- * It reads the exact rule the block enforces ({@link QuarryPlacement}), so the hologram and the block never disagree.
- * <h2>COST</h2> Nothing unless a terminal is in hand. Then six block lookups and a few line boxes per frame.
+ * Placement hologram while a player holds a quarry terminal: the terminal's six blocks (green = valid, amber = fits
+ * but not at a chunk edge, red = blocked), a green outline where it would fit when not at an edge, and the chunk to
+ * mine (cyan) with its frame ring (yellow). Uses the block's own rule ({@link QuarryPlacement}) so the two agree.
+ * Costs nothing unless a terminal is in hand.
  */
 public final class QuarryPlacementPreview {
 

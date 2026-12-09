@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-/** PRINT DOCUMENT: the ticked gene and species ids, newline-separated. The server prints only what the player knows. */
+/** Print request: the ticked gene and species ids, newline-separated. The server prints only what the player knows. */
 public record C2SAnalyzerPrintPayload(
     String genes,
     String species

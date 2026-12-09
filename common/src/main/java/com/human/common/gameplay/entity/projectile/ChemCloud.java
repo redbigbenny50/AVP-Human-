@@ -24,27 +24,16 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * The end of the chem thrower's blast, lingering. [stated] Oct 18: "the end of the cone kind of lingers for about 3-4
- * extra seconds before fading away (dispersing)."
- * <ul>
- * <li>A 3 x 3 x 3 cloud - the cone's end slice - with the distributor's rounded, fading edges ({@link VaporShape#box});
- * 5 x 5 x 5 from a gun with FLAME, as its cone ends that wide.</li>
- * <li>It lives {@value #LIFETIME_TICKS} ticks (3.5 s) after the last shot that fed it - a second longer per level of
- * PIERCING ([stated] Oct 18) - thinning as it goes: its strength falls to 0 over that time, so the particles thin out
- * and the effect weakens with it.</li>
- * <li>It keeps working on the blocks it touches ({@link VaporBlockEffects}), fading with it.</li>
- * <li>Whatever stands in it gets the vapor's effect ({@link VaporEffects}) every {@value #EFFECT_INTERVAL_TICKS} ticks,
- * credited to the shooter - so a cryomist cloud keeps topping up a frozen mob's thaw timer while it lasts.</li>
- * <li>One cloud per shooter is kept fed while the aim stays put; sweeping the aim leaves a short trail of clouds (see
- * {@code ChemBlastGunAttackAction}).</li>
- * </ul>
- * ⚠ Not saved with the world - a 3.5-second puff is not worth bringing back after a reload.
+ * The end of the chem thrower's blast, lingering: a 3 x 3 x 3 cloud (5 x 5 x 5 with FLAME) with rounded, fading edges
+ * ({@link VaporShape#box}). It lasts {@value #LIFETIME_TICKS} ticks after the last shot that fed it, plus a second per
+ * PIERCING level, weakening as it goes. It keeps working on blocks ({@link VaporBlockEffects}) and applies the vapor
+ * ({@link VaporEffects}) every {@value #EFFECT_INTERVAL_TICKS} ticks, credited to the shooter. Not saved.
  */
 public class ChemCloud extends Entity {
 
     public static final int LIFETIME_TICKS = 70;
 
-    /** [stated] Oct 18 - PIERCING: "the longer linger time" - each level adds a second. */
+    /** Each PIERCING level adds a second of linger. */
     public static final int PIERCING_TICKS_PER_LEVEL = 20;
 
     private static final EntityDataAccessor<Float> HALF_SIZE = SynchedEntityData.defineId(ChemCloud.class, EntityDataSerializers.FLOAT);
@@ -69,7 +58,7 @@ public class ChemCloud extends Entity {
     /** Ticks since it was last fed - synced so clients thin it at the same rate. */
     private static final EntityDataAccessor<Integer> AGE = SynchedEntityData.defineId(ChemCloud.class, EntityDataSerializers.INT);
 
-    /** POWER from the gun that made it - server only; it only matters to the effects, which run on the server. */
+    /** POWER from the gun that made it. Server only; only the effects use it. */
     private float potency = 1.0F;
 
     private @Nullable UUID ownerId;

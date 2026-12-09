@@ -21,29 +21,14 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * What the nuke turns blocks into at the rim of its crater. [stated] Oct 2: the table lives in data-pack JSON so other
- * mods' blocks can be added; anything NOT listed changes exactly as it always did (basalt).
- * <h2>Files</h2> {@code data/<any namespace>/avp_human/nuke_conversions/<any name>.json}, reloaded by {@code /reload}.
- * Every file is read; a pack overrides ours by shipping the same path ({@code avp_human:default}).
- *
- * <pre>
- * { "conversions": [
- *     { "from": "minecraft:stone", "to": "minecraft:cobblestone" },
- *     { "from": "#minecraft:dirt", "to": "minecraft:basalt" },
- *     { "from": ["#minecraft:sand", "minecraft:sandstone"],
- *       "to": [ { "block": "avp_human:trinitite_block", "weight": 66 }, { "block": "minecraft:magma_block", "weight": 34 } ] }
- * ] }
- * </pre>
- *
- * <h2>Which rule wins</h2> An exact block beats a {@code #tag}. Tags are tried in file order, files in name order. The
- * same block listed twice: the later one wins. A block or result from a mod that is not installed is skipped with a
- * warning, so a pack can safely list other mods' blocks.
- * <h2>What stays in code</h2> [stated] Oct 2 "the way it is now is fine": the blackstone share of the rim and the ash
- * layer are not part of this table - they run before and beside it exactly as before.
+ * What the nuke turns blocks into at the rim of its crater, from data-pack JSON at
+ * {@code data/<namespace>/avp_human/nuke_conversions/*.json} ({@code {"conversions":[{"from":..., "to":...}]}}, tags and
+ * weighted results allowed). An exact block beats a tag; later entries win; missing mods' blocks are skipped with a
+ * warning. Unlisted blocks become basalt. The blackstone share and ash layer stay in code.
  */
 public final class NukeConversions {
 
-    /** [stated] Oct 2: an unlisted block changes as it always did. */
+    /** An unlisted block becomes this. */
     private static final Block FALLBACK = Blocks.BASALT;
 
     private static volatile Table table = Table.EMPTY;
@@ -76,9 +61,7 @@ public final class NukeConversions {
         Human.LOGGER.info("[Nuke] Loaded {} block and {} tag conversions", exact.size(), tagged.size());
     }
 
-    /**
-     * Reads one file. Bad entries are logged and skipped; the rest of the file still loads.
-     */
+    /** Reads one file. Bad entries are logged and skipped; the rest of the file still loads. */
     public static FileEntries parse(ResourceLocation file, JsonElement json) {
         var rules = new ArrayList<Rule>();
 
@@ -147,8 +130,7 @@ public final class NukeConversions {
                     continue;
                 }
 
-                // ⚠ Kept as a key and tested at blast time: block tags are not bound to blocks yet while data
-                // listeners run, so resolving them here would see every tag empty.
+                // Kept as a key and tested at blast time: tags are not bound yet while data listeners run.
                 tags.add(TagKey.create(Registries.BLOCK, id));
             } else {
                 var block = block(file, index, text);
@@ -283,9 +265,8 @@ public final class NukeConversions {
         private final List<TagRule> tagged;
 
         /**
-         * Block -> result, filled on first use. A blast asks about the same few blocks millions of times; tags cannot
-         * change without a reload, and a reload builds a new table, so a cached answer is never stale. Concurrent
-         * because some performance mods tick dimensions on separate threads.
+         * Block -> result, filled on first use. Tags only change on reload, which builds a new table, so answers never go
+         * stale. Concurrent because some performance mods tick dimensions on separate threads.
          */
         private final Map<Block, Result> resolved = new ConcurrentHashMap<>();
 

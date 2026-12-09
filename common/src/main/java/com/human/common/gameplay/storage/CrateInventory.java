@@ -47,7 +47,7 @@ public final class CrateInventory {
 
     /**
      * The item each slot is indexed under. Kept separately because a stack shrunk to zero in place (Fabric's slot
-     * storage does this) reports AIR as its item, and the index must still find and remove the right entry.
+     * storage does this) reports AIR, and the index must still remove the right entry.
      */
     private final Item[] indexed;
 
@@ -263,12 +263,12 @@ public final class CrateInventory {
     }
 
     /**
-     * The slot a pipe should pull from: the first stack the filter allows, and for worn gear the most worn one,
-     * matching how pipes pull from chests.
+     * The slot a pipe should pull from: the first stack the filter allows, preferring the most worn gear, as pipes
+     * do with chests.
      */
     public int findForPipe(Predicate<ItemStack> allowed) {
-        // The filter runs once per DISTINCT stack, not once per slot: a full container holds up to 1620 slots but
-        // usually only a handful of distinct items, and filters (tags, hot buttons) are the expensive part.
+        // The filter runs once per distinct stack, not per slot: up to 1620 slots usually hold a handful of items, and
+        // filters are the expensive part.
         for (var entry : slotsByItem.entrySet()) {
             var list = entry.getValue();
             int found = -1;

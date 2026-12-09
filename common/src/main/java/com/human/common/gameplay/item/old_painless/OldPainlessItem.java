@@ -18,19 +18,9 @@ public class OldPainlessItem extends GunItem {
     }
 
     /**
-     * ⭐⭐ THE BARREL SPIN PHASE. [stated] "its supposed to spin when you hold down fire and stops when you let go. it
-     * loops as its firing. when it overheats it locks up the spin."
-     * <p>
-     * ⚠⚠ THIS TRACKS STATE ONLY - IT PLAYS NO ANIMATION. The barrels are turned procedurally by
-     * {@code OldPainlessItemRenderer}, which reads this phase (and OLD_PAINLESS_SPIN_DOWN_TICK) to ramp gBarrel's rotZ
-     * up and coast it down. Driving the animation clips from here as well put TWO things on the same bone and rendered
-     * as a spinning model ghosting over a still one.
-     * </p>
-     * <p>
-     * ⚠ THE PHASE LIVES ON THE STACK, NOT IN A FIELD. Item instances are SINGLETONS shared by every player and every
-     * stack, so a field would have one wielder's spin state stomping another's. It is network-synchronised because the
-     * CLIENT renderer is what reads it - which is also what makes other players see your barrels turn.
-     * </p>
+     * Barrel spin phase: spins while fire is held, stops on release, locks up on overheat. State only - the barrels are
+     * turned procedurally by {@code OldPainlessItemRenderer}; also driving clips put two things on one bone. Kept on the
+     * stack (synced), not in a field, because item instances are shared by every wielder.
      */
     private static final int SPIN_PHASE_STOPPED = 0;
 
@@ -39,25 +29,15 @@ public class OldPainlessItem extends GunItem {
     private static final int SPIN_PHASE_LOOPING = 2;
 
     /**
-     * ⭐⭐ 20 BECAUSE THE GUN ALREADY HAS A 20-TICK SPIN-UP: {@code GunData.OLD_PAINLESS} sets
-     * {@code .withShootDelayInTicks(20)}, and {@code CheckShootDelayStep} plays WEAPON_OLD_PAINLESS_SHOOT_START on the
-     * first tick then returns DELAYED until those 20 ticks elapse. So the hand-off to the loop must land exactly when
-     * the first round comes out.
-     * <p>
-     * ⚠ DO NOT "CORRECT" THIS TO THE ANIMATION LENGTH. animation.barrelspinup is 0.6667s = 13.3 ticks, and I briefly
-     * changed this to 13 on that basis - which would start the loop SEVEN TICKS BEFORE the gun fires. The animation
-     * being shorter than the delay is fine; it holds its last frame. The delay is the authority, not the clip.
-     * </p>
+     * Matches the gun's 20-tick shoot delay ({@code GunData.OLD_PAINLESS}), so the hand-off to the loop lands when the
+     * first round comes out. Don't change it to the spin-up clip's length (13.3 ticks); the clip holds its last frame.
      */
     private static final int SPIN_UP_TICKS = 20;
 
     @Override
     public void onUseTick(@NotNull Level level, @NotNull LivingEntity livingEntity, @NotNull ItemStack itemStack, int tickCountdown) {
-        // ⚠⚠ THE PLAYER EARLY-RETURN IS BACK ABOVE THE SPIN TICK, AND MUST STAY THERE. onUseTick runs while the item
-        // is IN USE, which for a gun is RIGHT-CLICK / AIMING, not firing. Ticking the spin below it made the barrels
-        // wind up and down on aim - [stated] "when i hold right click it also spins it does the startup and stop".
-        // A player's trigger reaches the gun through onFired() from the server fire path instead.
-        // ⚠ Marines DO fire from here, so they still need the spin tick below.
+        // Players return here: onUseTick runs while aiming, not firing, so spinning here wound the barrels on aim. A
+        // player's trigger reaches the gun through onFired() instead; marines fire from here and still need the spin.
         if (livingEntity instanceof Player) {
             return;
         }
@@ -70,28 +50,9 @@ public class OldPainlessItem extends GunItem {
     }
 
     /**
-     * Drives spin-up → loop while use is held, and locks the barrels the moment the gun overheats.
-     * <p>
-     * ⚠ OVERHEAT SPINS DOWN AND STAYS DOWN. Resetting to STOPPED (rather than merely skipping the loop) is what makes
-     * the barrels visibly seize and then wind up again from cold when the lockout expires - the "locks up" he asked
-     * for. {@code GunHeat.isOverheated} is the same flag the heat layer renders from, so the visual and the lockout can
-     * never disagree.
-     * </p>
-     */
-    /**
-     * ⭐⭐ CALLED FROM THE SERVER FIRE PATH, WHICH IS THE ONLY THING A PLAYER'S TRIGGER ACTUALLY REACHES.
-     * <p>
-     * ⚠⚠ {@code onUseTick} IS NOT THE PLAYER FIRE PATH. Players shoot with the ATTACK button: {@code GunInputHandler}
-     * streams {@code C2SGunFirePayload} every tick it is held, and {@code HumanServerListener.handleGunFirePayload}
-     * calls {@code fire()} directly. {@code onUseTick} only runs while {@code isUsingItem()} is true, which for a gun
-     * is AIMING, not firing - so the first version of this spin state machine ticked for marines and never once for a
-     * player.
-     * </p>
-     * <p>
-     * ⭐ AND IT MUST STAY SERVER-SIDE SO OTHER PLAYERS SEE IT. The spin phase is a synchronised component on the STACK,
-     * and a held stack syncs to every tracking client - so their renderer ramps your barrels too. Driving this from
-     * GunInputHandler on the client would spin only your own.
-     * </p>
+     * Called from the server fire path, the only thing a player's trigger reaches (players fire with the attack button,
+     * not by using the item). Must stay server-side: the spin phase syncs on the held stack, so other players see the
+     * barrels turn too.
      */
     public void onFired(ItemStack itemStack, Entity shooter, int tickProgress) {
         if (shooter.level().isClientSide) {
@@ -102,6 +63,10 @@ public class OldPainlessItem extends GunItem {
         tickSpin(itemStack, shooter.level(), tickProgress);
     }
 
+    /**
+     * Drives spin-up to loop while firing, and on overheat resets to stopped so the barrels seize and wind up from cold
+     * when the lockout ends. Uses {@code GunHeat.isOverheated}, the same flag the heat layer renders from.
+     */
     private void tickSpin(ItemStack itemStack, Level level, int tickProgress) {
         var phase = itemStack.getOrDefault(HumanDataComponents.OLD_PAINLESS_SPIN_PHASE.get(), SPIN_PHASE_STOPPED);
 
@@ -118,8 +83,8 @@ public class OldPainlessItem extends GunItem {
             return;
         }
 
-        // ⚠ The hand-off is driven by tickProgress, NOT a counter of our own - tickProgress restarts at 0 on every
-        // fresh use, so releasing and re-holding replays the wind-up instead of resuming mid-loop.
+        // Driven by tickProgress, not our own counter: it restarts at 0 on each fresh use, so re-holding replays the
+        // wind-up.
         if (phase == SPIN_PHASE_SPINNING_UP && tickProgress >= SPIN_UP_TICKS) {
             itemStack.set(HumanDataComponents.OLD_PAINLESS_SPIN_PHASE.get(), SPIN_PHASE_LOOPING);
         }
@@ -127,7 +92,7 @@ public class OldPainlessItem extends GunItem {
 
     private void stopSpin(ItemStack itemStack) {
         itemStack.set(HumanDataComponents.OLD_PAINLESS_SPIN_PHASE.get(), SPIN_PHASE_STOPPED);
-        // ⭐ Stamped so OldPainlessItemRenderer can COAST the barrels down instead of stopping them dead.
+        // Stamped so OldPainlessItemRenderer can coast the barrels down instead of stopping them dead.
         itemStack.set(HumanDataComponents.OLD_PAINLESS_SPIN_DOWN_TICK.get(), 0);
     }
 
@@ -147,9 +112,8 @@ public class OldPainlessItem extends GunItem {
 
     @Override
     public void inventoryTick(@NotNull ItemStack itemStack, @NotNull Level level, @NotNull Entity entity, int slotId, boolean selected) {
-        // ⚠ COOLING AND SMOKE ARE NO LONGER TICKED HERE - GunItem.inventoryTick does both for any gun with a heat
-        // profile, and this call is what reaches it. Ticking them again below would DOUBLE THE PASSIVE COOLING and
-        // silently halve this gun's time to overheat.
+        // Cooling and smoke are ticked by GunItem.inventoryTick for any gun with a heat profile; ticking them here too
+        // would double passive cooling.
         super.inventoryTick(itemStack, level, entity, slotId, selected);
 
         if (!level.isClientSide) {
@@ -159,16 +123,9 @@ public class OldPainlessItem extends GunItem {
     }
 
     /**
-     * Winds the barrels down once the trigger has clearly been released.
-     * <p>
-     * ⚠ A TIMEOUT IS THE ONLY OPTION HERE - see OLD_PAINLESS_LAST_FIRE_TICK. {@code releaseUsing} never fires for a
-     * player holding a gun, because the player was never "using" it in the vanilla sense.
-     * </p>
-     * <p>
-     * ⚠ THE GRACE IS DELIBERATE. One dropped or late payload must not chatter the animation between loop and spin-down;
-     * {@value #SPIN_DOWN_GRACE_TICKS} ticks is long enough to ride out a hitch and short enough that letting go still
-     * reads as immediate.
-     * </p>
+     * Winds the barrels down once the trigger is clearly released. A timeout is the only option, since
+     * {@code releaseUsing} never fires for a player's gun; the {@value #SPIN_DOWN_GRACE_TICKS}-tick grace rides out a
+     * late payload without making letting go feel delayed.
      */
     private void tickSpinDownTimeout(ItemStack itemStack, Entity holder) {
         var phase = itemStack.getOrDefault(HumanDataComponents.OLD_PAINLESS_SPIN_PHASE.get(), SPIN_PHASE_STOPPED);
@@ -184,21 +141,12 @@ public class OldPainlessItem extends GunItem {
         }
     }
 
-    /** How many tickless ticks count as "let go of the trigger". */
+    /** How many ticks without a shot count as "let go of the trigger". */
     private static final int SPIN_DOWN_GRACE_TICKS = 4;
 
     /**
-     * ⚠⚠ ADVANCES THE COAST-DOWN COUNTER. WITHOUT THIS THE BARRELS NEVER STOP.
-     * <p>
-     * {@code stopSpin} stamps OLD_PAINLESS_SPIN_DOWN_TICK to 0 and {@code OldPainlessItemRenderer} ramps speed down as
-     * {@code 1 - tick/SPIN_DOWN_TICKS} - but something has to actually COUNT. When the earlier clear-the-animation-type
-     * helper was deleted, the increment went with it, so the value sat at 0 and the renderer computed full speed
-     * forever.
-     * </p>
-     * <p>
-     * ⚠ Stops counting once past the ramp so the number cannot run away on a stack that sits in an inventory for hours;
-     * the renderer treats anything at or beyond the threshold as stopped.
-     * </p>
+     * Advances the coast-down counter the renderer ramps speed from; without it the barrels never stop. Stops counting
+     * past the ramp so the value can't run away.
      */
     private void tickSpinDownCoast(ItemStack itemStack) {
         if (itemStack.getOrDefault(HumanDataComponents.OLD_PAINLESS_SPIN_PHASE.get(), SPIN_PHASE_STOPPED) != SPIN_PHASE_STOPPED) {
@@ -212,6 +160,6 @@ public class OldPainlessItem extends GunItem {
         }
     }
 
-    /** ⚠ MUST MATCH SPIN_DOWN_TICKS in OldPainlessItemRenderer - they are two halves of one ramp. */
+    /** Must match SPIN_DOWN_TICKS in OldPainlessItemRenderer: they are two halves of one ramp. */
     private static final int SPIN_DOWN_COAST_TICKS = 14;
 }

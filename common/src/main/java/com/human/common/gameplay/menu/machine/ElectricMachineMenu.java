@@ -22,30 +22,26 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The shared menu for every tier-1 cooking machine.
- * <h2>LAYOUT - MEASURED FROM HIS GUI ART</h2> The input and output boxes are 24px frames at (40, 31) and (112, 31), so
- * the 16px items sit at (44, 35) and (116, 35). The player inventory is at the standard (8, 84) with the hotbar at (8,
- * 142). The FILTER slots sit in the panel drawn to the LEFT of the art ([stated] Sep 29: "all machines should have a
- * filter option on the left of the gui"), at negative x - slots outside the texture are legal, the screen just draws
- * their frame itself.
- * <h2>⚠ FILTER SLOTS ARE GHOST SLOTS</h2> Clicking one COPIES a single item from the cursor into it (or clears it with
- * an empty cursor) and never moves a real item. That is handled in {@link #clicked} before vanilla's slot logic runs,
- * on both sides, so the client's prediction and the server agree without a custom packet.
+ * The shared menu for every tier-1 cooking machine. Input and output items sit at (44, 35) and (116, 35), the inventory
+ * at the standard (8, 84). Filter and upgrade slots sit in the panel left of the art, at negative x.
+ * <p>
+ * Filter slots are ghost slots: a click copies one item from the cursor (or clears with an empty cursor) and never moves
+ * a real item. Handled in {@link #clicked} on both sides, so client and server agree without a packet.
  */
 public class ElectricMachineMenu extends AbstractContainerMenu {
 
     public static final int BUTTON_CYCLE_PRIORITY = 0;
 
-    /** [stated] readme - the press: keep or throw away the item output. */
+    /** The press: keep or throw away the item output. */
     public static final int BUTTON_TOGGLE_KEEP_ITEMS = 1;
 
-    /** [stated] readme - the press: keep or throw away the fluid output. */
+    /** The press: keep or throw away the fluid output. */
     public static final int BUTTON_TOGGLE_KEEP_FLUID = 2;
 
-    /** [stated] Oct 2: cycles the redstone mode - only does anything with a redstone card fitted. */
+    /** Cycles the redstone mode - only does anything with a redstone card fitted. */
     public static final int BUTTON_CYCLE_REDSTONE = 3;
 
-    /** [stated] Oct 2: the side-button pop-ups pick a value directly. BUTTON_SET_PRIORITY + priority ordinal. */
+    /** The side-button pop-ups pick a value directly. BUTTON_SET_PRIORITY + priority ordinal. */
     public static final int BUTTON_SET_PRIORITY = 10;
 
     /** BUTTON_SET_REDSTONE + mode ordinal. */
@@ -57,7 +53,7 @@ public class ElectricMachineMenu extends AbstractContainerMenu {
     /** BUTTON_CLEAR_FILTER + entry. */
     public static final int BUTTON_CLEAR_FILTER = 110;
 
-    /** [stated] Oct 2: BUTTON_SET_PORT + face * 8 + (fluid ? 4 : 0) + mode - 200 to 247. */
+    /** BUTTON_SET_PORT + face * 8 + (fluid ? 4 : 0) + mode - 200 to 247. */
     public static final int BUTTON_SET_PORT = 200;
 
     public static int portButton(
@@ -77,7 +73,7 @@ public class ElectricMachineMenu extends AbstractContainerMenu {
 
     private final int playerFirst;
 
-    /** [stated] Oct 2: the four upgrade slots, in the left panel below the filter (and below the press's switches). */
+    /** The four upgrade slots, in the left panel. */
     private final int upgradeFirst;
 
     private final int upgradeEnd;
@@ -161,7 +157,7 @@ public class ElectricMachineMenu extends AbstractContainerMenu {
         // Positions come from the machine's layout - measured from each machine's GUI art.
         var layout = kind.layout();
 
-        // [stated] Oct 17 - the distributor's slot takes only a filled vapor tank, one at a time (tanks never stack).
+        // The distributor's slot takes only a filled vapor tank, one at a time (tanks never stack).
         addSlot(
             kind == ElectricMachineKind.DISTRIBUTOR
                 ? new VaporTankSlot(machine, ElectricMachineBlockEntity.SLOT_INPUT, layout.inputX(), layout.inputY())
@@ -182,13 +178,13 @@ public class ElectricMachineMenu extends AbstractContainerMenu {
             );
         }
 
-        // [stated] Sep 30: the press and hydrator's fill slot, under the bucket icon. Menu index = container index.
+        // The press and hydrator's fill slot, under the bucket icon. Menu index = container index.
         if (layout.hasFillSlot()) {
             addSlot(new FillSlot(machine, layout.fillSlot(), layout.fillX(), layout.fillY()));
         }
 
-        // [stated] Nov 12 - extra input slots (the Uranium Processor's other three chambers) come after everything
-        // else in the container, and are added here in the same order, so menu index = container index still holds.
+        // Extra input slots (the Uranium Processor's other three chambers) come last in the container and are added in
+        // the same order, so menu index = container index still holds.
         for (var extra = 0; extra < layout.extraInputs().length; extra++) {
             addSlot(
                 new ChamberSlot(machine, layout.firstExtraInput() + extra, layout.extraInputs()[extra][0], layout.extraInputs()[extra][1])
@@ -252,7 +248,7 @@ public class ElectricMachineMenu extends AbstractContainerMenu {
         return MachinePriority.byOrdinal(data.get(ElectricMachineBlockEntity.DATA_PRIORITY));
     }
 
-    /** [stated] Oct 2: the side panel now holds just the four upgrade slots, one above the other. */
+    /** The side panel holds the four upgrade slots, one above the other. */
     public static int upgradeSlotY(ElectricMachineKind kind, int index) {
         return 12 + index * 18;
     }
@@ -497,8 +493,8 @@ public class ElectricMachineMenu extends AbstractContainerMenu {
     }
 
     /**
-     * [stated] Nov 12 - shift-clicking dust into the Uranium Processor shares it across the four chambers, one at a
-     * time round them, rather than stacking the first chamber full - each run takes one item from each chamber.
+     * Shift-clicking dust into the Uranium Processor spreads it one at a time round the four chambers, since each run
+     * takes one item from each chamber.
      */
     private boolean spreadIntoInputs(ItemStack stack) {
         var layout = kind.layout();
@@ -558,9 +554,8 @@ public class ElectricMachineMenu extends AbstractContainerMenu {
     }
 
     /**
-     * [stated] Nov 12 - one of the Uranium Processor's chambers: "only one mods dusts go in at a time", so a chamber
-     * takes an item only when every other chamber is empty or holds exactly that item. Checked against the menu's own
-     * slots, which both sides have, so the client agrees with the server instead of the item bouncing back.
+     * One of the Uranium Processor's chambers: only one mod's dust at a time, so a chamber takes an item only when every
+     * other chamber is empty or holds that item. Checked against the menu's own slots so the client agrees.
      */
     private class ChamberSlot extends Slot {
 
@@ -676,8 +671,8 @@ public class ElectricMachineMenu extends AbstractContainerMenu {
         }
 
         /**
-         * [stated] Oct 2: the filter lives in the Filter pop-up. The slot stays so its contents keep syncing to the
-         * client, but it is never drawn or clicked - a slot's position is fixed, a pop-up's is not.
+         * The filter is edited in the Filter pop-up. The slot stays so its contents keep syncing, but it is never drawn
+         * or clicked - a slot's position is fixed, a pop-up's is not.
          */
         @Override
         public boolean isActive() {

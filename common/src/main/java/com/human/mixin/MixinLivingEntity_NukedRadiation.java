@@ -25,10 +25,8 @@ public abstract class MixinLivingEntity_NukedRadiation extends Entity {
     private boolean avp_human$inNukedBiome;
 
     /**
-     * ⚡ Runs for EVERY living entity, every tick. Oct 13 audit: it used to run on both sides and check all four armour
-     * slots and the biome every tick, although almost nothing is ever in the nuked biome and radiation is applied on
-     * the server only. Now: server only; the biome once a second per entity (staggered by id); armour only for the few
-     * that are actually in fallout. Same result - a mark per tick while standing in the biome.
+     * Runs for every living entity every tick, so it is kept cheap: server only, the biome checked once a second per
+     * entity (staggered by id), and armour only for those actually in fallout.
      */
     @Inject(at = @At("HEAD"), method = "tick")
     public void tick(CallbackInfo callbackInfo) {
@@ -46,8 +44,7 @@ public abstract class MixinLivingEntity_NukedRadiation extends Entity {
             return;
         }
 
-        // Standing in the fallout is a STRONGER source than carrying something hot: it drives the sickness level
-        // up twice as fast, so an irradiated biome is somewhere you visit deliberately and briefly.
+        // Standing in fallout drives the sickness up twice as fast as carrying something hot.
         ((RadiationExposure) self).avp_human$markRadiationSource(2);
     }
 

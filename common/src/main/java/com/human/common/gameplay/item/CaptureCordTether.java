@@ -19,20 +19,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The titanium capture cord's own tether. [stated] Oct 3 - the CLEAN ROUTE: the cord no longer rides on vanilla's
- * leash.
- * <p>
- * ⚠ Why: a vanilla leash draws vanilla's rope, and on the alien capture chain THREE separate ways of cancelling that
- * rope (inject+cancel, WrapWithCondition, WrapOperation) all left it showing, on both loaders. With no vanilla leash
- * there is no rope to hide - the cord is only ever drawn by our own renderer - and the "break" is ours, so it always
- * returns the cord, never a lead.
- * </p>
- * <h2>How it holds</h2> Within 6 blocks the mob is free; past that it is pulled toward the holder with vanilla's own
- * elastic formula and walks after them; past {@link TitaniumCaptureCordItem#SNAP_DISTANCE} the cord snaps and drops. It
- * also drops if either end dies, the holder leaves (logs out, changes dimension) or the server restarts. Right-clicking
- * the mob you hold lets it go and hands the cord back.
- * <h2>State</h2> Server: the mob keeps {@link TitaniumCaptureCordItem#CORD_TAG} (saved), and who holds it is kept here.
- * Clients: the holder's entity id is synced on the mob, which is all the renderer needs.
+ * The titanium capture cord's own tether, separate from vanilla's leash so there is no vanilla rope to hide and a break
+ * always returns the cord. Within 6 blocks the mob is free; beyond, vanilla's elastic pull draws it in; past
+ * {@link TitaniumCaptureCordItem#SNAP_DISTANCE} the cord snaps. It also drops if either end dies, the holder leaves or
+ * the server restarts. The mob keeps {@link TitaniumCaptureCordItem#CORD_TAG} (saved); clients get the holder's id.
  */
 public final class CaptureCordTether {
 
@@ -75,8 +65,7 @@ public final class CaptureCordTether {
     }
 
     /**
-     * Nov 30 - the mob breaks free (BLib's capture rules: a frozen yautja that thaws over 15%). The cord falls at the
-     * mob, as when it snaps.
+     * The mob breaks free (BLib's capture rules, e.g. a frozen yautja that thaws over 15%). The cord falls at the mob.
      */
     public static void breakOut(Mob mob) {
         if (isHeld(mob)) {
@@ -145,7 +134,7 @@ public final class CaptureCordTether {
             return;
         }
 
-        // A world saved before the clean route: the cord was a vanilla leash. Move it onto the tether, no item dropped.
+        // A world saved when the cord was a vanilla leash: move it onto the tether, no item dropped.
         if (mob.isLeashed() && mob.getLeashHolder() instanceof Player oldHolder) {
             mob.dropLeash(true, false);
             mob.addTag(TitaniumCaptureCordItem.CORD_TAG);

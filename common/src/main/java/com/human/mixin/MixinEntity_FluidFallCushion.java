@@ -13,16 +13,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Lets our liquids change a landing: latex absorbs it and bounces, honey halves the damage. The rules themselves are in
- * {@link FluidFallCushion}; this only gives them the two moments vanilla offers.
- * <ol>
- * <li><b>HEAD of {@code checkFallDamage}</b> - the entity has just touched the ground and nothing has been dealt yet.
- * Every entity passes through here on landing, players included ({@code ServerPlayer.doCheckFallDamage} calls it via
- * super). The fall distance is adjusted before vanilla reads it.</li>
- * <li><b>After {@code Block.updateEntityAfterFallOn}</b> in {@code move} - the ground block has just zeroed the
- * vertical speed. A latex bounce is applied here, or it would be wiped the moment it was set.</li>
- * </ol>
- * Both hooks run on client and server alike, so a player's own predicted movement bounces the same as the server's.
+ * Lets our liquids change a landing; the rules are in {@link FluidFallCushion}. At the head of {@code checkFallDamage}
+ * the fall distance is adjusted before vanilla reads it; after {@code Block.updateEntityAfterFallOn} in {@code move}
+ * the latex bounce is applied, since that call zeroes vertical speed. Both run on client and server alike.
  */
 @Mixin(Entity.class)
 public abstract class MixinEntity_FluidFallCushion {

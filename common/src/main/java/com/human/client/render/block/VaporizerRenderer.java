@@ -23,13 +23,9 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The vaporizer: its geo model in its edition's skin, and the liquid in its tank drawn behind the side windows.
- * <h2>THE LIQUID</h2> [stated] Oct 17: it can hold any of the liquids it takes, so the model's own liquid is hidden and
- * the REAL fluid is drawn in its place - its own texture and colour from the loader (FluidClientInfo), filled to the
- * tank's level. Lava glows; nothing else does. The tank's level reaches the client twice a second at most, and only
- * when it changes (ElectricMachineBlockEntity's client sync).
- * <h2>THE DOCKED TANK</h2> The aluminum tank at the back only shows while it works, filling over each 10-second job.
- * <h2>COST</h2> One extra textured box per vaporizer in view; nothing when the tank is empty.
+ * The vaporizer: its geo model in its edition's skin, with the real fluid in its tank (texture and colour from the
+ * loader, filled to the tank's level) drawn in place of the model's own liquid. Lava glows; nothing else does.
+ * The docked aluminum tank at the back shows only while working, filling over each 10-second job.
  */
 public class VaporizerRenderer extends AzBlockEntityRenderer<ElectricMachineBlockEntity> implements com.human.client.render.OversizedRender<ElectricMachineBlockEntity> {
 

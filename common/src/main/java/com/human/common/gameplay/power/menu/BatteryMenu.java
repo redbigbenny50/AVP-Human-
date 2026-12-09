@@ -19,12 +19,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The battery's screen: charge, rate, store mode, and four upgrade slots with the settings the installed modules add.
- * <p>
- * Buttons go through vanilla's menu-button click ({@link #clickMenuButton}) - no packets of our own. The numbers come
- * through {@link ContainerData}, which vanilla sends as 16-bit values, so every long is four pieces
- * ({@link BatteryBlockEntity#unchunk}).
- * </p>
+ * The battery's screen: charge, rate, store mode, and four upgrade slots. Buttons use vanilla's
+ * {@link #clickMenuButton}; numbers come through {@link ContainerData} as 16-bit values, so every long is four
+ * pieces ({@link BatteryBlockEntity#unchunk}).
  */
 public class BatteryMenu extends AbstractContainerMenu {
 
@@ -36,7 +33,7 @@ public class BatteryMenu extends AbstractContainerMenu {
 
     public static final int BUTTON_ALARM = 3;
 
-    /** [stated] Oct 2: side-button pop-ups set a value directly. BUTTON_SET_MODE + mode ordinal. */
+    /** Side-button pop-ups set a value directly. BUTTON_SET_MODE + mode ordinal. */
     public static final int BUTTON_SET_MODE = 10;
 
     /** BUTTON_SET_RESERVE + index into RESERVE_PERCENT - needs the emergency card. */
@@ -284,8 +281,8 @@ public class BatteryMenu extends AbstractContainerMenu {
         }
 
         /**
-         * Upgrade cards only, one per slot. A MODULE (anything but capacity and transfer) goes in once: a second copy
-         * would do nothing, so it is refused rather than silently wasted.
+         * Upgrade cards only, one per slot. A module (anything but capacity and transfer) goes in once; a second copy is
+         * refused.
          */
         @Override
         public boolean mayPlace(@NotNull ItemStack stack) {
@@ -316,8 +313,8 @@ public class BatteryMenu extends AbstractContainerMenu {
         }
 
         /**
-         * ⚠ A capacity upgrade stays put while the battery holds more than it could hold without it - taking it out
-         * would delete the difference. The screen's tooltip says why. Works on both sides: the numbers are menu data.
+         * A capacity upgrade stays while the battery holds more than it could without it (removing it would delete the
+         * difference). Works on both sides: the numbers are menu data.
          */
         @Override
         public boolean mayPickup(@NotNull Player player) {

@@ -37,10 +37,7 @@ public class WorldGen {
             )
             // Monazite Ore
             .add(ModificationPhase.ADDITIONS, context -> context.hasTag(BiomeTags.IS_JUNGLE), monaziteOreJungleModifiers())
-            // Zinc Ore
-            // Nov 12 - Overworld only, matching NeoForge: this selector had no dimension check, so it also added the
-            // vein
-            // to every Nether and End biome (where it found no stone and did nothing).
+            // Zinc Ore, overworld only (as on NeoForge)
             .add(
                 ModificationPhase.ADDITIONS,
                 BiomeSelectors.foundInOverworld().and(context -> !context.getBiomeKey().equals(Biomes.DRIPSTONE_CAVES)),

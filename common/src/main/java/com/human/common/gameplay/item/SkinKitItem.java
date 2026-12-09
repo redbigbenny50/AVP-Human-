@@ -13,9 +13,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * [stated] Oct 2: the Skin Kit - one item for every skin. It carries the skin's id as a component and is tinted with
- * the skin's colour. Skins are defined in resource packs beside their textures ({@code assets/<ns>/avp_human/skins/}),
- * so a single pack adds a whole skin; a kit whose skin is missing makes the turret fall back to the USCM default.
+ * The Skin Kit: one item for every skin, carrying the skin's id as a component and tinted with its colour. Skins are
+ * defined in resource packs beside their textures ({@code assets/<ns>/avp_human/skins/}); a kit whose skin is missing
+ * makes the turret fall back to the USCM default.
  */
 public class SkinKitItem extends Item {
 

@@ -11,22 +11,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Charge for the powered hand tools - the wiring tool and the gene reader. [stated] Nov 13: "every 500 fe is a use and
- * they can charge up to 100k so thats 1/5 a charging station to fully charge and 200 uses."
- * <ul>
- * <li>{@value #CAPACITY} FE, {@value #USE_COST} FE a use: 200 uses from full.</li>
- * <li>Kept in {@link HumanDataComponents#STORED_POWER}, the component the batteries use. NO component means FULL
- * ([stated] "start full"): a freshly crafted or looted tool, and every tool already in a saved world, works at once.
- * Only a tool that has been used carries a number.</li>
- * <li>Recharged like a battery pack - the charging hub's plate or any mod's charger, through each loader's energy item
- * registration. It only ever TAKES power: no machine can drain a tool to run itself.</li>
- * <li>Free in creative ([stated] "free in creative"), like vanilla durability.</li>
- * <li>Out of charge, the tool says so above the hotbar and does nothing. It never breaks.</li>
- * </ul>
- * <p>
- * ⚠ Spend on the SERVER. The component syncs to the client, so a client-only effect (the resonator sphere) asks
- * {@link #canUse} with the same answer the server reached.
- * </p>
+ * Charge for the powered hand tools (wiring tool, gene reader): {@value #CAPACITY} FE, {@value #USE_COST} FE a use.
+ * Stored in {@link HumanDataComponents#STORED_POWER}; no component means full, so new and old tools work at once.
+ * Recharged like a battery pack, but never drained by machines. Free in creative; when flat it says so and does
+ * nothing. Spend on the server; the component syncs, so client-side checks of {@link #canUse} agree.
  */
 public final class ToolCharge {
 

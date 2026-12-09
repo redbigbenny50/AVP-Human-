@@ -16,9 +16,7 @@ import net.minecraft.world.item.Items;
 import java.util.Collection;
 import java.util.Objects;
 
-/**
- * Strategy for using lingering potions of regeneration.
- */
+/** Strategy for using lingering potions of regeneration. */
 public class LingeringRegenPotionStrategy implements HealingStrategy {
 
     @Override

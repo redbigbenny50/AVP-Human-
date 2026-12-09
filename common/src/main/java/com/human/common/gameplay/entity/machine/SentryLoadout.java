@@ -12,12 +12,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 
 /**
- * The sentry's loadout - every slot but the battery. [stated] Oct 2: nine ammo slots (loose rounds, rockets, or filled
- * ammo chests), four upgrade-card slots (one card each), and a skin, network-card and sensor-lens slot.
- * <p>
- * The rules live here so the turret's container and its menu agree. Ammo is drawn from the loadout ONLY - the old
- * nearby-chest search is gone.
- * </p>
+ * The sentry's loadout - every slot but the battery: nine ammo slots (loose rounds, rockets or filled ammo chests),
+ * four upgrade-card slots (one card each), and a skin, network-card and sensor-lens slot. The rules live here so the
+ * turret's container and menu agree. Ammo comes from the loadout only.
  */
 public final class SentryLoadout {
 
@@ -82,7 +79,7 @@ public final class SentryLoadout {
                 return false;
             }
 
-            // [stated] Oct 2: one of each card; caseless and rocket ammo exclude each other.
+            // One of each card; caseless and rocket ammo exclude each other.
             for (int other = CARD_FIRST; other < CARD_FIRST + CARD_SLOTS; other++) {
                 if (other != slot && loadout.getItem(other).getItem() instanceof UpgradeCardItem fitted) {
                     var card = item.getCard();
@@ -145,9 +142,8 @@ public final class SentryLoadout {
     }
 
     /**
-     * Takes ONE round of {@code type}: loose rounds first, then from inside a carried ammo chest. A chest is drawn down
-     * in place - its stored contents are rewritten one round lighter - and an emptied chest stays in the slot for the
-     * player to take back. Nothing is created or destroyed except the one round fired.
+     * Takes one round of {@code type}: loose rounds first, then from inside a carried ammo chest, which is drawn down
+     * in place and stays in the slot when empty.
      *
      * @return whether a round was taken
      */

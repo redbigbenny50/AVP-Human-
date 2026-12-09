@@ -11,22 +11,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Keeps GUI text inside its frame.
+ * Keeps GUI text inside its frame without shrinking or scaling it: fixed sentences wrap inside the frame (or get
+ * reworded shorter in the lang file), and player-controlled text such as a turret's name is cut with "...".
  * <p>
- * [stated] Oct 18 - "Text should never be larger than its frames borders there should be no overlapping text", and Oct
- * 16 - all GUI text stays the same font and size. [stated] Oct 23 - the MU/TH/UR defence terminal's empty-network line
- * ran straight off the side of its panel, "can you check other things that might have same error".
- * </p>
- * <p>
- * Nothing here shrinks or scales text. A fixed sentence that is too long either wraps onto more lines inside its frame
- * or is reworded shorter in the lang file; text the player controls (a turret's name, a block position) is cut at the
- * frame with "..." because there is no rewording a name.
- * </p>
- * <p>
- * ⚠ TOOLTIPS. Vanilla draws {@code renderTooltip(font, Component, ...)} and {@code renderComponentTooltip} as ONE line
- * per component, however long - several of ours ran 300-580 px, wider than the whole screen at a large GUI scale.
- * {@link #tooltip} wraps them at the same 170 px vanilla's own button tooltips ({@code Tooltip.create}) use.
- * </p>
+ * {@link #tooltip} also wraps tooltips at vanilla's 170 px; the plain {@code renderTooltip(font, Component, ...)} draws
+ * each component as one line however long, which can run wider than the screen.
  */
 public final class GuiText {
 

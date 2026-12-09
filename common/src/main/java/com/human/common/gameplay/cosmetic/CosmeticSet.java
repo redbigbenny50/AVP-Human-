@@ -1,8 +1,8 @@
 package com.human.common.gameplay.cosmetic;
 
 /**
- * The crafter's SETS column - the concept sheets' themed sets. ALL is the screen's own filter, not a set. The column
- * scrolls ([stated] Oct 31), so the lab expansion's sets simply follow the furniture ones.
+ * The crafter's sets column - the concept sheets' themed sets. ALL is the screen's own filter, not a set. The column
+ * scrolls, so the lab expansion's sets simply follow the furniture ones.
  */
 public enum CosmeticSet {
 

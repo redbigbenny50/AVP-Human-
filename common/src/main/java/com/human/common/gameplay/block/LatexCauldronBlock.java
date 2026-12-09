@@ -26,34 +26,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A cauldron holding latex. [stated] Sep 24: "you need to place a cauldron under the latex and it fills up like rain or
- * lava think dripstone", "if you leave it in the cauldron it will start hardening into a latex block", "you extract the
- * latex block just by right clicking the cauldron", and "if you attach a liquid pipe to it or bucket the liquid before
- * it hardens into a block you get liquid latex".
- * <h2>The two lives of a full cauldron</h2> A cauldron fills to {@value LayeredCauldronBlock#MAX_FILL_LEVEL} like any
- * other. Once full it starts curing, and {@link #CURED} is the fork in the road:
- * <ul>
- * <li>NOT cured - still liquid. A bucket or canister takes liquid latex out, which is the whole reason to come back for
- * it promptly.</li>
- * <li>CURED - it has set. Right-click and you get a latex BLOCK and an empty cauldron. The liquid is gone; you can no
- * longer bucket it.</li>
- * </ul>
- * That is the trade the design is built around: latex left alone becomes a solid, and liquid latex is something you
- * have to go and collect.
- * <p>
- * ⚠ Precipitation is {@link Biome.Precipitation#NONE}: rain must NOT top up a latex cauldron. The superclass fills from
- * weather otherwise, which would water down the tap entirely.
- * </p>
- * <p>
- * ⚠ Curing is a RANDOM TICK, like the liquid block, so nothing is stored per cauldron. At the default rate that
- * averages a bit over two minutes once full.
- * </p>
- * <p>
- * [stated] Nov 24 - "tried putting an item pipe under a cauldron and it wouldnt attach. i need this to happen so it can
- * suck out the latex block when it hardens". A CURED cauldron hands its latex block out of its BOTTOM, the way the
- * vanilla composter hands out bone meal: an item pipe, a hopper or another mod's pipe underneath takes the block and
- * leaves an empty cauldron, ready for the tap to fill again. Nothing can be put in, and no other face gives anything.
- * </p>
+ * A cauldron holding latex, filled by the tap. Once full it cures on random ticks (nothing stored per cauldron): before
+ * {@link #CURED} a bucket or canister takes liquid latex; after, right-click (or a pipe or hopper underneath, like the
+ * composter) takes a latex block and leaves it empty. Precipitation is {@link Biome.Precipitation#NONE} so rain never
+ * tops it up.
  */
 public class LatexCauldronBlock extends LayeredCauldronBlock implements WorldlyContainerHolder {
 
@@ -73,10 +49,8 @@ public class LatexCauldronBlock extends LayeredCauldronBlock implements WorldlyC
         builder.add(CURED);
     }
 
-    // ⚠ NO codec() OVERRIDE, AND THAT IS NOT AN OMISSION. LayeredCauldronBlock.codec() is declared to return exactly
-    // MapCodec<LayeredCauldronBlock>, not a wildcard, so a subclass CANNOT narrow it - the compiler rejects any
-    // override. Inheriting the parent's codec is the only legal option; it is used for datapack block definitions,
-    // which this block is never created through.
+    // No codec() override on purpose: LayeredCauldronBlock.codec() returns exactly MapCodec<LayeredCauldronBlock>, so a
+    // subclass cannot narrow it. The inherited codec is only for datapack block definitions, never used here.
 
     @Override
     protected boolean isRandomlyTicking(@NotNull BlockState state) {
@@ -90,7 +64,7 @@ public class LatexCauldronBlock extends LayeredCauldronBlock implements WorldlyC
         @NotNull BlockPos pos,
         @NotNull RandomSource random
     ) {
-        // Only a FULL cauldron sets. A part-filled one is still being filled and should wait for the tap.
+        // Only a full cauldron sets; a part-filled one waits for the tap.
         if (state.getValue(CURED) || state.getValue(LEVEL) < MAX_FILL_LEVEL) {
             return;
         }
@@ -102,16 +76,13 @@ public class LatexCauldronBlock extends LayeredCauldronBlock implements WorldlyC
         level.setBlockAndUpdate(pos, state.setValue(CURED, true));
     }
 
-    /**
-     * What a pipe or hopper under the cauldron sees: the latex block once cured, nothing before. Built fresh for each
-     * look, like the composter's, so it can never go stale.
-     */
+    /** What a pipe or hopper under the cauldron sees: the latex block once cured, nothing before. Built fresh each look. */
     @Override
     public @NotNull WorldlyContainer getContainer(@NotNull BlockState state, @NotNull LevelAccessor level, @NotNull BlockPos pos) {
         return new Output(level, pos, state.getValue(CURED) ? new ItemStack(CoreBlocks.LATEX_BLOCK.get()) : ItemStack.EMPTY);
     }
 
-    /** One slot, out of the bottom only. Taking the block empties the cauldron, exactly as the right-click does. */
+    /** One slot, out of the bottom only. Taking the block empties the cauldron, as right-click does. */
     private static final class Output extends SimpleContainer implements WorldlyContainer {
 
         private static final int[] BOTTOM = { 0 };
@@ -157,7 +128,7 @@ public class LatexCauldronBlock extends LayeredCauldronBlock implements WorldlyC
             if (emptied || !isEmpty()) {
                 return;
             }
-            // Only a cauldron that is STILL cured is emptied: a view taken earlier must never wipe a refilled one.
+            // Only a cauldron that is still cured is emptied: an older view must never wipe a refilled one.
             var now = level.getBlockState(pos);
             if (now.getBlock() instanceof LatexCauldronBlock && now.getValue(CURED)) {
                 emptied = true;

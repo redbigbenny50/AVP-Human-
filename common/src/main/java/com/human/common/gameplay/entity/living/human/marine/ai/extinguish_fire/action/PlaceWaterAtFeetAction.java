@@ -36,12 +36,9 @@ public class PlaceWaterAtFeetAction {
         if (currentWaterPosOption.isNone()) {
             var blockPos = getBestPosForWaterPlacement(marine);
 
-            // ⚠ Oct 5 audit - POUR IT THE WAY A PLAYER DOES. This used to set a water block outright, which ignored
-            // every rule a real bucket obeys: the Nether's evaporation, and any mod dimension that refuses water. The
-            // vanilla bucket's own placement respects them - and when it refuses, the marine remembers that water does
-            // not work here (MarineBucketMemory) instead of trying again on every flame.
-            // ⚠ Review fix - a refusal only teaches anything when the spot was clear: pouring onto lava or into a block
-            // that cannot take water fails in every dimension, and must not mark this one waterless.
+            // Pour it the way a player's bucket does, so the Nether and mod dimensions that refuse water are respected.
+            // A refusal is remembered (MarineBucketMemory), but only when the spot was clear: lava or a block that
+            // can't take water fails everywhere and must not mark this dimension waterless.
             var spotWasClear = marine.level().getBlockState(blockPos).canBeReplaced()
                 && marine.level().getFluidState(blockPos).isEmpty();
             var placed = ((net.minecraft.world.item.BucketItem) Items.WATER_BUCKET)
@@ -62,8 +59,8 @@ public class PlaceWaterAtFeetAction {
             marine.noteBucketAttempt();
         }
 
-        // [stated] Oct 5: keep the marine told about the water each tick, so if this action is dropped without
-        // its finish callback the marine takes the water back itself (Marine.tick).
+        // Keep the marine told about the water each tick, so if this action is dropped without its finish callback
+        // the marine takes the water back itself (Marine.tick).
         blackboard.getOrDefault(WATER_POS_OPTION, Option.none()).ifSome(marine::trackPlacedWater);
 
         return Action.Signal.CONTINUE;
@@ -88,14 +85,12 @@ public class PlaceWaterAtFeetAction {
                 blockState.is(Blocks.WATER)
                     && marine.distanceToSqr(blockPos.getCenter()) <= INTERACT_RANGE_IN_BLOCKS * INTERACT_RANGE_IN_BLOCKS
             ) {
-                // Block state is water AND marine is close enough to pick up block state.
-                // Set the block state to air.
+                // Water there and the marine is close enough: pick it back up.
                 marine.level().setBlock(blockPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 // Add the water bucket back to the marine's inventory.
                 marine.getInventory().addItem(Items.WATER_BUCKET);
             } else {
-                // Otherwise block state is not water OR marine is too far away from it to pick it up, so return an
-                // empty bucket to the marine's inventory.
+                // Otherwise the water is gone or out of reach: return an empty bucket.
                 marine.getInventory().addItem(Items.BUCKET);
             }
 

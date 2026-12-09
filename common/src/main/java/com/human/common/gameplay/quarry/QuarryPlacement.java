@@ -10,18 +10,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Where a quarry terminal may stand. Shared by the block (which refuses a bad spot) and the placement hologram (which
- * shows the player why), so the two can never disagree.
- * <h2>THE RULE</h2> The terminal goes just outside a chunk, back toward it. The frame ring sits one block outside the
- * chunk, and the terminal's back row sits against the ring:
- *
- * <pre>
- *   core ── back row ── ring ── first block of the chunk being mined
- *    +0        +1        +2       +3   (blocks toward the back)
- * </pre>
- *
- * So the block three behind the core must be the FIRST block of a chunk along that axis. Anywhere else, the player is
- * told how many blocks to move.
+ * Where a quarry terminal may stand, shared by the block and the placement hologram so they never disagree. The
+ * terminal's back row sits against the frame ring one block outside the chunk, so the block
+ * {@link #AREA_OFFSET} behind the core must be the first block of a chunk; otherwise the player is told how far to
+ * move.
  */
 public final class QuarryPlacement {
 
@@ -32,8 +24,7 @@ public final class QuarryPlacement {
 
     /**
      * @param fits      all six spaces are free and nobody is standing in them
-     * @param shift     blocks to move the terminal toward the chunk (positive) or away from it (negative); 0 = at an
-     *                  edge
+     * @param shift     blocks to move toward the chunk (positive) or away (negative); 0 = at an edge
      * @param areaChunk the chunk the quarry would start from (only meaningful when {@code shift == 0})
      */
     public record Result(
@@ -47,9 +38,7 @@ public final class QuarryPlacement {
         }
     }
 
-    /**
-     * @param placing the terminal block's state, used to test whether anyone is standing in each space
-     */
+    /** @param placing the terminal block's state, used to test whether anyone is standing in each space */
     public static Result check(Level level, BlockPos core, Direction facing, BlockState placing, @Nullable BlockPlaceContext context) {
         var fits = true;
 
@@ -66,7 +55,7 @@ public final class QuarryPlacement {
                 break;
             }
 
-            // Nobody standing in the space - a part placed into a player or mob would trap them inside it.
+            // Nobody standing in the space: a part placed into a player or mob would trap them.
             if (!level.isUnobstructed(placing, pos, CollisionContext.empty())) {
                 fits = false;
                 break;
@@ -80,9 +69,8 @@ public final class QuarryPlacement {
     }
 
     /**
-     * Blocks the terminal must move along {@code back} so that {@code first} becomes the first block of a chunk seen
-     * from outside: the 0th block when the back points the positive way (south/east), the 15th when it points the
-     * negative way (north/west). The smaller of the two moves is returned.
+     * Blocks the terminal must move along {@code back} so {@code first} becomes a chunk's first block seen from
+     * outside (0th when back points south/east, 15th when north/west). The smaller of the two moves.
      */
     static int shiftToEdge(BlockPos first, Direction back) {
         var coordinate = back.getAxis() == Direction.Axis.X ? first.getX() : first.getZ();

@@ -23,22 +23,11 @@ import net.minecraft.world.level.material.FlowingFluid;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A poured xeno acid. [stated] Oct 17: it eats blocks exactly like the blood it comes from, does to anything standing
- * in it what that blood does, and a poured source fades after 20 seconds (see {@link AcidSources}).
- * <h2>EATING BLOCKS - avp_alien's own rule</h2> Every acid block, source or flowing, bites the block it rests on every
- * {@value #BITE_INTERVAL_TICKS} ticks for 0.2 damage a tick - the blood's AcidBlockDamageUtil, with the same 4-tick
- * batching and the same BLib crack progress, so a block melts under the fluid exactly as fast as under a bleed:
- * <ul>
- * <li>avp_alien's immunity tag for the strain is respected, and avp_human's {@code acid_resistant_3x} blocks
- * (composite) take a third of the damage, lasting three times as long.</li>
- * <li>NETHER acid starts fires as it eats - the blood puts fire on top of what it bites; a fluid fills that space, so
- * the fire takes the air beside it instead.</li>
- * <li>IRRADIATED acid turns what it eats through to blue ice (nether resin to netherrack; resin veins and webs just
- * go). [stated] Oct 18: it also freezes what cryo freezes - water beside it to ice, lava to obsidian (flowing lava to
- * cobblestone).</li>
- * </ul>
- * <h2>COST</h2> One scheduled block tick per acid block every 4 ticks, one block read under it, and a crack update only
- * when it actually bites. Nothing at all while nothing is poured.
+ * A poured xeno acid: eats blocks like the blood it comes from, does the same to anything standing in it, and a poured
+ * source fades after 20 seconds (see {@link AcidSources}).
+ * <p>
+ * Every acid block bites the block under it every {@value #BITE_INTERVAL_TICKS} ticks using the blood's damage and
+ * crack progress. Nether acid also lights fires; irradiated acid freezes what it eats and what cryo freezes nearby.
  */
 public class AcidLiquidBlock extends LiquidBlock {
 
@@ -48,7 +37,7 @@ public class AcidLiquidBlock extends LiquidBlock {
     /** avp_alien's damage per tick (multiplier 1), times the batch. */
     public static final float BITE_DAMAGE = 0.2F * BITE_INTERVAL_TICKS;
 
-    /** [stated] Oct 3 (avp_alien): composite lasts three times as long under acid. */
+    /** Composite lasts three times as long under acid. */
     private static final TagKey<Block> ACID_RESISTANT_3X = TagKey.create(
         Registries.BLOCK,
         ResourceLocation.fromNamespaceAndPath("avp_human", "acid_resistant_3x")
@@ -127,7 +116,7 @@ public class AcidLiquidBlock extends LiquidBlock {
 
         bite(level, pos, random);
 
-        // [stated] Oct 18 - the irradiated blood freezes what cryo freezes: water beside it to ice, lava to obsidian.
+        // Irradiated acid freezes what cryo freezes: water beside it to ice, lava to obsidian.
         if (kind == AcidKind.IRRADIATED) {
             freezeNeighbours(level, pos);
         }
@@ -224,8 +213,8 @@ public class AcidLiquidBlock extends LiquidBlock {
     }
 
     /**
-     * ⚠ {@code entityInside} runs for EVERY block an entity overlaps, so standing in acid two blocks deep would count
-     * twice a tick. Only one block counts: the one at the feet, or, when the feet are out of it, the one at the eyes.
+     * {@code entityInside} runs for every block an entity overlaps, so only one counts: the one at the feet, or the
+     * one at the eyes when the feet are out of it.
      */
     private boolean isCountedBlock(Level level, BlockPos pos, Entity entity) {
         var feet = entity.blockPosition();

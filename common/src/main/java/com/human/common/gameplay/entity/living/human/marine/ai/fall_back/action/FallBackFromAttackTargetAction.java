@@ -17,19 +17,10 @@ import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Gives ground while the magazine runs out.
- * <p>
- * Two movement modes, tried in that order:
- * <ol>
- * <li>A BACKPEDAL. The marine keeps facing wherever it is aiming and moves along the away-vector using strafe inputs,
- * the same way a player holding S retreats while keeping the crosshair on a target. Nothing here touches rotation, so
- * the aim {@code GunStrategy} sets each tick survives and the gun points at what it is shooting.</li>
- * <li>A PATHFOUND RETREAT, when the ground directly behind will not take a backpedal. This turns the body and runs,
- * which looks worse and fires worse, but it routes around obstacles.</li>
- * </ol>
- * The distinction matters because MOVE_TO turns the body toward its waypoint every tick and derives movement from that
- * yaw. Used while firing it fights {@code GunStrategy}'s per-tick {@code lookAt} - the marine ends up crabbing sideways
- * at roughly ninety degrees to both the target and the retreat point. Strafing has no such conflict.
+ * Gives ground while the magazine runs out. First tries a backpedal: strafe inputs along the away-vector while still
+ * facing the target, so {@code GunStrategy}'s aim survives. If the ground behind will not take it, falls back to a
+ * pathfound retreat, which turns and runs. MOVE_TO is avoided while firing because it turns the body toward its
+ * waypoint and fights {@code GunStrategy}'s per-tick {@code lookAt}.
  */
 public class FallBackFromAttackTargetAction {
 
@@ -38,36 +29,29 @@ public class FallBackFromAttackTargetAction {
     private static final StateKey<Integer> FAILED_RETREAT_ATTEMPTS = StateKey.sensed("failed_retreat_attempts");
 
     /**
-     * How far out to look for somewhere to run to when backpedalling is not an option. Larger than the eight blocks of
-     * separation being asked for, because the search is a random one within ninety degrees of straight-away and rarely
-     * lands on the exact bearing.
+     * How far out to look for somewhere to run when backpedalling is not an option. Generous, because the search is
+     * random within ninety degrees of straight away and rarely lands on the exact bearing.
      */
     private static final int RETREAT_SEARCH_RADIUS_IN_BLOCKS = 12;
 
     private static final int RETREAT_SEARCH_Y_RANGE_IN_BLOCKS = 5;
 
-    /**
-     * Slightly faster than a walk. A marine giving ground is not strolling, but sprinting away reads as a rout.
-     */
+    /** Slightly faster than a walk: giving ground, not fleeing. */
     private static final double RETREAT_SPEED_MODIFIER = 1.15;
 
     /**
-     * How far behind the marine to test the footing before committing to a backpedal.
-     * <p>
-     * This test is ours rather than the one inside {@link net.minecraft.world.entity.ai.control.MoveControl}, because
-     * vanilla's probe is scaled by the movement speed and so barely leaves the block the mob is standing in - and its
-     * response to a blocked strafe is to walk FORWARD, which here would march the marine into the thing chasing it.
+     * How far behind the marine to test the footing before committing to a backpedal. Our own test: vanilla's {@link
+     * net.minecraft.world.entity.ai.control.MoveControl} probe barely leaves the current block, and on a blocked strafe
+     * it walks forward, into the attacker.
      */
     private static final double FOOTING_PROBE_DISTANCE_IN_BLOCKS = 1.5;
 
-    /**
-     * Distance at which the current retreat position counts as reached and a fresh one is picked.
-     */
+    /** Distance at which the current retreat position counts as reached and a fresh one is picked. */
     private static final double ARRIVAL_DISTANCE_IN_BLOCKS = 2.0;
 
     /**
-     * Consecutive failures to move anywhere before the marine gives up on retreating. Cornered, standing and fighting
-     * beats shuffling on the spot - and aborting hands the decision back to the planner rather than burning ticks.
+     * Consecutive failures to move before the marine gives up retreating; cornered, it stands and fights and the
+     * planner takes over.
      */
     private static final int MAXIMUM_FAILED_ATTEMPTS = 3;
 
@@ -103,11 +87,8 @@ public class FallBackFromAttackTargetAction {
     }
 
     /**
-     * Moves along the away-vector without altering the marine's facing.
-     * <p>
-     * The away-vector is world space and the strafe inputs are relative to the body, so it is resolved against the
-     * current yaw rather than assuming the marine is already facing the target. Backing straight up is then just the
-     * common case of that, not a special one: whatever the marine happens to be looking at, it still moves away.
+     * Moves along the away-vector without altering the marine's facing. The world-space vector is resolved against the
+     * current yaw, so it works whatever the marine is looking at.
      *
      * @return whether the backpedal was taken.
      */
@@ -132,9 +113,8 @@ public class FallBackFromAttackTargetAction {
     }
 
     /**
-     * The pathfound fallback: vanilla's own flee search, the one AvoidEntityGoal uses. It picks a random spot within
-     * ninety degrees of directly away from the target and rejects anything the navigation cannot stand on or that
-     * carries a pathfinding malus, so ledges, lava and fire are screened out before a path is ever requested.
+     * The pathfound fallback: vanilla's flee search (as AvoidEntityGoal uses), a random spot within ninety degrees of
+     * directly away that the navigation can stand on and carries no malus, so ledges, lava and fire are screened out.
      */
     private static Action.Signal runForIt(
         Action.Context<? extends Marine> context,
@@ -165,8 +145,8 @@ public class FallBackFromAttackTargetAction {
 
                 yield Action.Signal.CONTINUE;
             }
-            // Somewhere unreachable was chosen. Park the retreat position on top of the marine so the arrival test
-            // forces a fresh pick next tick; MoveToPosAction has already pushed its own recalculation delay out.
+            // Somewhere unreachable was chosen. Park the retreat position on the marine so the arrival test forces a
+            // fresh pick next tick.
             case NO_PATH -> {
                 blackboard.set(RETREAT_POSITION, marine.position());
 
@@ -175,10 +155,7 @@ public class FallBackFromAttackTargetAction {
         };
     }
 
-    /**
-     * The horizontal unit vector pointing from the target to the marine, or null when the two are effectively in the
-     * same place.
-     */
+    /** The horizontal unit vector from the target to the marine, or null when they are effectively in the same place. */
     private static Vec3 awayDirectionOrNull(Marine marine, LivingEntity attackTarget) {
         var offset = marine.position().subtract(attackTarget.position());
         var horizontalOffset = new Vec3(offset.x, 0.0, offset.z);
@@ -196,8 +173,8 @@ public class FallBackFromAttackTargetAction {
     }
 
     /**
-     * A stored retreat position stops being useful either once it is reached, or once the target has chased past it -
-     * running to a spot no further from the attacker than the marine already is would be worse than standing still.
+     * A stored retreat position stops being useful once reached, or once the target has chased past it - running to a
+     * spot no further from the attacker would be worse than standing still.
      */
     private static boolean shouldPickNewRetreatPosition(Marine marine, LivingEntity attackTarget, Vec3 retreatPosition) {
         if (marine.distanceToSqr(retreatPosition) <= ARRIVAL_DISTANCE_IN_BLOCKS * ARRIVAL_DISTANCE_IN_BLOCKS) {

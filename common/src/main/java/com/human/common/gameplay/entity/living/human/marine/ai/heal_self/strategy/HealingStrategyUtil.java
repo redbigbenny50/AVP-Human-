@@ -105,8 +105,7 @@ public class HealingStrategyUtil {
     }
 
     /**
-     * Gets healing from food saturation. Higher saturation = more healing potential. Returns saturation as healing
-     * equivalent (saturation * 2 as rough healing value).
+     * Scores food as healing: nutrition x 0.5 plus saturation x 2.
      */
     public static float getFoodHealing(ItemStack itemStack) {
         var foodProps = itemStack.get(DataComponents.FOOD);
@@ -115,9 +114,7 @@ public class HealingStrategyUtil {
             return 0.0f;
         }
 
-        // Nutrition provides direct food bar restoration
-        // Saturation provides passive healing when food bar is full
-        // Use a weighted combination for scoring
+        // Nutrition refills the food bar; saturation drives passive healing. Weighted for scoring.
         return foodProps.nutrition() * 0.5f + foodProps.saturation() * 2.0f;
     }
 

@@ -12,15 +12,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Everything a power store does, shared by the {@code battery} and the {@code charging_hub}.
- * <p>
- * ⭐ [stated] Sep 29: the block that shipped in the MDK as the battery (the ESU with the charging plate) became the
- * charging hub at 500k, and a NEW battery block at 1.5M took the name. This class is the old ESU with the charging
- * plate taken out, so both keep identical grid behaviour: store modes, the transfer cap, the device name, and charge
- * that survives being broken.
- * </p>
- * <h2>⚠ THE TRANSFER CAP IS PER STORE, NOT PER WIRE</h2> [stated] Sep 22: wires carry no rate limit. The cap here is
- * what stops one store from swallowing a whole grid's surplus or dumping its entire charge into a single tick.
+ * Everything a power store does, shared by the {@code battery} and the {@code charging_hub}: store modes, the
+ * transfer cap, the device name, and charge that survives being broken. The transfer cap is per store, not per
+ * wire (wires have no limit): it stops one store swallowing a grid's surplus or dumping its charge in one tick.
  */
 public abstract class PowerStorageBlockEntity extends PowerNodeBlockEntity implements PowerNode.PowerStore {
 
@@ -64,8 +58,8 @@ public abstract class PowerStorageBlockEntity extends PowerNodeBlockEntity imple
     }
 
     /**
-     * Whether the grid may charge this store right now. Always true here; a battery with the redstone upgrade can say
-     * no.
+     * Whether the grid may charge this store right now. Always true here; a battery with the redstone upgrade can
+     * say no.
      */
     protected boolean canCharge() {
         return true;
@@ -78,7 +72,7 @@ public abstract class PowerStorageBlockEntity extends PowerNodeBlockEntity imple
 
     @Override
     public long getRequestedPower() {
-        // ⚠ getCapacity()/getTransferRate(), never the fields: a subclass (the upgraded battery) computes them.
+        // getCapacity()/getTransferRate(), never the fields: the upgraded battery computes them.
         return canCharge() ? Math.max(0L, Math.min(getTransferRate(), getCapacity() - storedPower)) : 0L;
     }
 
@@ -116,9 +110,7 @@ public abstract class PowerStorageBlockEntity extends PowerNodeBlockEntity imple
         return storedPower;
     }
 
-    /**
-     * Spends charge on something other than the grid - the charging hub's plate. Returns what was actually taken.
-     */
+    /** Spends charge on something other than the grid (the charging hub's plate). Returns what was taken. */
     protected long drainStored(long amount) {
         var taken = Math.max(0L, Math.min(amount, storedPower));
 
@@ -207,10 +199,10 @@ public abstract class PowerStorageBlockEntity extends PowerNodeBlockEntity imple
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
 
-        // ⚠ BEFORE the clamp below: an upgraded battery's capacity depends on its upgrade slots, so they must be loaded
-        // first or a full upgraded battery would be clamped down to its base capacity on every load.
+        // Before the clamp below: an upgraded battery's capacity depends on its upgrade slots, or a full one would be
+        // clamped to base capacity on every load.
         loadBeforeStorage(tag, registries);
-        // ⚠ Clamped on load: a pasted or edited tag cannot put more in a store than it can hold.
+        // Clamped on load so an edited tag cannot overfill a store.
         storedPower = Math.max(0L, Math.min(getCapacity(), tag.getLong(NBT_STORED_POWER)));
         mode = StoreMode.byName(tag.getString(NBT_MODE));
         deviceName = sanitiseName(tag.getString(NBT_NAME));

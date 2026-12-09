@@ -20,9 +20,8 @@ public class MoveUntilAttackTargetInRangeForEquippedBestWeaponAction {
     private static final int REPATH_INTERVAL_TICKS = 20;
 
     /**
-     * [stated] Oct 5 performance review. How long to wait after a failed search. It used to retry EVERY tick: a null
-     * path was stored, read back as "no path yet", and searched again - twenty full pathfinds a second, per marine, for
-     * as long as an unreachable target (a cave mob, something across water) stayed nearest.
+     * Ticks to wait after a failed path search before searching again, so an unreachable target does not cost a full
+     * pathfind every tick.
      */
     private static final int FAILED_PATH_COOLDOWN_TICKS = 30;
 
@@ -41,11 +40,9 @@ public class MoveUntilAttackTargetInRangeForEquippedBestWeaponAction {
         var attackTarget = attackTargetOption.unwrap();
 
         if (pathfinderMob instanceof com.human.common.gameplay.entity.living.human.marine.Marine marine) {
-            // ⚠⚠ Pre-merge review - A FALLING-BACK SQUAD DOES NOT CHASE. This action re-issues its path to the target
-            // every tick, so a retreating marine whose target dropped out of range was dragged straight back toward
-            // it, undoing the retreat move each time. While the squad falls back it holds the target and fires when in
-            // range, but leaves moving to the retreat (Marine.tickFightingRetreat). Sentries and HOLD marines do not
-            // retreat, so they keep their normal rules.
+            // A falling-back squad does not chase: re-pathing to the target every tick would undo the retreat. It holds
+            // the target and fires in range, leaving movement to Marine.tickFightingRetreat. Sentries and HOLD marines
+            // do not retreat.
             if (
                 com.human.common.gameplay.entity.living.human.marine.squad.MarineSquads.retreatPoint(marine) != null
                     && !marine.isSentry()
@@ -54,18 +51,15 @@ public class MoveUntilAttackTargetInRangeForEquippedBestWeaponAction {
                 return Action.Signal.CONTINUE;
             }
 
-            // ⚠⚠ Oct 5 audit - GIVE UP ON WHAT CANNOT BE REACHED. This action used to return CONTINUE forever with no
-            // path: a knife against a mob on a ledge, a gunner out of range across a ravine - frozen for good, because
-            // the same target stayed nearest. Five seconds without getting closer and the target is set aside for ten.
+            // Give up on what cannot be reached: five seconds without getting closer and the target is set aside for
+            // ten (see Marine.recordChaseAndCheckGiveUp).
             if (marine.recordChaseAndCheckGiveUp(attackTarget)) {
                 pathfinderMob.getNavigation().stop();
                 return Action.Signal.ABORT;
             }
 
-            // ⚠ Oct 5 audit - A SENTRY'S LEASH HOLDS IN A FIGHT TOO. It used to apply only when idle, so a sentry
-            // chased
-            // a target as far as it ran and then walked all the way back. At the leash edge it now stops and fights
-            // from there; if the target stays out of reach, the give-up above releases it and the sentry returns.
+            // A sentry's leash holds in a fight too: at the edge it stops and fights from there; if the target stays out
+            // of reach, the give-up above releases it and the sentry returns.
             if (isAtSentryLeashEdge(marine, attackTarget)) {
                 pathfinderMob.getNavigation().stop();
                 return Action.Signal.CONTINUE;

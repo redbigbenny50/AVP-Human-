@@ -4,22 +4,10 @@ import com.human.common.model.GeneCarrier;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * [stated] Oct 30: "For intelligence on a player make it reduce xp cost and increase xp gain."
- * <p>
- * Scales with how much of the gene's cap (100) the player carries - in practice from a gene infusion:
- * </p>
- * <ul>
- * <li><b>XP gain</b> from experience orbs: up to +{@value #GAIN_AT_CAP_PERCENT}% at the cap.</li>
- * <li><b>XP cost</b> of enchanting and of anvil work: up to -{@value #COST_CUT_AT_CAP_PERCENT}% at the cap. An anvil
- * job still costs at least 1 level (vanilla shows no result at 0), and "Too Expensive!" is decided before the cut, as
- * vanilla decides it.</li>
- * </ul>
- * <p>
- * Whole numbers come out of fractions by chance - a cost of 2 cut to 1.4 is 1 level six times in ten, 2 levels four
- * times - so small costs are cut on average instead of never. The anvil's cost is the exception: it is shown before
- * paying, so it rounds to the nearest level instead. Server only; genes are server data, and the server's numbers are
- * what is paid and synced. A negative (weakness) value does nothing here.
- * </p>
+ * The player side of the Intelligence gene, scaled by the share of its cap (100) carried: up to
+ * +{@value #GAIN_AT_CAP_PERCENT}% XP from orbs and up to -{@value #COST_CUT_AT_CAP_PERCENT}% XP cost for enchanting and
+ * anvil work. Fractions round by chance so small costs are cut on average; the anvil cost is shown before paying, so it
+ * rounds to nearest and never drops below 1. Server only; negative values do nothing.
  */
 public final class PlayerIntelligence {
 

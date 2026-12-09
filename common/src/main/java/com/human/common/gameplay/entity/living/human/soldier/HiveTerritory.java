@@ -7,17 +7,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 
 /**
- * Whether a spot is xenomorph hive territory ([stated] Oct 13: "the ape units should appear in xenomorph territory if
- * avp alien is installed even if its not their usual biome").
+ * Whether a spot is xenomorph hive territory, so APE units can appear there even outside their usual biome.
  * <p>
- * Read through BLib's public territory API, so avp_human needs nothing from avp_alien: without it no such claim ever
- * exists and this is always false. avp_alien claims a hive's territory under the hive's LOCATION faction
- * ({@code HiveLocationClaims} passes the HiveLocation id; verified in the 0.2.7s-fork jar), whose data type is
- * {@code avp_alien:location} - so only a claim of that type counts, never another avp_alien faction or a player claim.
- * </p>
- * <p>
- * Cost: a claim-index lookup, made only for a loaded chunk, once per APE patrol attempt (every few in-game days).
- * </p>
+ * Read through BLib's territory API, so avp_human needs nothing from avp_alien (without it this is always false). Only
+ * a claim whose data type is {@code avp_alien:location} counts, the type avp_alien uses for hive territory. One
+ * claim-index lookup per APE patrol attempt, and only for a loaded chunk.
  */
 public final class HiveTerritory {
 

@@ -14,16 +14,10 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * [stated] Oct 21 - "I want to make sure it moving with power, fluid, or items systems wont break them." The two halves
- * of a batch move (see {@link ShipMove}), called by the Sable hook around Sable's own block move:
- * <ol>
- * <li>{@link #begin} BEFORE any block moves: remembers which positions are in the batch, and takes the cable port modes
- * (kept per POSITION in a level-wide save file, not in a block entity - so they cannot travel on their own, and the
- * cable's removal clears them).</li>
- * <li>{@link #finish} AFTER every block is in place: hands each moved block entity the move (phase 1, then phase 2) and
- * writes the cable port modes back at the cables' new positions, turned with the batch.</li>
- * </ol>
- * ⚡ One pass over the batch for each half; a map lookup per block. Runs only when a ship is built or lands.
+ * The two halves of a batch move (see {@link ShipMove}) so moving ships never break power, fluid or item systems.
+ * {@link #begin} runs before any block moves: records the batch and takes the cable port modes (saved per
+ * position level-wide). {@link #finish} runs after: hands each moved block entity the move and writes the port
+ * modes back at the turned positions. One pass per half; runs only when a ship is built or lands.
  */
 public final class ShipMoves {
 

@@ -11,10 +11,9 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Draws a crate once, from its master block. The geo models are centred on the crate's footprint, and the geo renderer
- * centres on the block it is called for and then turns by FACING - so this first moves the origin from the master block
- * to the footprint centre. One renderer serves every family, size and colour: the model and texture come from the
- * crate's own type.
+ * Draws a crate once, from its master block. The geo models are centred on the footprint but the geo renderer centres
+ * on the block it is called for, so this first moves the origin to the footprint centre. One renderer serves every
+ * family, size and colour.
  */
 public class CrateRenderer implements BlockEntityRenderer<CrateBlockEntity>, com.human.client.render.OversizedRender<CrateBlockEntity> {
 

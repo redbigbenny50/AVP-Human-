@@ -37,19 +37,15 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * The quarry terminal: six blocks, see {@link QuarryTerminalPart}. Three editions share this class.
- * <h2>PLACING</h2> Like the fabricator: every space is checked first, so it places whole or not at all. On top of that
- * it must stand just outside a chunk edge with its back to the chunk - {@link QuarryPlacement} - and the player is told
- * how far to move when it does not. The placement hologram shows the same thing before they click.
- * <h2>BRAIN</h2> The block entity sits on BACK_TOP, under the power port; see {@link QuarryTerminalBlockEntity}.
- * <h2>BREAKING</h2> Breaking ANY part breaks the core properly, so the one item drops. Parts whose core is gone tidy
- * themselves away; the core never removes itself on a neighbour change.
+ * The quarry terminal: six blocks (see {@link QuarryTerminalPart}), three editions. Places whole or not at all, and
+ * only just outside a chunk edge with its back to the chunk ({@link QuarryPlacement}); the player is told how far to
+ * move. The block entity sits on BACK_TOP. Breaking any part breaks the core; orphaned parts tidy themselves away.
  */
 public class QuarryTerminalBlock extends HorizontalDirectionalBlock implements EntityBlock {
 
     /**
-     * ⚠ The codec only matters to vanilla's block-type registry; it rebuilds the BARE edition. Every real terminal is
-     * created by {@code HumanQuarry} with its own edition.
+     * Only used by vanilla's block-type registry; it rebuilds the bare edition. Real terminals are created by
+     * {@code HumanQuarry} with their own edition.
      */
     public static final MapCodec<QuarryTerminalBlock> CODEC = simpleCodec(
         properties -> new QuarryTerminalBlock(QuarryEdition.BARE, properties)
@@ -273,8 +269,7 @@ public class QuarryTerminalBlock extends HorizontalDirectionalBlock implements E
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** Breaking the terminal drops everything it holds - nothing is ever deleted. */
-    /** What a carried machine holds (Nov 16). */
+    /** What a carried terminal holds. */
     @Override
     public void appendHoverText(
         @NotNull net.minecraft.world.item.ItemStack stack,
@@ -322,9 +317,8 @@ public class QuarryTerminalBlock extends HorizontalDirectionalBlock implements E
     }
 
     /**
-     * The LIQUID port ([stated] Oct 13: top right, the hydrator's liquid texture): the TOP face of the back-row
-     * counter-clockwise block. Returns the terminal's tank there, null on every other face of every other part. Each
-     * loader exposes it to pipes - ours and other mods' - through its fluid capability / transfer API.
+     * The liquid port: the top face of the back-row counter-clockwise block. Returns the terminal's tank there, null on
+     * every other face and part. Each loader exposes it to pipes through its fluid capability or transfer API.
      */
     public static com.human.common.gameplay.fluid.@Nullable FluidEndpoint liquidPort(
         net.minecraft.world.level.Level level,

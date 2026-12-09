@@ -10,12 +10,9 @@ import org.jetbrains.annotations.Nullable;
 import team.reborn.energy.api.EnergyStorage;
 
 /**
- * Other mods' energy blocks on Fabric: Team Reborn Energy, through a {@link BlockApiCache} per port. Each transfer runs
- * in its own transaction and is committed only when it is real, so a simulated one leaves the block untouched.
- * <p>
- * ⚠ A transaction cannot be opened inside another on the same thread. The grid ticks outside any, but if something ever
- * calls in from within one, the port simply moves nothing that tick rather than throwing.
- * </p>
+ * Other mods' energy blocks on Fabric: Team Reborn Energy via a {@link BlockApiCache} per port. Each transfer runs in
+ * its own transaction, committed only when real. A transaction cannot nest on one thread, so if called from inside one
+ * the port moves nothing that tick rather than throwing.
  */
 public final class FabricExternalEnergy implements ExternalEnergy {
 

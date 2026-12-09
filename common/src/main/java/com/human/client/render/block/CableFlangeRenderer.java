@@ -18,9 +18,9 @@ import net.minecraft.world.inventory.InventoryMenu;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * His cable flange - a 6x6 plate, 1 pixel thick, on the face where a cable meets a block - in the colour of what that
- * block does to the grid: GREEN power comes in, RED power goes out, YELLOW both. [stated] Sep 30: cables have no
- * joiner. The cable is centred on every axis, so one box turned to each face fits exactly.
+ * The cable flange - a 6x6 plate, 1 pixel thick, where a cable meets a block - coloured by what that block does to the
+ * grid: green power in, red power out, yellow both. Cables have no joiner; the cable is centred on every axis, so one
+ * box turned to each face fits.
  */
 public class CableFlangeRenderer implements BlockEntityRenderer<CableBlockEntity> {
 
@@ -92,7 +92,7 @@ public class CableFlangeRenderer implements BlockEntityRenderer<CableBlockEntity
         var z1 = box[5] / 16F;
 
         for (var side : Direction.values()) {
-            // His UVs: the ring (pixels 0-6 x 10-16) on the faces across the cable, the thin rim strip on its edges.
+            // UVs: the ring (pixels 0-6 x 10-16) on the faces across the cable, the thin rim strip on its edges.
             float[] uv = side.getAxis() == face.getAxis()
                 ? new float[] { 0, 10, 6, 16 }
                 : side.getAxis() == Direction.Axis.Y ? new float[] { 7, 13, 13, 14 } : new float[] { 14, 9, 15, 15 };

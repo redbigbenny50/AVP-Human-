@@ -44,19 +44,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The universal canister: one item that holds up to {@value #CAPACITY_BUCKETS} buckets of ANY fluid - vanilla, ours, or
- * any other mod's.
- * <h2>HOW IT KNOWS WHAT IT HOLDS</h2> The fluid and amount live in the {@code fluid_content} component
- * ({@link FluidContent}). Nothing here names a fluid: clicking a source stores whatever fluid is actually there. This
- * is what the old one-item-per-fluid canisters could not do, and why no mod's fluid could go in one.
- * <h2>HOW IT LOOKS</h2> A filled canister carries custom model data 1, which vanilla's built-in
- * {@code custom_model_data} property turns into the filled model - no model property of our own, so nothing
- * loader-specific. That model's second layer is a greyscale window tinted by the fluid's colour ({@code FluidColors} on
- * the client).
- * <h2>STACKING</h2> Empty canisters stack to 16 as they always have. A filled one is capped at 1 by the
- * {@code max_stack_size} component, set when it fills and cleared when it empties.
- * <h2>WHAT IT DOES NOT HOLD</h2> Powder snow is a block, not a fluid, and milk is not a fluid in vanilla - clicking
- * powder snow still gives the powder snow canister, and cows still fill the milk canister, exactly as before.
+ * The universal canister: holds up to {@value #CAPACITY_BUCKETS} buckets of any fluid, stored in the
+ * {@code fluid_content} component ({@link FluidContent}). A filled one carries custom model data 1 for the filled
+ * model (its window tinted by {@code FluidColors}) and stacks to 1; empties stack to 16. Powder snow and milk are
+ * not fluids and keep their own canisters.
  */
 public class UniversalCanisterItem extends Item {
 
@@ -80,8 +71,8 @@ public class UniversalCanisterItem extends Item {
     }
 
     /**
-     * Writes the content onto the stack, and keeps the two companions in step: a filled canister stacks to one and
-     * shows the filled model; an empty one loses all three, so it stacks with every other empty canister again.
+     * Writes the content and keeps the companions in step: filled stacks to one and shows the filled model; empty
+     * loses them all so it stacks with other empties.
      */
     public static void setContent(ItemStack stack, FluidContent content) {
         if (content.isEmpty()) {
@@ -108,8 +99,8 @@ public class UniversalCanisterItem extends Item {
     }
 
     /**
-     * Every fluid that can go in a canister: a SOURCE fluid with a bucket. The bucket is the test other mods agree on
-     * for "a real, placeable fluid", and it filters out the technical fluids some mods register for internal use.
+     * Every fluid that can go in a canister: a source fluid with a bucket, which filters out technical fluids some
+     * mods register.
      */
     public static List<Fluid> canisterFluids() {
         var fluids = new ArrayList<Fluid>();
@@ -163,7 +154,7 @@ public class UniversalCanisterItem extends Item {
             return InteractionResultHolder.pass(stack);
         }
 
-        // Powder snow is a block, not a fluid: it keeps its own canister, as before.
+        // Powder snow is a block, not a fluid: it keeps its own canister.
         if (state.is(Blocks.POWDER_SNOW)) {
             if (!content.isEmpty() || pickup.pickupBlock(player, level, pos, state).isEmpty()) {
                 return InteractionResultHolder.fail(stack);
@@ -175,8 +166,7 @@ public class UniversalCanisterItem extends Item {
         var fluidState = level.getFluidState(pos);
         var fluid = FluidContent.sourceOf(fluidState.getType());
 
-        // ⚠ Everything is decided BEFORE the world is touched: a fluid this canister cannot take is left exactly
-        // where it is. (The old canister removed the source first and worked out what to return afterwards.)
+        // Everything is decided before the world is touched: a fluid this canister cannot take is left where it is.
         if (fluid == Fluids.EMPTY || !fluidState.isSource() || !content.accepts(fluid)) {
             return InteractionResultHolder.fail(stack);
         }
@@ -216,9 +206,8 @@ public class UniversalCanisterItem extends Item {
             CriteriaTriggers.FILLED_BUCKET.trigger(serverPlayer, result);
         }
 
-        // A stack of empty canisters: one leaves the stack and the filled one goes to the inventory; a single canister
-        // is
-        // simply replaced. createFilledResult does both - the same call vanilla's bucket makes.
+        // One canister leaves a stack and the filled one goes to the inventory, or a single canister is replaced;
+        // createFilledResult does both, as vanilla's bucket does.
         return InteractionResultHolder.sidedSuccess(ItemUtils.createFilledResult(stack, player, result), level.isClientSide());
     }
 
@@ -352,8 +341,8 @@ public class UniversalCanisterItem extends Item {
             );
         }
 
-        // [stated] Oct 23 - the tooltip lists how to use it: right click, shift right click and shift left click. One
-        // line each, kept short (vanilla does not wrap item tooltips), in the order a player meets them.
+        // How to use it, one short line per click (vanilla does not wrap item tooltips), in the order a player meets
+        // them.
         tooltip.add(Component.translatable("tooltip.avp_human.canister.use.fill").withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.translatable("tooltip.avp_human.canister.use.tank").withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.translatable("tooltip.avp_human.canister.use.pour").withStyle(ChatFormatting.DARK_GRAY));
@@ -361,8 +350,8 @@ public class UniversalCanisterItem extends Item {
     }
 
     /**
-     * A fluid's display name. Vanilla fluids have no name of their own, so this goes through the fluid's placed block -
-     * "Water", "Lava" - and falls back to its bucket's name for a mod fluid whose block has no translation.
+     * A fluid's display name, through its placed block ("Water", "Lava"), falling back to its bucket's name when the
+     * block has no translation.
      */
     public static Component fluidName(Fluid fluid) {
         var block = fluid.defaultFluidState().createLegacyBlock().getBlock();

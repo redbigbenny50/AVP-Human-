@@ -83,7 +83,7 @@ public class HumanCreativeModeTabs {
         ToolsAndUtilitiesCreativeModeTabInitializer.OUTPUT_CONSUMER
     );
 
-    /** [stated] Sep 28 - the USCM faction tab: its license first, then every USCM block, machine and crate. */
+    /** The USCM faction tab: its license first, then every USCM block, machine and crate. */
     public static final BLibHolder<CreativeModeTab> USCM = create(
         HumanCreativeModeTabKeys.USCM_KEY,
         () -> new ItemStack(com.human.common.registry.init.HumanFabrication.USCM_FACTION_LICENSE.get()),

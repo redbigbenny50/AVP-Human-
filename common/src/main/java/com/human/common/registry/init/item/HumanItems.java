@@ -50,9 +50,8 @@ public class HumanItems {
     public static final BLibHolder<Item> ASH_BALL = create("ash_ball");
 
     /**
-     * [stated] Oct 23 - a Weyland-Yutani music disc, "Building Better Worlds", by the same artist as avp_alien's and
-     * avp_predator's discs (Rotch Gwylt). Made like theirs: nine fragments craft the disc; the fragments turn up in the
-     * mining camp chests.
+     * A Weyland-Yutani music disc, "Building Better Worlds", by the same artist as avp_alien's and avp_predator's
+     * discs. Nine fragments craft the disc; the fragments turn up in mining camp chests.
      */
     public static final BLibHolder<Item> WY_MUSIC_DISC_1 = create(
         "wy_music_disc_1",
@@ -77,10 +76,7 @@ public class HumanItems {
 
     public static final BLibHolder<Item> BARREL = create("barrel");
 
-    /**
-     * [stated] Sep 29/30: the lithium battery pack - 100,000 FE, rechargeable. See
-     * {@link com.human.common.gameplay.item.power.BatteryItem}.
-     */
+    /** The lithium battery pack: 100,000 FE, rechargeable. See {@link com.human.common.gameplay.item.power.BatteryItem}. */
     public static final BLibHolder<com.human.common.gameplay.item.power.BatteryItem> BATTERY_PACK = create(
         "battery_pack",
         () -> new com.human.common.gameplay.item.power.BatteryItem(
@@ -94,7 +90,7 @@ public class HumanItems {
 
     public static final BLibHolder<Item> BLUEPRINT_FLAMETHROWER_SEVASTOPOL = create("blueprint_flamethrower_sevastopol");
 
-    /** [stated] Oct 18 - the chem thrower's blueprint, the first step to its recipe. */
+    /** The chem thrower's blueprint, the first step to its recipe. */
     public static final BLibHolder<Item> BLUEPRINT_CHEM_THROWER = create("blueprint_chem_thrower");
 
     public static final BLibHolder<Item> BLUEPRINT_M37_12_SHOTGUN = create("blueprint_m37_12_shotgun");
@@ -133,7 +129,7 @@ public class HumanItems {
 
     public static final BLibHolder<Item> CARBON_DUST = create("carbon_dust");
 
-    // Metal dusts. [stated] Sep 29: the grinder turns each raw ore into two, and one dust smelts to one ingot.
+    // Metal dusts: the grinder turns each raw ore into two, and one dust smelts to one ingot.
     public static final BLibHolder<Item> IRON_DUST = create("iron_dust");
 
     public static final BLibHolder<Item> GOLD_DUST = create("gold_dust");
@@ -159,12 +155,8 @@ public class HumanItems {
     public static final BLibHolder<Item> CASELESS_BULLET = create("caseless_bullet");
 
     /**
-     * Field rations, and deliberately better than a loaf of bread.
-     * <p>
-     * Vanilla BREAD is nutrition 5 / modifier 0.6, i.e. 6.0 saturation. Cornbread was 3 / 0.3 = 1.8 saturation, which
-     * made it WORSE than bread despite costing wheat, an egg, a bucket of milk and a dye. At 6 / 0.8 it restores one
-     * more hunger point than bread and 9.6 saturation - 60% more staying power - which lands it level with cooked
-     * mutton and still short of cooked beef, so it is worth carrying without displacing real meat.
+     * Field rations, deliberately better than bread (5 / 0.6): at 6 / 0.8 it gives one more hunger point and 9.6
+     * saturation, level with cooked mutton and still short of cooked beef.
      */
     public static final BLibHolder<Item> CORNBREAD = create(
         "cornbread",
@@ -173,7 +165,7 @@ public class HumanItems {
 
     public static final BLibHolder<Item> CPU = create("cpu");
 
-    // [stated] Oct 2: computer parts for the terminal and MUTHUR, made at the electronics workstation.
+    // Computer parts for the terminal and MUTHUR, made at the electronics workstation.
     public static final BLibHolder<Item> RAM = create("ram");
 
     public static final BLibHolder<Item> SSD = create("ssd");
@@ -243,7 +235,7 @@ public class HumanItems {
 
     public static final BLibHolder<Item> NEODYMIUM_MAGNET = create("neodymium_magnet");
 
-    /** [stated] Sep 29/30: 10x the pack, NOT rechargeable, consumed when drained. See BatteryItem. */
+    /** Ten times the pack, not rechargeable, consumed when drained. See BatteryItem. */
     public static final BLibHolder<com.human.common.gameplay.item.power.BatteryItem> NUCLEAR_BATTERY = create(
         "nuclear_battery",
         () -> new com.human.common.gameplay.item.power.BatteryItem(
@@ -261,7 +253,7 @@ public class HumanItems {
         )
     );
 
-    /** [stated] Oct 1: slimeball + blue ice. The press turns it into cryofluid; it also goes into cryo gear. */
+    /** Slimeball + blue ice. The press turns it into cryofluid; it also goes into cryo gear. */
     public static final BLibHolder<Item> CRYOGEL = create("cryogel", new Item.Properties());
 
     public static final BLibHolder<Item> CRYOFLUID_BUCKET = create(
@@ -281,9 +273,8 @@ public class HumanItems {
     );
 
     /**
-     * ⚠ MODELLED EXACTLY ON {@link #LAVA_CANISTER}, not on the latex BUCKET. A canister stacks to 1, leaves an empty
-     * {@link #CANISTER} behind when used in a recipe, and carries the capacity component - a bucket does none of that,
-     * so copying the bucket would have produced something that looks like a canister and behaves like a bucket.
+     * Modelled on {@link #LAVA_CANISTER}, not the latex bucket: stacks to 1, leaves an empty {@link #CANISTER} in
+     * recipes, and carries the capacity component.
      */
     public static final BLibHolder<Item> LATEX_CANISTER = create(
         "latex_canister",
@@ -338,7 +329,7 @@ public class HumanItems {
 
     public static final BLibHolder<Item> SERVO = create("servo");
 
-    // Power-system components (Sep 24): the parts the tier-1 generators are built from.
+    // Power-system components: the parts the tier-1 generators are built from.
     public static final BLibHolder<Item> TURBINE = create("turbine");
 
     public static final BLibHolder<Item> ELECTRIC_MOTOR = create("electric_motor");
@@ -353,15 +344,14 @@ public class HumanItems {
 
     public static final BLibHolder<Item> COPPER_COIL = create("copper_coil");
 
-    /** [stated] Sep 29 readme - inspects grids, switches machines on and off, opens and closes breakers. */
+    /** Inspects grids, switches machines on and off, opens and closes breakers. */
     public static final BLibHolder<WiringToolItem> WIRING_TOOL = create(
         "wiring_tool",
         () -> new WiringToolItem(new Item.Properties().stacksTo(1))
     );
 
-    // Battery upgrade cards. [stated] Sep 29: red redstone, grey armoured, green capacity, purple emergency, blue
-    // transfer, white alarm.
-    /** [stated] Sep 30: the teal card - a machine with it binds to a fuse panel and needs no wire. */
+    // Battery upgrade cards: red redstone, grey armoured, green capacity, purple emergency, blue transfer, white alarm.
+    /** The teal card: a machine with it binds to a fuse panel and needs no wire. */
     public static final BLibHolder<com.human.common.gameplay.item.power.HubChipItem> HUB_UPGRADE = create(
         "hub_upgrade",
         () -> new com.human.common.gameplay.item.power.HubChipItem(new Item.Properties().stacksTo(16))
@@ -415,8 +405,7 @@ public class HumanItems {
         )
     );
 
-    // [stated] Oct 2: machine cards (speed, efficiency) and the sentry's sideways cards. Rules and numbers:
-    // UpgradeCard.
+    // Machine cards (speed, efficiency) and the sentry's sideways cards. Rules and numbers: UpgradeCard.
     public static final BLibHolder<Item> SPEED_UPGRADE = create(
         "speed_upgrade",
         () -> new com.human.common.gameplay.power.upgrade.UpgradeCardItem(
@@ -449,7 +438,7 @@ public class HumanItems {
         )
     );
 
-    // [stated] Oct 2: the sentry's sensor lenses (one sensor slot) and its network card (MUTHUR link slot).
+    // The sentry's sensor lenses (one sensor slot) and its network card (MUTHUR link slot).
     public static final BLibHolder<Item> MOTION_SENSOR = create("motion_sensor", () -> new Item(new Item.Properties().stacksTo(16)));
 
     public static final BLibHolder<Item> EM_SENSOR = create("em_sensor", () -> new Item(new Item.Properties().stacksTo(16)));
@@ -458,7 +447,7 @@ public class HumanItems {
 
     public static final BLibHolder<Item> NETWORK_CARD = create("network_card", () -> new Item(new Item.Properties().stacksTo(16)));
 
-    /** [stated] Oct 2: one Skin Kit item for every skin; the skin rides on it as a component. */
+    /** One Skin Kit item for every skin; the skin rides on it as a component. */
     public static final BLibHolder<Item> SKIN_KIT = create(
         "skin_kit",
         () -> new com.human.common.gameplay.item.SkinKitItem(new Item.Properties().stacksTo(16))
@@ -523,9 +512,7 @@ public class HumanItems {
 
     public static final BLibHolder<Item> STEEL_INGOT = create("steel_ingot");
 
-    /**
-     * [stated] Oct 3: composite - steel and plastic. 2 polymer and a steel ingot make one; 9 make a composite block.
-     */
+    /** Composite: steel and plastic. 2 polymer and a steel ingot make one; 9 make a composite block. */
     public static final BLibHolder<Item> COMPOSITE_INGOT = create("composite_ingot");
 
     public static final BLibHolder<Item> STEEL_NUGGET = create("steel_nugget");
@@ -570,7 +557,7 @@ public class HumanItems {
 
     public static final BLibHolder<Item> TITANIUM_INGOT = create("titanium_ingot");
 
-    /** [stated] Oct 1: a lead that holds any mob, to 16 blocks. */
+    /** A lead that holds any mob, to 16 blocks. */
     public static final BLibHolder<Item> TITANIUM_CAPTURE_CORD = create(
         "titanium_capture_cord",
         () -> new com.human.common.gameplay.item.TitaniumCaptureCordItem(new Item.Properties())
@@ -620,7 +607,7 @@ public class HumanItems {
 
     public static final BLibHolder<Item> ZINC_NUGGET = create("zinc_nugget");
 
-    /** [stated] Oct 3: the heat sink's recipe needs copper nuggets, and neither vanilla nor this mod had one. */
+    /** The heat sink's recipe needs copper nuggets, and neither vanilla nor this mod had one. */
     public static final BLibHolder<Item> COPPER_NUGGET = create("copper_nugget");
 
     public static BLibHolder<Item> create(String name) {

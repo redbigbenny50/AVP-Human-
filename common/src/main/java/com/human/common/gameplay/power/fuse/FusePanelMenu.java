@@ -18,20 +18,15 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The fuse panel's screen: its bound devices (each can be unbound here), its four upgrade slots for CAPACITY cards, and
- * its priority on the grid.
- * <h2>HOW THE CLIENT SEES THE DEVICE LIST</h2> The list lives on the panel's block entity, which publishes its tag to
- * clients on every change (as every power node does). The menu syncs only the panel's POSITION - split into 16-bit
- * halves, because menu data travels as shorts - and the screen reads the list from the client's copy of the panel.
+ * The fuse panel's screen: bound devices (each can be unbound), four capacity upgrade slots and grid priority. The
+ * device list comes from the client's copy of the panel block entity; the menu only syncs the panel's position, split
+ * into 16-bit halves because menu data travels as shorts.
  */
 public class FusePanelMenu extends AbstractContainerMenu {
 
     public static final int BUTTON_CYCLE_PRIORITY = 1000;
 
-    /**
-     * [stated] Oct 2: the Priority side button sets a value directly - BUTTON_SET_PRIORITY + priority ordinal. Far
-     * above the unbind ids (0 up to the device count), so the two can never meet.
-     */
+    /** The Priority side button sets a value directly: this + priority ordinal, far above the unbind ids. */
     public static final int BUTTON_SET_PRIORITY = 2000;
 
     private static boolean isSetPriority(int id) {
@@ -167,7 +162,7 @@ public class FusePanelMenu extends AbstractContainerMenu {
         return level.getBlockEntity(getPanelPos()) instanceof FusePanelBlockEntity found ? found : null;
     }
 
-    /** Button ids 0..n unbind that device; {@link #BUTTON_CYCLE_PRIORITY} cycles the priority. */
+    /** Ids 0..n unbind a device; {@link #BUTTON_CYCLE_PRIORITY} and {@link #BUTTON_SET_PRIORITY} change the priority. */
     @Override
     public boolean clickMenuButton(@NotNull Player player, int id) {
         if (panel == null) {

@@ -24,21 +24,10 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * The Machinist, worked at the Machinist's Workbench. [stated] Nov 16: coveralls with the sleeves rolled, a tool belt
- * with a wrench and other tools, and a welding mask flipped up on his head. His hands are free - the tools are on the
- * belt (part of the coveralls' model).
- * <h2>TRADES</h2> [stated] Nov 16:
- * <ul>
- * <li>SELLS machine parts: copper coils, heat sinks, fans, an electric motor, a machine block.</li>
- * <li>SELLS two of the machine upgrade cards - speed, efficiency, hub, redstone - picked when he takes the job. Never
- * the turret cards.</li>
- * <li>BUYS steel, neodymium magnets, raw monazite, electric motors and machine blocks.</li>
- * <li>[stated] Nov 17 - SELLS Volume 3 of the manual for 10 emeralds, and, like every colonist, the W-Y faction license
- * as his last trade.</li>
- * </ul>
- * <h2>THE TWO CARDS</h2> Picked from the colonist's UUID, not at random, so they never change: the colonist re-asks its
- * profession for offers whenever its saved list is reconciled, and a random pick would add new cards each time. Without
- * a colonist (the recipe viewers' trade pages) all four are shown.
+ * The Machinist, worked at the Machinist's Workbench. Sells machine parts, furniture catalogues, Volume 3 of the manual
+ * and two of the four machine upgrade cards (never turret cards); buys steel, magnets, raw monazite, motors and
+ * machine blocks; last trade is the W-Y faction license. The two cards come from the colonist's UUID so they never
+ * change when offers are reconciled; the recipe viewers show all four.
  */
 public final class MachinistProfession implements ColonistProfession {
 
@@ -49,7 +38,7 @@ public final class MachinistProfession implements ColonistProfession {
     /** Trades before a restock - a vanilla villager's usual. */
     private static final int MAX_USES = 16;
 
-    /** [stated] Nov 16 - each card is 28 emeralds. */
+    /** Each card is 28 emeralds. */
     private static final int CARD_PRICE = 28;
 
     private MachinistProfession() {}
@@ -85,16 +74,16 @@ public final class MachinistProfession implements ColonistProfession {
     public MerchantOffers createOffers(ColonistEntity colonist) {
         var offers = new MerchantOffers();
 
-        // SELLS - machine parts.
+        // Sells machine parts.
         sell(offers, 6, HumanItems.COPPER_COIL, 4);
         sell(offers, 6, HumanItems.HEAT_SINK, 2);
-        // [stated] Nov 26 - one servo now makes 4 fans (was 2): priced to match.
+        // One servo makes 4 fans: priced to match.
         sell(offers, 8, HumanItems.FAN, 4);
         sell(offers, 10, HumanItems.ELECTRIC_MOTOR, 1);
-        // Nov 26 - a machine block now costs about 10% less to make (cheaper chips and fans).
+        // Priced to the machine block's crafting cost.
         sell(offers, 18, HumanBlockItems.MACHINE_BLOCK, 1);
         sell(offers, 10, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_3, 1);
-        // [stated] Nov 20 - the furniture catalogues sell alongside Volume 3.
+        // The furniture catalogues sell alongside Volume 3.
         sell(offers, 8, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_1, 1);
         sell(offers, 8, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_2, 1);
 

@@ -40,8 +40,8 @@ public final class HitScanGunAttackAction implements GunAttackAction {
     private static final double TRACE_EPSILON = 0.01D;
 
     /**
-     * Dec 1 - how far past a mob's own box its limbs may reach: a xenomorph's tail trails well outside it, a queen's
-     * further. Generous on purpose - this only decides which mobs get their limbs posed for a shot at all.
+     * How far past a mob's own box its limbs may reach (a tail trails well outside it). Generous on purpose: this only
+     * decides which mobs get their limbs posed for a shot at all.
      */
     private static final double LIMB_REACH_MIN = 3.0D;
 
@@ -212,26 +212,20 @@ public final class HitScanGunAttackAction implements GunAttackAction {
                 searchBounds,
                 candidate -> !ignored.contains(candidate.getUUID())
                     && !MarineAllyUtil.isMarineAlly(shooter, candidate)
-                    // Oct 5 - a marine firing at a xeno that is carrying a captive must not hit the captive riding on
-                    // top of it (a hired player, a villager...). Marine shooters only: player gunfire is unchanged.
+                    // A marine firing at a xeno carrying a captive must not hit the captive. Player gunfire is unchanged.
                     && !(shooter instanceof com.human.common.gameplay.entity.living.human.marine.Marine
                         && com.human.compatibility.avp_alien.AlienCaptives.isCarriedOff(candidate))
                     && (candidate.getType() == EntityType.END_CRYSTAL || BLibEntityPredicates.isAlive(candidate))
             )
         ) {
-            // Limb volumes are a hit surface IN THEIR OWN RIGHT, not a refinement of a bounding-box hit. A
-            // xenomorph's tail trails well outside its AABB, so testing limbs only after the box succeeded would
-            // leave the tail permanently unshootable - which is exactly what testers reported.
-            // Dec 1 - ⚠ A CHEAP BOX TEST FIRST. Limb volumes are built from the mob's animated pose, and the search
-            // box above takes in everything within 12 blocks of the whole ray - so every shot posed the limbs of
-            // every mob around it (a hive's worth, near one), hit or not. No limb reaches further from its mob's box
-            // than this, so a mob the ray passes nowhere near is skipped before any posing.
+            // Limb volumes are a hit surface of their own (a tail trails outside the box), but posing them is costly,
+            // so first skip any mob the ray passes nowhere near; no limb reaches further than this from its box.
             var size = Math.max(entity.getBbWidth(), entity.getBbHeight());
             var reach = Math.max(LIMB_REACH_MIN, size * LIMB_REACH_SCALE);
 
             var reachBox = entity.getBoundingBox().inflate(reach);
 
-            // ⚠ clip() finds nothing when the ray STARTS inside the box - a point-blank shot - so that counts as near.
+            // clip() finds nothing when the ray starts inside the box (point blank), so that counts as near.
             if (!reachBox.contains(rayStart) && reachBox.clip(rayStart, rayEnd).isEmpty()) {
                 continue;
             }
@@ -240,11 +234,8 @@ public final class HitScanGunAttackAction implements GunAttackAction {
                 ? LimbHitboxRegistry.findNearest(living, rayStart, rayEnd).orElse(null)
                 : null;
             var bodyBox = entity.getBoundingBox().inflate(0.3D);
-            // Dec 1 - a mob pressed up against the muzzle has the ray starting inside its box, where clip() finds no
-            // entry point: that is a hit where the ray starts.
-            // Not the shooter's own mount or fellow rider: a rider's eyes can sit inside the mount's padded box, and
-            // every shot would hit it. And only a mob IN FRONT of the muzzle: one pressed against the shooter's back
-            // or side can have the eyes inside its padded box too, and must not take a shot aimed the other way.
+            // Point blank: the ray starts inside the box, where clip() finds nothing, so that is a hit at the muzzle.
+            // Not the shooter's own mount or fellow rider, and only a mob in front of the muzzle.
             var pointBlank = bodyBox.contains(rayStart)
                 && !shooter.isPassengerOfSameVehicle(entity)
                 && entity.getBoundingBox().getCenter().subtract(rayStart).dot(rayEnd.subtract(rayStart)) > 0.0D;
@@ -277,8 +268,7 @@ public final class HitScanGunAttackAction implements GunAttackAction {
         Vec3 direction,
         int burstCount
     ) {
-        // Dec 1 - only to the players who have that spot loaded: this went to every player on the server, in every
-        // dimension, for every kill - marines included.
+        // Only to players who have that spot loaded.
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
@@ -297,12 +287,7 @@ public final class HitScanGunAttackAction implements GunAttackAction {
             );
     }
 
-    /**
-     * Blood types beyond red, acid and the blue strains. Oct 18 - [stated] "the yautja are red when they 'bleed' from
-     * these attacks when it should be the same color as the blood on the ground" (it glows); "synthetics would bleed
-     * white, and engineers when we add them would have a blue grey blood and goo mutants would have black blood or a
-     * dark charcoal". Colours are in GunKillBloodEffect.colorFor.
-     */
+    /** Blood types beyond red, acid and the blue strains; colours are in GunKillBloodEffect.colorFor. */
     static final int FLUID_SYNTHETIC = 2;
 
     static final int FLUID_YAUTJA = 5;
@@ -349,8 +334,8 @@ public final class HitScanGunAttackAction implements GunAttackAction {
             }
         }
 
-        // Via the compat proxy, NOT a direct Alien reference: this method is on the firing path of every gun, and a
-        // hard link to another mod's class here crashes anyone running avp_human without avp_alien.
+        // Through the compat proxy, not a direct Alien reference: this is on every gun's firing path and must not
+        // crash without avp_alien.
         var strainFluid = HumanAlienBlood.fluidType(entity);
         if (strainFluid.isPresent()) {
             return strainFluid.getAsInt();
@@ -360,8 +345,7 @@ public final class HitScanGunAttackAction implements GunAttackAction {
         var path = key.getPath();
         // By name, like every other case here, so avp_human needs nothing from avp_predator. Checked before the
         // keyword cases below, which a future yautja variant's name could otherwise trip.
-        // ⚠ Living creatures only: avp_predator's yautja_grenade is a thrown projectile, and shooting one must not
-        // spray yautja blood.
+        // Living creatures only: avp_predator's yautja_grenade is a projectile.
         if (namespace.equals("avp_predator") && path.contains("yautja") && entity instanceof LivingEntity) {
             return FLUID_YAUTJA;
         }
@@ -384,9 +368,7 @@ public final class HitScanGunAttackAction implements GunAttackAction {
         return dataFluidType(entity);
     }
 
-    /**
-     * Nothing bleeds: sparks where the round lands, and no spray on a kill (a turret, a golem of no colour, a boat).
-     */
+    /** Nothing bleeds: sparks where the round lands, and no spray on a kill (a turret, a golem of no colour, a boat). */
     static final int FLUID_SPARKS = 8;
 
     /** The low 24 bits are the colour itself, from the creature's BLib blood type. */
@@ -399,16 +381,9 @@ public final class HitScanGunAttackAction implements GunAttackAction {
     static final int FLUID_CUSTOM_DRY = 0x10000000;
 
     /**
-     * Dec 4 - every creature the cases above do not name takes its colour from its BLib blood type
-     * ({@code data/<namespace>/blib_blood/*.json}), the same files the advanced blood reads. [stated] "Creatures from
-     * the end should bleed purple like the end dragons fire. Currently while shooting them the bleed red ... Slimes
-     * should bleed slime green and skeletons shouldn't bleed it should be like particles of bone color so wither
-     * skeletons and the wither is black normal skeletons and other skeleton mobs white. No blood pools or drips for any
-     * skeleton". The gun effects knew only red, the acids and the four tags, so everything else sprayed red.
-     * <p>
-     * A type that does not bleed but names a colour is thrown as dry chips of that colour; one that names none gives
-     * sparks. The blood types are loaded on the server whether or not the advancedBlood game rule is on.
-     * </p>
+     * Every creature the cases above don't name takes its colour from its BLib blood type
+     * ({@code data/<namespace>/blib_blood/*.json}). A type that doesn't bleed but names a colour gives dry chips of that
+     * colour; one with no colour gives sparks. Blood types load whether or not advancedBlood is on.
      */
     private static int dataFluidType(Entity entity) {
         // The dragon is shot through its parts, which are not living things themselves.
@@ -463,15 +438,8 @@ public final class HitScanGunAttackAction implements GunAttackAction {
     ) {}
 
     /**
-     * How far from an impact a player can be and still be sent its effect, in blocks.
-     * <p>
-     * Nov 28 - this limit is what stops a server hang. The sight test below is a block ray from the VIEWER to the
-     * impact, and a block ray reads every block on its way through {@code Level.getBlockState}, which LOADS (or
-     * generates) any chunk that is not in memory. It ran for every player in the dimension, so one shot with players
-     * thousands of blocks apart loaded hundreds of chunks per player on the server thread: long freezes, chunks piling
-     * up in memory, and the watchdog crash of Nov 28 (22:02), whose stack ends in this method. Nobody can see a bullet
-     * strike from further than this anyway.
-     * </p>
+     * How far from an impact a player can be and still be sent its effect, in blocks. The sight test is a block ray
+     * that would load any chunk on its way, so without this limit far-apart players froze the server.
      */
     private static final double IMPACT_EFFECT_RANGE = 96.0D;
 

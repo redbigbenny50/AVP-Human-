@@ -1,14 +1,9 @@
 package com.human.common.gameplay.distributor;
 
 /**
- * When a distributor pours. [stated] Oct 17 (agreed): the three screen buttons.
- * <ul>
- * <li>ALWAYS - pours while it has vapor and power (suppression).</li>
- * <li>REDSTONE - pours only while powered by redstone (trap).</li>
- * <li>SENSOR - pours while a hostile mob or xenomorph is inside its room, and stops a few seconds after it clears
- * (defense).</li>
- * </ul>
- * A MUTHUR remote command ({@link DistributorRemote}) overrides whichever is set.
+ * When a distributor pours: ALWAYS while it has vapor and power, REDSTONE only while redstone-powered, SENSOR while a
+ * hostile mob is inside its room and for a few seconds after it clears. A MUTHUR remote command
+ * ({@link DistributorRemote}) overrides whichever is set.
  */
 public enum DistributorMode {
 

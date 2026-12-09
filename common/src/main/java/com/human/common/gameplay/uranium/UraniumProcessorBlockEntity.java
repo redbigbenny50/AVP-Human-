@@ -17,13 +17,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Uranium Processor ([stated] Nov 12): every part of a machine - power from the back, the side controls, item
- * ports, pipes, upgrades, the wiring tool, the working sound - comes from {@link ElectricMachineBlockEntity}, exactly
- * as for the press or the distributor. This adds only the LID: it opens while anyone has the screen open, the way the
- * gene separator's does, and stays shut while the rotor spins.
- * <h2>SYNC</h2> Only the lid travels, and only when it changes (first viewer in, last viewer out). The update tag
- * carries a marker so {@link #loadAdditional} on the client reads the lid and touches nothing else - the shared machine
- * load clears and reloads the inventory, which a client copy must never do.
+ * The Uranium Processor. Everything machine-like comes from {@link ElectricMachineBlockEntity}; this adds only the lid,
+ * open while anyone has the screen open, shut while the rotor spins. Only the lid syncs, on change, with a marker so
+ * {@link #loadAdditional} on the client reads it alone: the shared machine load reloads the inventory, which a client
+ * copy must never do.
  */
 public class UraniumProcessorBlockEntity extends ElectricMachineBlockEntity {
 
@@ -93,8 +90,7 @@ public class UraniumProcessorBlockEntity extends ElectricMachineBlockEntity {
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         if (tag.getBoolean(NBT_LID_SYNC)) {
-            // A client update: the lid only. The working state comes with the block state, which the client already
-            // has.
+            // A client update: the lid only. The working state comes with the block state.
             clientLidOpen = tag.getBoolean(NBT_LID);
             return;
         }

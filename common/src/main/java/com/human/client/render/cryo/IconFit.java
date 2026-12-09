@@ -12,13 +12,9 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Draws a CRYOLINK specimen icon shrunk to fit its frame. [stated] Oct 2: the model is scaled down IN CODE to fit.
- * <p>
- * A mob's hitbox says nothing about its tail or crest, so the model's real size is MEASURED: it is "drawn" once into a
- * buffer that only records where every vertex lands, in the pose it is actually being shown in, facing the viewer and
- * turned as far each way as the mouse can turn it. The icon is then drawn as vanilla draws a mob in the inventory -
- * turning to follow the mouse - but scaled and centred on that measured size.
- * </p>
+ * Draws a Cryolink specimen icon shrunk to fit its frame. A hitbox ignores tails and crests, so the model is measured:
+ * drawn once into a buffer that only records vertex positions, in its shown pose and at both ends of the mouse turn.
+ * The icon is then drawn like vanilla's inventory mob, scaled and centred on that size.
  */
 public final class IconFit {
 
@@ -26,9 +22,8 @@ public final class IconFit {
     private static final float MARGIN = 0.88F;
 
     /**
-     * [stated] Oct 2: small specimens stay small - the eggs should not fill the frame just because they could. A frame
-     * never shows LESS than this many blocks, so anything smaller than two blocks is drawn at its true size against
-     * that, and only bigger mobs are shrunk to fit.
+     * A frame never shows less than this many blocks, so small specimens (eggs) stay small and only bigger mobs are shrunk
+     * to fit.
      */
     private static final float MIN_BLOCKS_SHOWN = 2.0F;
 
@@ -79,9 +74,8 @@ public final class IconFit {
     ) {}
 
     /**
-     * The model's extent AS SEEN on screen - measured facing the viewer and at both ends of the turn the mouse can give
-     * it, and the three put together. Fitting the turned extents, not a circle round the feet, keeps a mob with a long
-     * tail behind it as large as its body allows, and the fit does not change size as the mouse moves.
+     * The model's on-screen extent: measured facing the viewer and at both ends of the mouse turn, combined. Fitting the
+     * turned extents keeps long-tailed mobs as large as possible and stops the size changing as the mouse moves.
      */
     private static Bounds boundsFor(LivingEntity mob) {
         var now = System.currentTimeMillis();

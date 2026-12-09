@@ -11,11 +11,8 @@ import java.util.UUID;
 
 /**
  * The quarry's permission check on Fabric: Fabric API's {@link PlayerBlockBreakEvents#BEFORE} for a fake player
- * carrying the owner's id. Claim mods that listen to it refuse inside claims the owner may not break in.
- * <p>
- * ⚠ Mods that hook block breaking through ARCHITECTURY's own event instead (FTB Chunks does, on Fabric) are not reached
- * by this; covering them needs the Architectury jar to compile against.
- * </p>
+ * carrying the owner's id. Claim mods that hook Architectury's own event instead (FTB Chunks on Fabric) are not
+ * reached.
  */
 public final class FabricQuarryProtection implements QuarryProtection {
 

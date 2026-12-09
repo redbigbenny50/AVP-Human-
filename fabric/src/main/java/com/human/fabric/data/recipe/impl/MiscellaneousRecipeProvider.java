@@ -16,8 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 public class MiscellaneousRecipeProvider {
 
     public static void provide(RecipeBuilder builder) {
-        // [stated] Oct 19 - "Cobweb in a crafting table gives you 1 string. You can craft a cob web using 8 string
-        // around a slime ball".
+        // Cobweb crafts into 1 string; 8 string around a slime ball makes a cobweb.
         builder.shapeless()
             .withCategory(RecipeCategory.MISC)
             .requires(1, Items.COBWEB)
@@ -95,13 +94,8 @@ public class MiscellaneousRecipeProvider {
             .pattern("A")
             .into(2, HumanItems.CARBON_DUST);
 
-        // CORNBREAD. Marines spawn carrying it and it is the only thing that tames a marine dog, but until now it had
-        // no survival source at all - creative menu or looting a corpse. Wheat, egg and milk are the bread of it; the
-        // yellow dye is the point, because nothing in this world grows maize and the colour is out of a packet.
-        //
-        // ⚠ Shapeless deliberately. It is field rations, not a construction, and a fixed grid pattern for four loose
-        // ingredients is busywork. The milk bucket returns as an empty bucket on its own - vanilla handles that through
-        // the item's crafting remainder, so no special handling is needed here.
+        // Cornbread: marines carry it and it is the only thing that tames a marine dog, so it needs a survival
+        // recipe. Shapeless on purpose (field rations); the milk bucket's remainder returns the empty bucket.
         builder.shapeless()
             .withCategory(RecipeCategory.FOOD)
             .requires(1, Items.WHEAT)
@@ -110,8 +104,8 @@ public class MiscellaneousRecipeProvider {
             .requires(1, Items.YELLOW_DYE)
             .into(2, HumanItems.CORNBREAD);
 
-        // ASH. Four balls pack back into a layer (the snowball -> snow relationship), and a packed ash block renders
-        // down into grey dye - the one thing fallout ash is actually good for.
+        // Ash: four balls pack back into a layer (like snowballs to snow), and a packed ash block renders down into
+        // grey dye.
         builder.shapeless()
             .withCategory(RecipeCategory.MISC)
             .requires(4, HumanItems.ASH_BALL)

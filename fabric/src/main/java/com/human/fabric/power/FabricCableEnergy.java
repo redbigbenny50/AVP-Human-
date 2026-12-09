@@ -12,11 +12,9 @@ import org.jetbrains.annotations.Nullable;
 import team.reborn.energy.api.EnergyStorage;
 
 /**
- * Our cable's faces as Team Reborn Energy on Fabric - the same as NeoForgeCableEnergy (see {@link ExposedCableFace}).
- * <p>
- * ⚠ Fabric transfers are TRANSACTIONS: a caller may try a transfer and then abort it. So every change first records the
- * face's buffers ({@link SnapshotParticipant}), and an aborted transaction puts them back exactly.
- * </p>
+ * Our cable's faces as Team Reborn Energy on Fabric, like NeoForgeCableEnergy (see {@link ExposedCableFace}). Fabric
+ * transfers are transactions that may be aborted, so every change first snapshots the face's buffers
+ * ({@link SnapshotParticipant}) and an abort restores them.
  */
 public final class FabricCableEnergy extends SnapshotParticipant<long[]> implements EnergyStorage {
 

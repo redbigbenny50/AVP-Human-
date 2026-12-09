@@ -26,14 +26,9 @@ public class ChestLootTableProvider extends SimpleFabricLootTableProvider {
     }
 
     /**
-     * ⚠⚠ MARINE_CHEST_PERSONAL IS NO LONGER GENERATED HERE. The structure datapack ships a hand-authored
-     * {@code data/avp_human/loot_table/chests/marine_chest_personal.json}, and a generated file at the same path would
-     * collide with it - two sources for one resource, with whichever the build happens to copy last winning silently.
-     * The static file is the newer of the two, so the generator gives up ownership of it.
-     * <p>
-     * ⚠ {@code MarineChestPersonalLootTable} still exists and still compiles; it is simply no longer called. Delete it
-     * only if you are sure the static table is the one you want to keep.
-     * </p>
+     * MARINE_CHEST_PERSONAL is not generated here: the structure datapack ships a hand-authored {@code
+     * data/avp_human/loot_table/chests/marine_chest_personal.json}, and a generated file at the same path would collide
+     * with it. {@code MarineChestPersonalLootTable} still compiles but is no longer called.
      */
     @Override
     public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> biConsumer) {

@@ -28,18 +28,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Cosmetic Crafter's core. [stated] Oct 31: works like the fabricator - raw materials from its INPUT box and from
- * the NETWORK (storage touching it or on a pipe touching it), no pattern; a faction license, held in the crafter's
- * license slot, in the player's inventory or in network storage, unlocks that faction's styles.
- * <h2>WHEN THINGS ARE USED</h2> Nothing is taken when a craft starts - the license and one craft's materials are only
- * CHECKED. Each item is paid for when it finishes: input first, then the network, all or nothing; anything pulled from
- * the network goes back if a later pull comes up short. Never deleted - what cannot go back stays in the input, and
- * failing that drops at its feet.
- * <h2>LICENSE</h2> Checked when CRAFT is pressed. A queued batch then finishes even if the player walks away with it.
- * <h2>POWER</h2> [stated] Nov 1: from the BACK only, any of the three bottom-row back blocks (this block is the
- * back-middle one). Power is drawn only while crafting with room for the result.
- * <h2>COST</h2> Idle, nothing. Storage reads happen when a craft starts or finishes and twice a second while a screen
- * is open - never per tick.
+ * The Cosmetic Crafter's core. Like the fabricator it draws raw materials from its input box and the network,
+ * and a faction license (in its slot, the player's inventory or network storage) unlocks that faction's styles,
+ * checked when CRAFT is pressed. Each item is paid for when it finishes (input first, then network, all or
+ * nothing); nothing is ever deleted. Power from the back only, drawn only while crafting with room for the
+ * result. No per-tick storage reads.
  */
 public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
 
@@ -95,9 +88,8 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
     private int completions;
 
     /**
-     * [stated] Oct 31: a job started by a CREATIVE-mode player costs nothing - no materials are checked or taken, and
-     * it draws no power - but it still takes the normal crafting time. The faction license is not a cost, so it is
-     * still required. Saved, so a free batch stays free across a relog; cleared when the job ends.
+     * A job started by a creative player costs no materials and no power but takes the normal time; the license is
+     * still required. Saved so a free batch stays free across a relog.
      */
     private boolean free;
 
@@ -138,9 +130,7 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
         return items.stream().allMatch(ItemStack::isEmpty);
     }
 
-    // ------------------------------------------------------------------------------------------------------------
-    // Licenses
-    // ------------------------------------------------------------------------------------------------------------
+    // ---- Licenses
 
     /**
      * Whether {@code style} is unlocked here: its license in the crafter's slot, the player's inventory or the network.
@@ -203,9 +193,7 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
         return bits;
     }
 
-    // ------------------------------------------------------------------------------------------------------------
-    // Materials
-    // ------------------------------------------------------------------------------------------------------------
+    // ---- Materials
 
     /** One item in one connected inventory, with its count. */
     public record Stored(
@@ -258,8 +246,8 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * Whether one craft's materials are here. Parts are checked one at a time; two parts that could both use the same
-     * stack are counted against the same stock, which is what the paying step does too.
+     * Whether one craft's materials are here. Two parts that could use the same stack count against the same stock,
+     * as the paying step does.
      */
     private boolean affordable(CosmeticCatalog.Entry entry, List<Stored> connected) {
         return plan(entry, connected) != null;
@@ -332,9 +320,7 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
         return target >= 0 && queued > 0;
     }
 
-    /**
-     * Crafting AND power reaching it - every visual follows this, never {@link #isCrafting} (the fabricator lesson).
-     */
+    /** Crafting and powered. Every visual follows this, never {@link #isCrafting}. */
     public boolean isRunning() {
         return running;
     }
@@ -410,12 +396,8 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
         return false;
     }
 
-    // ------------------------------------------------------------------------------------------------------------
-    // Item port - [stated] Nov 1: an item pipe connects on the pillar side (CosmeticCrafterBlock.ITEM_PORT_CELL), which
-    // is how the crafter reaches a pipe network's storage. Through it a pipe may take FINISHED pieces out; nothing goes
-    // in - materials are read from the network's storage when a craft runs, so routing never fills the input with
-    // whatever passes by.
-    // ------------------------------------------------------------------------------------------------------------
+    // Item port on the pillar side (CosmeticCrafterBlock.ITEM_PORT_CELL): pipes may take finished pieces out, but
+    // nothing goes in, since materials are read from network storage when a craft runs.
 
     private final com.human.common.gameplay.item.pipe.PipeItemAccess.Port pipePort =
         new com.human.common.gameplay.item.pipe.PipeItemAccess.Port() {
@@ -440,7 +422,7 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
                 return true;
             }
 
-            /** Only the OUTPUT comes out - the first finished stack the pipe will take. */
+            /** Only the output comes out: the first finished stack the pipe will take. */
             @Override
             public com.human.common.gameplay.item.pipe.PipeItemAccess.@Nullable Offer peek(
                 int max,
@@ -495,13 +477,10 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
             }
         };
 
-    /** The crafter's item port, as an item pipe sees it. */
     /**
-     * Nov 1 - this machine's ITEM PORT as a plain sided container, for other mods' item transport (NeoForge item
-     * handler, Fabric item storage). It gives exactly what our own pipes get through {@link #pipePort()} - the same
-     * slots, the same in/out rules - so Refined Storage, hoppers and other mods' pipes see this machine the way our
-     * pipes do. The loaders' own wrappers do the moving (and Fabric's its rollback); the face rules are checked where
-     * it is looked up ({@code PortViews}).
+     * The item port as a plain sided container for other mods' item transport (NeoForge item handler, Fabric item
+     * storage): the same slots and rules our pipes get through {@link #pipePort()}. Face rules are checked where it
+     * is looked up ({@code PortViews}).
      */
     private final net.minecraft.world.WorldlyContainer portView = new net.minecraft.world.WorldlyContainer() {
 
@@ -610,8 +589,7 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * [stated] Nov 1: power from the BACK only - the gap under the machine means nothing can reach its underside. The
-     * core is the back-middle bottom block, so its own back face is one of the three ports; the other two reach it
+     * Power from the back only: the core is the back-middle bottom block, and the other two back blocks reach it
      * through the machine's parts (see {@link CosmeticCrafterBlock#coreThrough}).
      */
     @Override
@@ -775,7 +753,7 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
                     break;
                 }
 
-                // Count what REALLY came out, never what was asked for (the fabricator's Oct 13 hardening).
+                // Count what really came out, never what was asked for.
                 var took = offer.take(Math.min(amount - got, offer.stack().getCount()));
 
                 if (took <= 0) {
@@ -884,7 +862,7 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
         super.saveAdditional(tag, registries);
         tag.put("Items", ContainerHelper.saveAllItems(new CompoundTag(), items, true, registries));
         tag.putInt("Target", target);
-        // Nov 30 - the target by item as well: catalogue numbers move whenever designs are added in the middle.
+        // Save the target by item as well: catalogue numbers move whenever designs are added in the middle.
         var targetEntry = CosmeticCatalog.get(target);
 
         if (targetEntry != null) {

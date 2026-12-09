@@ -1,10 +1,9 @@
 package com.human.common.gameplay.vapor;
 
 /**
- * The soft-edged shapes vapor takes. [stated] Oct 17/18: the distributor's cube fades over its outer blocks with
- * rounded corners, and the chem thrower's cone has "the same kind of fading at the edges". Both are a ROUNDED BOX
- * fading inward from its surface; the proportions here are the distributor's, so a small cloud looks like a scaled-down
- * distributor cloud: corners rounded at 10/16.5 of the half-size, a fade over 6/16.5 of it.
+ * The soft-edged shapes vapor takes: a rounded box fading inward from its surface, for the distributor's cube and the
+ * chem thrower's cone. Proportions are the distributor's: corners rounded at 10/16.5 of the half-size, a fade over
+ * 6/16.5 of it.
  */
 public final class VaporShape {
 

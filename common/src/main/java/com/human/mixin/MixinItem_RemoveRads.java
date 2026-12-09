@@ -26,8 +26,8 @@ public class MixinItem_RemoveRads {
             return;
         }
 
-        // Clear the accumulated EXPOSURE, not just the visible effect: the effect is a readout of the counter, so
-        // removing it alone would simply be re-applied on the next tick. A cure decontaminates completely.
+        // Clear the accumulated exposure, not just the effect, which is only a readout of the counter and would come
+        // back next tick.
         ((RadiationExposure) livingEntity).avp_human$setRadiationExposure(0);
 
         if (livingEntity.hasEffect(HumanMobEffects.getRadiationHolder())) {

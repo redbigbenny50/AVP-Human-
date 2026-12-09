@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 import java.util.function.Consumer;
 
 /**
- * Gene names and their reader descriptions. [stated] a description says what the gene DOES, never where to get it.
+ * Gene names and their reader descriptions. A description says what the gene does, never where to get it.
  */
 public class EnUsGeneProvider {
 
@@ -99,40 +99,40 @@ public class EnUsGeneProvider {
         builder.add("item.avp_human.gene_tube", "Gene Tube");
         builder.add("item.avp_human.genetic_research", "Genetic Research");
         builder.add("block.avp_human.geneticist_station", "Geneticist Station");
-        // [stated] Oct 29: the cleanser and the Geneticist Station's cleanser screen.
-        // [stated] Oct 29: the Gene Storage.
+        // The Gene Storage.
         builder.add("block.avp_human.gene_storage", "Gene Storage");
         builder.add("block.avp_human.wy_gene_storage", "W-Y Gene Storage");
         builder.add("block.avp_human.uscm_gene_storage", "USCM Gene Storage");
         builder.add("gui.avp_human.gene_storage.full", "Gene Storage is full");
         builder.add("gui.avp_human.gene_storage.no_power", "Gene Storage has no power");
-        // [stated] Oct 29: the Gene Analyzer.
+        // The Gene Analyzer.
         builder.add("block.avp_human.gene_analyzer", "Gene Analyzer");
         builder.add("block.avp_human.wy_gene_analyzer", "W-Y Gene Analyzer");
         builder.add("block.avp_human.uscm_gene_analyzer", "USCM Gene Analyzer");
         builder.add("gui.avp_human.gene_analyzer.no_power", "Gene Analyzer has no power");
         builder.add("gui.avp_human.gene_analyzer.tray_full", "The tray already holds a sample");
-        // [stated] Oct 29: the Gene Separator.
+        // The Gene Separator.
         builder.add("block.avp_human.gene_separator", "Gene Separator");
         builder.add("block.avp_human.wy_gene_separator", "W-Y Gene Separator");
         builder.add("block.avp_human.uscm_gene_separator", "USCM Gene Separator");
-        // [stated] Oct 29: the Gene Recombinator.
+        // The Gene Recombinator.
         builder.add("block.avp_human.gene_recombinator", "Gene Recombinator");
         builder.add("block.avp_human.wy_gene_recombinator", "W-Y Gene Recombinator");
         builder.add("block.avp_human.uscm_gene_recombinator", "USCM Gene Recombinator");
         builder.add("gui.avp_human.gene_recombinator.no_room", "No empty holder for that tube");
-        // [stated] Oct 29: the Gene Splicer.
+        // The Gene Splicer.
         builder.add("block.avp_human.gene_splicer", "Gene Splicer");
         builder.add("block.avp_human.wy_gene_splicer", "W-Y Gene Splicer");
         builder.add("block.avp_human.uscm_gene_splicer", "USCM Gene Splicer");
         builder.add("gui.avp_human.gene_splicer.no_room", "No empty holder, or that gene is already in");
-        // [stated] Oct 30: player self-injection.
+        // Player self-injection.
         builder.add("effect.avp_human.gene_infusion", "Gene Infusion");
         builder.add("gamerule.humanPlayerGeneInjection", "Player Gene Injection");
         builder.add(
             "gamerule.humanPlayerGeneInjection.description",
             "Players can inject themselves with a syringe: every gene in it for 3 days, one infusion at a time."
         );
+        // The cleanser and the Geneticist Station's cleanser screen.
         builder.add("item.avp_human.cleanser", "Cleanser");
         builder.add("item.avp_human.cleanser.tooltip.bonus", "+%s%% integrity for one syringe");
         builder.add("item.avp_human.cleanser.tooltip.use", "Use it with a syringe in a Geneticist Station");
@@ -161,7 +161,7 @@ public class EnUsGeneProvider {
 
         // Loot genes are named after their item; they share one description.
         builder.add("gene.avp.loot.desc", "Drops extra of this item when it dies.");
-        // [stated] Nov 13 - harvest product genes: named after their item, described by the tool that gets it.
+        // Harvest product genes: named after their item, described by the tool that gets it.
         builder.add("gene.avp.product.shear.desc", "Shearing it gives this item.");
         builder.add("gene.avp.product.brush.desc", "Brushing it gives this item.");
         builder.add("gene.avp.product.bowl.desc", "Feeding it a bowl gives this stew.");

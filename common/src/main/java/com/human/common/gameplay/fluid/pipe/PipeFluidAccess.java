@@ -40,9 +40,8 @@ public interface PipeFluidAccess {
         Object storage();
 
         /**
-         * Oct 8 - whether this is a MACHINE rather than STORAGE, for routing ([stated] Oct 7: machines default to
-         * Normal priority and storage to Low, and machines win ties). Tanks and canisters are storage; our machines are
-         * machines; other mods' fluid blocks count as storage unless the player sets the end's priority.
+         * Whether this is a machine rather than storage, for routing: machines default to Normal priority, storage to Low, and
+         * machines win ties. Other mods' fluid blocks count as storage unless the player sets the end's priority.
          *
          * @return whether this port belongs to a machine
          */
@@ -60,13 +59,8 @@ public interface PipeFluidAccess {
             return new EndpointPort(endpoint, side, pos);
         }
 
-        // Oct 17 FIX - [stated] "fluid pipe is set to extract but doesnt show" on the quarry's liquid port (the top of
-        // the back-right block; output only). That block is a PART of the terminal and has no block entity of its own,
-        // so it was only ever reached through the loader's fluid capability, as if it were another mod's block - and
-        // that path calls a face "can take out" only while there is liquid in it right now. An empty tank, which is
-        // what the quarry has until it digs into liquid, read as a face with nothing to give: the end resolved to off,
-        // so no red flange, until the first liquid arrived. It is our own tank, so it is now opened as ours: its own
-        // rule decides (out through the top, never in), whatever is in it.
+        // The quarry's liquid port is part of the terminal with no block entity of its own, so open it as our own tank: the
+        // loader's fluid API reports an empty tank as having nothing to give, and the pipe end would resolve to off.
         var quarryPort = com.human.common.gameplay.quarry.QuarryTerminalBlock.liquidPort(level, pos, level.getBlockState(pos), side);
 
         if (quarryPort != null) {

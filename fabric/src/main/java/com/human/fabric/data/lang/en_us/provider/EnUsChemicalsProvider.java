@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 
 import java.util.function.Consumer;
 
-/** [stated] Oct 17 - names for the chem line: the xeno acids, the gas tanks and the vaporizer. */
+/** Names for the chem line: the xeno acids, the gas tanks, the vaporizer and the distributor. */
 public final class EnUsChemicalsProvider {
 
     public static final Consumer<FabricLanguageProvider.TranslationBuilder> CONSUMER = builder -> {
@@ -35,8 +35,7 @@ public final class EnUsChemicalsProvider {
         builder.add(HumanVaporizer.USCM_VAPORIZER.get(), "USCM Vaporizer");
         builder.add(HumanVaporizer.VAPORIZER_TOP.get(), "Vaporizer");
 
-        // [stated] Oct 17 - the distributor. Its screen's title is the block's name, kept short so the mode buttons
-        // fit.
+        // The distributor. Its screen's title is the block's name, kept short so the mode buttons fit.
         builder.add(com.human.common.registry.init.HumanDistributor.DISTRIBUTOR.get(), "Distributor");
         builder.add(com.human.common.registry.init.HumanDistributor.WY_DISTRIBUTOR.get(), "Weyland-Yutani Distributor");
         builder.add(com.human.common.registry.init.HumanDistributor.USCM_DISTRIBUTOR.get(), "USCM Distributor");

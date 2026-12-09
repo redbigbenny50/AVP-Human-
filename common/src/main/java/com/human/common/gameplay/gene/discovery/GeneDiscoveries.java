@@ -25,19 +25,11 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Which genes and species each player has discovered ([stated] discoveries are per player, "DISCOVERIES ARE YOURS
- * ONLY"). Saved with the world (overworld data storage), keyed by player UUID, so it survives death, relogging and
- * dimension changes on both loaders without any respawn-copy hook. Mutations and defects are genes too, so they sit in
- * the gene set.
+ * Which genes and species each player has discovered; discoveries are per player. Saved in the overworld's data storage
+ * keyed by UUID, so they survive death, relogs and dimension changes. Mutations and defects are genes too.
  * <p>
- * Discovered by: reading a mob with the gene reader (its genes and species), drawing a syringe (the genes drawn and the
- * donor), injecting (the genes injected), and - when the machines land - an Analyzer scan and Genetic Research
- * printouts.
- * </p>
- * <p>
- * The owning player's client gets the full list on join and again whenever it grows, so tooltips and screens can show
- * names for what they know and ??? for the rest.
- * </p>
+ * Discovered by reading a mob with the gene reader, drawing or injecting a syringe, and the Gene Analyzer. The owner's
+ * client gets the full list on join and whenever it grows, so screens show names for what they know and ??? otherwise.
  */
 public final class GeneDiscoveries extends SavedData {
 
@@ -48,15 +40,14 @@ public final class GeneDiscoveries extends SavedData {
     private final Map<UUID, Set<String>> species = new HashMap<>();
 
     /**
-     * [stated] Nov 1 - SPECIES PROFILES, made only by reading a living creature with the gene reader. The Gene Analyzer
-     * fully decodes (names) a syringe only when its donor species is profiled. Kept apart from {@link #species} so they
-     * start empty for everyone ([stated] no migration from earlier discoveries).
+     * Species profiles, made only by reading a living creature with the gene reader. The Gene Analyzer fully decodes a
+     * syringe only when its donor species is profiled. Kept apart from {@link #species}.
      */
     private final Map<UUID, Set<String>> profiles = new HashMap<>();
 
     /**
-     * [stated] Nov 1 - the gene reader names each syringe it reads SAMPLE-<SPECIES>-<n>: the last number used, per
-     * player per species code, so the numbers run on whichever reader the player uses.
+     * The last sample number used, per player per species code, for the reader's SAMPLE-&lt;SPECIES&gt;-&lt;n&gt;
+     * names, so numbering carries across readers.
      */
     private final Map<UUID, Map<String, Integer>> samples = new HashMap<>();
 
@@ -73,7 +64,7 @@ public final class GeneDiscoveries extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
     }
 
-    // ---------------------------------------------------------------- queries
+    // ---- Queries
 
     public Set<String> genesOf(UUID player) {
         return genes.getOrDefault(player, Set.of());
@@ -133,7 +124,7 @@ public final class GeneDiscoveries extends SavedData {
         data.setDirty();
     }
 
-    // ---------------------------------------------------------------- discovering
+    // ---- Discovering
 
     /** Records genes (and optionally a species) as discovered by this player; syncs their client if anything is new. */
     public static void discover(ServerPlayer player, Collection<ResourceLocation> geneIds, @Nullable EntityType<?> speciesType) {
@@ -180,7 +171,7 @@ public final class GeneDiscoveries extends SavedData {
             );
     }
 
-    // ---------------------------------------------------------------- persistence
+    // ---- Persistence
 
     private static GeneDiscoveries load(CompoundTag tag, HolderLookup.Provider registries) {
         var data = new GeneDiscoveries();

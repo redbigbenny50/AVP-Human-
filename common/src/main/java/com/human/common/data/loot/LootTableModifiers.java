@@ -144,10 +144,7 @@ public class LootTableModifiers {
         )
         .build();
 
-    /**
-     * [stated] Oct 19 - "Killing spiders and poison spiders has a 20% chance to drop a cob web". Spider and cave
-     * spider: one cobweb, one time in five, alongside their usual string and eyes.
-     */
+    /** Spiders and cave spiders have a 20% chance to drop one cobweb, alongside their usual drops. */
     public static final BLibLootModifier SPIDER_COBWEB_LOOT_TABLE_MODIFIER = BLibLootModifier.builder()
         .addInjectionTargets(
             net.minecraft.world.entity.EntityType.SPIDER.getDefaultLootTable(),

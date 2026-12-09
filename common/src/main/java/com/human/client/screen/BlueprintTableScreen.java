@@ -11,14 +11,9 @@ import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The blueprint table's screen. MUTHUR colours on the screen area only; frame and inventory stay vanilla.
- * <p>
- * [stated] Oct 16 layout: one CONFIRM button under the line beneath the message window. A valid item in the breakdown
- * slot shows "ITEM WILL BE BROKEN DOWN." and LIGHTS the button; pressing it makes the chip and uses up the item. A
- * written chip shows "CHIP WILL BE COPIED." the same way (1 chip + 2 silicon = 2 chips). Anything else shows why not -
- * "INVALID ITEM. NO RECIPE.", "NOT ENOUGH SILICON." - and the button stays dark. The message IS the warning, so one
- * press is enough (this replaces the Sep 22 two-press arming). Hovering an empty slot says what goes in it.
- * </p>
+ * The blueprint table's screen: MUTHUR colours on the screen area only. A valid item in the breakdown slot, or a
+ * written chip to copy (1 chip + 2 silicon = 2 chips), lights the single CONFIRM button; anything else shows why not
+ * and leaves it dark. The message is the warning, so one press is enough. Hovering an empty slot says what goes in it.
  */
 public class BlueprintTableScreen extends AbstractContainerScreen<BlueprintTableMenu> {
 
@@ -115,7 +110,7 @@ public class BlueprintTableScreen extends AbstractContainerScreen<BlueprintTable
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
 
-        // Hovering an EMPTY input slot says what goes in it.
+        // Hovering an empty input slot says what goes in it.
         if (hoveredSlot != null && !hoveredSlot.hasItem() && menu.getCarried().isEmpty()) {
             if (hoveredSlot.index == BlueprintTableMenu.ITEM_SLOT) {
                 com.human.client.screen.widget.GuiText.tooltip(

@@ -13,24 +13,18 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Nov 2 - forms lab aquarium tanks. Adapted from the cryotank's formation (Oct 1-2), which settled the data rules.
- * <h2>Shape</h2> [stated] Nov 2: tank blocks form one tank when they fill a SOLID box. [stated] Nov 28: the limit was
- * raised from 7 x 5 x 5, and then to 20 x 18 x 20 - each horizontal side at most 20, the height at most 18 - "so it can
- * accomodate larger mobs". Any other cluster (an L, a hole, too big) is not one tank: every block in it is its own
- * 1x1x1 tank until the player finishes the shape.
- * <h2>When it runs</h2> On every place and break, never from a tick - and it never skips, so no block is left pointing
- * at a master that is gone. A 20x18x20 box spans at most 9 chunks; its 7,200 blocks are walked once per place or break,
- * which is the whole cost of the larger limit.
- * <h2>Nothing is lost</h2> Every master's fish and decorations are lifted out first and put back into whichever new
- * tank now covers their old master; only what no longer fits is dropped there as items.
+ * Forms lab aquarium tanks (adapted from the cryotank's formation). Tank blocks form one tank only when they fill a
+ * solid box up to {@code MAX_LONG} x {@code MAX_SHORT} wide and {@code MAX_HEIGHT} tall; any other cluster is all 1x1x1
+ * tanks. Runs on every place and break, never from a tick. Every master's fish and decorations are lifted out first and
+ * put back into whichever new tank covers their old master; what no longer fits drops as items.
  */
 public final class AquariumFormation {
 
-    public static final int MAX_LONG = 20;
+    public static final int MAX_LONG = 25;
 
-    public static final int MAX_SHORT = 20;
+    public static final int MAX_SHORT = 25;
 
-    public static final int MAX_HEIGHT = 18;
+    public static final int MAX_HEIGHT = 23;
 
     /** One more than the largest legal tank, so an over-size cluster is noticed instead of walked forever. */
     private static final int MAX_WALK = MAX_LONG * MAX_SHORT * MAX_HEIGHT + 1;
@@ -89,9 +83,8 @@ public final class AquariumFormation {
             var state = level.getBlockState(pos);
 
             if (state.getBlock() instanceof AquariumTankBlock block) {
-                // ⚠ The SAME block in a new state: onPlace/onRemove see their own block and do nothing, the block
-                // entity
-                // survives, and UPDATE_CLIENTS without neighbour updates keeps this from cascading (as the cryotank).
+                // The same block in a new state: onPlace/onRemove do nothing, the block entity survives, and UPDATE_CLIENTS without
+                // neighbour updates keeps this from cascading (as the cryotank).
                 var look = isBox
                     ? block.shapeState(true, facing, pos.getX() - minX, pos.getY() - minY, pos.getZ() - minZ, sx, sy, sz)
                     : block.shapeState(false, state.getValue(AquariumTankBlock.FACING), 0, 0, 0, 1, 1, 1);

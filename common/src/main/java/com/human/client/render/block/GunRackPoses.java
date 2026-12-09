@@ -8,15 +8,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Nov 2 - how each avp_human gun sits on a weapon rack, measured from the gun's own model (BLib's baked geometry: X
- * mirrored, cube and bone rotations Z-Y-X about the mirrored pivots, arms and muzzle flash left out, as BLib hides them
- * in item renders).
+ * How each avp_human gun sits on a weapon rack, measured from the gun's baked model (X mirrored, rotations Z-Y-X about
+ * the mirrored pivots, arms and muzzle flash left out).
  * <p>
- * [stated] Nov 2: guns on the floor racks stand UPRIGHT (barrel up) - edge-on, so the narrow bays never overlap - and
- * on the wall rack they lie HORIZONTAL, barrel sideways, profile out. Each entry: a 3x3 rotation (rows) taking the
- * model into rack space, the anchor (rotated model pixels: bottom-centre for the floor racks, centre for the wall
- * rack), and the rotated size in pixels. A gun with no entry (another mod's) keeps the old item-frame mounting.
- * </p>
+ * Floor racks hold guns upright and edge-on so narrow bays never overlap; the wall rack holds them horizontal, profile
+ * out. A gun with no entry (another mod's) keeps the item-frame mounting.
  */
 public final class GunRackPoses {
 
@@ -32,14 +28,10 @@ public final class GunRackPoses {
     ) {}
 
     /**
-     * [stated] Nov 2: "the pistol is still too big ... the pistol should not be bigger than a shotgun." The M88MOD4's
-     * model is 19 x 12 px against the M41A's 26 x 9 - three quarters of a rifle where a real pistol is about a third
-     * (its hand display transforms scale it down). On a rack it is drawn at true model size, so it is corrected here.
+     * Per-gun size corrections. Racks draw true model size, but the M88MOD4 model is about three quarters of a rifle
+     * and the smartgun is authored at about two thirds scale (its display transforms make up for it), hence 0.6 and
+     * 1.5.
      */
-    // [stated] Nov 2: "smartgun in the gunrack is smaller than it should be". Its model is authored at about two thirds
-    // of
-    // the others' scale and relies on its display transforms (held at 1.2x in third person against the M41A's 0.8x), so
-    // drawn at true model scale it came out small: 1.2 / 0.8 = 1.5 restores its proportion to the other guns.
     private static final Map<String, Float> SIZE = Map.of("m88mod4_combat_pistol", 0.6F, "m56_smartgun", 1.5F);
 
     private static final Map<ResourceLocation, Pose> FLOOR = new HashMap<>();

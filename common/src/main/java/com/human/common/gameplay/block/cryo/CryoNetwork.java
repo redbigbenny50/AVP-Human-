@@ -13,13 +13,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Walks cryoconduit runs. [stated] Oct 1: conduits are connections only, so nothing is stored in them - the controller
- * and the tanks find each other by walking the run when they need to.
- * <p>
- * ⚠⚠ THE CHUNK GUARD. Every step asks {@code isLoaded} before reading a block, because reading a block in an unloaded
- * chunk LOADS it, and these walks run from ticks. An unloaded stretch simply ends the walk there; the controller treats
- * that as partly unloaded, never as power loss.
- * </p>
+ * Walks cryoconduit runs. Conduits store nothing; the controller and tanks find each other by walking the run. Every
+ * step checks {@code isLoaded} first, since these walks run from ticks and reading a block would load its chunk; an
+ * unloaded stretch just ends the walk, which the controller treats as partly unloaded, not power loss.
  */
 public final class CryoNetwork {
 

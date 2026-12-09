@@ -57,17 +57,16 @@ public class SyringeItem extends Item {
             if (!level.isClientSide) {
                 var mode = stack.getOrDefault(HumanDataComponents.SYRINGE_MODE.get(), DEFAULT_SYRINGE_MODE);
 
-                // If mode is EMPTY, forcibly set SYRINGE_CONTENTS to its EMPTY value.
+                // EMPTY mode clears the contents.
                 if (mode == SyringeMode.EMPTY) {
                     emptySyringe(stack);
                     // TODO: Use proper translatable here.
                     player.displayClientMessage(Component.literal("Syringe has been emptied."), true);
                 }
 
-                // [stated] Oct 30: a player injects THEMSELVES with a filled syringe in INJECT mode, used in the air -
-                // a temporary 3-day infusion in one slot (see PlayerGeneInfusion). The syringe empties as it would on
-                // a mob; the integrity cost does not apply to a temporary dose. An empty CLEANSED syringe used the same
-                // way is a pure cleanse shot: it ends the infusion.
+                // A player injects themselves with a filled syringe in INJECT mode used in the air: a temporary 3-day
+                // infusion (see PlayerGeneInfusion), with no integrity cost. An empty cleansed syringe used the same way just
+                // ends the infusion.
                 if (
                     mode == SyringeMode.INJECT
                         && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
@@ -114,10 +113,6 @@ public class SyringeItem extends Item {
         }
     }
 
-    /**
-     * [stated] Oct 27 - an empty syringe defaults to EXTRACT, a full one to INJECT. Emptying (or injecting) therefore
-     * always lands back on EXTRACT; shift + right click still cycles through every mode by hand.
-     */
     /** Empties the syringe and forgets its donor; back to EXTRACT. Also used by the gene reader's CLEAR SAMPLE. */
     public static void emptySyringe(ItemStack stack) {
         forgetSample(stack);
@@ -128,7 +123,7 @@ public class SyringeItem extends Item {
             stack,
             tag -> {
                 tag.remove(DONOR_KEY);
-                // A cleanse is used up with the syringe's contents ([stated] Oct 29: one cleanse per syringe).
+                // A cleanse is used up with the syringe's contents.
                 tag.remove(com.human.common.gameplay.gene.geneticist.GeneCleanser.KEY);
             }
         );
@@ -137,11 +132,8 @@ public class SyringeItem extends Item {
     /** Where the syringe remembers which creature it was drawn from (entity type id), for the gene reader. */
     public static final String DONOR_KEY = "avp_human_syringe_donor";
 
-    /** The entity type the sample in this syringe came from, or null. */
-    // ------------------------------------------------------------------------------------------------------------
-    // Analyzed - [stated] Nov 1: only the Gene Analyzer decodes a syringe; until then its genes are hidden everywhere
-    // (tooltip, gene reader). A syringe the Splicer made counts as analyzed - its maker built it from known genes.
-    // ------------------------------------------------------------------------------------------------------------
+    // Analyzed: only the Gene Analyzer decodes a syringe; until then its genes are hidden everywhere. A spliced
+    // syringe counts as analyzed.
 
     private static final String ANALYZED = "avp_human_analyzed";
 
@@ -162,8 +154,8 @@ public class SyringeItem extends Item {
     }
 
     /**
-     * [stated] Nov 1 - the name the gene reader gave this sample (SAMPLE-COW-3), which is also how the reader's history
-     * knows a syringe it has read before. Null until a reader has read it.
+     * The name the gene reader gave this sample (SAMPLE-COW-3), also how the reader's history recognises it. Null
+     * until read.
      */
     private static final String SAMPLE_ID = "avp_human_sample_id";
 
@@ -185,8 +177,8 @@ public class SyringeItem extends Item {
     }
 
     /**
-     * A new sample (or none): the old one's ANALYZED stamp and reader name go. So does the item's name, but only while
-     * it is still the reader's auto-name - a name the player typed is theirs and stays.
+     * A new sample (or none): drops the ANALYZED stamp and reader name, and the item name only while it is still the
+     * reader's auto-name.
      */
     private static void forgetSample(ItemStack stack) {
         var id = sampleIdOf(stack);
@@ -204,6 +196,7 @@ public class SyringeItem extends Item {
         );
     }
 
+    /** The entity type id the sample in this syringe came from, or null. */
     public static @org.jetbrains.annotations.Nullable String donorOf(ItemStack stack) {
         var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
         if (data == null) {
@@ -261,14 +254,12 @@ public class SyringeItem extends Item {
         switch (syringeMode) {
             case EMPTY -> {
                 emptySyringe(stack);
-                // Assign stack back to player hand to update client-side.
+                // Put the stack back in the hand to sync it.
                 player.setItemInHand(usedHand, stack);
             }
             case EXTRACT -> extract(stack, player, usedHand, interactionTarget, false);
             case INJECT -> {
-                // An empty syringe used to "inject" nothing and still cost the mob integrity. [stated] Oct 29: a
-                // CLEANSED
-                // empty syringe is the exception - it is a pure cleansing shot.
+                // An empty syringe injects nothing, except a cleansed one, which is a pure cleansing shot.
                 var cleanseBonus = com.human.common.gameplay.gene.geneticist.GeneCleanser.bonusOf(stack);
                 if (!hasSample(syringeContents) && cleanseBonus <= 0.0) {
                     // TODO: Use proper translatable here.
@@ -286,18 +277,15 @@ public class SyringeItem extends Item {
                 var geneCarrier = (GeneCarrier) interactionTarget;
                 var targetContainer = geneCarrier.getOrCreateGeneManager().getGeneContainer();
 
-                // Injected genes sleep in the injected mob and wake in its offspring (each gene still capped).
-                // [stated] Oct 28 - an injected MUTATION is different: it locks in as ENGINEERED on the mob straight
-                // away,
-                // replacing any engineered gene it already has in that category.
+                // Injected genes sleep in the mob and wake in its offspring (each still capped). An injected mutation instead
+                // locks in as ENGINEERED at once, replacing any engineered gene in that category.
                 var sleeping = new java.util.ArrayList<GeneBonusDataEntry>();
                 for (var entry : syringeContents.geneBonusDataEntries()) {
                     var gene = com.human.common.gameplay.gene.GeneRegistry.getValueOrNull(entry.id());
                     if (gene != null && com.human.common.gameplay.gene.AdvancedGenes.definition(gene) != null) {
                         targetContainer.lockEngineered(gene);
                     } else if (gene != null && Genes.category(gene) == Genes.Category.HARVEST) {
-                        // [stated] Nov 13 - harvest genes (actions, substances, products) work on the injected mob
-                        // straight away, instead of sleeping until its offspring.
+                        // Harvest genes work on the injected mob straight away instead of sleeping.
                         targetContainer.getActiveGeneMap().add(entry.id(), entry.operation(), entry.value());
                     } else {
                         sleeping.add(entry);
@@ -305,10 +293,8 @@ public class SyringeItem extends Item {
                 }
                 targetContainer.getDormantGeneMap().putAll(GeneDataUtil.toMap(sleeping));
 
-                // [stated] Oct 25 - integrity costs -0.10 per injection plus -0.05 for each extra gene in the syringe,
-                // and
-                // it hits the injected mob itself (its own integrity level, e.g. a queen's aberrant-egg chance).
-                // [stated] Oct 29: a cleansed syringe adds its bonus on top, never past full integrity.
+                // Integrity costs -0.10 per injection plus -0.05 per extra gene, on the injected mob itself. A cleansed
+                // syringe adds its bonus on top, never past full integrity.
                 var integrityMap = targetContainer.getActiveGeneMap();
                 var currentIntegrity = integrityMap.getValue(Genes.GENETIC_INTEGRITY, GeneOperationType.ADDITIVE);
                 var newIntegrity = com.human.common.gameplay.gene.geneticist.GeneCleanser.applyTo(
@@ -323,7 +309,7 @@ public class SyringeItem extends Item {
 
                 emptySyringe(stack);
                 stack.hurtAndBreak(1, player, player.getEquipmentSlotForItem(stack));
-                // Assign stack back to player hand to update client-side.
+                // Put the stack back in the hand to sync it.
                 player.setItemInHand(usedHand, stack);
                 // Hurt flash + sound only - no damage, not counted as a hurt (see GeneSamplePrick).
                 GeneSamplePrick.prick(interactionTarget);
@@ -375,8 +361,8 @@ public class SyringeItem extends Item {
 
         list.add(CommonComponents.EMPTY);
         var donor = donorOf(itemStack);
-        // [stated] Nov 1: one line per gene. A gene is NAMED (with its strength) only once a Gene Analyzer has decoded
-        // the syringe AND this player knows the gene or has profiled the donor; otherwise it is ??? with no strength.
+        // One line per gene. Named (with strength) only once analyzed AND this player knows the gene or has profiled
+        // the donor; otherwise ???.
         var analyzed = isAnalyzed(itemStack);
         var profiled = analyzed && com.human.common.gameplay.gene.discovery.ClientGeneDiscoveries.hasProfile(donor);
         list.add(Component.literal(analyzed ? "Genes:" : "Unanalyzed sample:").withStyle(ChatFormatting.YELLOW));
@@ -397,13 +383,11 @@ public class SyringeItem extends Item {
     }
 
     /**
-     * Draws a sample from {@code interactionTarget} into the syringe in {@code usedHand} - the whole EXTRACT rule in
-     * one place, used for a live mob and ([stated] Nov 13) for a specimen frozen in a cryotank, so both follow exactly
-     * the same rules: one sample per syringe, the donor's 2.5-minute recovery ("Donor needs time to recover"), genes,
-     * loot genes, active mutations and defects, the discovery count and the donor's id on the sample. A frozen specimen
-     * gets no hurt flash or sound.
+     * Draws a sample from {@code interactionTarget} into the syringe in {@code usedHand}: the one EXTRACT rule for
+     * live mobs and cryotank specimens (one sample per syringe, the donor's recovery time, genes, loot genes,
+     * mutations, defects, discovery count, donor id). A frozen specimen gets no hurt flash or sound.
      *
-     * @return true if a sample was drawn (so a frozen specimen's new recovery time must be stored back in its tank)
+     * @return true if a sample was drawn (so a frozen specimen's new recovery time must be stored in its tank)
      */
     public static boolean extract(
         ItemStack stack,
@@ -414,18 +398,16 @@ public class SyringeItem extends Item {
     ) {
         var syringeContents = stack.getOrDefault(HumanDataComponents.SYRINGE_CONTENTS.get(), SyringeContents.EMPTY);
 
-        // [stated] Oct 27 - a syringe holds one sample. Extracting into a full one used to merge the new mob's
-        // genes over the old ones; now it refuses and says why.
+        // A syringe holds one sample: extracting into a full one is refused.
         if (hasSample(syringeContents)) {
             // TODO: Use proper translatable here.
             player.displayClientMessage(Component.literal("Syringe already contains a sample, please empty first."), true);
             return false;
         }
 
-        // Extract genes from mob.
         var geneBonusMapData = GeneBonusDataRegistry.getOrDefault(interactionTarget.getType());
 
-        // [stated] Oct 25 - the donor rests 2.5 minutes after a draw.
+        // The donor rests after a draw.
         var donorGeneManager = ((GeneCarrier) interactionTarget).getOrCreateGeneManager();
         var cooldown = donorGeneManager.getSampleCooldownRemaining();
 
@@ -438,8 +420,8 @@ public class SyringeItem extends Item {
             return false;
         }
 
-        // [stated] Oct 27 - a draw extracts 100% of the donor's species value of each gene: one draw is one
-        // dose, 8 from a Prime donor to reach a cap. Genetic integrity is the line's health, never drawn.
+        // A draw extracts 100% of the donor's species value per gene: one draw is one dose (8 from a Prime donor reach
+        // the cap). Genetic integrity is never drawn.
         var geneBonusDataEntries = new java.util.ArrayList<GeneBonusDataEntry>();
         geneBonusMapData.forEach((key, value) -> {
             if (key.resourceLocation().equals(Genes.GENETIC_INTEGRITY.id()) || value == 0.0) {
@@ -464,11 +446,9 @@ public class SyringeItem extends Item {
             }
         }
 
-        // [stated] Nov 13 - harvest products travel with the gene: a donor that can be brushed, sheared, milked or
-        // bowl-fed gives that action gene AND a product gene saying what comes out (an armadillo's scutes, a sheep's
-        // wool, a modded yeti's fur), so whatever it is injected into gives the same. A tool counts when the species
-        // carries its action gene, or when a harvest_products file lists a product for it (a modded mob needs no gene
-        // data of its own). Undead, constructs, spirits and bosses donate nothing.
+        // Harvest products travel with the gene: a donor that can be brushed, sheared, milked or bowl-fed gives the
+        // action gene and a product gene for what comes out, from its gene data or a harvest_products file. Undead,
+        // constructs, spirits and bosses donate nothing.
         if (com.human.common.gameplay.gene.LootGenes.canDonate(interactionTarget)) {
             for (var tool : com.human.common.gameplay.harvest.HarvestGenes.Tool.values()) {
                 if (com.human.common.gameplay.harvest.HarvestProductGenes.name(tool) == null) {
@@ -501,9 +481,8 @@ public class SyringeItem extends Item {
             }
         }
 
-        // [stated] Oct 28 - a draw also takes the donor's ACTIVE mutations (each as its own gene, so the
-        // Separator
-        // can pull it into a tube) and the defects it carries (so the Separator can filter them out).
+        // A draw also takes the donor's active mutations (each as its own gene, so the Separator can tube it) and its
+        // defects (so the Separator can filter them out).
         var donorState = donorGeneManager.getAdvancedState();
         var donorContainer = donorGeneManager.getGeneContainer();
         for (var definition : com.human.common.gameplay.gene.AdvancedGenes.definitions()) {
@@ -530,7 +509,7 @@ public class SyringeItem extends Item {
         }
 
         donorGeneManager.startSampleCooldown();
-        // [stated] Nov 1: drawing only counts the draw - the sample has to be analyzed to learn what is in it.
+        // Drawing only counts the draw; the sample must be analyzed to learn what is in it.
         if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
             com.human.common.gameplay.gene.discovery.GeneDiscoveries.countDraw(serverPlayer, interactionTarget.getType());
         }
@@ -544,12 +523,11 @@ public class SyringeItem extends Item {
                 net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(interactionTarget.getType()).toString()
             )
         );
-        // Assign syringe contents back to syringe item stack.
         stack.set(HumanDataComponents.SYRINGE_CONTENTS.get(), new SyringeContents(geneBonusDataEntries));
-        // [stated] Oct 27 - a filled syringe is ready to inject.
+        // A filled syringe is ready to inject.
         stack.set(HumanDataComponents.SYRINGE_MODE.get(), SyringeMode.INJECT);
         stack.hurtAndBreak(1, player, player.getEquipmentSlotForItem(stack));
-        // Assign stack back to player hand to update client-side.
+        // Put the stack back in the hand to sync it.
         player.setItemInHand(usedHand, stack);
         // Hurt flash + sound only - no damage, not counted as a hurt (see GeneSamplePrick). A frozen specimen
         // feels nothing and makes no sound.

@@ -32,10 +32,8 @@ public class UseBoneOnWolfAction {
             return Action.Signal.ABORT;
         }
 
-        // Make the marine look at the wolf.
         marine.getLookControl().setLookAt(wolf, 30.0F, 30.0F);
 
-        // Consume the bone.
         itemStackInHand.shrink(1);
 
         // Attempt to tame the wolf (1/3 chance, same as vanilla).

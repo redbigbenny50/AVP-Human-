@@ -7,20 +7,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import java.util.List;
 
 /**
- * Text that always fits its frame ([stated] Oct 18/29: no text larger than its frame, no overlapping, nothing cut off).
- * <p>
- * Fixed labels are worded to fit (measured against the vanilla font). Values that come from the game - gene, species
- * and biome names, including other mods' - can't all be known in advance, so a value wider than its frame SCROLLS
- * inside it: it holds at the start, slides to show its end, holds, and slides back. It is clipped to the frame while it
- * moves, so it never runs into anything, and every character is shown in turn - nothing is permanently hidden.
- * </p>
- * <p>
- * Lists (loot, biomes, best-donor-of) use {@link #joinFit}: as many whole entries as fit, then "+N" for the rest.
- * </p>
- * <p>
- * Note: vanilla 1.21.1 {@code GuiGraphics.enableScissor} does NOT apply the pose (checked in the bytecode), so the
- * screen's absolute origin is passed in for the clip rectangle.
- * </p>
+ * Text that always fits its frame. A value wider than its frame scrolls inside it (hold, slide to the end, hold,
+ * slide back), clipped to the frame; lists use {@link #joinFit}. The clip takes the screen's absolute origin because
+ * vanilla 1.21.1 {@code GuiGraphics.enableScissor} ignores the pose.
  */
 public final class TerminalText {
 

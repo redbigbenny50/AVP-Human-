@@ -22,48 +22,11 @@ import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * ⭐ THE ONE PLACE EACH VAPOR'S EFFECT LIVES. The distributor's fog, the chem thrower's blast and its lingering cloud
- * all call {@link #apply}.
- * <h2>[stated] Oct 18 - "just like their liquids"</h2> "the only difference is it doesnt sit on a block its the blocks
- * the vapor is touching. lava vapor basically does lava damage as a mist." So each vapor does what its liquid does to
- * whatever stands in it, applied to whatever stands in the vapor:
- * <ul>
- * <li><b>CRYO</b> - cryofluid ({@link CryoFreezing}): vanilla's freeze meter climbs, freezing damage once fully frozen,
- * frozen solid by the shared rule, and it puts out anyone on fire ({@link FrozenSolid} - a hostile at 10 % health, any
- * passive mob). A full cryo suit or the cryofluid_immune tag protects. ⭐ From the CHEM THROWER it is the concentrated
- * cryomist [stated] Oct 18: it damages straight away instead of waiting for the meter, and on a mob that is ALREADY
- * frozen solid it does no damage and only resets the thaw timer to the full 5 minutes.</li>
- * <li><b>INFERNIUM</b> - lava: set alight for 15 s and lava's 4 damage. Fire-immune mobs, and anyone in a full MK50
- * suit, are not touched.</li>
- * <li><b>ACIDIUM</b> - xeno acid ({@link AcidEffects}): 1 acid damage every half second.</li>
- * <li><b>NETHER ACIDIUM</b> - the same, and it sets them alight for 5 s.</li>
- * <li><b>IRRADIUM</b> - [stated] Oct 18: "whatever freezing cryo does irradium does too it also deals radiation
- * damage". So it freezes exactly as CRYO does from the same machine (cryofluid's rules from the distributor, the
- * cryomist's from the chem thrower - frozen solid, thaw reset and all), and irradiates on top (Radiation, 10 s, topped
- * up while they stay in it; the effect deals the damage). Never burns.</li>
- * </ul>
- * The acid immunities carry over: avp_alien's acid_immune mobs, and acid-immune boots (chitin, the predator suit).
- * <h2>[stated] Oct 18 - VAPOR IGNORES ARMOUR</h2> A tester found the queen all but immune to cryomist: 2 damage per hit
- * against her 16 armour / 20 toughness landed about 0.74, so she lost ~1.5 health a second. He chose to have the vapor
- * ignore armour ("the mist reaches the whole body", the same reason ordinary boots don't soak it) and the gun's
- * cryomist to hit for one more. So each vapor has its OWN damage type, all three in {@code minecraft:bypasses_armor}:
- * {@code avp_human:cryo_vapor} (cryo, and irradium's freeze), {@code avp_human:infernium_vapor} (also {@code is_fire},
- * so fire resistance still protects) and {@code avp_human:acid_vapor} (both acidiums). The LIQUIDS keep their own types
- * and still respect armour. Protection enchantments and Resistance still count - only armour points and toughness are
- * skipped.
- * <h2>⚠ WHERE A MIST DIFFERS FROM A PUDDLE - my calls, flagged to him</h2>
- * <ul>
- * <li>Liquid acid lets ordinary BOOTS soak the hit (they wear down instead). A mist reaches the whole body, so here
- * ordinary boots do NOT soak it - otherwise an acid trap would never hurt anyone wearing shoes. Acid-IMMUNE boots still
- * protect.</li>
- * <li>Thin vapor - the fading edge of the fog or the cone - catches less often: each application lands with a chance
- * equal to the vapor's strength there, so the edges are patchy and the middle is certain.</li>
- * <li>BLOCKS: [stated] Oct 18 - only the chem thrower's vapor works on blocks, in {@link VaporBlockEffects}; the
- * distributor's fog never does.</li>
- * </ul>
- * <h2>CADENCE</h2> Callers do not run every tick (the fog every 10 ticks, the cloud every 5, the blast every tick), so
- * each call says how many ticks it stands for and the per-tick parts (the freeze meters) are scaled to match. Damage is
- * gated by its own interval and by vanilla's hurt cooldown, so it lands at the liquid's rate either way.
+ * Where each vapor's effect lives; the distributor's fog, the chem thrower's blast and its cloud all call
+ * {@link #apply}. Each vapor acts like its liquid on whatever stands in it: CRYO like cryofluid ({@link CryoFreezing}),
+ * INFERNIUM like lava, ACIDIUM / NETHER ACIDIUM like xeno acid ({@link AcidEffects}), IRRADIUM freezes like cryo and
+ * irradiates. Vapor damage types bypass armour (not enchantments or Resistance), ordinary boots do not soak acid mist,
+ * and thin vapor lands by chance. Callers pass how many ticks a call stands for, so per-tick parts scale to match.
  */
 public final class VaporEffects {
 
@@ -73,7 +36,7 @@ public final class VaporEffects {
         DISTRIBUTOR
     }
 
-    /** [stated] lava's own numbers. */
+    /** Lava's own numbers. */
     private static final float LAVA_DAMAGE = 4.0F;
 
     private static final float LAVA_IGNITE_SECONDS = 15.0F;
@@ -81,10 +44,7 @@ public final class VaporEffects {
     /** The gun's cryomist: frost added each tick of spraying, so a sprayed player visibly ices over. */
     private static final int CRYOMIST_FROST_PER_TICK = 6;
 
-    /**
-     * [stated] Oct 18 - the chem thrower's cryomist hits for cryofluid's damage "plus 1 more": 3 at the cone's
-     * thickest. The distributor's fog keeps cryofluid's own 2.
-     */
+    /** The chem thrower's cryomist hits for cryofluid's damage plus one; the distributor's fog keeps cryofluid's own. */
     private static final float CRYOMIST_DAMAGE = CryoFreezing.DAMAGE + 1.0F;
 
     private static final TagKey<Item> ACID_IMMUNE_ITEMS = TagKey.create(
@@ -121,9 +81,8 @@ public final class VaporEffects {
     }
 
     /**
-     * As above, with a POTENCY: [stated] Oct 18 - the chem thrower's POWER enchantment makes its vapor stronger, 25 % a
-     * level ({@code ChemCone.potency}). It multiplies everything the vapor does here - the damage, and how fast the
-     * freeze meter climbs. 1 for a distributor.
+     * As above, with a potency (the chem thrower's POWER enchantment, {@code ChemCone.potency}; 1 for a distributor) that
+     * multiplies the damage and how fast the freeze meter climbs.
      */
     public static void apply(
         ServerLevel level,
@@ -143,22 +102,14 @@ public final class VaporEffects {
             return;
         }
 
-        // [stated] Oct 18: "whatever freezing cryo does irradium does too it also deals radiation damage".
+        // Irradium freezes exactly as cryo does, and irradiates on top.
         var freezes = kind == VaporKind.CRYO || kind == VaporKind.IRRADIUM;
 
-        // ⚠⚠ Oct 19 (his report: "Irradiated vapor doesnt seem to freeze mobs"). Irradium used to stop here for
-        // anything
-        // ACID-immune - carried over from the irradiated acid LIQUID, which is an acid. But [stated] irradium is cryo
-        // that also irradiates, not an acid: the gate meant it never froze a single xenomorph (every alien is in
-        // avp_alien's acid_immune tag) or anyone in chitin or predator boots. It now freezes exactly as cryo does; the
-        // cryo immunities (irradiated xenos, cryo suits) still apply through FrozenSolid.isImmune, and who the
-        // radiation reaches is still decided by the effect itself (aliens refuse it unless aberrant; the radiation
-        // suit blocks it).
+        // Irradium is not gated on acid immunity: it is cryo that irradiates, not an acid. Cryo immunities still apply through
+        // FrozenSolid.isImmune, and the radiation effect decides who it reaches.
 
-        // [stated] Oct 19 - eggs: cryo freezes them solid at once (nether eggs die) and deals them no damage, since a
-        // hurt egg opens. Any cryo - cryomist, the distributor's fog, irradium's freeze.
-        // An egg that is ALREADY frozen goes the usual way below instead: its thaw clock is reset, and - [stated] - a
-        // frozen nether egg is not killed by having its clock reset.
+        // Eggs: any cryo freezes them solid at once (nether eggs die) with no damage, since a hurt egg opens. An egg already
+        // frozen goes the usual way below (thaw clock reset), and a frozen nether egg is not killed by that.
         if (
             freezes
                 && !com.human.common.gameplay.freeze.FrozenSolid.isFrozen(target)
@@ -209,15 +160,13 @@ public final class VaporEffects {
     private static void cryofluid(ServerLevel level, LivingEntity target, @Nullable Entity source, int ticks, float potency) {
         var damage = damageSource(level, HumanDamageTypeKeys.CRYO_VAPOR, source);
 
-        // ⚠ FrozenSolid.isImmune, not just the vapor's own type: the alien strain rules (irradiated xenos) refuse
-        // CRYOFLUID damage, and that is how their cryo immunity reaches us. The vapor now has its own damage type, so
-        // asking only about that would quietly have stripped their immunity.
+        // FrozenSolid.isImmune, not just the vapor's damage type: the alien strain rules refuse CRYOFLUID damage, and that is
+        // how their cryo immunity reaches the vapor.
         if (FrozenSolid.isImmune(target) || target.isInvulnerableTo(damage)) {
             return;
         }
 
-        // [stated] Oct 19 - already frozen solid: the fog only keeps it frozen (the thaw timer back to full), as the
-        // chem thrower's cryomist does - never more damage, which used to grind frozen specimens to death.
+        // Already frozen solid: the fog only resets the thaw timer, never more damage, so frozen specimens are not ground down.
         if (FrozenSolid.isFrozen(target)) {
             FrozenSolid.keepFrozen(target);
             return;
@@ -239,7 +188,7 @@ public final class VaporEffects {
         }
     }
 
-    /** [stated] Oct 18 - the chem thrower's cryomist. */
+    /** The chem thrower's cryomist. */
     private static void cryomist(
         ServerLevel level,
         LivingEntity target,
@@ -249,7 +198,7 @@ public final class VaporEffects {
         float potency
     ) {
         if (FrozenSolid.isFrozen(target)) {
-            // [stated] no more damage - only the thaw timer goes back to full.
+            // No more damage; only the thaw timer goes back to full.
             FrozenSolid.keepFrozen(target);
             return;
         }
@@ -278,7 +227,7 @@ public final class VaporEffects {
     // Infernium
     // ------------------------------------------------------------------------------------------------------------
 
-    /** [stated] "lava vapor basically does lava damage as a mist" - vanilla's lavaHurt, credited to the shooter. */
+    /** Lava damage as a mist: vanilla's lavaHurt, credited to the shooter. */
     private static void lava(ServerLevel level, LivingEntity target, @Nullable Entity source, float potency) {
         if (target.fireImmune() || inFullMk50(target)) {
             return;
@@ -289,10 +238,8 @@ public final class VaporEffects {
     }
 
     /**
-     * [stated] Oct 19 - "the mk50 suit should protect a user from the cryo and infernium vapors too". A full sealed
-     * MK50 set: infernium vapor neither sets the wearer alight nor burns them. (Cryo and irradium's freeze were already
-     * refused for it: the MK50 is in {@code cryo_protective_armor}, which FrozenSolid.isImmune reads.) Only the vapor -
-     * ordinary fire and lava still burn.
+     * A full sealed MK50 set: infernium vapor neither ignites nor burns the wearer (cryo is already refused via
+     * {@code cryo_protective_armor}). Only the vapor; ordinary fire and lava still burn.
      */
     private static boolean inFullMk50(LivingEntity target) {
         return com.blib.api.common.entity.v1.BLibEntityPredicates.hasFullArmorSetMatching(
@@ -359,5 +306,4 @@ public final class VaporEffects {
         return source == null ? new DamageSource(holder) : new DamageSource(holder, source);
     }
 
-    /** avp_alien's acid damage type when it is installed; plain magic damage when it is not - as the liquid does. */
 }

@@ -13,9 +13,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * [stated] Oct 13: what the blueprint table makes from an item plus a piece of raw silicon. It records which item can
- * be printed and nothing else - the materials are worked out from the current recipes when a print starts, so a chip
- * traded between servers still prints correctly with whatever recipes that server has.
+ * What the blueprint table makes from an item plus a piece of raw silicon. It records only which item can be printed;
+ * the materials come from the current recipes when a print starts, so a chip traded between servers still prints.
  */
 public class BlueprintChipItem extends Item {
 

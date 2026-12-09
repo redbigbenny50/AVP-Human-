@@ -8,8 +8,8 @@ import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 29 - the human head item: placed on the floor or a wall, and worn like a player head (vanilla puts an Equipable
- * item in the head slot; avp_human's renderer draws it exactly where a worn player head sits).
+ * The human head item: placed on the floor or a wall, and worn like a player head (avp_human's renderer draws it where
+ * a worn player head sits).
  */
 public class HumanHeadItem extends StandingAndWallBlockItem implements Equipable {
 

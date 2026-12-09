@@ -23,22 +23,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * One pipe end's filter: any number of entries, an allow / block switch and a priority.
- * <p>
- * [stated] Oct 7: "enough slots for multiple items" - not 1, 8 or a crafting grid - with TAGS, a search and hot
- * buttons; an entry for an item with durability matches it at ANY durability; a per-entry "Not enchanted" toggle
- * (default Any). [stated] Oct 8: "if theres no difference in performance make it infinite" - there is none: entries are
- * compiled into hash sets, so an exact-item check costs the same with 5 entries or 5,000. Only tag and mod entries are
- * checked one by one, and those are few. {@link #MAX_ENTRIES} is a server safety limit against a hostile packet, not a
- * gameplay cap.
- * <h2>ENTRY KINDS</h2>
- * <ul>
- * <li>EXACT - one item (or, on a fluid pipe, one fluid) by registry id, any durability and components;</li>
- * <li>TAG - an item or fluid tag, e.g. {@code c:ores};</li>
- * <li>MOD - everything from one mod, by namespace.</li>
- * </ul>
- * <h2>PRIORITY</h2> [stated] Oct 7 plan: compression crates High, machines Normal, chests and plain crates Low. AUTO
- * resolves by what the end touches - see {@link #resolvePriority}.
+ * One pipe end's filter: any number of entries (EXACT item or fluid at any durability, TAG, or whole MOD), an allow /
+ * block switch, a per-entry "Not enchanted" toggle and a priority. Entries compile into hash sets, so exact checks cost
+ * the same at any size; {@link #MAX_ENTRIES} only guards against hostile packets. Auto priority resolves by what the
+ * end touches ({@link #resolvePriority}).
  */
 public final class PipeFilter {
 
@@ -228,7 +216,7 @@ public final class PipeFilter {
     }
 
     /**
-     * [stated] Oct 7 defaults: machines Normal, storage Low. (Compression crates will default High when they exist.)
+     * Auto resolves to Normal for machines and Low for storage.
      *
      * @param machine whether the end touches a machine rather than storage
      * @return the priority this end routes at
@@ -318,10 +306,8 @@ public final class PipeFilter {
                         BuiltInRegistries.ITEM.getOptional(id).ifPresent(item -> (plain ? plainItems : items).add(item));
                         BuiltInRegistries.FLUID.getOptional(id).ifPresent(fluids::add);
 
-                        // Oct 14 FIX - a BUCKET line also matches the fluid in it. Fluid pipes used to list items by
-                        // mistake (PipeEndScreen), so worlds hold lines like avp_human:cryofluid_bucket on fluid pipes
-                        // that never matched anything; this makes them work as meant, with no rebuilding by hand.
-                        // Through each fluid's own getBucket() - the bucket's fluid field is private in vanilla.
+                        // A bucket line also matches its fluid, so old fluid-pipe filters that listed buckets work.
+                        // Through each fluid's own getBucket(), since the bucket's fluid field is private in vanilla.
                         BuiltInRegistries.ITEM.getOptional(id).ifPresent(item -> {
                             if (item == net.minecraft.world.item.Items.BUCKET || item == net.minecraft.world.item.Items.AIR) {
                                 return;
@@ -436,8 +422,7 @@ public final class PipeFilter {
     }
 
     /**
-     * Reads a filter, including the pre-Oct-8 format (nine "ids" strings, empty for a free slot), which becomes EXACT
-     * lines so nobody's existing filters are lost.
+     * Reads a filter, including the old format (nine "ids" strings, empty for a free slot), which becomes EXACT lines.
      *
      * @param tag the saved filter
      * @return the filter

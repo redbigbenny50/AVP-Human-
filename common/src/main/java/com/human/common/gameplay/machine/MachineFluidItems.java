@@ -9,13 +9,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
 
 /**
- * Buckets and universal canisters sitting in a machine SLOT - the fill slot of the press and hydrator, and the
- * freezer's input. {@link FluidContainerInteractions} does the same for a container in a player's hand; this works on
- * the stack alone, since a slot has no player.
- * <p>
- * Every method is pure: it returns what the stack would become and leaves the stack itself untouched, so the caller can
- * check the result fits before committing anything.
- * </p>
+ * Buckets and universal canisters in a machine slot (the press and hydrator fill slots, the freezer's input).
+ * {@link FluidContainerInteractions} does the same for a container in a player's hand. Every method is pure: it returns
+ * what the stack would become without touching it, so the caller can check the result fits first.
  */
 public final class MachineFluidItems {
 

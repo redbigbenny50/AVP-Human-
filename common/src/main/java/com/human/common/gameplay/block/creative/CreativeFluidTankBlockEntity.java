@@ -20,10 +20,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * [stated] Oct 20 - the Creative Fluid Tank: set to one fluid (right-click with its bucket), it gives an endless supply
- * of that fluid to pipes and empty buckets, and it accepts and destroys any amount of that SAME fluid piped into it.
- * Any other fluid is refused, so a pipe carrying the wrong fluid never drains into it. Unset, it gives and takes
- * nothing (but pipes still connect, ready for when it is set). Creative only.
+ * The Creative Fluid Tank (creative only): set to one fluid with its bucket, it supplies that fluid endlessly to
+ * pipes and buckets and voids any amount of the same fluid piped in. Other fluids are refused. Unset, it gives
+ * and takes nothing but pipes still connect.
  */
 public class CreativeFluidTankBlockEntity extends BlockEntity implements FluidEndpoint {
 

@@ -20,8 +20,8 @@ public class UseWeaponAction {
 
         setAggressive(context, true);
 
-        // [stated] Oct 4: stamp it - the marine drops the aim pose itself once this stops running, because the GOAP
-        // library never calls onFinish for a plan it replaces or abandons.
+        // Stamp it: the marine drops the aim pose itself once this stops running, because the GOAP library never calls
+        // onFinish for a plan it replaces or abandons.
         if (context.getActor() instanceof com.human.common.gameplay.entity.living.human.marine.Marine marine) {
             marine.markWeaponUse();
         }
@@ -34,16 +34,8 @@ public class UseWeaponAction {
     }
 
     /**
-     * Drives the vanilla "aggressive" flag, which is what the renderer reads to decide whether to raise the arms.
-     * <p>
-     * ⚠ Nothing was setting it. Vanilla raises that flag from inside {@code MeleeAttackGoal} and {@code
-     * RangedAttackGoal}, and these marines run on GOAP instead - so it sat false forever, the aim pose in
-     * {@code MarineAnimator} was gated behind a condition that could never be true, and the arms stayed at the marine's
-     * sides through every firefight. Using the weapon action to set it means the flag is true exactly while a weapon is
-     * being used, which is exactly when the arms should be up.
-     * <p>
-     * The flag lives in synched entity data, so it reaches the client on its own. It is only written when it actually
-     * changes, to keep a firing marine from broadcasting a redundant update every tick.
+     * Drives vanilla's "aggressive" flag, which the renderer reads to raise the arms. Vanilla sets it only from its
+     * attack goals, which marines don't use. Synched data, written only when it changes.
      */
     private static void setAggressive(Action.Context<? extends LivingEntity> context, boolean aggressive) {
         if (context.getActor() instanceof Mob mob && mob.isAggressive() != aggressive) {

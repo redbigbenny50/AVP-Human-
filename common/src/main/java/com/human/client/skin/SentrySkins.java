@@ -13,16 +13,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The skins, read from resource packs. [stated] Oct 2: each skin is a JSON beside its texture -
- * {@code assets/<ns>/avp_human/skins/<name>.json}:
- *
- * <pre>
- * { "name": "Gold", "targets": ["avp_human:sentry_turret"], "texture": "avp_human:textures/block/sentry_turret_gold.png",
- *   "colour": "#D4AA28" }
- * </pre>
- *
- * A skin whose texture is not in any loaded pack is dropped, so the turret shows the USCM default rather than a missing
- * texture. {@code targets} is there so guns can use the same files later.
+ * Skins read from resource packs: a JSON beside each texture at {@code assets/<ns>/avp_human/skins/<name>.json} with
+ * {@code name}, {@code targets}, {@code texture} and {@code colour}. A skin whose texture is in no loaded pack is
+ * dropped, so the turret shows the USCM default. {@code targets} lets guns reuse the files later.
  */
 public final class SentrySkins extends SimpleJsonResourceReloadListener {
 

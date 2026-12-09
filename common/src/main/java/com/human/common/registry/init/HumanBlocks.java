@@ -51,9 +51,8 @@ public class HumanBlocks {
     );
 
     /**
-     * ⭐ [stated] Sep 29: the NEW full-block battery at 1.5M. The block that used to hold this id - the ESU with the
-     * charging plate - is now {@link #CHARGING_HUB}. No jar had shipped with the ESU, so the id moves without a
-     * migration. A plain full cube, so it keeps occlusion.
+     * The full-block battery (1.5M). The block that used to hold this id, the ESU with the charging plate, is now
+     * {@link #CHARGING_HUB}. A plain full cube, so it keeps occlusion.
      */
     public static final BLibHolder<Block> BATTERY = create(
         "battery",
@@ -66,16 +65,13 @@ public class HumanBlocks {
         () -> new ChargingHubBlock(HumanBlockProperties.STEEL.build().noOcclusion())
     );
 
-    /** [stated] Oct 13: the blueprint table - also the commissary villager's job site. Unpowered. */
+    /** The blueprint table, also the commissary villager's job site. Unpowered. */
     public static final BLibHolder<Block> BLUEPRINT_BLOCK = create(
         "blueprint_block",
         () -> new com.human.common.gameplay.fabrication.BlueprintTableBlock(HumanBlockProperties.STEEL.build())
     );
 
-    /**
-     * [stated] Oct 1: the cryoconduit - connection only, like the power cable, from a cryotube controller to its
-     * cryotanks. No block entity and no tick.
-     */
+    /** The cryoconduit: a connection only, from a cryotube controller to its cryotanks. No block entity, no tick. */
     public static final BLibHolder<Block> CRYOCONDUIT = create(
         "cryoconduit",
         () -> new com.human.common.gameplay.block.cryo.CryoConduitBlock(
@@ -83,16 +79,13 @@ public class HumanBlocks {
         )
     );
 
-    /**
-     * [stated] Oct 1-2: the cryotank block. Stack into a solid box for a bigger tank - 8 per craft, aluminum over
-     * industrial glass over steel.
-     */
+    /** The cryotank block. Stack into a solid box for a bigger tank; 8 per craft. */
     public static final BLibHolder<Block> CRYOTANK = create(
         "cryotank",
         () -> new com.human.common.gameplay.block.cryo.CryotankBlock(
             BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)
                 .sound(net.minecraft.world.level.block.SoundType.GLASS)
-                // [stated] Oct 2: glows while a specimen is inside.
+                // Glows while a specimen is inside.
                 .lightLevel(state -> state.getValue(com.human.common.gameplay.block.cryo.CryotankBlock.LIT) ? 10 : 0)
                 .noOcclusion()
                 .isRedstoneConductor((state, level, pos) -> false)
@@ -101,12 +94,12 @@ public class HumanBlocks {
         )
     );
 
-    /** [stated] Oct 1: the four editions share one block class and one block entity; only the art differs. */
+    /** The four editions share one block class and block entity; only the art differs. */
     public static final BLibHolder<Block> CRYOTUBE_CONTROLLER = createCryotubeController("cryotube_controller");
 
     public static final BLibHolder<Block> STEEL_CRYOTUBE_CONTROLLER = createCryotubeController("steel_cryotube_controller");
 
-    /** [stated] Oct 1: W-Y and USCM come from the fabricator only - no crafting recipe. */
+    /** W-Y and USCM come from the fabricator only - no crafting recipe. */
     public static final BLibHolder<Block> WY_CRYOTUBE_CONTROLLER = createCryotubeController("wy_cryotube_controller");
 
     public static final BLibHolder<Block> USCM_CRYOTUBE_CONTROLLER = createCryotubeController("uscm_cryotube_controller");
@@ -167,7 +160,7 @@ public class HumanBlocks {
 
     public static final BLibHolder<Block> SENTRY_TURRET = create("sentry_turret", SentryTurretBlock::new);
 
-    // ---- Tier-1 machines. [stated] Sep 27: uniform single blocks built on the machine block. ----
+    // ---- Tier-1 machines: uniform single blocks built on the machine block. ----
 
     /** The bare machine block - the casing every tier-1 machine is built on. No function of its own. */
     public static final BLibHolder<Block> MACHINE_BLOCK = create("machine_block", HumanBlockProperties.STEEL);
@@ -192,32 +185,33 @@ public class HumanBlocks {
         () -> new ElectricMachineBlock(HumanBlockProperties.STEEL.build(), ElectricMachineKind.INDUSTRIAL_FURNACE)
     );
 
-    /** [stated] Sep 29: ores to two dusts, the sediment chain, coal to carbon. */
+    /** Ores to two dusts, the sediment chain, coal to carbon. */
     public static final BLibHolder<Block> ELECTRIC_GRINDER = create(
         "electric_grinder",
         () -> new ElectricMachineBlock(HumanBlockProperties.STEEL.build(), ElectricMachineKind.GRINDER)
     );
 
-    /** [stated] Sep 29: ores to two dusts, the sediment chain, coal to carbon. */
+    /** The press: an item and/or fluid from one input (see PressMachineLogic). */
     public static final BLibHolder<Block> ELECTRIC_PRESS = create(
         "electric_press",
         () -> new ElectricMachineBlock(HumanBlockProperties.STEEL.build(), ElectricMachineKind.PRESS)
     );
 
-    /** [stated] Sep 29: ores to two dusts, the sediment chain, coal to carbon. */
+    /** The hydrator: makes water when powered, and floods inputs (see HydratorMachineLogic). */
     public static final BLibHolder<Block> ELECTRIC_HYDRATOR = create(
         "electric_hydrator",
         () -> new ElectricMachineBlock(HumanBlockProperties.STEEL.build(), ElectricMachineKind.HYDRATOR)
     );
 
-    /** [stated] Sep 29: ores to two dusts, the sediment chain, coal to carbon. */
+    /** The freezer: freezes items, or the fluid in its tank (see FreezerMachineLogic). */
     public static final BLibHolder<Block> ELECTRIC_FREEZER = create(
         "electric_freezer",
         () -> new ElectricMachineBlock(HumanBlockProperties.STEEL.build(), ElectricMachineKind.FREEZER)
     );
 
     /**
-     * A universal canister placed in the world (shift + left-click). No block item: the canister item IS its item. ⚠
+    /**
+     * A universal canister placed in the world (shift + left-click). No block item: the canister item is its item.
      * Deliberately no requiresCorrectToolForDrops - see {@link com.human.common.gameplay.block.CanisterBlock}.
      */
     public static final BLibHolder<Block> CANISTER_BLOCK = create(
@@ -232,7 +226,7 @@ public class HumanBlocks {
     );
 
     // Multiblock fluid tanks - one block per edition, identical stats, merge only with their own edition.
-    // ⚠ PushReaction.BLOCK: a piston moving one block would tear a tank's controller away from its members.
+    // PushReaction.BLOCK: a piston moving one block would tear a tank's controller away from its members.
     // noOcclusion: the windows are see-through, so neighbours must not cull the faces behind them.
     public static final BLibHolder<Block> STEEL_FLUID_TANK = create(
         "steel_fluid_tank",
@@ -293,9 +287,7 @@ public class HumanBlocks {
         )
     );
 
-    /** [stated] Sep 29/30: the unpowered electronics workstation - see {@link ElectronicsWorkstationBlock}. */
-    /** [stated] Sep 29/30: the fuse panel - the wireless hub. See FusePanelBlockEntity. */
-    /** [stated] Sep 29/30: the fluid pipe - see FluidPipeBlock. Copper, like his texture. */
+    /** The fluid pipe - see FluidPipeBlock. Copper. */
     public static final BLibHolder<Block> FLUID_PIPE = create(
         "fluid_pipe",
         () -> new com.human.common.gameplay.block.fluid.FluidPipeBlock(
@@ -304,7 +296,7 @@ public class HumanBlocks {
         )
     );
 
-    /** [stated] Sep 30: the item pipe - see ItemPipeBlock. Iron, like his grey texture. */
+    /** The item pipe - see ItemPipeBlock. Iron. */
     public static final BLibHolder<Block> ITEM_PIPE = create(
         "item_pipe",
         () -> new com.human.common.gameplay.block.item.ItemPipeBlock(
@@ -313,11 +305,13 @@ public class HumanBlocks {
         )
     );
 
+    /** The fuse panel, the wireless hub. See FusePanelBlockEntity. */
     public static final BLibHolder<Block> FUSE_PANEL = create(
         "fuse_panel",
         () -> new com.human.common.gameplay.block.power.FusePanelBlock(HumanBlockProperties.STEEL.build())
     );
 
+    /** The unpowered electronics workstation - see {@link ElectronicsWorkstationBlock}. */
     public static final BLibHolder<Block> ELECTRONICS_WORKSTATION = create(
         "electronics_workstation",
         () -> new ElectronicsWorkstationBlock(HumanBlockProperties.STEEL.build())

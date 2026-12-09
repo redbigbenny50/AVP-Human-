@@ -1,10 +1,8 @@
 package com.human.common.gameplay.gene;
 
 /**
- * Donor quality for one gene. The tier is how many syringe draws it takes to reach the gene's cap - Prime 8, Strong 12,
- * Average 16, Weak 32. [stated] Oct 27 - a syringe draw extracts 100% of the donor's species value, so one draw is one
- * dose and a species value is {@code cap / doses}. A burster takes 50% of its host's value (75% from a royal hugger).
- * WEAKNESS is a carrier of the gene as a penalty, at the Average size, negative.
+ * Donor quality for one gene: how many syringe draws (doses) reach the gene's cap - Prime 8, Strong 12, Average
+ * 16, Weak 32. A species value is {@code cap / doses}. WEAKNESS carries the gene as a penalty at the Average size.
  */
 public enum GeneTier {
 

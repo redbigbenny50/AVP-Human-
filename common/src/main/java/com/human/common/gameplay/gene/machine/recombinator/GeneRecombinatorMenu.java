@@ -16,12 +16,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Gene Recombinator screen's menu (approved gene_recombinator_ingame_scale3.png, 384x330, Oct 28). Slots at the
- * mockup's cells: the LEFT arm, the SAMPLE cradle, the RIGHT arm, EMPTIES BACK (take only) and the inventory.
- * <p>
- * NETWORK STORAGE: once a second while open, the tubes in Gene Storage on this grid (ISOLATED ones excluded) are sent
- * to the player if they changed; clicking one sends back its index and the tube is loaded, re-checked server side.
- * </p>
+ * The Gene Recombinator screen's menu (384x330): the left arm, sample cradle, right arm, empties back (take only) and
+ * the inventory. Once a second while open, the tubes in this grid's Gene Storage (isolated ones excluded) are sent if
+ * changed; clicking one sends back its index and the server re-checks it.
  */
 public class GeneRecombinatorMenu extends AbstractContainerMenu implements com.human.common.gameplay.gene.machine.storage.NetworkTubeList.Menu {
 
@@ -178,7 +175,7 @@ public class GeneRecombinatorMenu extends AbstractContainerMenu implements com.h
 
     private void sendNetwork() {
         if (machine != null && machine.getLevel() instanceof ServerLevel level && player instanceof ServerPlayer serverPlayer) {
-            // Nov 28: genes already at their cap are not offered - there is nothing to combine them into.
+            // Genes already at their cap are not offered; there is nothing to combine them into.
             network.refresh(
                 level,
                 machine.getBlockPos(),

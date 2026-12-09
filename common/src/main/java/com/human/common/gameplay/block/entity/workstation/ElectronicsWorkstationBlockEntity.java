@@ -22,20 +22,13 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The electronics workstation's storage: {@value #SIZE} slots of materials and finished components it builds from. A
- * workstation saved with a smaller storage loads into the first slots - nothing is lost. [stated] Sep 30: UNPOWERED -
- * it has no tick and draws nothing.
- * <p>
- * Hoppers may fill it from any face but never empty it: the storage is the workstation's stock, and a hopper under it
- * draining the silicon would only get in the way. What it makes goes to the player through the result slot.
- * </p>
+ * The electronics workstation's storage: {@value #SIZE} slots of materials and components it builds from. Unpowered: no
+ * tick, no draw. A save with a smaller storage loads into the first slots. Hoppers may fill it from any face but never
+ * empty it; what it makes goes to the player through the result slot.
  */
 public class ElectronicsWorkstationBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
 
-    /**
-     * [stated] Sep 30: at least a double chest's worth - it keeps every surplus a craft makes, so it needs the room. 56
-     * = seven rows of eight, because the screen shows it eight wide with its scrollbar in the ninth column.
-     */
+    /** Seven rows of eight: the screen shows it eight wide with its scrollbar in the ninth column. */
     public static final int SIZE = 56;
 
     private static final int[] ALL_SLOTS = new int[SIZE];
@@ -52,7 +45,7 @@ public class ElectronicsWorkstationBlockEntity extends BlockEntity implements Wo
         this(HumanBlockEntityTypes.ELECTRONICS_WORKSTATION.get(), pos, state);
     }
 
-    /** [stated] Nov 16 - for the Machinist's Workbench, which has the same storage and its own menu. */
+    /** For the Machinist's Workbench, which has the same storage and its own menu. */
     protected ElectronicsWorkstationBlockEntity(
         net.minecraft.world.level.block.entity.BlockEntityType<?> type,
         BlockPos pos,
@@ -157,7 +150,7 @@ public class ElectronicsWorkstationBlockEntity extends BlockEntity implements Wo
         ContainerHelper.loadAllItems(tag, items, registries);
     }
 
-    // [stated] Nov 16 - the workstation keeps its storage when broken, like the machines.
+    // The workstation keeps its storage when broken, like the machines.
     @Override
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);

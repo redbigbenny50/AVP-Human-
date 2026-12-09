@@ -26,15 +26,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * [stated] Oct 30: "if the player has the milkable gene if they right click air with a bucket they get milk and the
- * rare achievement challenge 'self milker'".
- * <p>
- * An EMPTY bucket used by a player carrying the Milkable gene (from a gene infusion) fills with milk - but only when
- * the bucket is pointed at nothing: aimed at water, lava or a block it does exactly what vanilla does, so scooping
- * water never turns into milking yourself. Server side only (genes are server data); vanilla's own client prediction
- * for an empty-air bucket is a pass, and the server's answer updates the hand. Each milking also grants the hidden Self
- * Milker challenge (granting an earned advancement again does nothing).
- * </p>
+ * An empty bucket used on thin air by a player with the Milkable gene fills with milk and grants the hidden Self Milker
+ * challenge. Aimed at water, lava or a block it does what vanilla does. Server side only (genes are server data); the
+ * server's answer updates the hand.
  */
 @Mixin(BucketItem.class)
 public abstract class MixinBucketItem_SelfMilking {

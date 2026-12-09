@@ -11,22 +11,9 @@ import net.minecraft.world.entity.player.Player;
 /**
  * The five stages of radiation sickness, in order of severity.
  * <p>
- * Radiation is NOT a fixed-duration debuff - it is a level driven by how long you have been standing in it. An entity
- * accumulates exposure while a source is present (a radioactive item in the inventory, an irradiated location, a hit
- * from a radioactive attack) and sheds it once clear. Each level is reached after {@code ESCALATION_TICKS} of
- * continuous exposure and lost after the slower {@code DECAY_TICKS} of being clean, so getting contaminated is faster
- * than getting clean.
- * </p>
- * <p>
- * The ladder is tuned against natural regeneration, which restores roughly 1 HP every 4 seconds for a well-fed player:
- * </p>
- * <ul>
- * <li>{@link #MILD} - well under the regeneration line. A warning; you can outlast it if you eat.</li>
- * <li>{@link #CONTAMINATION} - still beatable, but hunger makes you burn supplies to stay even.</li>
- * <li>{@link #SICKNESS} - damage exactly cancels natural regeneration. Healing stops. Leave.</li>
- * <li>{@link #ACUTE} - net loss. Roughly eighty seconds from full health.</li>
- * <li>{@link #FATAL} - roughly twenty seconds. Cure it or die.</li>
- * </ul>
+ * A level driven by exposure, not a fixed-duration debuff: exposure builds by {@code GAIN_PER_TICK} while a source is
+ * present and falls by the slower {@code DECAY_PER_TICK} once clear. From {@link #SICKNESS} on, damage outpaces natural
+ * regeneration.
  */
 public enum RadiationLevel {
 
@@ -69,8 +56,8 @@ public enum RadiationLevel {
     }
 
     /**
-     * The level for an exposure counter. ANY exposure at all is {@link #MILD} - contact is immediate - and each further
-     * {@link #UNITS_PER_LEVEL} of accumulated exposure adds a level, to a ceiling of {@link #FATAL}.
+     * The level for an exposure counter: any exposure at all is {@link #MILD}, and each further {@link
+     * #UNITS_PER_LEVEL} adds a level, up to {@link #FATAL}.
      */
     public static RadiationLevel byExposure(int exposure) {
         if (exposure <= 0) {
@@ -101,15 +88,13 @@ public enum RadiationLevel {
     }
 
     /**
-     * Applies this level's accompanying afflictions. Deliberately escalates in KIND, not just in numbers: hunger
-     * arrives first (you burn supplies), then weakness (you cannot fight your way out), then mining fatigue (you cannot
-     * work), and finally the loss of natural healing at {@link #FATAL}.
+     * Applies this level's afflictions, escalating in kind: hunger first, then weakness, then mining fatigue, and
+     * finally no natural healing at {@link #FATAL}.
      */
     public void applySideEffects(LivingEntity entity) {
         switch (this) {
             case NONE, MILD -> {
-                // A warning only. Nothing punishing lives here on purpose - picking up a hot rock should not
-                // immediately tax the player.
+                // A warning only: picking up a hot rock should not immediately punish the player.
             }
             case CONTAMINATION -> refresh(entity, MobEffects.HUNGER, 0);
             case SICKNESS -> {

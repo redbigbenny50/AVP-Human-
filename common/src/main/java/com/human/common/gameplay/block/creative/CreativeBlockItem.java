@@ -11,8 +11,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * [stated] Oct 20 - the creative test blocks (Creative Generator, Creative Battery, Creative Fluid Tank) say so in
- * their tooltip, so nobody mistakes one for a real machine: "Creative only - cannot be crafted", in grey.
+ * Item for the creative test blocks (generator, battery, fluid tank). Its grey tooltip line says it is creative only
+ * and cannot be crafted, so nobody mistakes one for a real machine.
  */
 public class CreativeBlockItem extends BlockItem {
 

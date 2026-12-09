@@ -22,8 +22,8 @@ public final class AlienSpecimenInfo {
     }
 
     /**
-     * [stated] Oct 3: the hive's SHORT name, e.g. {@code NO_1_2} - variant code, lineage number, location number, as
-     * avp_alien names its hive locations ("Hive NO_1_2"). Null when there is no named hive or avp_alien is absent.
+     * The hive's short name, e.g. {@code NO_1_2} (variant code, lineage number, location number), as avp_alien names
+     * its hive locations. Null when there is no named hive or avp_alien is absent.
      */
     public static @Nullable String hiveName(Entity entity) {
         return AVPAlien.MOD.isLoaded() ? Impl.hiveName(entity) : null;

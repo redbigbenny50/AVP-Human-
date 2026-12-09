@@ -9,40 +9,11 @@ import net.minecraft.world.entity.Pose;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * How a human moves in water: float and swim on the surface like a player, or walk the bottom like a diver.
+ * How a human moves in water: unsuited humans float and swim the surface; suited ones (full MK50 or pressure set) walk
+ * the bottom, swimming over drops. With a leader they mirror it, surfacing for air when unsuited.
  * <p>
- * ⚠⚠ THIS REPLACES A DROWNED RIG THAT SANK EVERY MARINE. {@code AbstractHuman} used to carry a copy of vanilla
- * {@code Drowned}'s water code: a {@code WaterBoundPathNavigation} + BLib {@code WaterMoveControl} pair swapped in
- * whenever the eyes went under, and a {@code travel} override that applied 0.8 friction with no buoyancy. Nothing ever
- * set {@code jumping} in water - vanilla mobs only float because {@code FloatGoal} does that for them, and a marine's
- * goal selector is empty - so a marine walked in, sank until submerged, hung there with no path target, and drowned.
- * <p>
- * ⚠⚠ THE SAME RIG ALSO SILENTLY BROKE THE FIGHTING WITHDRAWAL. {@code updateSwimming} ran every tick and called
- * {@code switchToGround}, which put back the vanilla {@code MoveControl} captured in the constructor BEFORE
- * {@code Marine} installed its {@code MarineMoveControl}. Both fall-back actions check {@code instanceof
- * MarineMoveControl} and quietly did nothing. With the rig gone the marine's own control is never replaced.
- * <p>
- * THE RULES, as he set them Sep 21:
- * <ul>
- * <li>"Suited" means a full MK50 or a full pressure set - the two sets {@code Human} already refills air for.</li>
- * <li>Unsuited and alone: float, swim across the surface with the player's swim animation.</li>
- * <li>Suited and alone: walk the bottom. Where the floor drops away (a trench, an underwater cliff) kick up and swim
- * across, then settle again once there is bottom under it.</li>
- * <li>A leader in the water is mirrored: leader on the surface, marine on the surface; leader under the water, marine
- * goes down after them.</li>
- * <li>An unsuited marine following a leader down surfaces on its own when its air runs low, breathes, and comes back
- * down. The suit-equip side of that ("put on the pressure suit or MK50 if they have them") is a GOAP decision in
- * {@code BestArmorSetTargetSensor}, fed by {@link #isLeaderStayingUnderwater()}.</li>
- * </ul>
- * ⭐ THE LEADER IS WHOEVER {@code AbstractHuman.getWaterMovementLeaderOrNull} SAYS IT IS. For a marine that is its
- * allegiance - the hiring player or the squad leader - so a squad mirrors its leader and a future "assigned" mission
- * marine gets the behaviour for free by returning the mission's player from the same hook.
- * <p>
- * ⚠ RUN ORDER MATTERS. {@link #tick()} must run BEFORE {@code jumpControl.tick()} at the end of the (final)
- * {@code Mob.serverAiStep}, because that is what turns a queued jump into the {@code jumping} flag that
- * {@code LivingEntity.aiStep} then reads to call {@code jumpInLiquid}. {@code AbstractHuman.customServerAiStep} is the
- * open hook inside that method and sits before the controls, so it calls this from there. Vanilla's own
- * {@code FloatGoal} runs from the goal selector in the same method, a few lines earlier - same window.
+ * {@link #tick()} must run before {@code jumpControl.tick()} in {@code Mob.serverAiStep}, so it is called from
+ * {@code AbstractHuman.customServerAiStep}. Never swap the move control here: the marine's fall-back relies on its own.
  */
 public class HumanWaterMovement {
 
@@ -88,10 +59,8 @@ public class HumanWaterMovement {
     private static final double SWIMMING_SPEED_SQR = 0.02 * 0.02;
 
     /**
-     * Oct 5 - [stated] "they swim too slow. the slowness was only for when climbing but in water they should swim
-     * faster". Vanilla's water travel gives a mob a fiftieth of its land speed; this is the 1.21 water movement
-     * efficiency attribute (what Depth Strider sets), applied to marines while they are in water and not climbing a
-     * bank. 1.0 = their land speed on the bottom, half that while swimming (vanilla halves it off the ground).
+     * Water movement efficiency (as Depth Strider sets) for marines in water and not climbing a bank, so they swim at
+     * land speed on the bottom and half that while swimming instead of vanilla's crawl.
      */
     public static final double MARINE_WATER_MOVEMENT_EFFICIENCY = 1.0;
 
@@ -153,10 +122,8 @@ public class HumanWaterMovement {
     }
 
     /**
-     * Server only, from {@code Entity.baseTick} via {@code updateSwimming}. Keeps the synced swimming flag and pose in
-     * step with the mode. Separated from {@link #tick()} because {@code updateSwimming} is the one vanilla hook that
-     * runs for the mob every tick regardless of AI, so a marine with its brain switched off (GUI open, {@code NoAI})
-     * still surfaces its pose correctly.
+     * Server only, from {@code updateSwimming}. Keeps the synced swimming flag and pose in step with the mode; that hook
+     * runs every tick regardless of AI, so a marine with {@code NoAI} still gets the right pose.
      */
     public void updateSwimming() {
         var swimming = mode == Mode.SURFACE
@@ -165,11 +132,8 @@ public class HumanWaterMovement {
 
         human.setSwimming(swimming);
 
-        // A player is only ever in the swimming pose while actually swimming, and stays in it out of the water only
-        // while there is no headroom to stand - the crawl. Same here: prefer standing, fall back to the low pose when
-        // the standing box does not fit, and never pick a pose the human cannot occupy.
-        // Oct 5 - a scramble up a pit bank holds the swimming pose, so it plays the swim stroke and keeps the low box
-        // until it is over the top (see HumanWallScramble).
+        // Like a player: prefer standing, fall back to the low pose when the standing box doesn't fit, and never pick a
+        // pose the human cannot occupy. A pit-bank scramble holds the swimming pose (see HumanWallScramble).
         if (swimming || HumanWallScramble.isScrambling(human)) {
             setPoseIfFits(Pose.SWIMMING);
         } else if (!setPoseIfFits(Pose.STANDING)) {

@@ -43,31 +43,12 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * A tier-1 machine: the electric furnace, smoker, blast furnace and industrial furnace, the grinder, and the press,
- * hydrator and freezer - {@link ElectricMachineKind} says which, and
- * {@link com.human.common.gameplay.machine.MachineLogic} holds what each actually does.
- * <h2>POWER</h2> [stated] Sep 29: consumers store no power and draw only while processing. This asks the grid for
- * {@link ElectricMachineKind#powerPerTick()} on any tick where an item can actually cook - input present, a recipe for
- * it, room in the output, switched on - and for nothing otherwise. A tick that gets its power advances the cook by one;
- * a tick that does not simply waits, keeping its progress.
- * <h2>FACES</h2> Power enters at the BACK only ({@link #canConnectOn}). Items, for hoppers and later pipes, use the
- * faces the kind lists ({@link ElectricMachineKind.Faces}): in through the TOP and/or LEFT, out through the BOTTOM
- * and/or RIGHT - left and right as seen by a player looking at the front. The front takes nothing.
- * <h2>THE LIGHT</h2> {@link MachineState#WORKING} while cooking, and for {@value #WORKING_GRACE_TICKS} ticks after, so
- * a steady feed of items is one state change rather than one per item - every change rebuilds the chunk's mesh on every
- * client watching. {@link MachineState#ON} when switched on and the grid has power to offer; {@link MachineState#OFF}
- * otherwise.
- * <h2>FLUID (PRESS, HYDRATOR, FREEZER)</h2> A machine whose kind has a {@link ElectricMachineKind.Tank} holds one fluid
- * and is a {@link FluidEndpoint}, so pipes - ours and other mods' - reach it through the same loader adapters as the
- * tanks. An OUTPUT tank (press, hydrator) only gives fluid out, through the BOTTOM; an INPUT tank (freezer) only takes
- * it in, through the LEFT, and only fluids it has a recipe for. [stated] readme.
- * <ul>
- * <li>FILL SLOT (press, hydrator): an empty bucket or a canister put there is filled from the tank, no power
- * needed.</li>
- * <li>Freezer: a full bucket or canister in the INPUT slot is poured into the tank, and the empty container moves to
- * the output - so a hopper can feed it buckets and another can take the empties away.</li>
- * </ul>
- * The tank's contents are lost when the machine is broken, as with the multiblock tanks.
+ * A tier-1 electric machine; {@link ElectricMachineKind} says which and {@link
+ * com.human.common.gameplay.machine.MachineLogic} holds what each does. Draws power only on ticks where a job can
+ * progress; a tick without power just waits. Power enters at {@link ElectricMachineKind#powerSide}.
+ * <p>
+ * The WORKING light holds for {@value #WORKING_GRACE_TICKS} ticks after a job, so a steady feed is one block-state
+ * change rather than one per item (each change remeshes the chunk for watching clients).
  */
 public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity implements WorldlyContainer, MenuProvider, FluidEndpoint {
 
@@ -92,7 +73,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     /** The tank's fluid as its registry id (the fluid registry is synced, so the ids agree), or -1 when empty. */
     public static final int DATA_FLUID = 4;
 
-    /** ⚠ Menu data travels as a SHORT - fine for a tank of at most 32,767 mB. {@link ElectricMachineKind.Tank}. */
+    /** Menu data travels as a short, so tanks must stay under 32,767 mB. See {@link ElectricMachineKind.Tank}. */
     public static final int DATA_FLUID_AMOUNT = 5;
 
     public static final int DATA_FLAGS = 6;
@@ -101,8 +82,8 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     public static final int DATA_REDSTONE = 7;
 
     /**
-     * [stated] Oct 2: the item port modes, six faces packed two bits each
-     * ({@link com.human.common.gameplay.machine.MachinePorts#pack}).
+     * The item port modes: six faces packed two bits each ({@link
+     * com.human.common.gameplay.machine.MachinePorts#pack}).
      */
     public static final int DATA_PORTS_ITEMS = 8;
 
@@ -111,7 +92,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
 
     public static final int DATA_COUNT = 10;
 
-    /** [stated] Oct 2: every machine has four visible upgrade slots, one card each. */
+    /** Every machine has four upgrade slots, one card each. */
     public static final int UPGRADE_SLOTS = com.human.common.gameplay.power.upgrade.UpgradeCard.SLOTS;
 
     /** {@link #DATA_FLAGS}: the press keeps its item output. */
@@ -166,8 +147,8 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     private static final String NBT_KEEP_FLUID = "keepFluid";
 
     /**
-     * ⚠ Set by the client entry point. Common code must never name a client class - a client class reachable from
-     * common is exactly what kills datagen and dedicated servers - so the client tick is handed in from outside.
+     * Set by the client entry point: common code must never name a client class (that breaks datagen and dedicated
+     * servers), so the client tick is handed in from outside.
      */
     public static Consumer<ElectricMachineBlockEntity> clientTicker = blockEntity -> {};
 
@@ -184,13 +165,10 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     /** The input slot and every output - for a BOTH side. Built once; getSlotsForFace never allocates. */
     private final int[] slotsBoth;
 
-    /**
-     * Every input slot: the ordinary one, then [stated] Nov 12 the Uranium Processor's three extra chambers. Built
-     * once; getSlotsForFace never allocates.
-     */
+    /** Every input slot: the ordinary one, then the Uranium Processor's three extra chambers. Built once. */
     private final int[] slotsIn;
 
-    /** [stated] Oct 2: per relative face. Defaults are the machine's old fixed layout. */
+    /** Per relative face. Defaults are the machine's old fixed layout. */
     private final com.human.common.gameplay.machine.MachinePorts.Mode[] itemPorts =
         new com.human.common.gameplay.machine.MachinePorts.Mode[com.human.common.gameplay.machine.MachinePorts.FACES];
 
@@ -215,9 +193,8 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     private MachinePriority priority = MachinePriority.DEFAULT;
 
     /**
-     * [stated] Oct 2: four upgrade slots, one card each - speed and efficiency (stacking), the hub chip (a machine with
-     * one binds to a fuse panel) and the redstone card. The rules are
-     * {@link com.human.common.gameplay.machine.MachineUpgrades}.
+     * Four upgrade slots, one card each: speed and efficiency (stacking), the hub chip (binds the machine to a fuse
+     * panel) and the redstone card. Rules in {@link com.human.common.gameplay.machine.MachineUpgrades}.
      */
     private final SimpleContainer upgrades = new SimpleContainer(UPGRADE_SLOTS) {
 
@@ -244,14 +221,14 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     /** The machine's tank - always EMPTY for a kind without one. */
     private FluidContent fluid = FluidContent.EMPTY;
 
-    /** [stated] readme: the press's two switches. Both on by default - nothing is thrown away until you say so. */
+    /** The press's two keep-output switches. Both on by default, so nothing is thrown away until switched off. */
     private boolean keepItemOutput = true;
 
     private boolean keepFluidOutput = true;
 
     /**
-     * ⚡ The cards, counted once whenever the upgrade slots change (and on load) - every tick then reads these instead
-     * of walking the slots three or four times per machine.
+     * The cards, counted whenever the upgrade slots change (and on load), so ticks read these instead of walking the
+     * slots.
      */
     private double cachedDrawMultiplier = 1.0;
 
@@ -289,13 +266,13 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
 
     private int status = STATUS_NO_POWER;
 
-    /** CLIENT ONLY: the tick this machine was last seen to start working - its animation clock. */
+    /** Client only: the tick this machine was last seen to start working - its animation clock. */
     public long clientWorkStart;
 
-    /** CLIENT ONLY: whether the client has already seen the current working spell begin. */
+    /** Client only: whether the client has already seen the current working spell begin. */
     public boolean clientWorking;
 
-    /** CLIENT ONLY: the looping working sound, typed as Object so common code never names a client class. */
+    /** Client only: the looping working sound, typed as Object so common code never names a client class. */
     public @Nullable Object clientSound;
 
     private final ContainerData data = new ContainerData() {
@@ -369,7 +346,9 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
 
     /**
      * A menu button the shared menu does not know - a machine's own control (the distributor's mode buttons). Server
-     * side. @return whether the id was this machine's
+     * side.
+     *
+     * @return whether the id was this machine's
      */
     public boolean handleMenuButton(Player player, int id) {
         return false;
@@ -379,7 +358,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     // Power
     // ------------------------------------------------------------------------------------------------------------
 
-    /** [stated] Sep 29: "all machines get power from the back" - the vaporizer from its underside (Oct 17). */
+    /** Power comes in from the back; the vaporizer's from its underside. */
     @Override
     public boolean canConnectOn(Direction direction) {
         return direction == kind.powerSide(facing());
@@ -391,12 +370,11 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     }
 
     /**
-     * What this machine draws while working, after its cards: [stated] Oct 2 speed 1.5x per card at +5% energy per
-     * item, efficiency -25% per card. The grid and the wiring tool read this.
+     * What this machine draws while working, after its cards (speed 1.5x per card at +5% energy per item, efficiency
+     * -25% per card). The grid and the wiring tool read this.
      */
     public long getDrawPerTick() {
-        // [stated] Nov 12 - the current job may cost more than a normal one (a raw ore block in the industrial
-        // furnace).
+        // The current job may cost more than a normal one (a raw ore block in the industrial furnace).
         double jobMultiplier = level == null ? 1.0D : logic.drawMultiplier(this, level);
         return Math.max(1L, Math.round(kind.powerPerTick() * cachedDrawMultiplier * jobMultiplier));
     }
@@ -426,7 +404,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
 
     @Override
     public void poweredTick(Level level, BlockPos blockPos, BlockState blockState) {
-        // ⚠ Re-checked, not assumed: the input may have been pulled out between the grid paying and this tick running.
+        // Re-checked: the input may have been pulled out between the grid paying and this tick running.
         var needed = enabled && redstoneAllows(level, blockPos) ? logic.work(this, level) : 0;
 
         if (needed <= 0) {
@@ -464,7 +442,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
         return items.get(SLOT_INPUT);
     }
 
-    /** How many input slots this machine has - one, or [stated] Nov 12 four for the Uranium Processor's chambers. */
+    /** How many input slots this machine has: one, or four for the Uranium Processor's chambers. */
     public int getInputCount() {
         return slotsIn.length;
     }
@@ -486,9 +464,8 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     }
 
     /**
-     * [stated] Nov 12 - "only one mods dusts go in at a time": with several input chambers, every chamber holds the
-     * SAME item. An item may go into an input only when every other input is empty or already holds exactly it. A
-     * machine with one input always answers yes.
+     * With several input chambers, every chamber holds the same item: an item may go in only when every other input is
+     * empty or holds exactly it. A machine with one input always answers yes.
      */
     public boolean matchesOtherInputs(int slot, ItemStack stack) {
         if (slotsIn.length == 1) {
@@ -507,10 +484,8 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     }
 
     /**
-     * [stated] Nov 12 - with several input chambers, automation fills them EVENLY: a chamber refuses an item while
-     * another chamber that could take the same item holds fewer. A hopper or pipe tries the slots in order, so this
-     * makes it go round them one at a time instead of stacking the first chamber full and leaving the rest empty. A
-     * machine with one input always answers yes.
+     * With several input chambers, automation fills them evenly: a chamber refuses an item while another that could
+     * take it holds fewer, so hoppers and pipes go round them. A machine with one input always answers yes.
      */
     private boolean isLeastFilledInput(int slot, ItemStack stack) {
         if (slotsIn.length == 1) {
@@ -574,7 +549,11 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
         }
     }
 
-    /** Merges into matching stacks, then fills empty slots. @return whether it all fit */
+    /**
+     * Merges into matching stacks, then fills empty slots.
+     *
+     * @return whether it all fit
+     */
     private boolean place(ItemStack[] slots, ItemStack stack) {
         for (var slot : slots) {
             if (stack.isEmpty()) {
@@ -778,8 +757,8 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
 
         var emptied = MachineFluidItems.isEmptied(result.container());
 
-        // ⚠ An emptied container leaves for the output - and waits, full, until there is room for it there, so an empty
-        // bucket is never destroyed and never left blocking the input.
+        // A full container is not poured until the output has room for the empty one, so an empty bucket is never
+        // destroyed or left blocking the input.
         if (emptied && !canInsertOutputs(List.of(result.container()))) {
             return;
         }
@@ -869,7 +848,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
         setChanged();
     }
 
-    /** [stated] readme - freezer: "import liquid on left side". */
+    /** The freezer takes liquid in on its left side. */
     @Override
     public boolean canFill(@Nullable Direction side) {
         var tank = kind.tank();
@@ -877,7 +856,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
         return tank != null && !tank.output() && (side == null || fluidPorts[faceOf(side)].allowsIn());
     }
 
-    /** [stated] readme - press and hydrator: "liquid export on bottom". */
+    /** The press and hydrator export liquid from the bottom. */
     @Override
     public boolean canDrain(@Nullable Direction side) {
         var tank = kind.tank();
@@ -895,7 +874,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
             target = MachineState.WORKING;
             status = STATUS_WORKING;
         } else {
-            // ⚠ Once a second, and from numbers the grid already measured - never a fresh poll of every producer.
+            // Once a second, from numbers the grid already measured - never a fresh poll of every producer.
             if (--supplyTimer <= 0) {
                 supplyTimer = SUPPLY_CHECK_INTERVAL_TICKS;
 
@@ -925,7 +904,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
         return enabled;
     }
 
-    /** The wiring tool's switch. [stated] Sep 29: "machines are active by default when placed". */
+    /** The wiring tool's switch. Machines are active when placed. */
     public void setEnabled(boolean enabled) {
         if (this.enabled == enabled) {
             return;
@@ -944,7 +923,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
         return priority;
     }
 
-    /** [stated] Oct 2: the priority pop-up picks a value directly. */
+    /** The priority pop-up picks a value directly. */
     public void setPriority(MachinePriority priority) {
         if (this.priority != priority) {
             this.priority = priority;
@@ -976,7 +955,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
         return upgrades;
     }
 
-    /** [stated] Sep 30: a machine binds to a fuse panel only with a hub chip installed - now in any upgrade slot. */
+    /** A machine binds to a fuse panel only with a hub chip in any upgrade slot. */
     @Override
     public boolean canBindToFusePanel() {
         return cachedHub;
@@ -1067,13 +1046,11 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * [stated] Oct 2: each side's item port - IN exposes the input, OUT the outputs, BOTH both, OFF nothing. Left and
-     * right as seen by a player looking at the front.
+     * Each side's item port: IN exposes the input, OUT the outputs, BOTH both, OFF nothing. Left and right as seen from
+     * the front.
      * <p>
-     * ⚠ No duplication through BOTH: whatever a side allows, only the INPUT slot can be inserted into (and only an item
-     * the filter allows and a recipe accepts) and only OUTPUT slots can be extracted from - see the two checks below.
-     * The fill slot and the upgrade slots are never exposed at all.
-     * </p>
+     * Whatever a side allows, only the input slot can be inserted into (filter and recipe permitting) and only output
+     * slots extracted from, so BOTH cannot duplicate. The fill and upgrade slots are never exposed.
      */
     @Override
     public int @NotNull [] getSlotsForFace(@NotNull Direction side) {
@@ -1321,7 +1298,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
         ContainerHelper.loadAllItems(tag, items, registries);
         progress = Math.max(0, tag.getInt(NBT_PROGRESS));
         total = Math.max(0, tag.getInt(NBT_TOTAL));
-        // ⚠ Absent means ON: a machine saved before this field existed, or a pasted tag, comes back working.
+        // Absent means ON: a machine saved before this field existed, or a pasted tag, comes back working.
         enabled = !tag.contains(NBT_ENABLED) || tag.getBoolean(NBT_ENABLED);
         priority = MachinePriority.byId(tag.getString(NBT_PRIORITY));
         storedXp = Math.max(0.0F, tag.getFloat(NBT_XP));
@@ -1357,7 +1334,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
             }
         }
 
-        // ⚠ A fluid from a mod since removed reads back as EMPTY rather than failing the load.
+        // A fluid from a mod since removed reads back as EMPTY rather than failing the load.
         var fluidId = net.minecraft.resources.ResourceLocation.tryParse(tag.getString(NBT_FLUID));
         var loaded = fluidId == null ? Fluids.EMPTY : BuiltInRegistries.FLUID.get(fluidId);
 
@@ -1368,16 +1345,13 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Kept on break - [stated] Nov 16: "machines keep storage liquids etc when broken. Anything being worked on or
-    // pending doesnt save though."
+    // Kept on break: stored items, fluids and settings. Work in progress is not.
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * What the broken machine's item carries: its slots and cards as {@code minecraft:container} (slots first, then the
-     * upgrade cards), its tank as {@code avp_human:fluid_content}, and its settings as
-     * {@code avp_human:machine_settings}. The job in progress and the stored experience are NOT carried - the
-     * experience drops as orbs when it breaks. Each part is written only when it holds something, so an untouched
-     * machine still stacks with a new one.
+     * What the broken machine's item carries: slots then cards as {@code minecraft:container}, the tank as {@code
+     * avp_human:fluid_content}, settings as {@code avp_human:machine_settings}. The job in progress is not kept and
+     * stored experience drops as orbs. Each part is written only when non-empty, so an untouched machine still stacks.
      */
     @Override
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {

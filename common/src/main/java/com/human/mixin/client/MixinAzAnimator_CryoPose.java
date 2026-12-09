@@ -9,13 +9,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * Holds a frozen xenomorph in its molt pose. [stated] Oct 2.
- * <p>
- * Every avp_alien animator decides its clips in {@code setCustomAnimations}, from the mob's live state, every frame -
- * so dispatching the pose from outside would be overwritten by the idle on the very next frame. {@code animate} is the
- * one place every animator's override is called from, so the call is redirected there: a cryo display copy gets
- * {@link CryoPose} INSTEAD of its normal logic, and everything else is untouched.
- * </p>
+ * Holds a frozen xenomorph in its molt pose. Each avp_alien animator picks its clips every frame in
+ * {@code setCustomAnimations}, so a pose set from outside would be overwritten. {@code animate} is where every
+ * animator's override is called from, so a cryo display copy is redirected there to {@link CryoPose} instead.
  */
 @Mixin(value = AzAnimator.class, remap = false)
 public abstract class MixinAzAnimator_CryoPose {
@@ -37,8 +33,7 @@ public abstract class MixinAzAnimator_CryoPose {
                 return;
             }
 
-            // [stated] Oct 19 - a mob frozen solid starts no new clips (no attack, no new idle): its pose is held where
-            // it froze (MixinAzModelRenderer_FrozenSolid).
+            // A mob frozen solid starts no new clips: its pose is held where it froze (MixinAzModelRenderer_FrozenSolid).
             if (
                 com.human.client.freeze.FrozenSolidClient.isFrozen(entity)
                     && !com.human.compatibility.avp_predator.HumanPredatorNet.isNettedOnClient(entity)

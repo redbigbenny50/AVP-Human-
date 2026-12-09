@@ -44,28 +44,17 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The colonist: an ordinary human settler who takes a job from a workstation. [stated] Sep 30: the colonist mob belongs
- * to avp_human; the dropship mod was written before avp_human had one, and its navigator becomes a profession
- * registered here ({@link ColonistProfessions}). Ported from the dropship's colonist, with the navigator-specific parts
- * moved out into the profession API.
- * <h2>THE JOB</h2>
- * <ul>
- * <li>A colonist without a job looks for a free workstation of ANY registered profession within
- * {@value #WORKSTATION_SEARCH_RADIUS} blocks every few seconds, claims it, and puts on that profession's outfit.</li>
- * <li>It walks back when it wanders more than 6 blocks from the station.</li>
- * <li>It loses the job - and the outfit - when the station is broken, or claimed by another colonist.</li>
- * <li>Right-click trades with it through vanilla's merchant screen. It restocks while at its station.</li>
- * </ul>
- * <h2>APPEARANCE</h2> The same tinted skin, eyes, hair and beard as the marines ({@link AbstractHuman}), with the
- * colonist's own model, skin and clothes ({@link ColonistFeatureManager}).
+ * The colonist: a human settler who takes a job from a workstation of any registered profession
+ * ({@link ColonistProfessions}), puts on its outfit, trades through vanilla's merchant screen and restocks at its
+ * station. It walks back when more than 6 blocks from the station, and loses the job when the station is broken or
+ * claimed by another colonist (unless traded with). Ported from the dropship mod's colonist; shares the marines' skin
+ * features ({@link AbstractHuman}) with its own model and clothes ({@link ColonistFeatureManager}).
  */
 public class ColonistEntity extends AbstractHuman implements Merchant {
 
     /**
-     * [stated] Nov 26 - "colonists are having trouble assigning their jobs with workstations". How far a jobless
-     * colonist looks for a free workstation: 16 blocks across and 4 up or down (it was 8 and 2, so a station in the
-     * next room or on the floor above was never seen). Kept inside the colonist's follow range, so the walk check can
-     * reach it.
+     * How far a jobless colonist looks for a free workstation, in blocks ({@link #WORKSTATION_SEARCH_HEIGHT} up or
+     * down). Kept inside the follow range, so the path check can reach it.
      */
     public static final int WORKSTATION_SEARCH_RADIUS = 16;
 
@@ -75,9 +64,8 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     private static final int WORKSTATION_PATH_CHECKS = 4;
 
     /**
-     * Nov 26 - who holds each workstation, per dimension: a claim no longer depends on the holder standing within 32
-     * blocks of its station, only on it being alive and loaded. Weak references, so an unloaded colonist is never kept
-     * in memory by its claim.
+     * Who holds each workstation, per dimension. A claim depends only on the holder being alive and loaded; weak
+     * references, so a claim never keeps an unloaded colonist in memory.
      */
     private static final java.util.Map<net.minecraft.resources.ResourceKey<Level>, java.util.Map<BlockPos, java.lang.ref.WeakReference<ColonistEntity>>> CLAIMS =
         new java.util.HashMap<>();
@@ -98,7 +86,7 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
 
     private static final String NBT_TRADED_WITH = "ColonistTradedWith";
 
-    /** [stated] Oct 23 - how far a colonist looks for a free bed to claim, in blocks. */
+    /** How far a colonist looks for a free bed to claim, in blocks. */
     public static final int BED_SEARCH_RADIUS = 32;
 
     /** Bed time, as villagers keep it: from dusk (12000) to the end of the night. */
@@ -124,9 +112,8 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     private long lastRestock;
 
     /**
-     * [stated] Nov 26 - colonists keep their job like villagers do: once a player has traded with one, losing its
-     * workstation no longer costs it the profession, the outfit or the trades. It only looks for a new station of the
-     * same kind, and restocks again once it has one. Cleared when the job itself ends.
+     * Like a villager, once traded with a colonist keeps its profession, outfit and trades when it loses its station,
+     * and only looks for a new station of the same kind. Cleared when the job itself ends.
      */
     private boolean tradedWith;
 
@@ -135,13 +122,8 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     private int workstationReturnCooldown;
 
     /**
-     * The bed this colonist has claimed, or null.
-     * <p>
-     * [stated] Oct 23 - colonists "assign to beds like villagers do." Claimed through vanilla's own point-of-interest
-     * system - the same HOME ticket a villager takes - so a colonist and a villager can never claim the same bed, and
-     * the claim survives the chunk unloading exactly as a villager's does. Released when the colonist dies or is
-     * removed; dropped (and a new one sought) when the bed is broken.
-     * </p>
+     * The bed this colonist has claimed, or null. Claimed through vanilla's point-of-interest HOME ticket, as a villager
+     * does, so the two never share a bed. Released when the colonist dies or is removed; replaced when the bed breaks.
      */
     private @Nullable BlockPos bedPos;
 
@@ -153,16 +135,9 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     }
 
     /**
-     * Dec 4 - a colonist's movement speed. [stated] "Colonists should match the Players speed but be a small bit
-     * slower. They are human afterall". A mob walking to a point covers 2.1586 x (speed x modifier) squared blocks a
-     * tick, so at modifier 1.0 this is 4.0 blocks a second against a walking player's 4.3, and in a panic
-     * ({@link #PANIC_SPEED_MODIFIER}) 5.3 against a sprinting player's 5.6. (It was 0.26 with modifiers of 0.7 and
-     * 0.85: 1.4 and 2.1 blocks a second, half a villager's pace.)
-     * <p>
-     * ⚠ A mob's base speed is saved with it, so colonists already in a world - and the ones in structure files - kept
-     * the old one: it is put back on this every time a colonist is loaded. Anything that should make one colonist
-     * faster or slower must be an attribute modifier, never a new base value.
-     * </p>
+     * Base movement speed: about 4.0 blocks a second walking (a player walks 4.3) and 5.3 in a panic (a player sprints
+     * 5.6). The base is saved with each mob, so it is reapplied on load; per-colonist changes must be attribute
+     * modifiers, not a new base value.
      */
     public static final double WALK_SPEED = 0.3044D;
 
@@ -185,7 +160,7 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new PanicGoal(this, PANIC_SPEED_MODIFIER));
-        // [stated] Oct 23 - to bed at night. Above the stroll and look goals, which it sets aside while it runs.
+        // To bed at night. Above the stroll and look goals, which it sets aside while it runs.
         this.goalSelector.addGoal(3, new ColonistSleepGoal(this));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, WALK_SPEED_MODIFIER));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -199,8 +174,8 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
         @NotNull MobSpawnType spawnType,
         @Nullable SpawnGroupData spawnGroupData
     ) {
-        // Once, when it first spawns - a world reload reads the saved NBT and never calls this, so the looks it rolls
-        // here stay. [stated] Nov 18: every NPC with varied looks re-rolls when a structure first places it.
+        // Once, when it first spawns - a reload reads the saved NBT and never calls this. Structure-placed NPCs roll
+        // their looks here too.
         randomizeAppearance();
         if (spawnType == net.minecraft.world.entity.MobSpawnType.STRUCTURE) {
             forgetSavedWorld();
@@ -209,13 +184,9 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     }
 
     /**
-     * A colonist placed by a structure piece arrives with the NBT of the colonist saved into it, in the builder's test
-     * world - possibly with a claimed bed and a job there. Those positions are far away and unloaded here, and an
-     * unloaded bed or workstation is never judged gone (see {@link #isBedStillThere} and updateProfession), so it would
-     * keep both forever, never claim the camp's own, and walk off toward the old station. Both are dropped before it is
-     * added to the world; it claims a bed and a station from the camp around it, as a fresh colonist does. The bed is
-     * not released: its ticket belongs to the test world, and a point of interest at the same position here would be
-     * someone else's.
+     * A structure-placed colonist carries the bed and job it had in the builder's world. Those far, unloaded positions
+     * would never be judged gone, so both are dropped and it claims from the camp around it. The bed is not released:
+     * its ticket belongs to the other world.
      */
     private void forgetSavedWorld() {
         bedPos = null;
@@ -315,8 +286,8 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
                 return;
             }
 
-            // Like a villager: never traded with, it goes back to being a plain colonist; traded with, it keeps the
-            // profession, the outfit and the trades, and looks for a new station of the SAME kind.
+            // Like a villager: never traded with, it goes back to a plain colonist; traded with, it keeps the
+            // profession, outfit and trades, and looks for a new station of the same kind.
             if (!tradedWith) {
                 clearProfession();
                 return;
@@ -353,10 +324,7 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
         }
     }
 
-    /**
-     * Nov 26 - green sparkles over the colonist and its station and a chime, as a villager shows when it takes a job,
-     * so a player can see the job was taken (before, the outfit simply changed).
-     */
+    /** Green sparkles over the colonist and its station and a chime, as when a villager takes a job. */
     private void celebrateNewJob(ServerLevel level, BlockPos station) {
         level.sendParticles(
             net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
@@ -469,9 +437,8 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     }
 
     private void tryRestock(ServerLevel level, ColonistProfession profession) {
-        // Dec 4 - the same fault as Penny's milking: a colonist saved in a structure file carries the build world's
-        // clock, which can be hundreds of days ahead of a new world's, and one "restocked in the future" never
-        // restocked again. Counted from now instead.
+        // A colonist from a structure file carries the build world's clock, which can be far ahead of this world's;
+        // a restock "in the future" would never come, so count from now.
         if (lastRestock > level.getGameTime()) {
             lastRestock = level.getGameTime();
         }
@@ -492,10 +459,8 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     }
 
     /**
-     * Nov 26 - the NEAREST free workstation this colonist can walk to. Every free station within reach is listed and
-     * sorted by distance, and the closest few are checked for a walking path; one right beside the colonist always
-     * counts. Before, the first one found in scan order was taken, even behind a wall, and the colonist then tried to
-     * walk to it for ever and never restocked.
+     * The nearest free workstation this colonist can walk to: free stations in reach are sorted by distance and the
+     * closest few are path-checked; one right beside the colonist always counts.
      */
     private @Nullable BlockPos findFreeWorkstation(ServerLevel level, @Nullable ColonistProfession only) {
         var center = blockPosition();
@@ -587,7 +552,7 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
         return bedPos;
     }
 
-    /** [stated] Oct 31 - a colonist sleeps in a real bed when it has one, and in a free bunk only when it does not. */
+    /** A colonist sleeps in a real bed when it has one, and in a free bunk only when it does not. */
     @Override
     public boolean wantsBunk() {
         return bedPos == null;
@@ -642,12 +607,8 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     }
 
     /**
-     * Hands the bed back so a villager or another colonist can claim it.
-     * <p>
-     * ⚠ Only if the bed's point of interest still exists: vanilla's {@code PoiManager.release} THROWS for a position
-     * with none ("POI never registered"), which is what a broken bed leaves. Villagers guard their release the same
-     * way.
-     * </p>
+     * Hands the bed back so a villager or another colonist can claim it. Only if its point of interest still exists:
+     * {@code PoiManager.release} throws for a position with none, which a broken bed leaves.
      */
     private void releaseBed() {
         if (bedPos != null && level() instanceof ServerLevel serverLevel) {
@@ -671,8 +632,7 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
         if (!level().isClientSide && removalReason.shouldDestroy()) {
             releaseBed();
         }
-        // Nov 26 - a colonist that is gone, even just unloaded, no longer holds its station in the claim table. It
-        // takes the claim again when it loads, if the station is still free.
+        // A colonist that is gone, even just unloaded, gives up its station claim; it reclaims it on load if still free.
         if (!level().isClientSide) {
             releaseClaim();
         }
@@ -714,10 +674,8 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
             return InteractionResult.CONSUME;
         }
 
-        // ⚠ From the dropship's colonist, kept as-is: set the trading player AFTER openMenu returns. openMenu closes
-        // the
-        // player's previous container first, and if that was this colonist's merchant menu, closing it calls
-        // setTradingPlayer(null) - which would undo a trading player set beforehand and close the new screen next tick.
+        // Set the trading player after openMenu returns: openMenu closes the previous container first, and if that was
+        // this colonist's menu, closing it clears the trading player.
         serverPlayer.openMenu(
             new SimpleMenuProvider(
                 (containerId, inventory, menuPlayer) -> new MerchantMenu(containerId, inventory, this),
@@ -759,14 +717,9 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     }
 
     /**
-     * A saved trade list never changes on its own, so a trade added to a profession later would never reach a colonist
-     * already in the world. [stated] Oct 13: the electrician gained the W-Y faction license. Any offer the profession
-     * makes now whose result the saved list does not have is appended.
-     * <p>
-     * [stated] Nov 26 - "update ... colonist sales to reflect the new recipes and costs": a saved offer for the SAME
-     * trade (same thing given, same thing taken) whose price or amounts have since changed is brought up to date,
-     * keeping how often it has been used since the last restock. Everything else saved is left alone.
-     * </p>
+     * Brings a saved trade list up to date: offers the profession now makes whose result is missing are appended, and a
+     * saved offer for the same trade whose price or amounts changed is updated, keeping its uses since the last
+     * restock. Everything else saved is left alone.
      */
     private void addMissingOffers() {
         var profession = getProfession();
@@ -826,7 +779,7 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
         offer.increaseUses();
         tradedWith = true;
 
-        // [stated] Dec 3 - a bucket paid in a trade comes back empty.
+        // A bucket paid in a trade comes back empty.
         if (tradingPlayer != null && !level().isClientSide) {
             ColonistTrades.returnContainers(tradingPlayer, offer);
         }
@@ -906,13 +859,13 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     public void readAdditionalSaveData(@NotNull CompoundTag compound) {
         super.readAdditionalSaveData(compound);
 
-        // Dec 4 - the saved base speed is the old, slower one on every colonist made before the change (see
-        // WALK_SPEED).
+        // The saved base speed may be an old value (see WALK_SPEED).
         var walkSpeed = getAttribute(Attributes.MOVEMENT_SPEED);
 
         if (walkSpeed != null && walkSpeed.getBaseValue() != WALK_SPEED) {
             walkSpeed.setBaseValue(WALK_SPEED);
         }
+
 
         professionId = compound.contains(NBT_PROFESSION) ? ResourceLocation.tryParse(compound.getString(NBT_PROFESSION)) : null;
         workstationPos = compound.contains(NBT_WORKSTATION) ? BlockPos.of(compound.getLong(NBT_WORKSTATION)) : null;
@@ -927,7 +880,7 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
                 .ifPresent(saved -> offers = saved);
         }
 
-        // A colonist saved before Nov 26 has no flag: a trade used since its last restock still shows it was traded.
+        // An older colonist has no flag: a trade used since its last restock still shows it was traded with.
         tradedWith = compound.getBoolean(NBT_TRADED_WITH);
         if (!tradedWith && offers != null && professionId != null) {
             for (var offer : offers) {

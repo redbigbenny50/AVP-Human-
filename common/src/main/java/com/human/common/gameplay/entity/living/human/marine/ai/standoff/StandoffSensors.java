@@ -14,11 +14,8 @@ import net.minecraft.world.entity.LivingEntity;
 public class StandoffSensors {
 
     /**
-     * Extra distance the marine must regain before it stops giving ground.
-     * <p>
-     * ⚠ HYSTERESIS, AND IT IS NOT OPTIONAL. Without it the marine steps back over the standoff line, the condition goes
-     * false, it stops, the target closes half a block, and it starts again - a stutter every few ticks. Backing off a
-     * little past the line means the target has real ground to make up before this fires a second time.
+     * Extra distance the marine regains before it stops giving ground. Without it the marine stutters at the standoff
+     * line every few ticks.
      */
     private static final double RELEASE_MARGIN_IN_BLOCKS = 1.0;
 
@@ -31,11 +28,9 @@ public class StandoffSensors {
     );
 
     /**
-     * The condition the standoff is trying to reach, and therefore the thing that ends it.
-     * <p>
-     * ⚠ Uses the RELEASE margin, so it becomes true a little further out than {@link #IS_TARGET_INSIDE_STANDOFF}
-     * becomes false. True with no target at all, so a marine whose attacker dies mid-step finds the effect already
-     * satisfied and the plan completes instead of running on.
+     * The condition the standoff tries to reach, and so the thing that ends it. Uses the release margin, so it turns
+     * true a little further out than {@link #IS_TARGET_INSIDE_STANDOFF} turns false. True with no target, so the plan
+     * completes if the attacker dies mid-step.
      */
     public static final Sensor.Mono<Marine, Boolean> IS_AT_STANDOFF_DISTANCE = Sensors.lazyCompose(
         StateKey.sensed("is_at_standoff_distance"),
@@ -43,11 +38,8 @@ public class StandoffSensors {
     );
 
     /**
-     * Whether the marine should be giving ground to hold its weapon's distance.
-     * <p>
-     * ⚠ EXPLICITLY YIELDS TO THE WITHDRAWAL. Both behaviours hold the MOVE mask, and a marine that is low on ammunition
-     * with something charging it has a bigger problem than spacing - so if a fall-back is under way this stays false
-     * rather than the two plans trading the mask tick by tick, which is precisely what caused the side-to-side bug.
+     * Whether the marine should give ground to hold its weapon's distance. Stays false during a fall-back, which also
+     * holds the MOVE mask, so the two plans do not trade the mask tick by tick.
      */
     public static final Sensor.Mono<Marine, Boolean> SHOULD_MAINTAIN_STANDOFF = Sensors.lazyCompose(
         StateKey.sensed("should_maintain_standoff"),

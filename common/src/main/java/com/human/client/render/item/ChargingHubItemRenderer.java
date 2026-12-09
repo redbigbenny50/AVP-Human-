@@ -5,15 +5,9 @@ import com.blib.api.client.render.v1.item.AzItemRendererConfig;
 import com.human.HumanResources;
 
 /**
- * The Energy Storage Unit in hand, in the GUI and on the ground.
- * <p>
- * ⚠⚠ WITHOUT THIS THE SLOT IS EMPTY. The ESU's block model is {@code builtin/entity} - it has no vanilla geometry at
- * all, only a geo model drawn by its block-entity renderer. A BER draws PLACED blocks; nothing draws the ITEM, so the
- * stack rendered as nothing at all. Every other geo block here already had one; the battery was the omission.
- * </p>
- * <p>
- * No scale override: the geo is y 0..16px, exactly one block, so it fits the slot as authored.
- * </p>
+ * The Energy Storage Unit in hand, in the GUI and on the ground. Its block model is {@code builtin/entity}, drawn only by
+ * its block-entity renderer, so without this the item renders as nothing. No scale override: the geo is exactly one
+ * block tall.
  */
 public class ChargingHubItemRenderer extends AzItemRenderer {
 

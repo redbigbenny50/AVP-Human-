@@ -1,17 +1,9 @@
 package com.human.common.gameplay.machine;
 
 /**
- * A working-front animation played on the MACHINE'S OWN CLOCK.
- * <h2>⚠⚠ WHY THIS IS NOT AN ANIMATED BLOCK TEXTURE</h2> [stated] Sep 29: the machines must not all animate in lockstep.
- * A texture in {@code textures/block} with an {@code .mcmeta} is animated by the block atlas, which keeps ONE frame
- * counter per sprite for the whole client - every copy of that block shows the same frame at the same moment, whenever
- * it started. That is fine for lava; it is wrong for a press that has a stroke, a working front with a progress bar
- * drawn into it, and a sound timed to the picture.
- * <p>
- * So the working strips live in {@code textures/machine/} - OUTSIDE the atlas, where no mcmeta is read - and the
- * machine renderer picks the frame from the tick that machine started working. These frame timings are what the mcmeta
- * would have said.
- * </p>
+ * A working-front animation played on the machine's own clock. Not an animated block texture: the atlas keeps one
+ * frame counter per sprite, so every machine would animate in lockstep. The strips live in {@code textures/machine/},
+ * outside the atlas, and the renderer picks the frame from when that machine started working.
  *
  * @param frameTicks  how long each frame shows, in ticks, top of the strip first
  * @param interpolate blend each frame into the next, as vanilla's {@code "interpolate": true} does

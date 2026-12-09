@@ -18,15 +18,12 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * The electric gearbox: avp_human power in, Create rotation out.
- * <p>
- * [stated] Oct 24 - "for the electric gearbox the back is out for create and the left right top and bottom are in front
- * is blank." One shaft, out of the back, like a Create motor; power comes in through the four side faces.
- * </p>
+ * The electric gearbox: avp_human power in, Create rotation out. One shaft out of the back, like a Create motor; power
+ * comes in through the left, right, top and bottom faces; the front is blank.
  */
 public class ElectricGearboxBlock extends HorizontalKineticBlock implements IBE<ElectricGearboxBlockEntity> {
 
-    /** [stated] Oct 24 - the front LED: lit while it has power and is turning. */
+    /** The front LED: lit while it has power and is turning. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     private final ConverterEdition edition;
@@ -64,9 +61,8 @@ public class ElectricGearboxBlock extends HorizontalKineticBlock implements IBE<
     }
 
     /**
-     * ⚠ Create only re-forms the network when this says the states differ. Its own test compares rotation axes - and
-     * turning the block round (north to south) keeps the axis but moves the shaft to the other end. The LED switching
-     * changes nothing kinetic.
+     * Create only re-forms the network when this says the states differ. Its own test compares rotation axes, but
+     * turning the block round keeps the axis and moves the shaft to the other end. The LED changes nothing kinetic.
      */
     @Override
     protected boolean areStatesKineticallyEquivalent(BlockState oldState, BlockState newState) {
@@ -101,7 +97,7 @@ public class ElectricGearboxBlock extends HorizontalKineticBlock implements IBE<
         super.onRemove(state, level, pos, newState, isMoving);
     }
 
-    /** [stated] Oct 24 - a simple reading screen. Wrench and value-box clicks are Create's and never reach here. */
+    /** A simple reading screen. Wrench and value-box clicks are Create's and never reach here. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) {

@@ -88,9 +88,8 @@ public class MarineGOAP {
     public static Agent.Builder<Marine> applyAgentProperties(Agent.Builder<Marine> agentBuilder) {
         return agentBuilder.withReplanPolicy(
             ReplanPolicies.anyOf(
-                // [stated] Oct 5 performance review. No active plan: replan every 5 ticks, not every tick - a marine
-                // with no plan executes nothing, so this only delays the next idea by a quarter second and never
-                // slows movement (avp_alien's throttle slowed walking until it was gated on exactly this).
+                // No active plan: replan every 5 ticks, not every tick. A marine with no plan does nothing, so this
+                // only delays the next idea by a quarter second and never slows movement.
                 ReplanPolicies.custom(context -> !context.agent().hasPlan() && staggeredTick(context, 5)),
                 // Replan every 20 ticks (every 1 second) - offset per marine, so a camp does not all think at once.
                 ReplanPolicies.custom(context -> staggeredTick(context, 20)),
@@ -101,7 +100,7 @@ public class MarineGOAP {
                     return !wasOnFire && isOnFire;
                 }),
                 ReplanPolicies.custom(context -> {
-                    // if the marine is falling, we want him to replan so he can save his own life.
+                    // A falling marine replans so it can break its fall.
                     return context.worldState().getOrDefault(BreakFallSensors.IS_FALLING.key(), false);
                 }),
                 ReplanPolicies.custom(context -> {
@@ -142,7 +141,7 @@ public class MarineGOAP {
 
     /**
      * Drinking (or splashing) Water Breathing when air runs short and no suit is at hand. The mirror of the
-     * fire-resistance package; [stated] Sep 21 "if they have waterbreathing potions they will use them."
+     * fire-resistance package.
      */
     private static Graph.Builder<Marine> addAcquireWaterBreathingPackage(Graph.Builder<Marine> graphBuilder) {
         graphBuilder.addGoal(WBIGoals.ACQUIRE_WATER_BREATHING_GOAL);
@@ -200,9 +199,8 @@ public class MarineGOAP {
         graphBuilder.addAction(CombatActions.MOVE_UNTIL_ATTACK_TARGET_IN_RANGE_FOR_EQUIPPED_BEST_WEAPON_ACTION);
         graphBuilder.addAction(CombatActions.USE_BEST_WEAPON);
 
-        // Used for sensing attackable targets.
-        // ⚠ Oct 5 - stage 2: nearest-first, capped and briefly remembered (MarineTargetScan). The game rule off is the
-        // old scan, exactly: every candidate, every tick, sight-checked.
+        // Used for sensing attackable targets: nearest-first, capped and briefly remembered (MarineTargetScan). With
+        // the game rule off it is the old scan (every candidate, every tick, sight-checked).
         graphBuilder.addSensor(
             com.just.ai.goap.sensor.Sensors.<Marine, List<LivingEntity>>map(
                 GOAPSensors.NEARBY_ATTACKABLE_TARGETS_KEY,
@@ -213,10 +211,8 @@ public class MarineGOAP {
                         : scanEverythingEveryTick(marine)
             )
         );
-        // Used for sensing attackable targets in a sorted order based on distance.
-        // Oct 5 squad tactics - the same key, ordered the squad's way (MarineSquads.prioritise): cover requests, the
-        // big
-        // threat, then distance with crowded small targets pushed back. NEAREST_ATTACKABLE_TARGET takes the first.
+        // Attackable targets in the squad's order (MarineSquads.prioritise): cover requests, the big threat, then
+        // distance with crowded small targets pushed back. NEAREST_ATTACKABLE_TARGET takes the first.
         graphBuilder.addSensor(
             com.just.ai.goap.sensor.Sensors.<Marine, List<LivingEntity>, List<LivingEntity>>compose(
                 GOAPSensors.NEARBY_ATTACKABLE_TARGETS_KEY,
@@ -252,8 +248,8 @@ public class MarineGOAP {
         // Actions that can complete the goal.
         graphBuilder.addAction(FallBackActions.FALL_BACK_FROM_ATTACK_TARGET);
 
-        // Read out of the world state by the composite below. Sensing is demand-driven and memoised, so the order
-        // here is documentation rather than a dependency.
+        // Read out of the world state by the composite below. Sensing is demand-driven and memoised, so this order
+        // doesn't matter.
         graphBuilder.addSensor(FallBackSensors.IS_LOW_ON_AMMUNITION);
         graphBuilder.addSensor(FallBackSensors.IS_ATTACK_TARGET_CHARGING);
         graphBuilder.addSensor(FallBackSensors.IS_AT_SAFE_DISTANCE);
@@ -273,8 +269,8 @@ public class MarineGOAP {
         // Actions that can complete the goal.
         graphBuilder.addAction(StandoffActions.MAINTAIN_STANDOFF);
 
-        // Read out of the world state by the composite below. Sensing is demand-driven and memoised, so the order
-        // here is documentation rather than a dependency.
+        // Read out of the world state by the composite below. Sensing is demand-driven and memoised, so this order
+        // doesn't matter.
         graphBuilder.addSensor(StandoffSensors.IS_TARGET_INSIDE_STANDOFF);
         graphBuilder.addSensor(StandoffSensors.IS_AT_STANDOFF_DISTANCE);
         // Used for deciding whether holding distance is worth planning for at all.
@@ -364,13 +360,13 @@ public class MarineGOAP {
         // Actions that can complete the goal.
         graphBuilder.addAction(IdleActions.WANDER_ACTION);
 
-        // [stated] Oct 4: an idle marine in water heads for shore and waits there.
+        // An idle marine in water heads for shore and waits there.
         graphBuilder.addGoal(IdleGoals.GET_OUT_OF_WATER_GOAL);
         graphBuilder.addAction(IdleActions.GET_OUT_OF_WATER_ACTION);
         graphBuilder.addSensor(IdleSensors.IS_IN_WATER);
         graphBuilder.addSensor(IdleSensors.IS_CLEAR_TO_LEAVE_WATER);
 
-        // [stated] Oct 5: an idle camp marine that has strayed walks back to its camp.
+        // An idle camp marine that has strayed walks back to its camp.
         graphBuilder.addGoal(IdleGoals.RETURN_HOME_GOAL);
         graphBuilder.addAction(IdleActions.RETURN_HOME_ACTION);
         graphBuilder.addSensor(IdleSensors.IS_AWAY_FROM_HOME);
@@ -403,9 +399,8 @@ public class MarineGOAP {
     }
 
     /**
-     * Freeing a squadmate from avp_predator's net. [stated] "if a marine is netted and there are other marines around
-     * they will move to the netted marine and cut them free with the combat knife." Every sensor answers false without
-     * avp_predator installed, so the goal is simply never live there.
+     * Freeing a netted squadmate from avp_predator's net with the combat knife. Every sensor answers false without
+     * avp_predator, so the goal is never live there.
      */
     private static Graph.Builder<Marine> addCutFreePackage(Graph.Builder<Marine> graphBuilder) {
         graphBuilder.addGoal(CutFreeGoals.CUT_FREE_NETTED_MARINE_GOAL);
@@ -481,7 +476,7 @@ public class MarineGOAP {
         return graphBuilder;
     }
 
-    /** Oct 5 - dropped ammunition the marine's guns take (collect_ammo). */
+    /** Picking up dropped ammunition the marine's guns take (collect_ammo). */
     private static Graph.Builder<Marine> addCollectAmmoPackage(Graph.Builder<Marine> graphBuilder) {
         graphBuilder.addGoal(com.human.common.gameplay.entity.living.human.marine.ai.collect_ammo.AmmoGoals.COLLECT_AMMO_GOAL);
 
@@ -573,19 +568,16 @@ public class MarineGOAP {
         return graphBuilder;
     }
 
-    /** True once every {@code period} ticks, offset by the marine's id so marines spread across ticks. */
-    /** Oct 7 - the last tick each marine replanned because it was hurt (server thread; dies with the marine). */
+    /** The last tick each marine replanned because it was hurt (server thread; dies with the marine). */
     private static final java.util.Map<Marine, Integer> LAST_DAMAGE_REPLAN = new java.util.WeakHashMap<>();
 
-    /** Oct 7 - ordinary hits replan at most this often. */
+    /** Ordinary hits replan at most this often. */
     private static final int DAMAGE_REPLAN_INTERVAL_TICKS = 10;
 
     /**
-     * Oct 7 - /blib perf: a marine in a fight cost 702 us per tick, 175 us of it planning and 212 us sensors - under
-     * steady fire EVERY hit forced a full replan, and each replan re-reads every goal's sensors. Hits now replan at
-     * most every {@link #DAMAGE_REPLAN_INTERVAL_TICKS} ticks; a heavy hit (15% of max health or more in one tick) or
-     * health under 30% always replans at once, so a marine in real trouble still reacts immediately. The 1-second
-     * periodic replan still runs regardless.
+     * Each replan re-reads every goal's sensors, so under steady fire hits replan at most every
+     * {@link #DAMAGE_REPLAN_INTERVAL_TICKS} ticks. A heavy hit (15% of max health in one tick) or health under 30%
+     * replans at once. The 1-second periodic replan runs regardless.
      */
     private static boolean mayReplanForDamage(
         com.just.ai.goap.plan.ReplanPolicy.Context<Marine> context,
@@ -609,17 +601,16 @@ public class MarineGOAP {
         return true;
     }
 
+    /** True once every {@code period} ticks, offset by the marine's id so marines spread across ticks. */
     private static boolean staggeredTick(com.just.ai.goap.plan.ReplanPolicy.Context<Marine> context, int period) {
         var marine = context.agent().getActor();
         return Math.floorMod(marine.tickCount + marine.getId(), period) == 0;
     }
 
     /**
-     * [stated] Oct 5 performance review: whether a marine may START an engagement with this entity. It must be able to
-     * SEE it - the scan box is 80 blocks, and without this marines locked onto mobs in caves below them and behind
-     * walls, then pathed at them every tick and aimed into the ground. Its current target stays eligible, so a target
-     * that steps behind a wall is chased rather than forgotten. Self defence never needs sight (see
-     * {@link #isAThreat}). Sensing caches line of sight for the tick, as vanilla's own goals rely on.
+     * Whether a marine may start an engagement with this entity: it must see it, or marines lock onto mobs in caves
+     * below and behind walls. Its current target stays eligible so it is chased behind cover. Self defence never needs
+     * sight (see {@link #isAThreat}).
      */
     private static boolean canEngage(Marine marine, LivingEntity livingEntity, boolean checkSight) {
         return !checkSight || livingEntity == marine.getTarget() || marine.getSensing().hasLineOfSight(livingEntity);
@@ -640,10 +631,10 @@ public class MarineGOAP {
 
     /** Something the marine goes after on its own: a hated mob, or whatever its leader is fighting. */
     private static boolean isHunted(Marine marine, LivingEntity livingEntity) {
-        // Oct 5 - the hated tag OR any monster or boss, from any mod, minus the exclusions in MarineHuntRules.
+        // The hated tag or any monster or boss, from any mod, minus the exclusions in MarineHuntRules.
         return com.human.common.gameplay.entity.living.human.marine.MarineHuntRules.isHuntedOnSight(livingEntity)
             || shouldAttackLeaderTarget(marine, livingEntity)
-            // [stated] Oct 13 - a soldier of a faction at war with this one is hunted on sight (none are, yet).
+            // A soldier of a faction at war with this one is hunted on sight (none are, yet).
             || com.human.common.gameplay.entity.living.human.soldier.HumanFactionRelations.areHostile(marine, livingEntity);
     }
 
@@ -656,29 +647,24 @@ public class MarineGOAP {
             BLibEntityPredicates.isInvulnerable(livingEntity)
                 || Objects.equals(marine.getUUID(), livingEntity.getUUID())
                 || MarineAllyUtil.isMarineAlly(marine, livingEntity)
-                // The leader is never a target, whatever the filter says. That has to sit above the filter rather than
-                // inside it, or a blacklist with nothing ticked would turn a squad on its own employer.
-                // ⚠ ALLEGIANCE, not the employer: a patrol marine must not shoot its own squad leader either.
+                // The leader is never a target, whatever the filter says. Checked by allegiance, not employer, so a
+                // patrol marine won't shoot its own squad leader either.
                 || marine.getAllegianceUUID().isSomeAnd(livingEntity.getUUID()::equals)
-                // Oct 5 - the alien truce: no yautja is a threat while it holds, not even one whose stray blow just
-                // landed. Above the retaliation and callout checks on purpose.
+                // The alien truce: no yautja is a threat while it holds, even one whose stray blow just landed. Above
+                // the retaliation and callout checks on purpose.
                 || com.human.common.gameplay.entity.living.human.marine.MarineAlienTruce.spares(marine, livingEntity)
         ) {
             return false;
         }
 
-        // Oct 5 audit - a target this marine chased for five seconds without getting closer is left alone for ten,
-        // unless it is the one hitting it. Otherwise the same unreachable mob was picked again the next tick.
+        // A target chased for five seconds without getting closer is left alone for ten, unless it is hitting this
+        // marine; otherwise the same unreachable mob is picked again next tick.
         if (marine.isGivenUpOn(livingEntity) && !shouldRetaliateAgainstLastAttacker(marine, livingEntity)) {
             return false;
         }
 
-        // Oct 5 squad tactics - whatever hit a squadmate nearby is a threat to this marine too (a callout). Like being
-        // hit
-        // itself, that also reveals a cloaked attacker.
-        // Oct 5 audit - a marine with no usable gun never closes on a creeper; it walks away from it instead
-        // (Marine.evadeCreeperWhenUnarmed). Review pass 1 - checked BEFORE the callout, so a knife-only marine does not
-        // charge a creeper a squadmate called out.
+        // A marine with no usable gun walks away from a creeper instead of closing on it, checked before the callout
+        // so a knife-only marine doesn't charge one a squadmate called out.
         if (livingEntity instanceof net.minecraft.world.entity.monster.Creeper && marine.isOutOfAmmunition()) {
             return false;
         }
@@ -687,26 +673,16 @@ public class MarineGOAP {
             return true;
         }
 
-        // ⚠⚠ Oct 5 - A CLOAKED YAUTJA IS INVISIBLE TO MARINES UNTIL IT STRIKES. [stated] "marines should hunt yautja
-        // but
-        // only if it attacks them ... its when it targets them if its not cloaked or on first strike" and "clocking
-        // hides
-        // the yautja fron sentry turrets (unless they have the em lens) and marines". This sensor never went through
-        // vanilla's TargetingConditions, which is the only place the cloak hides anything, so a marine saw straight
-        // through it. Concealed now means: no hunting, no "it is targeting me / my squad" - only retaliation against
-        // the thing that just hit this marine (vanilla forgets the attacker 5 seconds after the last hit).
+        // A cloaked yautja is invisible to marines until it strikes: no hunting, no "it is targeting me / my squad",
+        // only retaliation against what just hit this marine (vanilla forgets the attacker 5 s after the last hit).
         if (isConcealedFrom(marine, livingEntity)) {
             return shouldRetaliateAgainstLastAttacker(marine, livingEntity);
         }
 
         if (marine.isSentry()) {
-            // ⚠ The filter chooses what a sentry HUNTS. It does not choose whether it defends itself.
-            //
-            // Self defence and protecting the leader are kept, because the alternative is a marine that stands still
-            // while something eats it - which no player reads as "configured correctly", they read it as broken. What
-            // IS dropped for a sentry is the HATED_BY_MARINES tag, now the filter's business, and following the
-            // leader's fire: punching a cow next to a sentry told to leave animals alone must not get the cow shot,
-            // and that case is the whole reason the filter exists.
+            // The filter chooses what a sentry hunts, not whether it defends itself. Self defence and protecting the
+            // leader stay; the HATED_BY_MARINES tag and following the leader's fire are dropped, so a sentry told to
+            // leave animals alone doesn't shoot a cow its leader punched.
             return (marine.getSentryFilter().shouldEngage(livingEntity) && canEngage(marine, livingEntity, checkSight))
                 || shouldRetaliateAgainstLastAttacker(marine, livingEntity)
                 || shouldProtectSelfOrAllies(marine, livingEntity);
@@ -757,8 +733,7 @@ public class MarineGOAP {
             || leaderUUIDOption.isSomeAnd(mobTarget.getUUID()::equals)
             // OR is the mob targeting an ally?
             || MarineAllyUtil.isMarineAlly(marine, mobTarget)
-            // Oct 5 - tactic 9: OR is it going after a civilian - a villager, a colonist or other friendly human, or a
-            // player who is not playing creative.
+            // OR is it going after a civilian: a villager, a colonist or other friendly human, or a non-creative player.
             || (isCivilian(marine, mobTarget) && !isLawfulDefender(mob));
     }
 
@@ -772,10 +747,8 @@ public class MarineGOAP {
     }
 
     /**
-     * Final review (enemies) - attackers the marines never turn on to protect a civilian: an iron golem (it only goes
-     * after a player who attacked the village) and anyone's tamed or owned animal. Marines already hunt every hostile
-     * mob on sight, so tactic 9 matters for what they would not otherwise shoot - and these two would have turned it
-     * into marines killing a village's golem because a player punched a villager.
+     * Attackers marines never turn on to protect a civilian: an iron golem (it only goes after a player who attacked
+     * the village) and anyone's tamed or owned animal.
      */
     private static boolean isLawfulDefender(Mob mob) {
         return mob instanceof net.minecraft.world.entity.animal.IronGolem
@@ -783,13 +756,9 @@ public class MarineGOAP {
     }
 
     /**
-     * Whether {@code livingEntity} is hidden from {@code marine} by a cloak.
-     * <p>
-     * ⭐ DEPENDENCY-FREE. avp_predator's cloak makes {@code getVisibilityPercent} return exactly 0 for a concealed
-     * wearer (its MixinLivingEntity_CloakVisibility), and nothing in vanilla ever reaches 0 - an invisibility potion
-     * bottoms out at 0.07 - so "zero" means "cloaked" without avp_human naming a single avp_predator class. Without
-     * avp_predator installed this is always false.
-     * </p>
+     * Whether {@code livingEntity} is hidden from {@code marine} by a cloak. avp_predator's cloak makes
+     * {@code getVisibilityPercent} return exactly 0, which nothing in vanilla does (invisibility bottoms out at 0.07),
+     * so no avp_predator class is needed. Always false without avp_predator.
      */
     public static boolean isConcealedFrom(LivingEntity viewer, LivingEntity livingEntity) {
         return livingEntity.getVisibilityPercent(viewer) <= 0.0;
@@ -806,7 +775,7 @@ public class MarineGOAP {
     }
 
     public static void initialize() {
-        // Oct 5 - registers the marine game rules during mod initialisation, before any world exists.
+        // Registers the marine game rules during mod initialisation, before any world exists.
         com.human.common.registry.init.HumanGameRules.initialize();
     }
 

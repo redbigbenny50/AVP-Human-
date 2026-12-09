@@ -14,14 +14,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The scrollable, searchable list of individual entity types.
- * <p>
- * Categories cover the common cases; this is for the exceptions - the one mob you want spared, or the one you want shot
- * regardless. Ticking an entry adds it to the filter's named set, which reads as an addition under a whitelist and as
- * an exemption under a blacklist.
- * <p>
- * ⚠ A search box is not optional here. Vanilla alone is around 150 entity types and a large modpack is several hundred;
- * scrolling that unaided to find one mob is not a feature anyone would use twice.
+ * The scrollable, searchable list of individual entity types, for exceptions the categories don't cover. Ticking an
+ * entry adds it to the filter's named set: an addition under a whitelist, an exemption under a blacklist.
  */
 public class SentryEntityList {
 
@@ -35,10 +29,7 @@ public class SentryEntityList {
 
     private final int height;
 
-    /**
-     * Every selectable type, built once. MISC is excluded - it is boats, item frames, arrows and the player entity, so
-     * offering it would be a long list of things a marine cannot meaningfully guard against.
-     */
+    /** Every selectable type, built once. MISC (boats, item frames, arrows, the player) is left out. */
     private final List<EntityType<?>> allTypes = new ArrayList<>();
 
     private final List<EntityType<?>> visibleTypes = new ArrayList<>();
@@ -70,8 +61,7 @@ public class SentryEntityList {
         visibleTypes.clear();
 
         for (var entityType : allTypes) {
-            // Matched against both the display name and the registry id, because a player may know either - "creeper"
-            // and "minecraft:creeper" should both find it, and modded mobs are often only known by their id.
+            // Matches the display name or the registry id, since modded mobs are often only known by their id.
             if (
                 this.search.isEmpty()
                     || displayName(entityType).toLowerCase(Locale.ROOT).contains(this.search)

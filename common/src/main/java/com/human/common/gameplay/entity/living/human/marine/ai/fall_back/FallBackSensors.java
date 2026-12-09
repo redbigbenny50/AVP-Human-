@@ -14,26 +14,20 @@ import net.minecraft.world.entity.LivingEntity;
 public class FallBackSensors {
 
     /**
-     * Fraction of a magazine below which a marine starts giving ground.
-     * <p>
-     * Deliberately higher than the reload trigger in {@code GunStrategy} (0.10F). If both fired at the same point the
-     * marine would take a single step and then stand still for the whole magazine change, which is the opposite of the
-     * intent. Starting at a quarter leaves time to open up the distance before the swap actually begins. It also sits
-     * just above the 20% low-ammunition HUD warning, so the player sees the warning as the marine starts backing off.
+     * Fraction of a magazine below which a marine starts giving ground. Higher than {@code GunStrategy}'s reload trigger
+     * (0.10F) so it opens distance before the reload starts instead of stepping once and standing still.
      */
     public static final float LOW_AMMUNITION_THRESHOLD = 0.25F;
 
     /**
-     * How close an attack target has to be to count as charging. A sniper trading shots across a valley is not under
-     * pressure and has no reason to retreat, so this gate is an absolute distance rather than a fraction of the
-     * weapon's range.
+     * How close an attack target has to be to count as charging. An absolute distance, so a sniper trading shots at
+     * range has no reason to retreat.
      */
     public static final double CHARGE_DISTANCE_IN_BLOCKS = 6.0;
 
     /**
-     * Separation the marine is trying to open up. Comfortably inside every weapon's range - the shortest is the
-     * flamethrower at 16 and the shotguns at 20 - so withdrawing can never push the target out of range and flip the
-     * combat plan back into the form that claims the MOVE mask for itself.
+     * Separation the marine is trying to open up: well inside every weapon's range, so withdrawing never pushes the
+     * target out of range and flips the combat plan back to one that claims the MOVE mask.
      */
     public static final double SAFE_DISTANCE_IN_BLOCKS = 8.0;
 
@@ -79,10 +73,8 @@ public class FallBackSensors {
     );
 
     /**
-     * The condition the withdrawal is trying to reach, and therefore the thing that ends it.
-     * <p>
-     * True with no target at all, so a marine whose attacker dies mid-retreat finds the effect already satisfied and
-     * the plan simply completes rather than running on.
+     * The condition the withdrawal is trying to reach, and so what ends it. True with no target, so a retreat whose
+     * attacker dies simply completes.
      */
     public static final Sensor.Mono<Marine, Boolean> IS_AT_SAFE_DISTANCE = Sensors.lazyCompose(
         StateKey.sensed("is_at_safe_distance"),
@@ -98,15 +90,7 @@ public class FallBackSensors {
     );
 
     /**
-     * Whether a withdrawal is currently under way.
-     * <p>
-     * Mirrors the runtime preconditions of the fall-back action rather than the conditions that STARTED it, so it stays
-     * true for the whole retreat and goes false at exactly the moment the retreat ends. Other behaviours that want to
-     * keep out of the way should test this, not {@link #SHOULD_FALL_BACK} - that one stops being true as soon as the
-     * marine is more than a charge away from its attacker, which is a third of the way into the withdrawal.
-     */
-    /**
-     * Oct 7 - the nearest attack target is a tough enemy: fought for two seconds and still not dropping. See
+     * The nearest attack target is a tough enemy: fought for two seconds and still not dropping. See
      * {@link MarineEngagement}.
      */
     public static final Sensor.Mono<Marine, Boolean> IS_ATTACK_TARGET_TOUGH = Sensors.lazyCompose(
@@ -121,8 +105,7 @@ public class FallBackSensors {
     );
 
     /**
-     * Oct 7 - a reason to give ground: running low on ammunition (the original rule) OR fighting a tough enemy. Either
-     * way the marine keeps firing while it backs off; only the distance rules below decide when it moves.
+     * A reason to give ground: low on ammunition or fighting a tough enemy. The marine keeps firing while it backs off.
      */
     public static final Sensor.Mono<Marine, Boolean> SHOULD_WITHDRAW = Sensors.lazyCompose(
         StateKey.sensed("should_withdraw"),
@@ -130,6 +113,10 @@ public class FallBackSensors {
             || worldState.getOrDefault(IS_ATTACK_TARGET_TOUGH.key(), false)
     );
 
+    /**
+     * Whether a withdrawal is under way. Stays true for the whole retreat; other behaviours should test this, not
+     * {@link #SHOULD_FALL_BACK}, which goes false once the marine is out of charge distance.
+     */
     public static final Sensor.Mono<Marine, Boolean> IS_FALLING_BACK = Sensors.lazyCompose(
         StateKey.sensed("is_falling_back"),
         (marine, worldState) -> worldState.getOrDefault(SHOULD_WITHDRAW.key(), false)
@@ -138,8 +125,7 @@ public class FallBackSensors {
     );
 
     /**
-     * Planning gate for the whole behaviour: low on rounds, something is on top of us, and we have not already backed
-     * off far enough.
+     * Planning gate for the whole behaviour: a withdrawal is under way and the target is close enough to be charging.
      */
     public static final Sensor.Mono<Marine, Boolean> SHOULD_FALL_BACK = Sensors.lazyCompose(
         StateKey.sensed("should_fall_back"),

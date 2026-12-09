@@ -10,19 +10,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Oct 7 - [stated] "make sure the predator mask and the ape suit mask are ignored by the gigeresque face huggers."
- * <p>
- * Gigeresque 0.8.16 decides whether a facehugger may take a host in ONE place: {@code GigEntityUtils.faceHuggerTest},
- * which the facehugger's own targeting, the egg's hatch-and-leap and its shared helpers all call (read from the jar).
- * When it would say yes and the target is wearing a helmet in {@link HumanItemTags#FACEHUGGER_PROOF_HELMETS} (the APE
- * suit mask), the answer becomes no - the facehugger ignores that host and goes for someone else.
- * </p>
- * <p>
- * ⚠ {@code @Pseudo}: Gigeresque is optional. Without it the target class does not exist and this mixin is skipped.
- * Targeted by NAME with remap off (the method is Gigeresque's own, not Minecraft's, and has one overload); the handler
- * names only Minecraft types, which the Fabric build remaps with the rest of this mod. Same pattern as the Point Blank
- * hook. The other AVP mods carry their own copy for their own masks; several mods injecting here is fine.
- * </p>
+ * Gigeresque facehuggers ignore hosts wearing a helmet in {@link HumanItemTags#FACEHUGGER_PROOF_HELMETS} (the APE suit
+ * mask). {@code GigEntityUtils.faceHuggerTest} is the one place Gigeresque decides this, so its yes becomes a no here.
+ * {@code @Pseudo} because Gigeresque is optional; targeted by name with remap off since the method is Gigeresque's own.
+ * The other AVP mods hook the same method for their own masks.
  */
 @Pseudo
 @Mixin(targets = "mods.cybercat.gigeresque.common.util.GigEntityUtils", remap = false)

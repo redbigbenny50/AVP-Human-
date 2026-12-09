@@ -13,14 +13,8 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Strips the loaded ammunition out of any gun placed alone in a crafting grid.
- * <p>
- * The gun comes back otherwise untouched — enchantments, calibration, heat, every other component survives. Only
- * {@code AMMUNITION} is cleared, and the rounds are NOT returned: this is for emptying a weapon before storing or
- * handing it on, not for recovering ammunition. A drum swallowed by a reload is spent.
- * <p>
- * Written as a custom recipe rather than a JSON one because a shaped recipe cannot copy the input's components to its
- * output; the same reason vanilla implements armour dyeing and shulker colouring this way.
+ * Strips the loaded ammunition out of a gun placed alone in a crafting grid. Every other component survives; the rounds
+ * are not returned. Custom because a JSON recipe cannot copy the input's components to its output.
  */
 public class GunUnloadRecipe extends CustomRecipe {
 
@@ -50,10 +44,7 @@ public class GunUnloadRecipe extends CustomRecipe {
         return unloaded;
     }
 
-    /**
-     * The grid must hold exactly one item, and it must be a gun with something still in it. Requiring a LOADED gun
-     * means an already-empty one does not sit in the crafting output looking like a valid recipe.
-     */
+    /** Exactly one item, a gun with something still loaded, so an empty gun does not look like a valid recipe. */
     private static ItemStack findSingleLoadedGun(CraftingInput input) {
         ItemStack found = null;
 

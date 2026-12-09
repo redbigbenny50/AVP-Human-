@@ -13,26 +13,11 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import java.util.List;
 
 /**
- * Blueprints added to vanilla structures, in one place for both loaders AND the Blueprint Locations viewer tab.
- * <p>
- * [stated] Oct 24 - "the M42A3 should also be found in ruins", then "do ruins have chests? if not add the one gun
- * blueprint they should have to suspicious sand and gravel ruins have." [stated] Oct 25 - "for the ruins i ment to make
- * the F903WE Rifle as the gun not the sniper i got it mixed up. also the sniper should be in pillager tower chests" -
- * so the RUINS give the F903WE rifle blueprint, and the M42A3 sniper blueprint is in pillager outpost chests instead.
- * Vanilla has two kinds of ruins:
- * </p>
- * <ul>
- * <li><b>Ocean ruins have chests</b> - the blueprint goes in them as a pool of its own: a {@value #BIG_RUIN_CHANCE}
- * chance in a big ruin's chest, {@value #SMALL_RUIN_CHANCE} in a small one's.</li>
- * <li><b>Trail ruins have no chests</b> - only suspicious gravel - so the blueprint is one more entry in their RARE
- * archaeology pool (twelve weight-1 entries in vanilla): about 1 in 13 rare finds. ⚠ It must be an entry IN the
- * existing pool, never a pool of its own: brushing keeps only the first item a roll gives, so an extra pool's item
- * would never come out (and would log a warning every time).</li>
- * </ul>
- * <p>
- * And the M42A3 sniper rifle blueprint: a pool of its own in a pillager outpost's chest,
- * {@value #PILLAGER_OUTPOST_CHANCE}.
- * </p>
+ * Blueprints added to vanilla structures, shared by both loaders and the Blueprint Locations viewer tab. The F903WE
+ * rifle blueprint is a pool of its own in ocean ruin chests ({@value #BIG_RUIN_CHANCE} big, {@value #SMALL_RUIN_CHANCE}
+ * small) and one more entry in trail ruins' rare archaeology pool (about 1 in 13). It must go in that existing pool:
+ * brushing keeps only a roll's first item, so an extra pool would never drop. The M42A3 sniper blueprint is a pool in
+ * pillager outpost chests ({@value #PILLAGER_OUTPOST_CHANCE}).
  */
 public final class HumanVanillaLoot {
 

@@ -11,16 +11,9 @@ import net.minecraft.world.entity.LivingEntity;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Radiation status effect - a DISPLAY of accumulated exposure, not the thing that drives it.
- * <p>
- * The amplifier mirrors the entity's {@link RadiationLevel} (amplifier 0 = Radiation I). All of the behaviour -
- * accumulating exposure while a source is present, decaying it once clear, and applying each level's damage and
- * afflictions - lives in {@code MixinLivingEntity_RadiationDamage} and {@link RadiationLevel}.
- * </p>
- * <p>
- * The duration constants below are what INSTANT sources hand out; sustained sources instead mark exposure every tick
- * they are present.
- * </p>
+ * Radiation status effect: a display of accumulated exposure. The amplifier mirrors the entity's {@link RadiationLevel}
+ * (0 = Radiation I); the behaviour lives in {@code MixinLivingEntity_RadiationDamage} and {@link RadiationLevel}. The
+ * durations below are what instant sources hand out; sustained sources mark exposure every tick instead.
  */
 public class RadiationStatusEffect extends MobEffect {
 

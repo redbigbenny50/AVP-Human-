@@ -11,8 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * [stated] Oct 3: right-clicking the mob you hold on a capture cord lets it go and gives the cord back - what a lead
- * does, now that the cord is its own tether rather than vanilla's leash.
+ * Right-clicking the mob you hold on a capture cord lets it go and gives the cord back, as a lead does.
  */
 @Mixin(Mob.class)
 public abstract class MixinMob_CaptureCordInteract {
@@ -22,8 +21,8 @@ public abstract class MixinMob_CaptureCordInteract {
         var self = (Mob) (Object) this;
 
         if (!CaptureCordTether.isHeldBy(self, player)) {
-            // [stated] Oct 14 - holding a capture cord: put the mob on it HERE, before the mob's own right-click
-            // (trading, sitting, a screen) can swallow the click - as avp_alien's capture chain does.
+            // Holding a capture cord: put the mob on it here, before the mob's own right-click (trading, sitting, a
+            // screen) can swallow the click, as avp_alien's capture chain does.
             var held = player.getItemInHand(hand);
 
             if (held.getItem() instanceof com.human.common.gameplay.item.TitaniumCaptureCordItem) {

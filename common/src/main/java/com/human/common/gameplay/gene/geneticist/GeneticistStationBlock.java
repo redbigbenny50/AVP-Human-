@@ -18,14 +18,9 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * The Geneticist Station - the Geneticist colonist's job site ([stated] Oct 28: concept model approved, metal matched
- * to the electronics workstation). A steel lab bench: microscope, tube rack, a syringe on the bench, the cleanser
- * beaker on its shelf. Faces the player when placed.
- * <p>
- * [stated] Oct 29: using it opens the cleanser screen - a syringe and a cleanser in, a cleansed syringe out after five
- * seconds (see {@link GeneticistStationMenu}). Like the blueprint table it keeps nothing; the slots empty back to the
- * player when the screen closes.
- * </p>
+ * The Geneticist Station, the Geneticist colonist's job site: a steel lab bench that faces the player when
+ * placed. Using it opens the cleanser screen - a syringe and a cleanser in, a cleansed syringe out after five
+ * seconds (see {@link GeneticistStationMenu}). Keeps nothing: the slots empty back to the player on close.
  */
 public class GeneticistStationBlock extends HorizontalDirectionalBlock {
 

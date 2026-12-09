@@ -22,16 +22,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The Cosmetic Crafter's screen, built to the APPROVED mockup ([stated] Oct 31, cosmetic_crafter_gui_style_drawer.png)
- * at its exact GUI-pixel positions - [stated] Oct 27: built GUIs match the approved mockup, never a simplified version.
- * <ul>
- * <li>Vanilla frame and slots; the MUTHUR-green screen holds SETS, CATALOGUE and the selected design.</li>
- * <li>[stated] Oct 31: ONE style button opens a DRAWER listing every style - however many factions come - with a
- * license slot on each faction's row. A style is locked until its license is in that slot, in the player's inventory or
- * in network storage.</li>
- * <li>[stated] Oct 31: NETWORK under the input box shows how many storages are connected.</li>
- * <li>All text is the vanilla font at one size, inside its frame ([stated] Oct 16 / Oct 18).</li>
- * </ul>
+ * The Cosmetic Crafter's screen, built to the approved mockup's exact GUI-pixel positions: vanilla frame and slots, a
+ * MUTHUR-green screen with SETS, CATALOGUE and the selected design, and one style button that opens a drawer of every
+ * style with a license slot on each faction's row. A style is locked until its license is in that slot, the player's
+ * inventory or network storage.
  */
 public class CosmeticCrafterScreen extends AbstractContainerScreen<CosmeticCrafterMenu> {
 
@@ -106,7 +100,7 @@ public class CosmeticCrafterScreen extends AbstractContainerScreen<CosmeticCraft
 
     private int gridScroll;
 
-    /** First visible row of the SETS column ([stated] Oct 31: it scrolls like the catalogue). */
+    /** First visible row of the SETS column (it scrolls like the catalogue). */
     private int setScroll;
 
     private int materialScroll;
@@ -724,7 +718,7 @@ public class CosmeticCrafterScreen extends AbstractContainerScreen<CosmeticCraft
         text(g, text, x - font.width(text), y, colour);
     }
 
-    /** Centred inside a frame, never touching its border - shortened rather than shrunk ([stated] Oct 16). */
+    /** Centred inside a frame, never touching its border; long labels are shortened rather than shrunk. */
     private void boxText(GuiGraphics g, String label, int x0, int y0, int x1, int y1, int colour) {
         var fitted = font.plainSubstrByWidth(label, x1 - x0 - 4);
 

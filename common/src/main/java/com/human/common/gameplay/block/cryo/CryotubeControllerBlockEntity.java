@@ -38,29 +38,22 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The cryotube controller's brain. It is the ONLY thing in the cryo system that ticks.
- * <h2>What it costs</h2> [stated] Sep 30 - Oct 1: a tank draws ONLY while it holds a specimen, at 1 FE/t and 0.1 mB/s
- * of cryofluid per block of tank. The cryofluid comes from the controller's own 16-bucket buffer, filled only through
- * the TOP port and only with cryofluid. One controller serves at most 3,375 tank blocks - a full 15x15x15; tanks past
- * that on the same conduit are left dark and cannot take a specimen.
- * <h2>Pause or thaw</h2> [stated] Oct 1, and the grid half agreed in the power chat: with no power, the controller asks
- * the grid whether it is PARTLY UNLOADED. If it is - a battery, cable or fuse panel in an unloaded chunk - the
- * specimens simply wait. Only a real outage on a fully loaded grid, or an empty buffer, starts the thaw. When a tank's
- * countdown runs out the specimen breaks out, awake.
- * <h2>Fuse panel</h2> With a hub chip in its slot the controller binds to a fuse panel like any machine. Bound, it asks
- * about the PANEL's grid, and an unloaded panel is itself a pause.
+ * The cryotube controller, the only part of the cryo system that ticks. Occupied tanks draw 1 FE/t and 0.1 mB/s of
+ * cryofluid per tank block, from a 16-bucket buffer filled only through the top port. With no power it pauses if the
+ * grid (or bound fuse panel's grid) is partly unloaded; only a real outage or an empty buffer starts the thaw, after
+ * which the specimen breaks out awake.
  */
 public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity implements net.minecraft.world.MenuProvider, FluidEndpoint {
 
-    /** [stated] Sep 30: a 16-bucket buffer. */
+    /** A 16-bucket buffer. */
     public static final int CAPACITY = 16 * FluidContent.BUCKET;
 
-    /** [stated] Sep 30: 3,375 tank blocks per controller - one full 15x15x15. */
+    /** 3,375 tank blocks per controller - one full 15x15x15. */
     public static final int MAX_SERVED_BLOCKS = 15 * 15 * 15;
 
     /**
-     * [stated] Oct 2: and never more than 8 TANKS, whichever limit comes first - otherwise 3,375 separate 1x1x1 tubes
-     * would all fit under the block cap. 8 is tier 1; later tiers raise it.
+     * And never more than 8 tanks, whichever limit comes first, or 3,375 separate 1x1x1 tubes would fit under the
+     * block cap. 8 is tier 1.
      */
     public static final int MAX_SERVED_TANKS = 8;
 
@@ -80,7 +73,7 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
     /** A real outage, carried by the backup batteries. */
     public static final int STATUS_ON_BATTERY = 4;
 
-    /** [stated] Oct 2: backup batteries live in the controller - 3 slots for tier 1 (every current edition). */
+    /** Backup battery slots (3 for tier 1, every current edition). */
     public static final int BATTERY_SLOTS = 3;
 
     private static final String NBT_BUFFER = "buffer";
@@ -105,10 +98,7 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
         }
     };
 
-    /**
-     * Backup power. [stated] Oct 2: used ONLY in a real outage - never while the grid is merely partly unloaded, which
-     * is a pause and costs nothing - so a battery is not drained by a chunk border.
-     */
+    /** Backup power, used only in a real outage, never while the grid is merely partly unloaded (a pause). */
     private final SimpleContainer batteries = new SimpleContainer(BATTERY_SLOTS) {
 
         @Override
@@ -137,7 +127,7 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
     /** What a short grid offer covered this tick (see {@link #receivePower}). */
     private long partialSupply;
 
-    // ---- [stated] Oct 2: the screen's RECENT EVENTS log - the last 20, saved with the controller. ----
+    // ---- The screen's RECENT EVENTS log: the last 20, saved with the controller. ----
 
     public static final int MAX_EVENTS = 20;
 
@@ -163,7 +153,7 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
         return getBlockState().getValue(CryotubeControllerBlock.FACING);
     }
 
-    /** [stated] Sep 30: power in at the BACK only. */
+    /** Power in at the back only. */
     @Override
     public boolean canConnectOn(Direction direction) {
         return direction == facing().getOpposite();
@@ -175,7 +165,7 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
         return PowerNode.PRIORITY_CRITICAL;
     }
 
-    /** [stated] Oct 2: only ACTIVE tubes draw - a deactivated tube is thawing and costs nothing. */
+    /** Only active tubes draw; a deactivated tube is thawing and costs nothing. */
     @Override
     public long getRequestedPower() {
         return hasFuel() ? occupiedWantingBlocks(wantingByPriority()) : 0L;
@@ -204,7 +194,7 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
 
         super.serverTick(level, blockPos, blockState);
 
-        // [stated] Oct 3: the glass frosts over while a tank runs and thaws clear at the thaw rate.
+        // The glass frosts over while a tank runs and thaws clear at the thaw rate.
         for (var masterPos : served) {
             if (level.isLoaded(masterPos) && level.getBlockEntity(masterPos) instanceof CryotankBlockEntity tank) {
                 tank.tickFrost();
@@ -270,8 +260,8 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
     }
 
     /**
-     * Everything the CRYOLINK screen shows, as one tag. Sent ONLY to players who have this controller's screen open -
-     * once a second, and straight after anything changes - so a closed controller costs nothing.
+     * Everything the CRYOLINK screen shows, as one tag. Sent only to players with this screen open, once a second and
+     * straight after changes.
      */
     private CompoundTag snapshot() {
         var tag = new CompoundTag();
@@ -355,7 +345,7 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
 
     public static final int TUBE_UNLOADED = 5;
 
-    /** [stated] Oct 2: empty and connected = STANDBY (ready to take a specimen); occupied = ACTIVE. */
+    /** Empty and connected = STANDBY (ready to take a specimen); occupied = ACTIVE. */
     private int tubeState(CryotankBlockEntity tank) {
         if (!tank.hasSpecimen()) {
             return TUBE_STANDBY;
@@ -399,10 +389,7 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
     // Actions from the screen
     // ------------------------------------------------------------------------------------------------------------
 
-    /**
-     * [stated] Oct 2: deactivating an occupied tube starts its thaw; deactivating again before it finishes reactivates
-     * it and the thaw is cancelled.
-     */
+    /** Deactivating an occupied tube starts its thaw; deactivating again before it finishes cancels the thaw. */
     public void toggleDeactivated(int index) {
         var tank = servedTank(index);
 
@@ -441,9 +428,8 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
         occupiedBlocks = 0;
 
         for (var masterPos : CryoNetwork.tanksFrom(level, worldPosition)) {
-            // ⚠ The conduit only reaches LOADED tube blocks, but a big tube's master can sit in the next chunk over.
-            // Reading it would load that chunk from a tick. A tube left out of a rescan is not billed, paused or
-            // thawed - it simply waits, untouched, until its chunk is back.
+            // The conduit only reaches loaded tube blocks, but a big tube's master can be in the next chunk; don't load
+            // it from a tick. A tube left out of a rescan isn't billed, paused or thawed until its chunk is back.
             if (!level.isLoaded(masterPos) || !(level.getBlockEntity(masterPos) instanceof CryotankBlockEntity tank)) {
                 continue;
             }
@@ -471,9 +457,8 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
     }
 
     /**
-     * One tank, one controller. A tank another controller already serves is left to it - unless that controller is
-     * GONE. ⚠ An owner in an unloaded chunk is NOT gone: taking its tanks would hand them back and forth every time a
-     * chunk loads, so they are left alone until it can be checked.
+     * One tank, one controller. A tank another controller serves is left to it unless that controller is gone; an
+     * owner in an unloaded chunk is not gone, or tanks would change hands on every chunk load.
      */
     private boolean claim(Level level, CryotankBlockEntity tank) {
         var owner = tank.getOwner();
@@ -504,9 +489,8 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
     }
 
     /**
-     * ⚠ The base consumer takes power all-or-nothing. [stated] Oct 2 tube PRIORITY needs the other case: when the grid
-     * can only cover part of the draw, it covers whole tubes in priority order (P1 first) and the rest fall to the
-     * batteries, then thaw. So a short offer is taken in part here, and the next tick shares it out.
+     * The base consumer takes power all-or-nothing. Here a short offer is taken in part and shared next tick: whole
+     * tubes in priority order (P1 first), the rest fall to the batteries, then thaw.
      */
     @Override
     public long receivePower(long maxAmount) {
@@ -560,9 +544,8 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
             return;
         }
 
-        // Oct 24 - every tank this controller serves is marked, every tick, so a tank NO controller serves (this one
-        // broken, a conduit cut, past the caps) knows to thaw on its own - see CryotankBlockEntity.serverTick. Marked
-        // whatever happens to it below (kept, thawing, paused, deactivated): all of those are this controller's call.
+        // Mark every tank this controller serves each tick, whatever happens to it below, so a tank no controller
+        // serves knows to thaw on its own (see CryotankBlockEntity.serverTick).
         var now = level.getGameTime();
         for (var masterPos : served) {
             if (level.isLoaded(masterPos) && level.getBlockEntity(masterPos) instanceof CryotankBlockEntity servedTank) {
@@ -578,10 +561,8 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
         var anyThawing = false;
         long kept = 0L;
 
-        // Paused when the grid falls SHORT while part of it is unloaded - then the tubes it could not cover neither
-        // thaw nor drain a battery. [stated] Oct 1 + the power chat's grid rule. ⚠ Short, not only zero: with one
-        // generator loaded and another in an unloaded chunk the grid still sends SOME power, and the tubes it cannot
-        // cover must wait for the rest, not start thawing. Asked only when short, so a fed controller costs nothing.
+        // Paused when the grid falls short (not only zero) while part of it is unloaded: the tubes it can't cover
+        // wait instead of thawing or draining a battery. Asked only when short, so a fed controller costs nothing.
         var paused = fuelled
             && gridSupply < occupiedWantingBlocks(wanting)
             && isPartlyUnloaded(level);
@@ -608,7 +589,7 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
             }
         }
 
-        // [stated] Oct 2: a DEACTIVATED tube thaws whatever the power is doing, and lets its specimen out when done.
+        // A deactivated tube thaws whatever the power is doing, and lets its specimen out when done.
         for (var masterPos : served) {
             if (
                 level.isLoaded(masterPos)
@@ -662,7 +643,7 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
     }
 
     /**
-     * One tick of thaw. At the end the specimen comes out: a deliberate DEACTIVATION lets it out calm, a power or
+     * One tick of thaw. At the end the specimen comes out: a deliberate deactivation lets it out calm, a power or
      * cryofluid failure breaks it out awake.
      */
     private void thawStep(ServerLevel level, CryotankBlockEntity tank, boolean deliberate) {
@@ -685,7 +666,7 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
             requestRescan();
             sendSnapshotSoon();
         } else {
-            // ⚠ A failed release (a UUID clash, a damaged save) must not be retried every tick - each try builds a
+            // A failed release (a UUID clash, a damaged save) must not be retried every tick, since each try builds a
             // whole entity. Hold the specimen and try again in five seconds.
             tank.setThawTicks(Math.max(0, tank.thawTicksRequired() - 100));
         }
@@ -716,10 +697,7 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
         lowFuelLatched = low;
     }
 
-    /**
-     * The power chat's rule: cabled, ask about this controller's own grid; bound to a fuse panel, an unloaded panel is
-     * a pause and otherwise ask about the PANEL's grid.
-     */
+    /** True only if the batteries together supplied the full {@code amount} this tick. */
     /** True only if the batteries together supplied the full {@code amount} this tick. */
     private boolean drawFromBatteries(long amount) {
         var remaining = amount;
@@ -741,6 +719,10 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
         return remaining <= 0L;
     }
 
+    /**
+     * Cabled: asks about this controller's own grid. Bound to a fuse panel: an unloaded panel is a pause, otherwise
+     * asks about the panel's grid.
+     */
     private boolean isPartlyUnloaded(Level level) {
         if (!(level instanceof ServerLevel serverLevel)) {
             return false;
@@ -768,7 +750,7 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
         var nowActive = status == STATUS_RUNNING || status == STATUS_ON_BATTERY;
         this.status = status;
 
-        // [stated] Oct 2: the terminal's power-up / power-down, when the controller starts or stops keeping tanks.
+        // The terminal's power-up / power-down sound, when the controller starts or stops keeping tanks.
         if (wasActive != nowActive && level != null && !level.isClientSide) {
             var sound = nowActive
                 ? com.human.common.registry.init.HumanSoundEvents.CRYO_CONTROLLER_ACTIVATE
@@ -903,7 +885,7 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
         return Math.max(0, accepted);
     }
 
-    /** [stated] Oct 1: the top port is RECEIVE-ONLY. Nothing ever comes back out. */
+    /** The top port is receive-only. Nothing ever comes back out. */
     @Override
     public int extract(@Nullable Fluid fluid, int maxAmount, boolean simulate) {
         return 0;
@@ -956,8 +938,8 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
 
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
-        // A screen snapshot is ONLY that - it must not be read as the controller's saved state, or the client copy's
-        // fields would be wiped by the keys it does not carry.
+        // A screen snapshot must not be read as saved state, or the client copy's fields would be wiped by the keys it
+        // does not carry.
         if (tag.contains("cryolink")) {
             clientSnapshot = tag.getCompound("cryolink");
             return;

@@ -7,18 +7,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Base for everything that DRAWS power. Consumers store nothing: [stated] Sep 29, "there is no storage of power at the
- * consumers they only use power when processing things".
- * <h2>⚠⚠ THE BUG THIS REPLACES</h2> {@code receivePower} used to note whether enough was offered and then RETURN 0. The
- * grid bills producers and stores only for what a consumer reports taking, so every consumer ran for free: nothing was
- * ever drawn, and the power log showed its whole demand as unmet while it worked. The ESU had the identical bug before
- * the grid rewrite.
- * <h2>ALL OR NOTHING</h2> A consumer takes its full request or none of it. A machine short of power does not run
- * slower, it waits - so accepting a partial offer would pull power out of the grid and do nothing with it. Returning 0
- * on a short offer leaves that power with the grid, which gives it back to the producers and stores it came from.
- * <h2>ONE TICK OF LAG, BY DESIGN</h2> The grid ticks after block entities, so power received on tick N is spent by the
- * block entity on tick N+1. The {@code powered} flag carries it across and is cleared as it is spent, so one delivery
- * buys exactly one tick of work.
+ * Base for everything that draws power. Consumers store nothing and take all of a request or none: a machine short of
+ * power waits rather than slowing, so a partial offer would be wasted. {@code receivePower} must report what it takes,
+ * since the grid bills producers only for that. Power received on tick N is spent on tick N+1 (the grid ticks after
+ * block entities); {@code powered} carries it across and is cleared as it is spent.
  */
 public abstract class PowerConsumerBlockEntity extends PowerNodeBlockEntity implements PowerNode.PowerConsumer {
 
@@ -26,7 +18,7 @@ public abstract class PowerConsumerBlockEntity extends PowerNodeBlockEntity impl
 
     private static final String NBT_FUSE_PANEL_OFFSET = "fusePanelOffset";
 
-    /** Dec 7 - whether the link was read from its offset (true) or from an older save's world position. */
+    /** Whether the link was read from its offset (true) or from an older save's world position. */
     private boolean fusePanelFromOffset = true;
 
     /** How often a bound device checks its panel still lists it - cheap, and only while bound. */
@@ -35,8 +27,8 @@ public abstract class PowerConsumerBlockEntity extends PowerNodeBlockEntity impl
     private boolean powered;
 
     /**
-     * [stated] Sep 30: the fuse panel this device is bound to, or null. While bound it is powered ONLY through the
-     * panel: the grid skips it on any cable it touches (see PowerGrid), so it can never be paid twice.
+     * The fuse panel this device is bound to, or null. While bound it is powered only through the panel; the grid skips
+     * it (see PowerGrid) so it can never be paid twice.
      */
     private @org.jetbrains.annotations.Nullable BlockPos fusePanel;
 
@@ -89,8 +81,7 @@ public abstract class PowerConsumerBlockEntity extends PowerNodeBlockEntity impl
     public long receivePower(long maxAmount) {
         var wanted = getRequestedPower();
 
-        // ⚠ Nothing asked for means nothing taken. The grid only offers to a consumer that requested power, but a
-        // request can drop to zero between the grid polling it and offering to it.
+        // Nothing asked for means nothing taken: a request can drop to zero between the grid polling and offering.
         if (wanted <= 0L || maxAmount < wanted) {
             return 0L;
         }
@@ -104,38 +95,28 @@ public abstract class PowerConsumerBlockEntity extends PowerNodeBlockEntity impl
     // Fuse panel
     // ------------------------------------------------------------------------------------------------------------
 
-    /**
-     * [stated] Oct 21 - its wireless link: if the panel moved with it, follow the panel; if the panel stayed behind,
-     * the link is gone (a ship and the ground cannot share a panel).
-     */
+    /** The fuse panel link follows the panel if it moved too; if the panel stayed behind, the link is dropped. */
     @Override
     public void onShipMove(com.human.common.gameplay.ship.ShipMove move) {
         super.onShipMove(move);
 
         if (fusePanel != null) {
-            // Dec 7 - read back from an offset at the new spot: follow it from where this block was.
+            // Follow the panel from where this block was before the move.
             fusePanel = move.remapLoaded(worldPosition, fusePanel);
             setChanged();
         }
     }
 
     /**
-     * Dec 7 - placed by a structure: the saved link names the panel's spot in the world the structure was built in. It
-     * follows the panel when the panel is part of the same structure, and is dropped otherwise - a link to a far spot
-     * that never loads would leave this device unpowered for good (an unloaded panel keeps its devices).
+     * Placed by a structure: the link follows the panel when it is part of the same structure and is dropped otherwise,
+     * since a link to a spot that never loads would leave this device unpowered for good.
      */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
         super.onStructurePlaced(mirror, rotation);
 
         if (fusePanel != null) {
-            fusePanel = com.human.common.gameplay.worldgen.structure.StructurePlacement.relink(
-                worldPosition,
-                fusePanel,
-                fusePanelFromOffset,
-                mirror,
-                rotation
-            );
+            fusePanel = com.human.common.gameplay.worldgen.structure.StructurePlacement.relink(worldPosition, fusePanel, fusePanelFromOffset, mirror, rotation);
             setChanged();
         }
     }
@@ -154,8 +135,8 @@ public abstract class PowerConsumerBlockEntity extends PowerNodeBlockEntity impl
     }
 
     /**
-     * Whether this device may be bound to a fuse panel. [stated] Sep 30: devices in the {@code avp_human:fuse_devices}
-     * block tag bind as they are; a MACHINE needs a hub chip, and overrides this.
+     * Whether this device may be bound to a fuse panel: blocks in the {@code avp_human:fuse_devices} tag bind as they
+     * are; machines need a hub chip and override this.
      */
     public boolean canBindToFusePanel() {
         return getBlockState().is(com.human.common.registry.tag.HumanBlockTags.FUSE_DEVICES);
@@ -170,7 +151,7 @@ public abstract class PowerConsumerBlockEntity extends PowerNodeBlockEntity impl
 
         if (fusePanel != null) {
             tag.putLong(NBT_FUSE_PANEL, fusePanel.asLong());
-            // Dec 7 - also as an offset, so the link survives being copied, pasted or moved by anything.
+            // Also as an offset, so the link survives being copied, pasted or moved.
             com.human.common.gameplay.worldgen.structure.StructurePlacement.writeLink(tag, NBT_FUSE_PANEL_OFFSET, worldPosition, fusePanel);
         }
     }

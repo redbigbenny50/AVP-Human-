@@ -34,15 +34,11 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The gene reader screen. ⚠ Built to the approved true-scale mockup, gene_reader_ingame_scale3.png ([stated] Oct 27:
- * "make it look like your promised design"): every box, row and text position below is that render's, in GUI units, on
- * a 384 x 314 panel. Same font and size throughout; text that could run past its frame is clipped to the frame.
+ * The gene reader screen, a 384 x 314 panel built to the true-scale mockup; every position below is in GUI units. Text
+ * that could run past its frame is clipped to it.
  * <p>
- * Tabs: ACTIVE and DORMANT show the sampled mob (grouped STATS / LOOT / HARVEST / ADVANCED / DEFECTS); SYRINGE appears
- * while a syringe sits in the slot and shows what it holds and what injecting it costs. The right panel shows the mob's
- * integrity, generation, donor rest and harvest timers (queens: aberrant-egg chance); the detail bar explains the
- * selected gene and how many doses it is from its cap.
- * </p>
+ * ACTIVE and DORMANT show the sampled mob's genes; SYRINGE (while a syringe is in the slot) shows its contents and
+ * injection cost. The right panel shows integrity, generation and timers; the detail bar explains the selected gene.
  */
 public class GeneReaderScreen extends AbstractContainerScreen<GeneReaderMenu> {
 
@@ -187,8 +183,8 @@ public class GeneReaderScreen extends AbstractContainerScreen<GeneReaderMenu> {
     ) {}
 
     /**
-     * [stated] Nov 1 - what the SYRINGE tab shows: a report opened from HISTORY, else the filled syringe in the slot,
-     * else the last sample this reader read (the tab keeps its last reading), else nothing.
+     * What the SYRINGE tab shows: a report opened from HISTORY, else the filled syringe in the slot, else the last
+     * sample this reader read, else nothing.
      */
     private @Nullable Sample shownSample() {
         var entries = history();
@@ -261,8 +257,8 @@ public class GeneReaderScreen extends AbstractContainerScreen<GeneReaderMenu> {
 
             label.setEditable(!syringe.isEmpty());
 
-            // [stated] Nov 1: the SYRINGE tab keeps its last reading when the syringe comes out; a syringe put in (or
-            // taken out) ends an opened HISTORY report, so the tab follows the slot again.
+            // The SYRINGE tab keeps its last reading when the syringe comes out; putting a syringe in (or taking it
+            // out) ends an opened HISTORY report so the tab follows the slot again.
             viewing = null;
         }
     }
@@ -323,9 +319,8 @@ public class GeneReaderScreen extends AbstractContainerScreen<GeneReaderMenu> {
                     ""
                 )
             );
-            // [stated] Nov 1 (corrected): the reader shows a syringe's contents in full, named - reading samples is
-            // what
-            // it is for. Only the item tooltip keeps ??? until the Gene Analyzer teaches the genes.
+            // The reader shows a syringe's contents in full; only the item tooltip keeps ??? until the Gene Analyzer
+            // teaches the genes.
             var lines = sample.genes()
                 .stream()
                 .map(gene -> new GeneReaderSnapshot.Line(gene.id().toString(), gene.operation().ordinal(), gene.value()))
@@ -885,10 +880,10 @@ public class GeneReaderScreen extends AbstractContainerScreen<GeneReaderMenu> {
         return selected - 1 < entries.size() ? entries.get(selected - 1) : null;
     }
 
-    /** OPEN REPORT, at the foot of the HISTORY panel (approved mockup Nov 1). */
+    /** OPEN REPORT, at the foot of the HISTORY panel. */
     private static final int REPORT_BUTTON_Y = LIST_Y + LIST_H - 19;
 
-    /** [stated] Nov 1 mockup - the HISTORY tab's panel: the selected sample, and OPEN REPORT. */
+    /** The HISTORY tab's panel: the selected sample, and OPEN REPORT. */
     private void drawHistoryPanel(GuiGraphics graphics, int x, int y, int w) {
         var entry = selectedEntry();
         if (entry == null) {

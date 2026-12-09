@@ -12,9 +12,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 7 - [stated] "the facade block ... also needs to be placed on cryoconduits like the other pipes and cables". A
- * covered cryoconduit keeps its BLib facade cover here, exactly as a covered cable does (CableBlockEntity). A bare
- * conduit has no block entity at all, so conduit runs stay as light as before.
+ * A covered cryoconduit keeps its BLib facade cover here, as a covered cable does (CableBlockEntity). A bare conduit has
+ * no block entity at all, so conduit runs stay light.
  */
 public class CryoConduitBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware, com.blib.api.common.block.v1.facade.FacadeCoverHolder {
 

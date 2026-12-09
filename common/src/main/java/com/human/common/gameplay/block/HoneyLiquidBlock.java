@@ -15,17 +15,9 @@ import net.minecraft.world.level.material.FlowingFluid;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Liquid honey in the world. [stated] Sep 29: "honey like latex its source block dries out and hardens into a block
- * clearing the flow blocks and its sticky but it only slows you down slow II".
- * <ul>
- * <li><b>Drying</b> - only the SOURCE hardens, into a vanilla honey block, at latex's rate: a 50% chance on each random
- * tick. Nothing clears the flowing honey explicitly - with its source gone it has nothing feeding it and recedes on its
- * own, exactly as flowing latex does.</li>
- * <li><b>Sticky</b> - Slowness II while inside, the same for every mob. Latex is Slowness VI with a milder level for
- * xenomorphs and predators; honey is mild enough that no one needs the exception.</li>
- * <li><b>Falls</b> - halved, handled at the moment of landing by {@code FluidFallCushion}. Deliberately NOT a
- * {@code fallOn} override here: vanilla never calls that on a liquid (see that class).</li>
- * </ul>
+ * Liquid honey in the world. Only the source hardens, into a vanilla honey block (50% chance per random tick, latex's
+ * rate); flowing honey then recedes on its own. Slowness II while inside, for every mob. Falls are halved by
+ * {@code FluidFallCushion}, not a {@code fallOn} override, because vanilla never calls that on a liquid.
  */
 public class HoneyLiquidBlock extends LiquidBlock {
 

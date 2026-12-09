@@ -54,8 +54,8 @@ public class MarinePatrolSpawnHandle {
     }
 
     /**
-     * [stated] Oct 27 - tactical marines are a RARE variant mixed into ordinary patrols, and they are the only marines
-     * that bring dogs. One patrol in five swaps one of its four soldiers for a tactical marine in camo.
+     * Tactical marines are a rare variant mixed into ordinary patrols and the only marines that bring dogs. One patrol
+     * in five swaps one of its four soldiers for a tactical marine in camo.
      */
     public static final float TACTICAL_MIX_IN_CHANCE = 0.2F;
 

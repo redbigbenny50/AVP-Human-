@@ -31,22 +31,10 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The fuse panel: the WIRELESS HUB. [stated] readme + Sep 29/30 -
- * <ul>
- * <li>The main cable feeds its BACK. It stores nothing and has no idle draw: to the grid it is ONE consumer asking,
- * each tick, for exactly what its bound devices ask for.</li>
- * <li>Devices are bound with the wiring tool: up to {@value #BASE_DEVICES}, plus {@value #DEVICES_PER_CARD} per
- * CAPACITY card in its upgrade slots ([stated] "the capacity upgrade could allow more connected devices"), each within
- * {@value #RANGE} blocks.</li>
- * <li>A device belongs to ONE panel. Binding it to another moves it; panels may overlap without double-powering.</li>
- * <li>What it is paid it passes to its devices in their own priority order, and it bills the grid only for what they
- * actually took - the same all-or-nothing consumers the cables feed.</li>
- * </ul>
- * <h2>SENTRY TURRETS</h2> [stated] Sep 30: a turret is an ENTITY, not a block, so the panel keeps it separately - by
- * its id, with where it stands for the screen - and counts it against the same device limit. Turrets are paid FIRST:
- * they are the base's defence, and a turret only asks while it has room.
- * <h2>COST</h2> At most {@value #MAX_DEVICES_EVER} block-entity lookups a tick, only while the panel is loaded; an
- * unloaded device is skipped and simply unpowered.
+ * The fuse panel, a wireless hub fed at the back. It stores nothing and has no idle draw: each tick it asks the grid for
+ * what its bound devices ask for. Up to {@value #BASE_DEVICES} devices plus {@value #DEVICES_PER_CARD} per capacity
+ * card, within {@value #RANGE} blocks, each bound to one panel with the wiring tool. Sentry turrets are entities, kept
+ * by id and paid first. At most {@value #MAX_DEVICES_EVER} lookups a tick; unloaded devices are skipped.
  */
 public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerNode.PowerConsumer, MenuProvider {
 
@@ -58,7 +46,7 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
 
     public static final int MAX_DEVICES_EVER = BASE_DEVICES + DEVICES_PER_CARD * UPGRADE_SLOTS;
 
-    /** [stated] readme: a 32-block radius. */
+    /** A 32-block radius. */
     public static final int RANGE = 32;
 
     private static final int PRUNE_INTERVAL = 40;
@@ -67,7 +55,7 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
 
     private static final String NBT_DEVICE_OFFSETS = "deviceOffsets";
 
-    /** Dec 7 - whether the devices were read from offsets (true) or from an older save's world positions. */
+    /** Whether the devices were read from offsets (true) or from an older save's world positions. */
     private boolean devicesFromOffsets = true;
 
     private static final String NBT_UPGRADES = "upgrades";
@@ -137,10 +125,8 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
     }
 
     /**
-     * [stated] Oct 21 - built into or landed from a ship. Its wireless devices are kept by position: each one that
-     * moved with it is followed to its new spot; one left behind is unbound (a ship and the ground cannot share a
-     * panel). Sentries are bound by their id, so they stay bound; their remembered spot follows when it was part of the
-     * move.
+     * Built into or landed from a ship: block devices that moved with it follow to their new spot, ones left behind are
+     * unbound. Sentries are bound by id, so they stay bound; their remembered spot follows if it was part of the move.
      */
     @Override
     public void onShipMove(com.human.common.gameplay.ship.ShipMove move) {
@@ -149,7 +135,7 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
         var kept = new ArrayList<BlockPos>();
 
         for (var device : devices) {
-            // Dec 7 - read back from offsets at the new spot: follow each from where this panel was.
+            // Read back from offsets at the new spot: follow each from where this panel was.
             var now = move.remapLoaded(worldPosition, device);
 
             if (now != null) {
@@ -173,9 +159,8 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
     }
 
     /**
-     * Dec 7 - placed by a structure: each bound device follows to where it now stands when it is part of the same
-     * structure, and is unbound otherwise. Bound sentries are dropped: a structure gives every entity it places a new
-     * id (verified in StructureTemplate.placeEntities), so the saved ids can never match.
+     * Placed by a structure: each bound device in the same structure follows to its new spot, others are unbound. Bound
+     * sentries are dropped, since structure-placed entities get new ids.
      */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
@@ -184,13 +169,7 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
         var kept = new ArrayList<BlockPos>();
 
         for (var device : devices) {
-            var now = com.human.common.gameplay.worldgen.structure.StructurePlacement.relink(
-                worldPosition,
-                device,
-                devicesFromOffsets,
-                mirror,
-                rotation
-            );
+            var now = com.human.common.gameplay.worldgen.structure.StructurePlacement.relink(worldPosition, device, devicesFromOffsets, mirror, rotation);
 
             if (now != null) {
                 kept.add(now);
@@ -204,10 +183,8 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
     }
 
     /**
-     * Quality pass: a sentry turret is an ENTITY - Sable carries it separately from the blocks - and it remembers its
-     * panel by position too, so after the panel moved the turret would still point at the panel's old spot and lose
-     * power. Each bound turret that is loaded and still names this panel's OLD position is pointed at the new one. (A
-     * turret not loaded right now keeps the old position; the panel's own unbind check then lets it go.)
+     * A sentry remembers its panel by position, so each loaded turret still naming the old position is pointed at the
+     * new one. An unloaded turret keeps the old position and the unbind check later lets it go.
      */
     @Override
     public void afterShipMove(com.human.common.gameplay.ship.ShipMove move) {
@@ -262,7 +239,7 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
             && isInRange(turret.blockPosition()) ? turret : null;
     }
 
-    /** 16, plus 8 for each capacity card. */
+    /** {@value #BASE_DEVICES}, plus {@value #DEVICES_PER_CARD} for each capacity card. */
     public int getDeviceCapacity() {
         var cards = 0;
 
@@ -345,9 +322,8 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * [stated] readme: "main power cable connects to fuse panel" - at the back. [stated] Oct 3: and on the TOP and the
-     * BOTTOM - the model has a port pad on top, and a cable run into either has to connect. Cables, the grid walk and
-     * the wiring tool all ask this one method, so these faces work everywhere at once.
+     * Cables connect at the back, the top and the bottom. Cables, the grid walk and the wiring tool all ask this one
+     * method.
      */
     @Override
     public boolean canConnectOn(Direction direction) {
@@ -404,9 +380,8 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
 
         var remaining = maxAmount;
 
-        // Only the devices within the panel's capacity are powered: taking out a capacity card leaves the extras listed
-        // (the screen's count turns red) but unpowered - turrets first, then block devices in the order they were
-        // bound.
+        // Only devices within the capacity are powered: removing a capacity card leaves the extras listed (count shown
+        // red) but unpowered - turrets first, then block devices in binding order.
         var slots = getDeviceCapacity();
 
         // Turrets first - the base's defence.
@@ -458,7 +433,7 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
         return priority;
     }
 
-    /** [stated] Oct 2: the Priority side button picks a value directly. */
+    /** The Priority side button picks a value directly. */
     public void setPriority(MachinePriority priority) {
         if (this.priority != priority) {
             this.priority = priority;
@@ -483,9 +458,8 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
                     && !(level.getBlockEntity(pos) instanceof PowerConsumerBlockEntity device && blockPos.equals(device.getFusePanel()))
             );
 
-            // A turret that is LOADED but no longer points back was unbound elsewhere - or, after a crash, saved
-            // without
-            // the binding. Dropped so it cannot hold a slot for ever. A turret that is merely unloaded keeps its place.
+            // A loaded turret that no longer points back was unbound elsewhere (or saved without the binding after a
+            // crash); drop it so it cannot hold a slot. A merely unloaded turret keeps its place.
             if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
                 removed |= sentries.removeIf(
                     bound -> serverLevel.getEntity(bound.id()) instanceof com.human.common.gameplay.entity.machine.SentryTurret turret
@@ -531,8 +505,8 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
         }
 
         tag.put(NBT_DEVICES, list);
-        // Dec 7 - also as offsets, so the panel keeps its devices when copied, pasted or moved by anything. The world
-        // positions stay for older versions of the mod.
+        // Also as offsets, so the panel keeps its devices when copied, pasted or moved. The world positions stay for
+        // older versions of the mod.
         tag.put(NBT_DEVICE_OFFSETS, offsets);
 
         var sentryList = new net.minecraft.nbt.ListTag();
@@ -584,8 +558,8 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
         priority = MachinePriority.byId(tag.getString(NBT_PRIORITY));
     }
 
-    // [stated] Nov 16 - a broken fuse panel keeps its upgrade cards (and priority) on its item, like every machine. Its
-    // bindings are released when it goes; they belong to where it stood.
+    // A broken fuse panel keeps its upgrade cards (and priority) on its item, like every machine. Its bindings are
+    // released when it goes.
     @Override
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);

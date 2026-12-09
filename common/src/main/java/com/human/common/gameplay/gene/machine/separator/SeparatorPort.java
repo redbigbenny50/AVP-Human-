@@ -8,14 +8,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Dec 2 - the Gene Separator's item port as pipes and hoppers see it, through its port face only:
- * <ul>
- * <li>empty gene tubes go into the tube bay (as before);</li>
- * <li>[stated] "people want to be able to automate feeding syringes into the seperator": a filled syringe goes into the
- * SAMPLE slot while it is empty;</li>
- * <li>the syringe comes back out once it has nothing left to separate, so the next one can go in. Nothing else comes
- * out: finished tubes go to Gene Storage or stay in the output.</li>
- * </ul>
+ * The Gene Separator's item port as pipes and hoppers see it, through its port face only: empty tubes into the tube
+ * bay, a filled syringe into the empty sample slot, and the syringe back out once it has nothing left to separate.
+ * Nothing else comes out.
  */
 final class SeparatorPort implements WorldlyContainer {
 

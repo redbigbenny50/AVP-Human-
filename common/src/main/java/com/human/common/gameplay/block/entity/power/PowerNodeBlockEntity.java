@@ -42,10 +42,8 @@ public abstract class PowerNodeBlockEntity extends BlockEntity implements com.hu
 
             var serverLevel = (ServerLevel) level;
 
-            // ⭐ ONE CALL. This used to register, then BFS the whole network, then union once per discovered
-            // position - per block entity. linkOnLoad discovers a network only once, for the first node that wakes
-            // on it; everyone after that is a map lookup. The per-node timing log went with it: it fired for every
-            // power block on every chunk load, which is its own cost on a busy server.
+            // One call: linkOnLoad discovers a network only for the first node that wakes on it; every later node is a
+            // map lookup.
             PowerSystem.get(serverLevel).linkOnLoad(serverLevel, blockPos, powerNode);
         }
     }
@@ -56,52 +54,39 @@ public abstract class PowerNodeBlockEntity extends BlockEntity implements com.hu
     }
 
     /**
-     * Whether this face can EVER carry power, regardless of its breaker.
-     * <p>
-     * ⭐ [stated] Sep 29: "all machines get power from the back". A machine answers true for its back face only, and a
-     * battery for every face but its front. The default is every face, which is what cables, generators and the
-     * charging hub have always done.
-     * </p>
-     * <p>
-     * ⚠ This is a FIXED property of the block, not a setting - it is not saved and has no breaker. A face that can
-     * never connect has nothing to open or close, so {@link #setPortClosed} refuses it.
-     * </p>
+     * Whether this face can ever carry power, regardless of its breaker. Machines take power at the back only, batteries
+     * on every face but the front; the default is every face. A fixed property, not saved, so
+     * {@link #setPortClosed} refuses a face that can never connect.
      */
     public boolean canConnectOn(Direction direction) {
         return true;
     }
 
     /**
-     * Whether power can cross this face right now: the face can carry power at all AND its breaker is open. This is the
-     * one question every connection path asks - the grid walk, placement and the cable's own arms.
-     */
-    /**
-     * [stated] Oct 22 - "panels should connect because you shouldnt need to make a grid of power cables for a whole
-     * array." Whether this block joins the power block {@code neighbour} touching it on {@code direction} DIRECTLY,
-     * block to block, even through a face that takes no cable. Both blocks must agree. Off by default; the solar panel
-     * turns it on for other solar panels beside it, so one cable under any panel of an array collects the whole array.
+     * Whether this block joins the power block {@code neighbour} on {@code direction} directly, block to block, even
+     * through a face that takes no cable. Both must agree. Off by default; solar panels join each other so one cable
+     * collects a whole array.
      */
     public boolean joinsNeighbour(Direction direction, PowerNodeBlockEntity neighbour) {
         return false;
     }
 
+    /**
+     * Whether power can cross this face right now: it can carry power at all and its breaker is open. Every connection
+     * path asks this: the grid walk, placement and the cable's arms.
+     */
     @Override
     public boolean isFaceConnectable(Direction direction) {
         return direction != null && canConnectOn(direction) && ports.isOpen(direction);
     }
 
     /**
-     * Opens or closes a face and re-forms the networks around it.
+     * Opens or closes a face and re-forms the networks around it, through the same queued split block removal uses.
      *
      * @return true when the breaker actually changed
-     *         <p>
-     *         ⚠ A toggle is a TOPOLOGY change, so it goes through the same queued split the block-removal path uses -
-     *         one rebuild pass per tick however many faces are toggled at once, and the frontier re-link picks the
-     *         halves back up when a face reopens.
-     *         </p>
      */
     public boolean setPortClosed(Direction direction, boolean closed) {
-        // ⚠ A face that can never carry power has no breaker to change.
+        // A face that can never carry power has no breaker to change.
         if (direction == null || !canConnectOn(direction) || !ports.setClosed(direction, closed)) {
             return false;
         }
@@ -119,10 +104,9 @@ public abstract class PowerNodeBlockEntity extends BlockEntity implements com.hu
     }
 
     /**
-     * ⚠ A breaker changing does NOT reshape the cable touching it on its own: {@code sendBlockUpdated} only resyncs
-     * this block to clients, and a cable only re-evaluates its arms from {@code updateShape}, which fires when a
-     * NEIGHBOUR'S BLOCK changes. Without this the cable would keep drawing an arm into a closed port - or none into a
-     * reopened one.
+     * A breaker change doesn't reshape the touching cable by itself: {@code sendBlockUpdated} only resyncs this block,
+     * and a cable re-evaluates its arms only from {@code updateShape}. Without this it would keep an arm into a closed
+     * port, or none into a reopened one.
      */
     private void refreshCableOn(ServerLevel serverLevel, Direction direction) {
         var neighbourPos = worldPosition.relative(direction);
@@ -158,10 +142,8 @@ public abstract class PowerNodeBlockEntity extends BlockEntity implements com.hu
     }
 
     /**
-     * ⚠⚠ WITHOUT THESE TWO THE CLIENT NEVER LEARNS A PORT CHANGED. A block entity's saved data is NOT sent to clients
-     * by default - {@code setChanged} only marks the chunk for SAVING. The ESU screen, the wiring tool's readout and
-     * any future overlay all need the port and mode state client-side, so the node publishes its whole tag on load and
-     * on every update instead of each of them inventing a packet.
+     * Sends the whole tag to clients on load and on every update; block entity data isn't synced by default, and the
+     * battery screen and wiring tool readout need port and mode state client-side.
      */
     @Override
     public @Nullable net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
@@ -174,19 +156,9 @@ public abstract class PowerNodeBlockEntity extends BlockEntity implements com.hu
     }
 
     /**
-     * ⭐⭐ BREAKING A POWER BLOCK MUST NOT DESTROY WHAT IS IN IT. [stated] Sep 25, after the battery: "this rule would
-     * also apply to consumers the user breaks too."
-     * <p>
-     * It lives HERE rather than on the battery so every power machine inherits it - a buffered consumer, the
-     * fabricator, anything later. A machine with an internal charge overrides {@link #getStoredEnergyForDrop()} and
-     * {@link #setStoredEnergyFromDrop(long)}; one without does nothing and pays nothing.
-     * </p>
-     * <p>
-     * ⚠ THE LOOT TABLE STILL HAS TO COPY IT. These hooks put the values on the dropped stack, but a block whose loot
-     * table is {@code dropSelf} or {@code createNameableBlockEntityTable} discards them - vanilla's nameable table
-     * copies CUSTOM_NAME and nothing else. Use the power-storage table in the loot provider for any machine that holds
-     * something.
-     * </p>
+     * Breaking a power block keeps what is in it, for every power machine. A machine with an internal charge overrides
+     * {@link #getStoredEnergyForDrop()} and {@link #setStoredEnergyFromDrop(long)}. The block's loot table must still
+     * copy the components: use the power-storage table, since dropSelf and the nameable table discard them.
      */
     protected long getStoredEnergyForDrop() {
         return 0L;
@@ -202,18 +174,13 @@ public abstract class PowerNodeBlockEntity extends BlockEntity implements com.hu
 
         var stored = getStoredEnergyForDrop();
 
-        // ⚠ Zero is written as ABSENT, so an empty machine still stacks and carries no tooltip clutter.
+        // Zero is written as absent, so an empty machine still stacks and carries no tooltip clutter.
         if (stored > 0L) {
             components.set(HumanDataComponents.STORED_POWER.get(), stored);
         }
 
-        // The breaker layout is part of how a player set the machine up - losing it on every break would make
-        // rebuilding a wired room tedious for no reason.
-        //
-        // 🚨 Nov 24 BUG FIX - [stated] "when breaking a machine like say a grinder it no longer stacks with the other
-        // grinders even if inventory is empty". This was written EVERY time, so an untouched machine still carried an
-        // empty breaker list and no longer matched a new one. Only a layout with a breaker actually closed is kept now
-        // (all open is what a new machine has, and what an absent component loads as).
+        // Keep the breaker layout so rebuilding a wired room isn't tedious, but only when a breaker is actually closed:
+        // writing an all-open list stopped broken machines stacking with new ones.
         var closedPorts = ports.toNames();
 
         if (!closedPorts.isEmpty()) {
@@ -252,9 +219,8 @@ public abstract class PowerNodeBlockEntity extends BlockEntity implements com.hu
     }
 
     /**
-     * [stated] Oct 21 - built into or landed from a ship: the breakers turn with a rotated landing. The grid itself
-     * needs nothing - this block entity is new at its new position and links on its first tick, as on any load.
-     * Subclasses that store OTHER positions put them right too (and call this).
+     * Built into or landed from a ship: the breakers turn with a rotated landing. The grid needs nothing (the block
+     * entity links on its first tick). Subclasses that store other positions fix them too, and call this.
      */
     @Override
     public void onShipMove(com.human.common.gameplay.ship.ShipMove move) {
@@ -265,9 +231,8 @@ public abstract class PowerNodeBlockEntity extends BlockEntity implements com.hu
     }
 
     /**
-     * Dec 7 - placed by a structure turned or mirrored: the breakers turn to the faces they now point at. Subclasses
-     * that keep links to other blocks, or data tied to the world the structure was built in, put those right too (and
-     * call this).
+     * Placed by a rotated or mirrored structure: the breakers turn to the faces they now point at. Subclasses with
+     * links to other blocks or world-tied data fix those too, and call this.
      */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {

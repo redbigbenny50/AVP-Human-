@@ -43,7 +43,7 @@ public abstract class AbstractHuman extends PathfinderMob implements DataUser {
 
     public final DataAccessor<Integer> skinColor;
 
-    /** Oct 5 - which wall a pit scramble faces (Direction 2D value), or -1. Written by HumanWallScramble only. */
+    /** Which wall a pit scramble faces (Direction 2D value), or -1. Written by HumanWallScramble only. */
     public final DataAccessor<Integer> scrambleDirection;
 
     public final DataAccessor<Integer> ticksUntilBored;
@@ -68,26 +68,17 @@ public abstract class AbstractHuman extends PathfinderMob implements DataUser {
         this.movementAnalyzer = new MovementAnalyzer(this);
         this.waterMovement = new HumanWaterMovement(this);
 
-        // The ground navigator's tuning, kept from the old navigation manager: humans open doors, and water is cheap
-        // to path through (vanilla's default malus of 8 makes a mob route around a pond it could just cross). Floating
-        // starts on and HumanWaterMovement toggles it per tick.
+        // Lets the pathfinder plan routes through closed doors.
         if (getNavigation() instanceof GroundPathNavigation groundPathNavigation) {
             groundPathNavigation.setCanOpenDoors(true);
         }
 
-        // [stated] Oct 23 - "make sure all humans can open doors." The line above only lets the pathfinder plan a
-        // route THROUGH a closed door; nothing ever opened one, so every human - marine, colonist, every W-Y unit -
-        // walked up to a closed door and stood there. This is vanilla's villager door goal: it opens the door in the
-        // path and closes it behind them (true). Added HERE, in the shared constructor, and not in registerGoals, so
-        // no human type can lose it by overriding that. Vanilla's goal selector ticks for every mob with AI, whatever
-        // else drives it (the marines' GOAP plans move them through this same navigation).
-        //
-        // Works on any door a hand can open: every avp_human metal door (steel, titanium, ferroaluminum, composite)
-        // uses the copper door type, which can be. Iron-type doors that need redstone stay shut, as for villagers.
+        // Vanilla's villager door goal actually opens doors in the path and closes them behind (the line above only plans
+        // through them). Added in the shared constructor, not registerGoals, so no human type can lose it; it runs alongside
+        // GOAP. Works on any hand-openable door, including every avp_human metal door (copper door type).
         this.goalSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
 
-        // [stated] Oct 31 - colonists, marines and W-Y troops sleep in free bunks at night. Here for the same reason as
-        // the door goal: every human type gets it, whatever else drives it.
+        // Colonists, marines and W-Y troops sleep in free bunks at night; added here like the door goal so every type gets it.
         this.goalSelector.addGoal(3, new BunkSleepGoal(this));
 
         setPathfindingMalus(PathType.WATER, DEFAULT_WATER_MALUS);
@@ -134,7 +125,7 @@ public abstract class AbstractHuman extends PathfinderMob implements DataUser {
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Bunks - [stated] Oct 31: colonists, marines and W-Y troops sleep in free bunks at night
+    // Bunks: colonists, marines and W-Y troops sleep in free bunks at night
     // ------------------------------------------------------------------------------------------------------------
 
     /** Night runs from here to the end of the day, as for colonists. */
@@ -229,27 +220,21 @@ public abstract class AbstractHuman extends PathfinderMob implements DataUser {
     }
 
     /**
-     * Water behaviour lives in {@link HumanWaterMovement}; read its class note before touching anything here. The
-     * {@code travel} override and the navigation swap that used to sit in this class are gone on purpose - they were a
-     * copied Drowned rig that sank every marine and, as a side effect, replaced the marine's own move control every
-     * tick.
-     * <p>
-     * {@code customServerAiStep} is the hook vanilla leaves open inside the (final) {@code serverAiStep}, and it runs
-     * BEFORE {@code jumpControl.tick()} there - which is what turns a queued jump into the {@code jumping} flag. A jump
-     * queued any later is a tick late.
+     * Water behaviour lives in {@link HumanWaterMovement}; read its class note before touching anything here.
+     * {@code customServerAiStep} runs inside vanilla's final {@code serverAiStep} before {@code jumpControl.tick()}, so a
+     * jump queued any later is a tick late.
      */
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
         waterMovement.tick();
-        // Oct 5 - after the water movement, so a scramble's velocity is the one the travel step uses this tick.
+        // After the water movement, so a scramble's velocity is the one the travel step uses this tick.
         HumanWallScramble.tick(this);
     }
 
     /**
-     * Server side only. The swimming flag and the pose are synced entity data, so the client must NOT run vanilla's
-     * version - for a mob it evaluates to {@code isSprinting() && ...}, which is always false, and would clear the flag
-     * locally every tick after the server set it.
+     * Server side only. The swimming flag and pose are synced, and vanilla's client version (always false for a mob) would
+     * clear the flag locally every tick.
      */
     @Override
     public void updateSwimming() {
@@ -272,9 +257,8 @@ public abstract class AbstractHuman extends PathfinderMob implements DataUser {
     }
 
     /**
-     * The entity this human mirrors in the water, or null to act on its own. A marine returns its allegiance - the
-     * hiring player or its squad leader - and an assigned mission marine can return the mission's player from the same
-     * hook when that lands.
+     * The entity this human mirrors in the water, or null to act on its own. A marine returns its allegiance (the hiring
+     * player or its squad leader).
      */
     public @Nullable LivingEntity getWaterMovementLeaderOrNull() {
         return null;
@@ -292,8 +276,8 @@ public abstract class AbstractHuman extends PathfinderMob implements DataUser {
     }
 
     /**
-     * Nov 29 - after the human's own drops, its head (see {@link com.human.common.gameplay.head.HumanHeadDrops}).
-     * Vanilla calls this only when the mob drops loot at all (doMobLoot), with its own "killed by a player" flag.
+     * After the human's own drops, its head (see {@link com.human.common.gameplay.head.HumanHeadDrops}). Vanilla calls this
+     * only when the mob drops loot at all, with its own "killed by a player" flag.
      */
     @Override
     protected void dropCustomDeathLoot(
@@ -339,14 +323,8 @@ public abstract class AbstractHuman extends PathfinderMob implements DataUser {
         );
 
     /**
-     * Whether a facehugger is on this human's face.
-     * <p>
-     * [stated, relayed] Oct 24 - "marines keep shooting in the air even after being successfully facehugged." avp_alien
-     * only switches a hugged mob's AI off ten seconds into the hug (when the embryo takes hold), and a marine's own
-     * fieldcraft (grenades, flanking) runs outside that AI entirely - so for those first seconds he went on firing
-     * blind, wherever his last aim pointed. A man with a facehugger clamped over his face does not shoot; see
-     * Marine.tick and MarineTargetScan.
-     * </p>
+     * Whether a facehugger is on this human's face. avp_alien only switches a hugged mob's AI off once the embryo takes
+     * hold, and a marine's fieldcraft runs outside that AI, so Marine.tick and MarineTargetScan check this to stop firing.
      */
     public static boolean isFacehugged(net.minecraft.world.entity.Entity human) {
         for (var passenger : human.getPassengers()) {

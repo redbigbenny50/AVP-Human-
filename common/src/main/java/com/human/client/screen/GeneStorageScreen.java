@@ -24,12 +24,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Locale;
 
 /**
- * The Gene Storage screen - built to the approved mockup (gene_storage_ingame_scale3.png, Oct 29) at its exact
- * positions: header with chips, the 10x9 rack drawn as tube glyphs, search, selected-tube and network readouts,
- * ISOLATED, quick actions, sort chips, AUTO SORT, inventory and footer.
- * <p>
+ * The Gene Storage screen, built to the approved mockup's exact positions: header chips, the 10x9 rack drawn as tube
+ * glyphs, search, selected-tube and network readouts, quick actions, sort chips, AUTO SORT, inventory and footer.
  * Click a rack cell to select it; shift-click takes it. Search lights matching tubes and dims the rest.
- * </p>
  */
 public class GeneStorageScreen extends AbstractContainerScreen<GeneStorageMenu> {
 
@@ -54,9 +51,9 @@ public class GeneStorageScreen extends AbstractContainerScreen<GeneStorageMenu> 
 
     private static final int PW = SW - 6 - PX;
 
-    private static final int BY = 242;
+    private static final int BY = 236;
 
-    private static final int TOGGLE_Y = 160;
+    private static final int TOGGLE_Y = 156;
 
     private static final String[] ICON = {
         "...mmmmmmmm...",
@@ -92,7 +89,7 @@ public class GeneStorageScreen extends AbstractContainerScreen<GeneStorageMenu> 
         topPos = Math.max(0, topPos);
         leftPos = Math.max(0, leftPos);
 
-        search = new EditBox(font, leftPos + PX + 7, topPos + 48, PW - 70, 10, Component.literal("SEARCH"));
+        search = new EditBox(font, leftPos + PX + 7, topPos + 44, PW - 70, 10, Component.literal("SEARCH"));
         search.setBordered(false);
         search.setMaxLength(24);
         search.setTextColor(G);
@@ -142,10 +139,12 @@ public class GeneStorageScreen extends AbstractContainerScreen<GeneStorageMenu> 
     }
 
     private void drawHeader(GuiGraphics graphics) {
-        box(graphics, 6, 6, SW - 12, 32, G, P);
-        box(graphics, 9, 9, 26, 26, G, W);
+        // The screen is 336 tall (the Gene Analyzer's height) so it fits GUI Scale 3 in a 1080p window; the 6 units
+        // trimmed from the mockup came out of the gaps only, so every box, label and slot keeps its size.
+        box(graphics, 6, 4, SW - 12, 32, G, P);
+        box(graphics, 9, 7, 26, 26, G, W);
         var iconX = 9 + (26 - ICON[0].length()) / 2;
-        var iconY = 9 + (26 - ICON.length) / 2;
+        var iconY = 7 + (26 - ICON.length) / 2;
         for (int row = 0; row < ICON.length; row++) {
             for (int column = 0; column < ICON[row].length(); column++) {
                 var c = ICON[row].charAt(column);
@@ -154,8 +153,8 @@ public class GeneStorageScreen extends AbstractContainerScreen<GeneStorageMenu> 
                 }
             }
         }
-        text(graphics, 40, 11, "GENE STORAGE // CRYO RACK", G);
-        textRight(graphics, SW - 10, 11, "POWER OK", M);
+        text(graphics, 40, 9, "GENE STORAGE // CRYO RACK", G);
+        textRight(graphics, SW - 10, 9, "POWER OK", M);
 
         var tubes = tubeCount();
         var chips = new java.util.ArrayList<String>();
@@ -174,34 +173,34 @@ public class GeneStorageScreen extends AbstractContainerScreen<GeneStorageMenu> 
             var chip = chips.get(i);
             var w = font.width(chip) + 5;
             if (i == 0) {
-                box(graphics, x, 22, w, 11, G, G);
-                text(graphics, x + 3, 24, chip, D);
+                box(graphics, x, 20, w, 11, G, G);
+                text(graphics, x + 3, 22, chip, D);
             } else {
-                box(graphics, x, 22, w, 11, M, 0);
-                text(graphics, x + 3, 24, chip, G);
+                box(graphics, x, 20, w, 11, M, 0);
+                text(graphics, x + 3, 22, chip, G);
             }
             x += w + 3;
         }
     }
 
     private void drawRack(GuiGraphics graphics) {
-        box(graphics, 6, 42, 170, 196, G, P);
-        text(graphics, 10, 46, "RACK", M);
-        // tubes held (stacks counted) and rack slots used - identical tubes stack up to 16 in one slot
-        textRight(graphics, 171, 46, tubeTotal() + " TUBES  " + tubeCount() + "/" + GeneStorageInventory.SIZE, G);
+        box(graphics, 6, 38, 170, 196, G, P);
+        text(graphics, 10, 42, "RACK", M);
+        // Tubes held (stacks counted) and rack slots used; identical tubes stack up to 16 in one slot.
+        textRight(graphics, 171, 42, tubeTotal() + " TUBES  " + tubeCount() + "/" + GeneStorageInventory.SIZE, G);
         var query = search.getValue().trim();
         for (int row = 0; row < GeneStorageInventory.ROWS; row++) {
             for (int column = 0; column < GeneStorageInventory.COLUMNS; column++) {
                 var index = row * GeneStorageInventory.COLUMNS + column;
                 var x0 = 10 + column * 18;
-                var y0 = 56 + row * 18;
+                var y0 = 52 + row * 18;
                 var isSelected = index == selected;
                 box(graphics, x0, y0, 18, 18, isSelected ? G : M, isSelected ? P : W);
                 var stack = menu.rack().getItem(index);
                 if (!stack.isEmpty()) {
                     var dim = !query.isEmpty() && !matches(stack, query);
                     if (stack.getCount() > 1) {
-                        // a stack: the glyph moves to the cell's left and its size sits at the right, clear of it
+                        // A stack: the glyph moves to the cell's left and its size sits at the right, clear of it.
                         tube(graphics, x0, y0 + 4, GeneTubeItem.colour(stack) | 0xFF000000, dim);
                         textRight(graphics, x0 + 17, y0 + 5, String.valueOf(stack.getCount()), dim ? M : G);
                     } else {
@@ -224,21 +223,21 @@ public class GeneStorageScreen extends AbstractContainerScreen<GeneStorageMenu> 
     }
 
     private void drawRightPanel(GuiGraphics graphics) {
-        box(graphics, PX, 42, PW, 196, G, P);
-        box(graphics, PX + 4, 46, PW - 8, 12, G, D);
+        box(graphics, PX, 38, PW, 196, G, P);
+        box(graphics, PX + 4, 42, PW - 8, 12, G, D);
         var query = search.getValue().trim();
         if (query.isEmpty()) {
             if (!search.isFocused()) {
-                text(graphics, PX + 7, 48, "_", M);
+                text(graphics, PX + 7, 44, "_", M);
             }
-            textRight(graphics, PX + PW - 8, 48, "SEARCH", M);
+            textRight(graphics, PX + PW - 8, 44, "SEARCH", M);
         } else {
-            textRight(graphics, PX + PW - 8, 48, hits(query) + " FOUND", M);
+            textRight(graphics, PX + PW - 8, 44, hits(query) + " FOUND", M);
         }
 
         var stack = selected >= 0 ? menu.rack().getItem(selected) : ItemStack.EMPTY;
         var contents = stack.isEmpty() ? null : GeneTubeItem.read(stack);
-        var y = 62;
+        var y = 58;
         text(graphics, PX + 4, y, "SELECTED TUBE", M);
         y += 10;
         if (contents == null) {
@@ -364,7 +363,7 @@ public class GeneStorageScreen extends AbstractContainerScreen<GeneStorageMenu> 
             if (inside(x, y, PX + 4, BY + 66, PW - 8, 14)) {
                 return press(GeneStorageMenu.BUTTON_AUTO_SORT);
             }
-            if (inside(x, y, PX + 4, 46, PW - 8, 12)) {
+            if (inside(x, y, PX + 4, 42, PW - 8, 12)) {
                 search.setFocused(true);
                 setFocused(search);
                 return true;
@@ -394,11 +393,11 @@ public class GeneStorageScreen extends AbstractContainerScreen<GeneStorageMenu> 
     }
 
     private static int cellAt(int x, int y) {
-        if (x < 10 || y < 56) {
+        if (x < 10 || y < 52) {
             return -1;
         }
         var column = (x - 10) / 18;
-        var row = (y - 56) / 18;
+        var row = (y - 52) / 18;
         if (column >= GeneStorageInventory.COLUMNS || row >= GeneStorageInventory.ROWS) {
             return -1;
         }

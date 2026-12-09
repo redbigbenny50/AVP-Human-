@@ -9,9 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Oct 8 - the whole filter of the pipe end whose screen is open: entries, allow / block and priority. Sent after every
- * edit on the filter page. The open pipe-end screen is the authorisation - the server applies it to that screen's end
- * only (as the marine sentry filter does).
+ * The whole filter of the pipe end whose screen is open, sent after every edit on the filter page. The open pipe-end
+ * screen is the authorisation: the server applies it to that screen's end only.
  *
  * @param filter the edited filter
  */

@@ -12,13 +12,10 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Our cable's faces as NeoForge energy, for the other mods' blocks that only connect to a block offering energy - flux
- * plugs and points, energy pipes. See {@link ExposedCableFace} for which faces offer what.
- * <p>
- * The handler looks its face up on every call rather than holding one, so a face that changes mode, or stops offering
- * because a block that offers energy itself was placed there, is followed at once. A face that offers nothing answers
- * "cannot receive, cannot extract". ⚠ The capability speaks {@code int}; amounts are clamped.
- * </p>
+ * Our cable's faces as NeoForge energy, for other mods' blocks that only connect to a block offering energy (flux
+ * plugs, energy pipes); see {@link ExposedCableFace}. The face is looked up on every call, so mode changes are followed
+ * at once, and a face offering nothing can neither receive nor extract. The capability speaks {@code int}; amounts are
+ * clamped.
  */
 public final class NeoForgeCableEnergy implements IEnergyStorage {
 

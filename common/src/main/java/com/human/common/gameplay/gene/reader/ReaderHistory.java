@@ -17,15 +17,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * [stated] Nov 1 - the gene reader's HISTORY: the last {@value #MAX} syringes it has read, newest first, so a sample's
- * report can be looked at again without the syringe. Kept on the READER ITEM (its custom data), so it goes wherever the
- * reader goes and reaches the client with the item - no packet of its own.
- * <p>
- * An entry is a snapshot taken when the syringe was read: its name, donor, whether it was analyzed then, and its genes.
- * Reading the same syringe again (same sample name) updates its entry and moves it to the top instead of adding
- * another; that is how a sample read before and after analysis shows as analyzed. The 21st sample pushes out the
- * oldest.
- * </p>
+ * The gene reader's history: the last {@value #MAX} syringes it read, newest first, kept in the reader item's custom
+ * data so it travels with the item and needs no packet. Each entry is a snapshot (name, donor, analyzed or not, genes);
+ * reading the same sample again moves its entry to the top and updates it.
  */
 public final class ReaderHistory {
 

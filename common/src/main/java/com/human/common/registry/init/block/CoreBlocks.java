@@ -40,8 +40,8 @@ public class CoreBlocks {
 
     public static final BLibHolder<LiquidBlock> LATEX = create(
         "latex",
-        // ⚠ Water's own properties, copied wholesale. A liquid block needs liquid() and noLootTable(), which
-        // BlockPropertyBuilder does not expose - copying water is both shorter and guaranteed correct.
+        // Water's own properties, copied: a liquid block needs liquid() and noLootTable(), which BlockPropertyBuilder
+        // does not expose.
         () -> new LatexLiquidBlock(
             (FlowingFluid) HumanFluids.LATEX.get(),
             BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.SAND)
@@ -57,9 +57,7 @@ public class CoreBlocks {
         )
     );
 
-    /**
-     * [stated] Oct 1: placed cryofluid. Water's properties like the other liquids; it gives off no light, unlike lava.
-     */
+    /** Placed cryofluid. Water's properties like the other liquids; it gives off no light. */
     public static final BLibHolder<LiquidBlock> CRYOFLUID = create(
         "cryofluid",
         () -> new CryofluidLiquidBlock(
@@ -69,9 +67,8 @@ public class CoreBlocks {
     );
 
     /**
-     * [stated] Oct 1: a hay-bale of kelp. 9 kelp make one, it cooks into a dried kelp block, composts at 100% per layer
-     * and grinds into a slimeball - an alternative slime source for cryogel. Hay bale's properties, so it is as easy to
-     * break and as soft to land on.
+     * A hay bale of kelp: 9 kelp make one; it cooks into a dried kelp block, composts and grinds into a slimeball (a
+     * slime source for cryogel). Hay bale's properties.
      */
     public static final BLibHolder<Block> KELP_BLOCK = create(
         "kelp_block",

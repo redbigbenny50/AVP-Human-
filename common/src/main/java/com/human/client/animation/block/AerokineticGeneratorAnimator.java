@@ -10,9 +10,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Carries {@code akg.spin} and {@code akg.hold}. ⚠ Neither is dispatched - the rotor angle is computed from world time
- * in the renderer so neighbouring turbines turn together and the 50/100/150% speeds are exact. The clips remain the
- * source of the motion; if you ever switch to playing them, delete the rotY code in the renderer FIRST.
+ * Carries {@code akg.spin} and {@code akg.hold}, but neither is played: the renderer computes the rotor angle from world
+ * time so neighbouring turbines turn together. If you switch to playing the clips, delete the renderer's rotY code first.
  */
 public class AerokineticGeneratorAnimator extends AzBlockAnimator<AerokineticGeneratorBlockEntity> {
 

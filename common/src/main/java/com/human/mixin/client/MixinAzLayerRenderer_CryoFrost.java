@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Frost on BLib-rendered specimens. {@code AzEntityRenderer} has no vanilla render layers, so - exactly as avp_predator
- * does for the net - this hooks the pipeline's own layer pass, after the mod's layers.
+ * Frost on BLib-rendered specimens. {@code AzEntityRenderer} has no vanilla render layers, so (as avp_predator does for
+ * the net) this hooks the pipeline's own layer pass, after the mod's layers.
  */
 @Mixin(value = AzLayerRenderer.class, remap = false)
 public abstract class MixinAzLayerRenderer_CryoFrost<K, T> {

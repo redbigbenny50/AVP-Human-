@@ -15,17 +15,10 @@ import java.nio.file.Files;
 import java.util.Properties;
 
 /**
- * Quarry-Com, the quarry terminal's screen ([stated] Oct 15), drawn in the CRYOLINK style: black panels, green frames,
- * amber for warnings. Laid out from the approved mockup at one third of its size.
- * <ul>
- * <li>HEADER on every tab: the title, START / STOP for mining, the edition's brand.</li>
- * <li>WORK AREA: the chunk map and depth - arrives with the frame build (phase 2b).</li>
- * <li>SETTINGS: a scrolling list, each option with its choices and a line saying what the chosen one does; SAVE / LOAD
- * keep a copy on this computer ([stated] Oct 15: like the sentry favourites, so it works on every world); the REFILL
- * HOLE panel (greyed while refill is off) and CONNECTIONS.</li>
- * <li>PROGRESS: status and readouts, the four upgrade slots and the inventory.</li>
- * <li>STORAGE: the 128 slots (8 wide, scrolling), the frame slots lined up with the inventory, and the tank.</li>
- * </ul>
+ * Quarry-Com, the quarry terminal's screen, in the CRYOLINK style (black panels, green frames, amber warnings), laid
+ * out from the approved mockup at one third of its size. Every tab has the header (title, START / STOP, brand). Tabs:
+ * WORK AREA (chunk map and depth), SETTINGS (scrolling options, SAVE / LOAD to this computer, REFILL HOLE,
+ * connections), PROGRESS (readouts, upgrades, inventory) and STORAGE (the 128 slots, frame slots and tank).
  */
 public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminalMenu> {
 
@@ -104,7 +97,7 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
             com.human.client.screen.widget.GuiText.tooltip(graphics, font, t("enchant.takes"), mouseX, mouseY);
         }
 
-        // What the speed cards do, over the empty upgrade wells (the note used to sit where the enchantment slot is).
+        // What the speed cards do, over the empty upgrade wells.
         if (
             menu.tab() == QuarryTerminalMenu.TAB_PROGRESS && menu.getCarried().isEmpty()
                 && inside(mouseX, mouseY, leftPos + QuarryTerminalMenu.UPGRADES_X - 1, topPos + QuarryTerminalMenu.UPGRADES_Y - 1, 36, 36)
@@ -154,7 +147,8 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
     private void header(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
         graphics.pose().pushPose();
         graphics.pose().translate(x + 8, y + 4, 0);
-        // 1.5x, not 2x: measured with the real font, "/// Quarry-Com" at 2x is 164 px and ran under START (x 134).
+        // The "///" screen titles are drawn large on purpose, like CRYOLINK and Fab-Com. 1.5x here: at 2x the title
+        // is 164 px and runs under START (x 134).
         graphics.pose().scale(1.5F, 1.5F, 1.0F);
         graphics.drawString(font, t("title"), 0, 0, GREEN, false);
         graphics.pose().popPose();
@@ -162,7 +156,7 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
 
         var running = menu.data(QuarryTerminalMenu.DATA_RUNNING) == 1;
 
-        // Sized to their labels at FULL size ([stated] Oct 16: same font and size everywhere, no shrunk text).
+        // Sized to their labels at full size.
         button(graphics, x + START_X, y + 10, START_W, 11, t("start"), running, mouseX, mouseY);
         button(graphics, x + STOP_X, y + 10, STOP_W, 11, t("stop"), !running, mouseX, mouseY);
 
@@ -287,7 +281,7 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
 
         row(graphics, x + 169, y + 166, 114, t("starting_y"), Component.literal(String.valueOf(start)), GREEN);
         graphics.drawString(font, t("bottom_y"), x + 169, y + 178, GREEN, false);
-        // Oct 16 - moved right: "BOTTOM Y" is 46 px in Minecraft's font and ran under the minus button at x 210.
+        // Moved right: "BOTTOM Y" is 46 px wide and ran under the minus button at x 210.
         button(graphics, x + BOTTOM_MINUS_X, y + 177, 13, 10, Component.literal("-"), false, mouseX, mouseY);
         centered(graphics, String.valueOf(bottom), x + BOTTOM_MINUS_X + 28, y + 178, GREEN);
         button(graphics, x + BOTTOM_PLUS_X, y + 177, 13, 10, Component.literal("+"), false, mouseX, mouseY);
@@ -433,9 +427,8 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
     private static final int REFILL_MAX_Y = 80;
 
     /**
-     * REFILL HOLE, as the mockup: its own START / STOP in the title bar, MIN Y and MAX Y with - and + (shift = 10),
-     * FILL WITH and the 3 x 3 grid numbered 1-9 in the order it is used, and the note beside it. The whole panel is
-     * drawn dim while REFILL HOLE is OFF in the settings list ([stated] Oct 15: "its panel greyed out when off").
+     * REFILL HOLE: its own START / STOP in the title bar, MIN Y and MAX Y steppers (shift = 10), FILL WITH and the 3 x 3
+     * grid numbered 1-9 in the order it is used, with a note beside it. Drawn dim while REFILL HOLE is off.
      */
     private void refillPanel(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
         var on = menu.data(QuarryTerminalMenu.DATA_REFILL_ON) == 1;
@@ -513,10 +506,8 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
     }
 
     /**
-     * PROGRESS - laid out as the approved Quarry-Com mockup: a two-column panel (status, chunk, layer, blocks mined,
-     * blocks left, time left | area done, energy, internal storage with their bars), values in [brackets], then the
-     * UPGRADES panel with the player's inventory. Coordinates are the mockup's pixels / 3. The enchantment slot (added
-     * after the mockup) sits under the 2 x 2 upgrades, with the mockup's note below it.
+     * PROGRESS, as the approved mockup: a two-column readout panel (status, chunk, layer, mined, left, time | area,
+     * energy, storage with bars), then the UPGRADES panel and inventory. Coordinates are the mockup's pixels / 3.
      */
     private void progress(GuiGraphics graphics, int x, int y) {
         if (menu.data(QuarryTerminalMenu.DATA_FILL_RUNNING) == 1) {
@@ -571,7 +562,7 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
             GREEN
         );
         row(graphics, lx, y + 102, lw, t("blocks_left"), bracket(grouped(left * 256)), digging ? GREEN : MUTED);
-        // TIME LEFT is layers left x seconds a layer - the speed cards visibly change it ([stated] Oct 15).
+        // TIME LEFT is layers left x seconds a layer, so the speed cards visibly change it.
         row(
             graphics,
             lx,
@@ -602,9 +593,8 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
     }
 
     /**
-     * PROGRESS - REFILL, the mockup's refill layout: STATUS, CHUNK, LAYER, BLOCKS PLACED, BLOCKS LEFT, TIME LEFT | AREA
-     * FILLED, ENERGY, FILLING WITH (the slot and its block, on its own line - the pair is too wide for one in
-     * Minecraft's font) and ON HAND.
+     * PROGRESS while refilling: STATUS, CHUNK, LAYER, BLOCKS PLACED, BLOCKS LEFT, TIME LEFT | AREA FILLED, ENERGY,
+     * FILLING WITH (on its own line, as the pair is too wide for one) and ON HAND.
      */
     private void progressRefill(GuiGraphics graphics, int x, int y) {
         panel(graphics, x + 8, y + 48, 280, 82, t("progress.refill"));
@@ -723,8 +713,7 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
     }
 
     /**
-     * "[41 OF 127] Y [21]" as in the mockup. Measured with the real font, a deep dig ("[127 OF 384] Y [-64]", 104 px)
-     * no longer fits beside LAYER, so it falls back to "[127/384] Y [-64]" only when it would overlap.
+     * "[41 OF 127] Y [21]" as in the mockup; falls back to "[127/384] Y [-64]" only when a deep dig would overlap LAYER.
      */
     private Component layerValue(int room) {
         var layer = menu.data(QuarryTerminalMenu.DATA_LAYER_OF_CHUNK);
@@ -744,7 +733,7 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
         return String.format(java.util.Locale.ROOT, "%,d", value);
     }
 
-    /** Book outline shown in the empty enchantment slot ([stated] Oct 15: "a book outline in the slot"). */
+    /** Book outline shown in the empty enchantment slot. */
     private static final net.minecraft.resources.ResourceLocation BOOK_OUTLINE =
         com.human.HumanResources.location("textures/gui/quarry/book_outline.png");
 
@@ -810,12 +799,12 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
         wells(graphics, x + QuarryTerminalMenu.FRAMES_X, y + QuarryTerminalMenu.FRAMES_Y, 3, 3);
         graphics.drawString(font, t("frames.only"), x + 184, y + 203, MUTED, false);
 
-        // Tank (phase 4b): filled from the bottom in the liquid's own map colour, its name and buckets under it.
+        // Tank: filled from the bottom in the liquid's map colour, its name and buckets under it.
         var tenths = menu.data(QuarryTerminalMenu.DATA_TANK);
         var fluidId = menu.data(QuarryTerminalMenu.DATA_TANK_FLUID);
         var fluid = fluidId < 0 || tenths <= 0 ? null : net.minecraft.core.registries.BuiltInRegistries.FLUID.byId(fluidId);
 
-        // Oct 16: the whole gauge sits 14 px lower, so the SLOTS line above (which runs to x 280) clears its label.
+        // The gauge sits 14 px lower so the SLOTS line above (which runs to x 280) clears its label.
         graphics.drawString(font, t("tank"), x + 259, y + 82, GREEN, false);
         graphics.fill(x + 257, y + 93, x + 282, y + 178, GREEN);
         graphics.fill(x + 258, y + 94, x + 281, y + 177, WELL);
@@ -862,8 +851,7 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
         graphics.fill(x, y, x + width, y + height, GREEN);
         graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, on ? GREEN : hover ? WELL : PANEL);
 
-        // Oct 16 - text overlap fix: a label wider than its button (Minecraft's font is wider than the mockup's) is
-        // drawn smaller to fit, rather than spilling over the button's edges and its neighbours.
+        // A label wider than its button is scaled down to fit (no smaller than 0.55) rather than spilling over.
         var labelWidth = font.width(label);
         var room = width - 4;
 
@@ -882,9 +870,8 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
     }
 
     /**
-     * Centred text WITHOUT a drop shadow. ⚠ Oct 16 fix: vanilla's drawCenteredString always adds a shadow, and on the
-     * lit (bright green) buttons the dark text's shadow sat one pixel off and made every label look smeared and bold.
-     * The rest of the screen already draws its text shadowless.
+     * Centred text without a drop shadow: vanilla's drawCenteredString always adds one, which smears dark text on the
+     * lit buttons.
      */
     private void centered(GuiGraphics graphics, Component text, int centreX, int y, int colour) {
         graphics.drawString(font, text, centreX - font.width(text) / 2, y, colour, false);
@@ -1121,8 +1108,8 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
     }
 
     /**
-     * Oct 16 - text overlap fix: a settings row is as tall as its CHOSEN description wraps to (one to four lines in
-     * Minecraft's font), not a fixed 36 px - the fixed row let longer descriptions run into the next setting.
+     * A settings row is as tall as its chosen description wraps to, not a fixed 36 px, so long descriptions don't run
+     * into the next setting.
      */
     private int settingRowHeight(QuarrySettings.Option option) {
         var lines = font.split(t("setting." + option.key() + "." + menu.setting(option) + ".desc"), DESCRIPTION_WIDTH).size();
@@ -1147,7 +1134,7 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // SAVE / LOAD - a copy of the settings on this computer, usable on any world ([stated] Oct 15)
+    // SAVE / LOAD - a copy of the settings on this computer, usable on any world
     // ------------------------------------------------------------------------------------------------------------
 
     private java.nio.file.Path saveFile() {

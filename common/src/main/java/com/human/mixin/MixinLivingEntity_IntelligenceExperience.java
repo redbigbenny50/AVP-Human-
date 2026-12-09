@@ -10,11 +10,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * [stated] Nov 1: the Intelligence gene raises the experience a MOB drops (see {@link MobIntelligence}).
- * <p>
- * {@code getExperienceReward} is the one number {@code dropExperience} awards as orbs - after the mob's base reward and
- * enchantment effects - and NeoForge's experience-drop event starts from it too, so one hook covers both loaders.
- * </p>
+ * The Intelligence gene raises the experience a mob drops (see {@link MobIntelligence}). {@code getExperienceReward} is
+ * what {@code dropExperience} awards and NeoForge's experience event starts from, so one hook covers both loaders.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_IntelligenceExperience {

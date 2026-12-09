@@ -14,13 +14,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * The freezer: [stated] readme "freezes blocks, items, or liquid". An ITEM in the input slot is frozen first (ice to
- * packed ice); with no item recipe to run, the fluid in its TANK is frozen (a bucket of water to ice).
- * <p>
- * Fluid reaches the tank through the left face by pipe, or from a bucket or canister put in the input slot - the
- * machine pours those in itself and passes the empty container to the output (see {@link ElectricMachineBlockEntity}).
- * Either way, only a fluid it has a recipe for is let in.
- * </p>
+ * The freezer. An item in the input slot is frozen first (ice to packed ice); otherwise the fluid in its tank is
+ * (a bucket of water to ice). Fluid comes in by pipe on the left face or from a bucket or canister in the input slot
+ * (see {@link ElectricMachineBlockEntity}); only fluids it has a recipe for are let in.
  */
 public final class FreezerMachineLogic implements MachineLogic {
 

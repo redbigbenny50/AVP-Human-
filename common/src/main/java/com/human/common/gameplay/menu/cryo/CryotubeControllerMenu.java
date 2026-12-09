@@ -17,13 +17,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The CRYOLINK screen's container. [stated] Oct 2: four tabs - OVERVIEW, CRYOTUBES, SPECIMENS, DIAGNOSTICS - and only
- * DIAGNOSTICS holds item slots (backup batteries, hub chip, inventory).
- * <p>
- * The tabs are client-side; the slots exist all the time but report themselves inactive on the other tabs, which is how
- * vanilla hides a slot (no drawing, no clicking). Everything the tabs show comes from the controller's snapshot, sent
- * to whoever has this screen open; the only thing carried here is WHICH controller, as its position.
- * </p>
+ * The CRYOLINK screen's container: four client-side tabs, and only DIAGNOSTICS holds item slots (backup batteries, hub
+ * chip, inventory), which report themselves inactive on the other tabs. Everything else shown comes from the
+ * controller's snapshot; this carries only the controller's position.
  */
 public class CryotubeControllerMenu extends AbstractContainerMenu {
 

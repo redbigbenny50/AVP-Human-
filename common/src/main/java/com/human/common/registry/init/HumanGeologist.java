@@ -23,8 +23,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 /**
- * [stated] Nov 17 - the Geologist: his Geology Table, its recipes, the geode, his outfit and his profession. Registered
- * from {@code Human}'s setup, after the Machinist.
+ * The Geologist: the Geology Table, its recipes, the geode, the outfit and the profession. Registered from
+ * {@code Human}'s setup, after the Machinist.
  */
 public final class HumanGeologist {
 
@@ -77,10 +77,10 @@ public final class HumanGeologist {
         GeologyRecipe.Serializer::new
     );
 
-    /** [stated] Nov 17 - found now and then by sieving gravel and sand; the Geology Table cracks it open. */
+    /** Found now and then by sieving gravel and sand; the Geology Table cracks it open. */
     public static final BLibHolder<Item> GEODE = ITEMS.createHolder("geode", () -> new Item(new Item.Properties()));
 
-    /** [stated] Nov 17 - the outfit, leather-grade like the other colonists', worn by the colonist, never dropped. */
+    /** The outfit, leather-grade like the other colonists', worn by the colonist, never dropped. */
     public static final BLibHolder<Item> HARD_HAT = ITEMS.createHolder(
         "geologist_hard_hat",
         () -> new ArmorItem(

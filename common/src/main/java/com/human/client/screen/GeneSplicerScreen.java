@@ -29,13 +29,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The Gene Splicer screen - built to the approved mockup (gene_splicer_ingame_scale3.png, 384x334, Oct 28) at its exact
- * positions: header and chips; SYRINGE BUILD with the five numbered holders, IN and OUT, the gene list (amber
- * mutations, red defects), PIPETTE and EMPTIES BACK; NETWORK STORAGE with search and IN SYRINGE marking; the coloured
- * status strip; inventory; INJECT COST with the LABEL field and START / STOP.
- * <p>
- * Every fixed string is measured to fit; game names wider than their frame scroll inside it ({@link TerminalText}).
- * </p>
+ * The Gene Splicer screen, built to the approved mockup's positions: header, syringe build with five holders, the gene
+ * list, network storage with search, status strip, inventory, inject cost, label field and start / stop. Game names
+ * wider than their frame scroll inside it ({@link TerminalText}).
  */
 public class GeneSplicerScreen extends AbstractContainerScreen<GeneSplicerMenu> {
 
@@ -481,7 +477,7 @@ public class GeneSplicerScreen extends AbstractContainerScreen<GeneSplicerMenu> 
         var genes = plan.ok() ? plan.entries().size() : 0;
         text(graphics, RX + 4, BY + 4, "INJECT COST", M);
         textRight(graphics, RX + RWID - 5, BY + 4, genes == 0 ? "-" : GeneSplicing.runTicks(genes) / 20 + " S", M);
-        // [stated] -0.10 per injection plus -0.05 per extra gene.
+        // -0.10 per injection plus -0.05 per extra gene.
         kv(graphics, BY + 14, "BASE", genes == 0 ? "-" : "-0.10");
         kv(
             graphics,

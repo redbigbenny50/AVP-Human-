@@ -11,13 +11,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * [stated] Sep 24: "when its off the hold animation plays, when its low power it spins at 50% speed when its medium its
- * 100% and when its max its 150% speed."
- * <p>
- * ⭐ Same reasoning as the hydro wheel and the solar panel: the rotor angle comes from WORLD TIME rather than from
- * playing {@code akg.spin} at a speed, so every turbine on a farm is at the same angle, one placed later is instantly
- * in step, and the three speeds are exact multiples rather than approximations.
- * </p>
+ * Holds still when off and spins at 50%, 100% or 150% speed for low, medium and max power. The rotor angle comes from
+ * world time rather than playing {@code akg.spin}, so every turbine on a farm turns in step.
  */
 public class AerokineticGeneratorRenderer extends AzBlockEntityRenderer<AerokineticGeneratorBlockEntity> {
 

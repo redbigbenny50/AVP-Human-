@@ -7,12 +7,8 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
 /**
- * {@code /avp_human debug powerdiag on|off|dump} - an opt-in log of what the grid actually moved.
- * <p>
- * ⚠ A COMMAND RATHER THAN A GAMERULE, and deliberately not persistent. [stated] Sep 26: "a command is fine dump is fine
- * too doesnt need to survive a restart." A gamerule would sync to every client and survive restarts for no benefit;
- * this is a testing switch that should be off by default every time the server comes up.
- * </p>
+ * {@code /avp_human debug powerdiag on|off|dump} - an opt-in log of what the grid actually moved. A command rather
+ * than a gamerule so it is off on every server start and never syncs to clients.
  */
 public class PowerDiagCommand {
 
@@ -48,11 +44,7 @@ public class PowerDiagCommand {
     }
 
     /**
-     * Writes one immediate snapshot, whether or not logging is running.
-     * <p>
-     * ⚠ Turns logging on for the note if it was off, then puts it back - so a dump never silently leaves the log
-     * running and never requires the player to have enabled it first.
-     * </p>
+     * Writes one immediate snapshot, turning logging on for it if needed and restoring the previous state afterwards.
      */
     private static int dump(CommandSourceStack source) {
         var wasEnabled = PowerDiagnostics.isEnabled();

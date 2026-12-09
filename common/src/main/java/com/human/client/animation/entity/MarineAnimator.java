@@ -22,18 +22,11 @@ public class MarineAnimator extends AzEntityAnimator<Marine> {
     private static final ResourceLocation ANIMATION = HumanResources.entityAnimationLocation(NAME);
 
     /**
-     * Vanilla's crossbow hold, from {@code AnimationUtils.animateCrossbowHold}, WITH EVERY CONSTANT NEGATED.
+     * Vanilla's crossbow hold ({@code AnimationUtils.animateCrossbowHold}) with every constant negated. Azure bones turn the
+     * opposite way to a vanilla {@code ModelPart} on both axes (BLib's {@code applyHeadRotations} negates head pitch and
+     * yaw too), so vanilla's unflipped constants swung the rifle back over the shoulder.
      * <p>
-     * ⚠⚠ THE SIGNS ARE FLIPPED ON PURPOSE AND THAT IS THE WHOLE FIX. These numbers were lifted from vanilla
-     * {@code HumanoidModel}, which drives {@code ModelPart}. Azure bones turn the OPPOSITE WAY on both axes - BLib's
-     * own {@code applyHeadRotations} is the proof, since it negates the head's pitch AND its yaw before writing them to
-     * a bone. Copying vanilla's constants across without flipping them pointed the arms the wrong way, and for the
-     * pitch that meant {@code -PI/2} swung the rifle up over the shoulder and BACKWARDS rather than forwards - a
-     * constant error of almost exactly 180 degrees, no matter where the target was or whether the marine was moving.
-     * <p>
-     * Converting properly: vanilla asks for {@code armV = -PI/2 + headV}; an Azure bone needs {@code armA = -armV}, and
-     * {@code headA = -headV} already, so it works out to {@code armA = +PI/2 + headA}. The constant flips, the head
-     * term stays added. Same derivation for every offset below.
+     * Vanilla's {@code armV = -PI/2 + headV} becomes {@code armA = +PI/2 + headA}: the constant flips, the head term stays.
      */
     private static final float FIRING_ARM_YAW_OFFSET = 0.3F;
 
@@ -44,9 +37,8 @@ public class MarineAnimator extends AzEntityAnimator<Marine> {
     private static final float SUPPORT_ARM_PITCH = 1.5F;
 
     /**
-     * Vanilla's crawl stroke, from {@code HumanoidModel.setupAnim}'s {@code swimAmount > 0} block. One stroke is 26
-     * limb-swing units: 0-14 the arm sweeps round over the head, 14-22 it pulls down through the water, 22-26 it
-     * recovers. The constants are vanilla's own.
+     * Vanilla's crawl stroke ({@code swimAmount > 0} in {@code HumanoidModel.setupAnim}). One stroke is 26 limb-swing units:
+     * 0-14 the arm sweeps over the head, 14-22 it pulls down, 22-26 it recovers.
      */
     private static final float SWIM_STROKE_LENGTH = 26.0F;
 
@@ -67,7 +59,7 @@ public class MarineAnimator extends AzEntityAnimator<Marine> {
     /** Vanilla lifts the head 45 degrees while swimming so it looks ahead along the surface rather than at the bed. */
     private static final float SWIM_HEAD_LIFT = Mth.HALF_PI / 2;
 
-    /** Oct 5 - one full hand-over-hand cycle (both arms), in ticks. */
+    /** One full hand-over-hand cycle (both arms), in ticks. */
     private static final float CLIMB_CYCLE_TICKS = 20.0F;
 
     /** Arm reaching up the wall: about 150 degrees forward-and-up. */
@@ -94,9 +86,8 @@ public class MarineAnimator extends AzEntityAnimator<Marine> {
     }
 
     /**
-     * BLib pose system (Oct 31) - the canteen on the marine's back swings a little on its belt clip when the marine
-     * runs, turns or stops. Kept stiff so it never swings into the body. A model without {@code gCantine} simply skips
-     * it.
+     * BLib pose system: the canteen on the marine's back swings a little on its belt clip when the marine runs, turns or
+     * stops. Kept stiff so it never swings into the body; a model without {@code gCantine} skips it.
      */
     @Override
     protected void registerPoseModifiers(AzPoseModifierRegistry<Marine> modifiers) {
@@ -126,24 +117,14 @@ public class MarineAnimator extends AzEntityAnimator<Marine> {
         var leftLeg = boneCache.getBakedModel().getBoneOrNull("gLeftLeg");
         var rightLeg = boneCache.getBakedModel().getBoneOrNull("gRightLeg");
 
-        // ⚠⚠ Oct 5 - ARMS STUCK IN THE AIR. Every branch below writes an arm's X, but only some write Y and Z: the aim
-        // pose sets Y, the swim stroke sets Y and Z (Z = PI is an arm straight overhead), the walk swing touches
-        // neither.
-        // A procedural rotation is not undone by the animation, so when the marine stopped aiming or left the water the
-        // last Y/Z stayed - the field reports of a marine "with its arms raised" after climbing out of a pool, and one
-        // "aiming in the water with his arms stuck". Each frame starts both arms from their bind pose instead.
+        // Only some branches below write an arm's Y and Z, and a procedural rotation is not undone by the animation, so the
+        // last Y/Z stuck (arms left raised after swimming or aiming). Each frame starts both arms from their bind pose.
         resetArmTwist(leftArm);
         resetArmTwist(rightArm);
 
-        // The weapon hangs off rightHand_Item, which is a child of gRightArm, so the gun points wherever that bone
-        // points and nowhere else. Nothing was aiming it: the walk swing below is skipped while aggressive, and the
-        // only animation that touches the arm is a fixed -85 degree pose barely one tick long, so the arm sat in its
-        // bind pose -- straight down -- for the whole engagement.
-        //
-        // These marines are posed the way a vanilla player is, so the aim pose is vanilla's two-handed ranged hold
-        // rather than anything bespoke. It is driven off the head bone instead of the entity's own pitch and yaw,
-        // because applyHeadRotations has already resolved the aim above; reading it back keeps the muzzle exactly on
-        // the line the marine is looking along, elevation included, and inherits its sign conventions for free.
+        // The gun hangs off rightHand_Item, a child of gRightArm, so it points wherever that arm points. The aim pose is
+        // vanilla's two-handed ranged hold, driven off the head bone (already resolved by applyHeadRotations) so the muzzle
+        // follows the marine's line of sight, elevation included.
         if (head != null && animatable.isAggressive()) {
             if (rightArm != null) {
                 rightArm.setRotY(FIRING_ARM_YAW_OFFSET + head.getRotY());
@@ -200,18 +181,11 @@ public class MarineAnimator extends AzEntityAnimator<Marine> {
     }
 
     /**
-     * The player's swimming animation, ported from {@code HumanoidModel.setupAnim}. Blended in by {@code swimAmount}
-     * exactly as vanilla does, so it fades in and out over a few ticks instead of snapping.
+     * The player's swimming animation, ported from {@code HumanoidModel.setupAnim} and blended in by {@code swimAmount} as
+     * vanilla does. Every X and Y angle is negated and every Z angle is not: an Azure bone turns the opposite way to a
+     * {@code ModelPart} on X and Y, and both compose Z, Y, X in that order.
      * <p>
-     * ⚠⚠ EVERY X AND Y ANGLE IS NEGATED AND EVERY Z ANGLE IS NOT. Same conversion as the aim pose above: an Azure bone
-     * turns the opposite way to a {@code ModelPart} on X and Y. That is the {@code scale(-1, -1, 1)} vanilla applies
-     * before drawing a model - a half-turn about Z - so conjugating a rotation through it flips X and Y and leaves Z
-     * alone. Both systems compose Z, then Y, then X ({@code ModelPart.translateAndRotate} uses {@code rotationZYX};
-     * BLib's {@code rotateMatrixAroundBone} multiplies Z, Y, X in that order), so the per-axis flip is the whole
-     * conversion.
-     * <p>
-     * The arm stroke yields to the aim pose (an aggressive marine keeps its gun up, as a player using an item does in
-     * vanilla) and to a held-item use for the same reason. The legs and head always take the swim.
+     * The arm stroke yields to the aim pose and to a held-item use; the legs and head always take the swim.
      */
     /**
      * Hand over hand up a bank: each arm reaches up the wall and pulls down while the other reaches, the legs push in
@@ -262,11 +236,8 @@ public class MarineAnimator extends AzEntityAnimator<Marine> {
         AzBone leftLeg,
         AzBone rightLeg
     ) {
-        // ⚠⚠ Oct 5 - A PIT CLIMB IS NOT A SWIM STROKE. The stroke is timed off walkAnimation, which only advances with
-        // SIDEWAYS movement; a climbing marine moves straight up, so the stroke froze mid-sweep - and on a body
-        // standing
-        // upright against the wall that frozen frame was one arm stuck straight in the air. While the synced climb
-        // direction is set, a hand-over-hand climb timed off the clock runs instead.
+        // A pit climb is not a swim stroke: the stroke is timed off walkAnimation, which only advances with sideways movement,
+        // so it froze with an arm in the air. While the synced climb direction is set, a clock-timed climb runs instead.
         if (animatable.scrambleDirection.get() >= 0) {
             applyClimb(animatable, partialTicks, leftArm, rightArm, leftLeg, rightLeg);
             return;

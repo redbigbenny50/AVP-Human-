@@ -33,33 +33,20 @@ public record FireModeConfig(
     int tracerFrequency,
 
     /**
-     * How many rounds a non-player shooter fires before pausing. 1 means no burst — it simply keeps firing at
-     * {@link #cooldownInTicks}, which is what a flamethrower or a pump shotgun wants.
-     * <p>
-     * This exists because a marine holds the trigger perfectly and forever, so a weapon's rate of fire alone does not
-     * describe how it should SOUND in their hands. A pulse rifle is a three-round-burst weapon; a smartgun is meant to
-     * shred; Old Painless spins up and then empties. That is per-weapon character, so it lives on the weapon.
+     * How many rounds a non-player shooter fires before pausing; 1 means no burst, just firing at
+     * {@link #cooldownInTicks}. Marines hold the trigger perfectly, so each weapon sets its own burst character.
      */
     int burstRounds,
 
     /**
-     * How many ticks the muzzle flash stays lit after a shot.
-     * <p>
-     * ⚠ THE FLASH IS A HIDDEN-STATE GATE IN THE RENDERER, NOT AN ANIMATION. Guns whose shoot clip also drives the
-     * gFlash bone have TWO drivers on one bone and the clip wins - see the note in GunData on the smartgun.
-     * </p>
+     * How many ticks the muzzle flash stays lit after a shot. The renderer hides or shows the bone; a shoot clip that
+     * also drives gFlash overrides it.
      */
     int muzzleFlashDurationInTicks,
 
     /**
-     * Blinks the muzzle flash on and off every N ticks while the gun is firing. Zero - the default - means a steady
-     * flash for the whole of {@link #muzzleFlashDurationInTicks}, which is right for anything that fires slower than
-     * that duration.
-     * <p>
-     * ⭐ THIS EXISTS FOR THE MACHINE GUNS. A weapon firing every tick re-lights the flash before it can expire, so a
-     * steady flash is simply ON FOREVER and reads as one long flame rather than hundreds of rounds. [stated] "can we
-     * have it continuously flash of and on when holding down the left mouse button for the smartgun."
-     * </p>
+     * Blinks the muzzle flash every N ticks while firing; 0 (the default) is a steady flash for
+     * {@link #muzzleFlashDurationInTicks}. For machine guns, whose flash would otherwise never go out.
      */
     int muzzleFlashStrobeIntervalInTicks
 ) {

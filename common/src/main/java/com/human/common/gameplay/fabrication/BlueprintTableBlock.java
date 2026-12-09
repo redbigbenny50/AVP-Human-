@@ -13,9 +13,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * [stated] Oct 13: the blueprint table - the same block as the commissary villager's job site. It needs no power. It
- * keeps nothing of its own: like a stonecutter, whatever is in its slots goes back to the player when the screen
- * closes, so there is nothing in the block to lose when it is broken or its chunk unloads.
+ * The blueprint table, also the commissary villager's job site. Needs no power and stores nothing: like a
+ * stonecutter, its slots go back to the player when the screen closes.
  */
 public class BlueprintTableBlock extends Block {
 

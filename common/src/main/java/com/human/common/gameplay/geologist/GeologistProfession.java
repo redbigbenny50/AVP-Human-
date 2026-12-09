@@ -22,17 +22,12 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * The Geologist, worked at the Geology Table ([stated] Nov 17). He opens Volume 1, as the Electrician opens Volume 2
- * and the Machinist Volume 3. His outfit - "a miners coat with a hard hat with a light on it and some geology tools
- * strapped to him", as armour on the colonist, not a new model: a white hard hat with a headlamp, a slate-blue
- * knee-length coat with reflective bands, a rock hammer strapped to his back, sample pouches at both hips and a hand
- * lens on his chest, and canvas trousers with knee pads.
- * <h2>TRADES</h2>
- * <ul>
- * <li>SELLS Volume 1 of the manual, bundles of this mod's raw ores, and a geode.</li>
- * <li>BUYS coal, raw iron, raw copper, raw gold and amethyst shards in bulk.</li>
- * <li>[stated] Nov 17 - like every colonist, the W-Y faction license as his last trade.</li>
- * </ul>
+ * The Geologist, worked at the Geology Table. He opens Volume 1 of the manual, as the Electrician opens Volume 2 and
+ * the Machinist Volume 3. His outfit is armour on the colonist model: hard hat with headlamp, banded coat, rock hammer,
+ * sample pouches and knee pads.
+ * <p>
+ * Sells Volume 1, bundles of this mod's raw ores and a geode; buys coal, raw metals and amethyst in bulk; and, like
+ * every colonist, the W-Y faction license last.
  */
 public final class GeologistProfession implements ColonistProfession {
 

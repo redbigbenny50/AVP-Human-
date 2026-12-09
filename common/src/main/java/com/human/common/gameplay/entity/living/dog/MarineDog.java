@@ -30,11 +30,8 @@ public class MarineDog extends Wolf {
     private static final String NBT_ASSIGNED_TO_MARINE = "AssignedToMarine";
 
     /**
-     * True once a Marine has claimed this dog. Only THEN does losing its owner mean anything.
-     * <p>
-     * The despawn rule used to read "no Marine owner" as "invalid", which was right for the patrol dogs it was written
-     * for but killed a spawn-egg dog on its first tick, before a player could even look at it. A dog that never
-     * belonged to a Marine is not an orphan; it is just a dog.
+     * True once a Marine has claimed this dog; only then does losing its owner make it invalid. A spawn-egg dog that
+     * never had a Marine is just a dog, not an orphan to despawn.
      */
     private boolean assignedToMarine;
 
@@ -85,8 +82,8 @@ public class MarineDog extends Wolf {
     }
 
     /**
-     * A Marine's dog cannot be won over — it already has a handler. A stray one is tamed with CORNBREAD rather than the
-     * bones a vanilla wolf wants: these are working dogs raised on rations, not wild animals.
+     * A Marine's dog cannot be won over - it already has a handler. A stray one is tamed with cornbread rather than
+     * bones.
      */
     @Override
     public @NotNull InteractionResult mobInteract(Player player, @NotNull InteractionHand interactionHand) {

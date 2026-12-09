@@ -21,20 +21,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * [stated] Oct 21 - a metal ladder (steel, titanium, ferroaluminum, aluminum, composite): "like a wooden ladder but
- * they dont need a block behind them to continue down. think of them like vines".
- * <ul>
- * <li><b>Hangs like a vine.</b> The top ladder of a run needs a solid face behind it, as any ladder does. Every ladder
- * under it needs only the ladder directly above (a metal ladder facing the same way), so a run can hang off a ledge or
- * down an open shaft.</li>
- * <li><b>Breaks like a vine.</b> Take a ladder out and everything hanging from it below comes down too, each dropping
- * itself. The ones above stay.</li>
- * <li><b>Builds down like scaffolding in reverse.</b> [stated] "once you place the ladder at the top if you right click
- * with a similar ladder it then adds another ladder to the bottom until it cant go down further." Right-clicking any
- * ladder in a run with the SAME ladder adds one at the bottom of the run. Sneak to place normally instead.</li>
- * <li><b>Climbable</b> from the {@code minecraft:climbable} tag, like every ladder.</li>
- * </ul>
- * Never grows. ⚡ The walk to the bottom of a run is bounded by the world's height and only runs on a right-click.
+ * A metal ladder that hangs like a vine: only the top of a run needs a solid face behind it, the rest need the same
+ * ladder above, and breaking one drops everything hanging below it. Right-clicking a run with the same ladder adds one
+ * at the bottom (sneak to place normally). Climbable through the {@code minecraft:climbable} tag. The walk to the
+ * bottom of a run is bounded by world height and only runs on a right-click.
  */
 public class MetalLadderBlock extends LadderBlock {
 

@@ -12,38 +12,25 @@ import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Backing off just far enough to keep fighting from outside the enemy's reach.
- * <p>
- * This is what a player does without thinking about it: hit, give ground as the thing closes, hit again. A marine that
- * plants its feet at the edge of its own reach and lets a zombie walk into contact is trading blow for blow with
- * something that has more health than it does, and losing.
- * <p>
- * Movement is a STRAFE, never a path. Strafing is the one mode that leaves {@code yRot} alone, so the marine gives
- * ground while still facing - and still shooting or swinging at - what it is fighting. A path would turn it around.
+ * Backs off just far enough to keep fighting from outside the enemy's reach: hit, give ground as it closes, hit again.
+ * Movement is a strafe, never a path, because strafing leaves {@code yRot} alone so the marine keeps facing and
+ * attacking its target.
  */
 public class MaintainStandoffAction {
 
     /**
-     * Unhurried. The marine is holding distance while it fights, not fleeing, and a full sprint backwards would open
-     * the range further than the weapon wants and read as a rout.
+     * Unhurried: holding distance while fighting, not fleeing. A full sprint backwards would open the range further
+     * than the weapon wants.
      */
     private static final double STANDOFF_SPEED_MODIFIER = 0.8;
 
-    /**
-     * How far ahead the ground is checked before committing to a step.
-     */
+    /** How far ahead the ground is checked before committing to a step. */
     private static final double FOOTING_PROBE_DISTANCE_IN_BLOCKS = 1.5;
 
     /**
-     * ⚠⚠ THE DROP GUARD. How far the ground behind may fall away and still be worth stepping onto.
-     * <p>
-     * One block is a step a marine walks back up without thinking. Two is a scramble. Anything past that is a ledge,
-     * and a marine that backs off a cliff while concentrating on a zombie has done something far worse to itself than
-     * the zombie was going to. So the probe walks DOWN from the intended position looking for real footing within this
-     * many blocks, and if it does not find any the marine stands its ground instead.
-     * <p>
-     * Standing and fighting is the correct failure: it is what the marine would have done anyway before this behaviour
-     * existed, so a cornered or cliff-edge marine simply loses the improvement rather than gaining a hazard.
+     * How far the ground behind may drop and still be stepped onto. The probe looks down from the intended spot for
+     * footing within this many blocks; if there is none, the marine stands its ground, which is what it did before this
+     * behaviour existed.
      */
     private static final int MAXIMUM_SAFE_DROP_IN_BLOCKS = 1;
 
@@ -99,12 +86,9 @@ public class MaintainStandoffAction {
     }
 
     /**
-     * Whether there is ground behind the marine it can step onto and get back from.
-     * <p>
-     * ⚠ {@code getPathTypeStatic} returns WALKABLE only when the probe block is open AND the block beneath it is solid,
-     * so a level step passes on the first test. When it does not, the probe walks downward: finding solid footing one
-     * block down is a step, and anything deeper is refused. It also screens lava and fire for free, since those return
-     * their own path types rather than WALKABLE.
+     * Whether there is ground behind the marine it can step onto and get back from. {@code getPathTypeStatic} returns
+     * WALKABLE only for an open block over a solid one, so a level step passes first; otherwise the probe walks down,
+     * up to {@value #MAXIMUM_SAFE_DROP_IN_BLOCKS} block. Lava and fire fail for free, having their own path types.
      */
     private static boolean hasSafeFooting(Marine marine, Vec3 awayDirection) {
         var probe = marine.position().add(awayDirection.scale(FOOTING_PROBE_DISTANCE_IN_BLOCKS));
@@ -120,8 +104,8 @@ public class MaintainStandoffAction {
     }
 
     /**
-     * Straight away from the target, flattened. The vertical component is dropped because a marine cannot back away
-     * upward and following it would only tilt the strafe inputs.
+     * Straight away from the target, flattened: a marine cannot back away upward, and the vertical part would only tilt
+     * the strafe inputs.
      */
     private static Vec3 computeAwayDirectionOrNull(Marine marine, LivingEntity attackTarget) {
         var horizontalOffset = new Vec3(

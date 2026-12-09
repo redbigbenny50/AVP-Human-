@@ -94,7 +94,7 @@ public class FusePanelScreen extends AbstractContainerScreen<FusePanelMenu> {
         return Math.max(0, devices().size() - ROWS);
     }
 
-    /** [stated] Oct 2: the standard Priority side button, beside the panel's own priority bars. */
+    /** The standard Priority side button, beside the panel's own priority bars. */
     private com.human.client.screen.widget.OptionSideControls controls;
 
     @Override
@@ -241,7 +241,7 @@ public class FusePanelScreen extends AbstractContainerScreen<FusePanelMenu> {
             var name = icon.isEmpty() ? Component.translatable("gui.avp_human.fuse_panel.unknown") : icon.getHoverName();
 
             graphics.drawString(font, font.plainSubstrByWidth(name.getString(), LIST_W - 36), x + 20, y + 1, 0xFFFFFF, true);
-            // ⚠ Oct 23 - cut at the same width as the name above it: far-out coordinates ran past the row.
+            // Cut at the same width as the name: far-out coordinates ran past the row.
             graphics.drawString(
                 font,
                 com.human.client.screen.widget.GuiText.fit(font, pos.getX() + ", " + pos.getY() + ", " + pos.getZ(), LIST_W - 36),

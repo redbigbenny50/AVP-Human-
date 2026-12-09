@@ -27,7 +27,7 @@ public class HumanGunItems {
         HumanServices.FACTORY.createGunSupplier(GunData.FLAMETHROWER_SEVASTOPOL)
     );
 
-    /** [stated] Oct 18 - the chem thrower, ammo = the vaporizer's tanks; his model with the player-arm rig. */
+    /** The chem thrower; its ammunition is the vaporizer's tanks, and its model uses the player-arm rig. */
     public static final BLibHolder<Item> CHEM_THROWER = create(
         "chem_thrower",
         HumanServices.FACTORY.createGunSupplier(GunData.CHEM_THROWER)
@@ -86,7 +86,7 @@ public class HumanGunItems {
         REGISTRY.registerAll();
         IDENTITY_REGISTRY.register(F903WE_RIFLE);
         IDENTITY_REGISTRY.register(FLAMETHROWER_SEVASTOPOL);
-        // ⚠ Required for any BLib-animated item: without it the animator is not kept per gun and the clips never play.
+        // Required for any BLib-animated item: without it the animator is not kept per gun and the clips never play.
         IDENTITY_REGISTRY.register(CHEM_THROWER);
         IDENTITY_REGISTRY.register(M37_12_SHOTGUN);
         IDENTITY_REGISTRY.register(M41A_PULSE_RIFLE);

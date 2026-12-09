@@ -16,7 +16,7 @@ public class HumanCompostables {
 
     private static final BLibCompostableRegistry REGISTRY = Human.MOD.registries().createCompostableRegistry();
 
-    /** [stated] Oct 1: a kelp block always adds a layer, so 7 make one bone meal. */
+    /** A kelp block always adds a layer, so 7 make one bone meal. */
     public static final float KELP_BLOCK_CHANCE = 1.0F;
 
     public static void initialize() {

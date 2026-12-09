@@ -12,21 +12,9 @@ import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * ⭐ Oct 7 - AN OPEN PIPE END DRAWING FROM THE WORLD. [stated] "a pipe that ends in a liquid can be set to intake fluid
- * so like say i put the end of a pipe into water between two source blocks ie an infinite water source and i set it to
- * intake it will suck up water and it will auto apply that liquid to its filter." / "have it work on any liquid source
- * that way its functionality is the same even if it only sucks it in the one time." A real pump comes later.
- * <ul>
- * <li>Only a pipe END facing open fluid gets this port (PipeBlock.compute), and only while that end is set to
- * <b>Pull</b>; on Auto it does nothing, so a pipe dipped into a lake never starts draining it by itself.</li>
- * <li>Any fluid source that can be scooped: water, lava, black goo, waterlogged blocks. It takes a whole bucket and
- * removes that source, like a bucket. Infinite water refills itself; anything else is gone once taken.</li>
- * <li>One bucket every {@value #INTAKE_INTERVAL_TICKS} ticks per end (two a second), and only when something on the
- * network can take the whole bucket - the network asks the sink first, so a source is never removed for nothing.</li>
- * <li>The first fluid it takes goes into that end's filter (when the filter is empty and set to allow), so the end
- * carries only that fluid from then on. The player can still edit or clear it.</li>
- * <li>Flowing (non-source) fluid is never taken. The world is never filled through an intake.</li>
- * </ul>
+ * An open pipe end drawing source fluid from the world, only while that end is set to Pull. Takes a whole bucket
+ * every {@value #INTAKE_INTERVAL_TICKS} ticks, removing the source like a bucket, and only when the network can take it.
+ * The first fluid taken goes into the end's empty allow filter. Flowing fluid is never taken; nothing is ever placed.
  */
 public final class FluidIntakePort implements PipeFluidAccess.Port {
 
@@ -123,8 +111,8 @@ public final class FluidIntakePort implements PipeFluidAccess.Port {
         if (pipe != null) {
             pipe.setIntakeReadyAt(face, level.getGameTime() + INTAKE_INTERVAL_TICKS);
 
-            // [stated] "it will auto apply that liquid to its filter" - only into an empty allow-list, never over
-            // what the player set, and never into a block-list (where it would do the opposite).
+            // Auto-apply the fluid to the end's filter: only into an empty allow-list, never over what the player set,
+            // and never into a block-list.
             var filter = pipe.getFilter(face);
 
             if (filter.isEmpty() && !filter.isBlockList()) {

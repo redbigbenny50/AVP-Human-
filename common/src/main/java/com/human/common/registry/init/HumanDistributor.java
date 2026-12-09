@@ -19,13 +19,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /**
- * The distributor. [stated] Oct 17 - a 1x1 tier-1 machine (same family as the press, hydrator, freezer and grinder),
- * running on the shared machine code as {@link ElectricMachineKind#DISTRIBUTOR}. Three editions ([stated] Oct 18): the
- * standard one (crafted), and Weyland-Yutani and USCM (fabricator only) - one machine, three skins.
- * <p>
- * ⚠ The block entity type is typed as {@link ElectricMachineBlockEntity} - the shared machine code (ticker, renderer,
- * menu, pipes) is written against it - and builds a {@link DistributorBlockEntity}, which is one.
- * </p>
+ * The distributor: a 1x1 tier-1 machine on the shared machine code as {@link ElectricMachineKind#DISTRIBUTOR}. Three
+ * editions: standard (crafted), Weyland-Yutani and USCM (fabricator only). The block entity type is typed as
+ * {@link ElectricMachineBlockEntity}, which the shared code is written against, and builds a
+ * {@link DistributorBlockEntity}.
  */
 public final class HumanDistributor {
 
@@ -43,10 +40,7 @@ public final class HumanDistributor {
         () -> new DistributorBlock(properties())
     );
 
-    /**
-     * [stated] Oct 18 - the Weyland-Yutani and USCM editions: the same machine in their palettes, made in the
-     * fabricator.
-     */
+    /** The Weyland-Yutani and USCM editions: the same machine in their palettes, made in the fabricator. */
     public static final BLibHolder<Block> WY_DISTRIBUTOR = BLOCKS.createHolder(
         "wy_electric_distributor",
         () -> new DistributorBlock(properties())

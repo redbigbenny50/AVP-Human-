@@ -13,9 +13,9 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
 /**
- * A genetic machine's item port as pipes and hoppers see it ([stated] Oct 27: the Separator takes empty tubes, the
- * Splicer empty syringes): items IN only, through one face, into the given slots, and only items the filter accepts.
- * Nothing comes out. With no port face it is closed on every side.
+ * A genetic machine's item port as pipes and hoppers see it (empty tubes into the Separator, empty syringes into the
+ * Splicer): items in only, through one face, into the given slots, if the filter accepts them. Nothing comes out. With
+ * no port face it is closed on every side.
  */
 public record MachinePort(
     Container items,

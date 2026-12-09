@@ -22,8 +22,8 @@ public record ArmorCaseContainerContents(
     );
 
     /**
-     * One held piece. Dec 6 - a piece whose mod was removed reads back as an empty slot. Read strictly, it failed, and
-     * that failure took the whole Armor Case - and the other three pieces in it - out of the inventory.
+     * One held piece. A piece whose mod was removed reads back as an empty slot rather than failing, which would lose
+     * the whole Armor Case and the other pieces in it.
      */
     private static final Codec<ItemStack> PIECE = Codec.withAlternative(
         ItemStack.OPTIONAL_CODEC,

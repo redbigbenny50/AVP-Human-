@@ -24,13 +24,10 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The Gene Analyzer's database screen (approved genetic_analyzer_v2_ingame_scale3.png, 432x336, Oct 28).
- * <p>
- * Slots at the mockup's cells: the SAMPLE TRAY (filled syringes), PAPER and BLACK DYE, the DOCUMENT output, and the
- * player's inventory. Whoever puts a syringe in the tray owns that scan's discoveries. PRINT DOCUMENT arrives as a
- * packet with the ticked ids; one paper and one black dye make one Genetic Research, teaching only what the printing
- * player actually knows.
- * </p>
+ * The Gene Analyzer's database screen, laid out to the approved 432x336 mockup: sample tray (filled syringes),
+ * paper and black dye, the document output, and the player's inventory. Whoever puts a syringe in the tray owns
+ * that scan's discoveries. PRINT DOCUMENT turns one paper and one black dye into one Genetic Research holding
+ * only what the printing player knows.
  */
 public class GeneAnalyzerMenu extends AbstractContainerMenu {
 
@@ -204,9 +201,7 @@ public class GeneAnalyzerMenu extends AbstractContainerMenu {
         super.broadcastChanges();
     }
 
-    /**
-     * The header's POWER readout: what the grid's stores hold. Once a second while open - a snapshot walks the grid.
-     */
+    /** The header's POWER readout: what the grid's stores hold. Once a second while open; a snapshot walks the grid. */
     private void refreshPower() {
         if (analyzer == null || !(analyzer.getLevel() instanceof ServerLevel level)) {
             return;

@@ -29,9 +29,8 @@ public abstract class MixinAnimal_GeneCarrier extends AgeableMob implements Gene
     public abstract void finalizeSpawnChildFromBreeding(ServerLevel level, Animal animal, @Nullable AgeableMob baby);
 
     /**
-     * [stated] Oct 25 - the bonus-embryo extra babies stop when 60 or more of the same animal already live nearby, so a
-     * gene-boosted pen cannot snowball. Game rule {@code humanBonusEmbryoCrowdCap} turns the cap off. Only the BONUS
-     * babies are capped; the normal vanilla baby is always born.
+     * Bonus-embryo babies stop when 60 or more of the same animal already live nearby, so a gene-boosted pen cannot
+     * snowball. Game rule {@code humanBonusEmbryoCrowdCap} turns the cap off; the normal vanilla baby is always born.
      */
     @Unique
     private static final int avp_human$BONUS_EMBRYO_CROWD_CAP = 60;
@@ -72,12 +71,11 @@ public abstract class MixinAnimal_GeneCarrier extends AgeableMob implements Gene
         var babyGeneContainer = geneCarrier.getOrCreateGeneManager().getGeneContainer();
 
         var parentGeneContainer = getOrCreateGeneManager().getGeneContainer();
-        // ⚠ This used to read THIS animal's container a second time, so the mate was ignored and the first parent's
-        // genes were added twice. The mate is the other parent.
+        // The mate is the other parent; reading this animal's container twice would double its genes.
         var otherParentGeneContainer = ((GeneCarrier) mate).getOrCreateGeneManager().getGeneContainer();
 
-        // [stated] Oct 25 - Option A blend (see GeneInheritance). Dormant genes of both parents wake in the baby.
-        // With both parents' ids the baby gets a family record, and a modified line gets inbreeding strain.
+        // Blend both parents (see GeneInheritance); dormant genes of both wake in the baby. With both parents' ids the
+        // baby gets a family record, and a modified line gets inbreeding strain.
         GeneInheritance.blendInto(
             parentGeneContainer,
             ((net.minecraft.world.entity.Entity) (Object) this).getUUID(),

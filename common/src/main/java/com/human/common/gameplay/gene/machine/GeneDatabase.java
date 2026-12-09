@@ -21,16 +21,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What the Gene Analyzer knows about the world's genes, worked out from the species data (gene_bonus_data) and the
- * advanced-gene recipes. Server side; the Analyzer screen filters it to what its user has discovered.
- * <ul>
- * <li>{@link #donorsOf}: every species carrying a gene, with its donor tier (Prime/Strong/Average/Weak, or a weakness),
- * best first - the GENES tab's DONORS list and SEARCH's CARRIED BY.</li>
- * <li>{@link #genesOf}: a species' genes and tiers - the SPECIES tab.</li>
- * <li>{@link #unlocks}: which mutations a gene helps unlock - SEARCH's HELPS UNLOCK.</li>
- * <li>{@link #foundIn}: the biomes a species spawns in naturally - SEARCH's location and SPECIES' FOUND IN.</li>
- * </ul>
- * ⚡ Nothing is cached across datapack reloads; it is built when a screen asks, which is rare.
+ * What the Gene Analyzer knows about the world's genes, worked out from species data (gene_bonus_data) and the
+ * advanced-gene recipes: {@link #donorsOf}, {@link #genesOf}, {@link #unlocks} and {@link #foundIn}. Server side; the
+ * screen filters it to what its user has discovered. Not cached across datapack reloads; built when a screen asks.
  */
 public final class GeneDatabase {
 

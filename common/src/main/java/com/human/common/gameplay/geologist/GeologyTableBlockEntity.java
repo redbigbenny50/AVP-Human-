@@ -36,18 +36,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The Geology Table ([stated] Nov 17). UNPOWERED - it is a Volume 1 machine, from before the grid - and about ten
- * seconds an ore. One input slot, six output slots: the ore's main drop first, then any impurity, sieve find or geode
- * contents.
- * <ul>
- * <li>Hoppers and pipes put items in from the top and the sides, and take them out from the bottom.</li>
- * <li>A job starts only when the input matches a {@link GeologyRecipe}; it picks the highest {@code priority} one.</li>
- * <li>When a job's outputs do not all fit, the rest wait inside the table ({@code pending}) and no new job starts until
- * they are out - nothing is ever thrown away.</li>
- * <li>⚠ An assay never copies a block: if the ore's loot drops the ore itself (ancient debris, a modded ore that drops
- * its block), the table refuses it and remembers that item, so a block can never be put through again and again for
- * free impurities.</li>
- * </ul>
+ * The Geology Table: unpowered, one input slot and six outputs (the ore's main drop first, then impurities, sieve finds
+ * or geode contents). Hoppers and pipes insert from the top and sides and extract from the bottom. A job needs a
+ * matching {@link GeologyRecipe} (highest {@code priority} wins); outputs that do not fit wait inside ({@code pending})
+ * and block new jobs. An ore whose loot drops itself is refused and remembered, so it cannot be assayed repeatedly.
  */
 public class GeologyTableBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
 
@@ -72,7 +64,7 @@ public class GeologyTableBlockEntity extends BlockEntity implements WorldlyConta
 
     private static final int[] OUTPUT_SLOTS = { 1, 2, 3, 4, 5, 6 };
 
-    /** [stated] Nov 17 - "Fortune III roll, min 2": never fewer than two of the ore's main drop. */
+    /** Fortune III roll, minimum 2: never fewer than two of the ore's main drop. */
     private static final int MIN_MAIN = 2;
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);

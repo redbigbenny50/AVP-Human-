@@ -19,16 +19,9 @@ import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Cryofluid, the cryotube fuel. [stated] Oct 1: cryogel goes into the press and comes out as cryofluid, which is what
- * the cryotube controller burns.
- * <p>
- * [stated] It has LAVA'S PROPERTIES - thick, slow and short-spreading - but none of lava's heat: no light, no fire, and
- * it puts fires out. Lava's own overworld numbers are used for the spread (slope 2, drop-off 2, 30-tick delay). There
- * are no infinite sources, so every block of it comes out of a press.
- * </p>
- * <p>
- * Standing in it freezes you; see {@link CryoFreezing}, which the liquid block calls.
- * </p>
+ * Cryofluid, the cryotube fuel, pressed from cryogel. It has lava's flow (slope 2, drop-off 2, 30-tick delay) but none
+ * of its heat: no light, no fire, and it puts fires out. No infinite sources. Standing in it freezes you
+ * ({@link CryoFreezing}).
  */
 public abstract class CryofluidFluid extends FlowingFluid {
 

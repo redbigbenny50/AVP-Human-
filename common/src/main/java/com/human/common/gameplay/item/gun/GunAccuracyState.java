@@ -13,41 +13,23 @@ import java.util.UUID;
 public final class GunAccuracyState {
 
     /**
-     * ⚠⚠ THIS MAP LEAKED, AND IT LEAKED PER SHOOTER - NOT PER PLAYER.
-     * <p>
-     * It is keyed on {@link LivingEntity}, so every MARINE that fires gets an entry too, and marines die constantly. On
-     * a busy server the growth came from them, not from the handful of players. Nothing ever removed an entry: no
-     * clear, no removeIf, no lifecycle hook.
-     * </p>
-     * <p>
-     * ⭐ DROPPING AN ENTRY IS SAFE AND ALWAYS WAS. {@code nextShot} uses {@code computeIfAbsent}, and {@code snapshot}
-     * already handles {@code state == null} by falling back to zero bloom and shot index 0 - which is EXACTLY the state
-     * a shooter recovers to after {@value #RECOVERY_WINDOW_TICKS} idle ticks. A missing entry and a fully recovered
-     * entry are indistinguishable, so pruning changes no behaviour whatsoever.
-     * </p>
+     * Keyed per shooter, marines included, so it is swept to stay bounded. Dropping an entry is safe: a missing entry
+     * behaves exactly like one that has fully recovered.
      */
     private static final Map<UUID, State> STATES = new HashMap<>();
 
-    /**
-     * Past this many idle ticks a shooter's recoil has fully reset - see the {@code shotIndex} resets below, which
-     * already used this figure as a literal in two places.
-     */
+    /** Past this many idle ticks a shooter's recoil has fully reset. */
     private static final int RECOVERY_WINDOW_TICKS = 12;
 
     /**
-     * ⚠ SWEEP CADENCE, NOT A TIMER. The sweep runs on every 64th call to {@link #nextShot}, so it costs nothing when
-     * nobody is shooting and cannot run at all on an idle server - no tick hook, no scheduler, no lifecycle wiring.
-     * <p>
-     * ⭐ A power of two so the modulo folds to a mask, and large enough that a full magazine dumped by one shooter
-     * triggers at most one sweep.
-     * </p>
+     * The sweep runs on every 64th call to {@link #nextShot}, so it costs nothing when nobody is shooting and needs no
+     * tick hook. One shooter's full magazine triggers at most one sweep.
      */
     private static final int SWEEP_INTERVAL_SHOTS = 64;
 
     /**
-     * ⚠ Entries are kept well past recovery before being dropped. Pruning exactly at the recovery window would churn
-     * the map for a shooter firing in bursts - allocating a fresh State every burst - for no memory benefit. Eight
-     * times the window is still under a second of game time and removes anything genuinely finished.
+     * Entries are kept well past recovery so a shooter firing in bursts doesn't churn the map; eight times the window
+     * is still under a second.
      */
     private static final long STALE_AFTER_TICKS = RECOVERY_WINDOW_TICKS * 8L;
 
@@ -84,16 +66,8 @@ public final class GunAccuracyState {
     }
 
     /**
-     * Drops shooters that finished recovering long ago.
-     * <p>
-     * ⚠ Called from {@link #nextShot} only, and only every {@value #SWEEP_INTERVAL_SHOTS} shots. Sweeping on every shot
-     * would walk the whole map inside the firing path, which is the one place that must stay cheap.
-     * </p>
-     * <p>
-     * ⚠ {@code lastShotTick} starts at {@code Long.MIN_VALUE / 2}, so a State created and never fired would subtract to
-     * a huge positive elapsed and be swept immediately. That cannot happen - the entry is only ever created one line
-     * before its tick is stamped - but the guard below makes it impossible rather than merely unlikely.
-     * </p>
+     * Drops shooters that finished recovering long ago. Runs from {@link #nextShot} only every
+     * {@value #SWEEP_INTERVAL_SHOTS} shots, so the firing path stays cheap.
      */
     private static void sweepStaleStates(long gameTime) {
         if (++shotsSinceSweep < SWEEP_INTERVAL_SHOTS) {

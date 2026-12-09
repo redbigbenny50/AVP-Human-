@@ -16,13 +16,12 @@ import java.util.List;
 public class SentryTurretBlockItem extends BlockItem {
 
     /**
-     * ⚠ The two control lines are not decoration. Picking the turret up USED to be a plain right-click and is now sneak
-     * + right-click, because plain right-click reports what the turret is waiting on - and a player who learned the old
-     * gesture has no other way to discover the new one.
+     * The two control lines matter: pick-up moved from plain right-click to sneak + right-click (plain right-click now
+     * reports what the turret is waiting on), and the tooltip is the only way to discover that.
      */
     private static final List<Component> TOOLTIP_COMPONENTS = new TooltipHintBuilder()
         .addCategory(TooltipCategoryType.REQUIREMENTS)
-        // [stated] Sep 30: power, not redstone - a battery in its slot or a fuse panel.
+        // Power, not redstone: a battery in its slot or a fuse panel.
         .addNegativeEffect("tooltip.avp_human.requires_sentry_power")
         .addNegativeEffect(HumanTooltipTranslationKeys.REQUIRES_NEARBY_AMMO_CHEST_WITH_AMMO)
         .addCategory(TooltipCategoryType.WHEN_PLACED_IN_WORLD)
@@ -34,7 +33,7 @@ public class SentryTurretBlockItem extends BlockItem {
         super(HumanBlocks.SENTRY_TURRET.get(), new Item.Properties());
     }
 
-    /** Oct 29: old turret stacks carry a random animation id that stops them stacking - see StackableModelBlockItem. */
+    /** Old turret stacks carry a random animation id that stops them stacking - see StackableModelBlockItem. */
     @Override
     public void inventoryTick(
         @NotNull ItemStack stack,

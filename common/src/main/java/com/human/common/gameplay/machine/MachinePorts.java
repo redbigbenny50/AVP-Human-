@@ -7,9 +7,8 @@ import net.minecraft.server.level.ServerLevel;
 import java.util.function.BiConsumer;
 
 /**
- * Machine port configuration. [stated] Oct 2: each side of a machine is set for items, and for fluids on a machine with
- * a tank, to IN, OUT, BOTH or OFF. Sides are RELATIVE to the machine's front, so turning or re-placing a machine keeps
- * its layout; the defaults are exactly the fixed layouts the machines had before.
+ * Machine port configuration: each side is set for items, and for fluids on a machine with a tank, to IN, OUT, BOTH or
+ * OFF. Sides are relative to the machine's front, so turning or re-placing a machine keeps its layout.
  */
 public final class MachinePorts {
 

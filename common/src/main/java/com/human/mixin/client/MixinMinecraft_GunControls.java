@@ -19,32 +19,22 @@ public class MixinMinecraft_GunControls {
     private void avp_human$tickClientEffects(CallbackInfo callbackInfo) {
         NukeClientEffects.clientTick((Minecraft) (Object) this);
         VoxelGunEffects.clientTick((Minecraft) (Object) this);
-        // ⚠ ONCE PER GAME TICK, NOT PER FRAME. The scan does entity lookups and line-of-sight tests; the renderer
-        // re-projects whatever this chose every frame, so the boxes still move smoothly at any frame rate.
+        // Once per game tick, not per frame: the scan does entity lookups and line-of-sight tests, and the renderer
+        // re-projects the result every frame.
         SmartTargetingClient.clientTick((Minecraft) (Object) this);
     }
 
     /**
-     * Stops the use button doing its normal job while a smart weapon is held, because the tracker has taken it.
-     * <p>
-     * ⚠⚠ WITHOUT THIS, RETARGETING ALSO FIRES THE VANILLA USE ACTION - eating food, placing blocks from the off hand,
-     * opening whatever is under the crosshair. The retarget input reads the key; this is what stops the key ALSO
-     * meaning what it usually means.
-     * </p>
-     * <p>
-     * ⚠ GATED ON HAVING A TRACKER, NOT ON HOLDING A GUN. Every other gun keeps its normal right-click behaviour -
-     * including aim-down-sights, which is exactly why the retarget binding belongs on the targeting profile rather than
-     * being assumed for all of them.
-     * </p>
+     * Stops the use button's normal action (eating, placing, opening) while a weapon with a tracker is held, because
+     * the tracker uses it to retarget. Other guns keep their right-click.
      */
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     private void avp_human$cancelUseWhileTracking(CallbackInfo callbackInfo) {
         var minecraft = (Minecraft) (Object) this;
 
         if (minecraft.player != null && SmartTargeting.hasTracker(minecraft.player.getMainHandItem())) {
-            // [stated] Nov 2: "the smartgun wont mount at all" - this cancel swallowed the click before the weapon rack
-            // ever saw it. Aimed at a rack, the click goes through (the gun leaves the hand when it mounts, so there is
-            // no retarget to conflict with); everywhere else the tracker keeps the use button.
+            // Aimed at a weapon rack the click goes through, so a smart weapon can be mounted; everywhere else the
+            // tracker keeps the use button.
             if (
                 minecraft.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
                     && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
@@ -56,8 +46,7 @@ public class MixinMinecraft_GunControls {
                 return;
             }
 
-            // [stated] Nov 18 - the retarget button on a controller: Controllable presses "use" through this request,
-            // never through the key, so the tracker is told the button is down from here.
+            // Controllable presses "use" through this request, never the key, so the tracker is told here.
             SmartTargetingClient.noteUseRequested();
             callbackInfo.cancel();
         }
@@ -71,12 +60,8 @@ public class MixinMinecraft_GunControls {
     }
 
     /**
-     * Fires the held gun, and stops vanilla swinging at the same time.
-     * <p>
-     * ⚠⚠ THE FIRING USED TO RUN FROM {@code handleKeybinds} HEAD READING THE KEY DIRECTLY, AND THAT BROKE CONTROLLERS.
-     * The {@code attack} parameter here is vanilla's fully-resolved attack signal, which is where Controllable (and any
-     * other input mod) injects its controller button - patching the {@code isDown()} call inside the argument
-     * expression rather than the KeyMapping. Reading the key ourselves bypassed all of it.
+     * Fires the held gun and stops vanilla swinging. {@code attack} is vanilla's resolved attack signal, where input
+     * mods like Controllable inject their button; reading the key directly would miss it.
      */
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void avp_human$cancelGunContinueAttack(boolean attack, CallbackInfo callbackInfo) {

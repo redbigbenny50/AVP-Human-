@@ -26,29 +26,10 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What a specimen jar can hold. Dec 6 - [stated] "the specimen jar i think should be able to have like plants inside of
- * it. right now its just a jar with a bad pixel image of a face hugger", then "it can have larger plants put inside too
- * like two tall or even spore blossoms they just shrink to fit."
- * <p>
- * His rulings: the jar shows the REAL plant it was clicked with (any sapling, flower, mushroom, fern and so on); the
- * facehugger is gone; a new jar is empty; the item is not used up.
- * </p>
- * <p>
- * A plant is any block item whose block is a plant by how it is built - so other mods' flowers and saplings work with
- * no list to keep up - or is in the game's flower, sapling or crop tags.
- * </p>
- * <p>
- * Dec 6, later - [stated] "organic items can also go in the specimen jar for example royal jelly or bones or rotten
- * flesh etc. we can use the loot gene system to identify these." An organic item is shown as the item itself, standing
- * in the jar. It is organic when any mob can drop it by the loot gene rules ({@code LootGenes.isMobDrop}) or when it is
- * in the {@link #ORGANIC} tag - which holds the organic things the gene rules leave out on purpose (the jellies, plated
- * chitin), the ones no mob drops as loot (eggs, scutes, shells), and the small vanilla skulls.
- * </p>
- * <p>
- * Dec 6, later still - [stated] "specimen jar allows xeno heads? that is incorrect they are way to big to squeeze into
- * those", then "that also applies to the mob heads. a single mob head can go in a jar but a large one like the warden
- * skull for example cant". So an ordinary mob head goes in and a big one does not - see {@link #isBigHead}.
- * </p>
+ * What a specimen jar can hold: a real plant (any block item built as a plant, or in the flower, sapling or crop tags),
+ * shrunk to fit, or an organic item shown as itself. Organic means a mob can drop it by the loot gene rules
+ * ({@code LootGenes.isMobDrop}) or it is in the {@link #ORGANIC} tag. Ordinary mob heads fit; big ones do not
+ * ({@link #isBigHead}).
  */
 public final class CosmeticJarPlants {
 
@@ -66,9 +47,8 @@ public final class CosmeticJarPlants {
     }
 
     /**
-     * Whether an item is organic. ⚠ Only the server can read loot tables. A client answers with the loot gene rules'
-     * own cheap test (could this item be a mob drop at all), which never says no where the server says yes; where it
-     * says yes and the server no, the click simply does nothing.
+     * Whether an item is organic. Only the server can read loot tables; a client uses the loot gene rules' cheap
+     * could-be-a-mob-drop test, which never says no where the server says yes.
      */
     public static boolean isOrganic(net.minecraft.world.level.Level level, ItemStack stack) {
         if (stack.isEmpty()) {
@@ -109,15 +89,8 @@ public final class CosmeticJarPlants {
     }
 
     /**
-     * Whether a head is too big to squeeze into a jar. [stated] "a single mob head can go in a jar but a large one like
-     * the warden skull for example cant", and of xenomorph heads "they are way to big to squeeze into those".
-     * <p>
-     * A head's block shape cannot answer this - every xenomorph head, the queen's included, uses the same small box as
-     * a zombie head - so it goes by whose head it is: every avp_alien head and every avp_predator head, skull and
-     * trophy is big (xenomorphs, the Warden, the Elder Guardian, the Ravager), so a strain or boss added later is
-     * refused with no list to keep up; and anything in the {@link #TOO_BIG} tag, which starts with the dragon head. Any
-     * other head - vanilla's, a person's, another mod's ordinary mob head - is one mob's head and goes in.
-     * </p>
+     * Whether a head is too big for a jar. Block shape can't tell (xenomorph heads use a zombie head's box), so every
+     * avp_alien and avp_predator head is big, plus anything in the {@link #TOO_BIG} tag. Other heads go in.
      */
     private static boolean isBigHead(ItemStack stack) {
         if (stack.is(TOO_BIG)) {
@@ -164,9 +137,7 @@ public final class CosmeticJarPlants {
         return state.is(BlockTags.FLOWERS) || state.is(BlockTags.SAPLINGS) || state.is(BlockTags.CROPS);
     }
 
-    /**
-     * True for a plant that hangs from above (a spore blossom, hanging roots, vines): it is hung from the jar's lid.
-     */
+    /** True for a plant that hangs from above (a spore blossom, hanging roots, vines): it is hung from the jar's lid. */
     public static boolean hangs(Block block) {
         return block instanceof SporeBlossomBlock
             || block instanceof HangingRootsBlock
@@ -196,7 +167,7 @@ public final class CosmeticJarPlants {
                     max = Math.max(max, value);
                 }
 
-                // A cactus, cane or kelp only counts its growing with its age; they look the same at any.
+                // Fully grown; plants like cactus and kelp look the same at any age.
                 state = state.setValue(age, max);
             }
         }

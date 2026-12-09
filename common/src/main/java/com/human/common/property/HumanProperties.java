@@ -18,10 +18,8 @@ public class HumanProperties {
                 false
             );
 
-            // VISUAL BUDGETS ONLY. The branch also exposed horizontal/upward/downward radius here, defaulting to
-            // 128/64/32 - the same 128 that was diagnosed as the wrong crater size and corrected to a 5-chunk (80)
-            // radius in NuclearExplosionUtil. Those leaves are deliberately NOT carried over; the crater geometry
-            // stays with the constants that were tuned against it.
+            // Visual budgets only. The crater radius stays a constant in NuclearExplosionUtil, tuned against the
+            // crater geometry, so it is deliberately not a property.
             public static final HumanProperty<Integer> CLOUD_PARTICLE_BUDGET = new HumanProperty<>(
                 NUKE.leaf("cloud_particle_budget", BLibPropertySerializers.INT),
                 8000
@@ -40,9 +38,8 @@ public class HumanProperties {
         }
 
         /**
-         * Oct 24 - the Create converters (alternator and electric gearbox), NeoForge with Create only. [stated] "option
-         * 1 and config options yes". Defaults give whole numbers at Create's speeds: 384 FE/t out and 512 FE/t in at
-         * 256 RPM, both multiples of 8, and the same 75% round trip as Create Crafts & Additions.
+         * The Create converters (alternator and electric gearbox), NeoForge with Create only. Defaults give 384 FE/t out
+         * and 512 FE/t in at 256 RPM: whole multiples of 8 and a 75% round trip, like Create Crafts &amp; Additions.
          */
         public static class CreateConverters {
 

@@ -3,9 +3,8 @@ package com.human.neoforge.client.compat.create;
 import net.minecraft.client.gui.Font;
 
 /**
- * [stated] Oct 16 / Oct 18 - GUI text stays ONE size and never runs past its frame or into other text. Numbers cannot
- * be reworded, so a value too wide for its column (only possible once the config raises the rates) is shown in
- * thousands (12K FE/T) - same font, same size - and only as a last resort as MAX.
+ * GUI text stays one size and never runs past its frame. A number too wide for its column (only possible once the
+ * config raises the rates) is shown in thousands (12K FE/T), and only as a last resort as MAX.
  */
 final class ConverterScreenText {
 

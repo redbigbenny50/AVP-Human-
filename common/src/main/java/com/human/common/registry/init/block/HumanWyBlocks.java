@@ -29,32 +29,12 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * The Weyland-Yutani building set: 51 blocks - clean white facility walls with light-grey and W-Y yellow accents,
- * MUTHUR-green screens, rubber anti-slip floors, and its own framed window. Built like {@link HumanUscmBlocks}.
- * <p>
- * [stated] Oct 20: every W-Y block is printed in the FABRICATOR only (no crafting-table recipe) and needs the W-Y
- * LICENSE; none can be made into an individual blueprint. Both rules come from the {@code avp_human:faction/wy} item
- * tag every one of these items is in - the fabricator reads it for the license and the blueprint scanner refuses
- * anything a faction owns. 8 per craft, except the locker and the lights (1 at a time); recipes are cheap, white
- * plastic and aluminium.
- * <ul>
- * <li>Most blocks are plain cubes on steel strength.</li>
- * <li>Blocks with a FRONT (console, monitor bank, wall screen, rack, keypad and alarm pillars) face the player when
- * placed ({@link FrontFacingBlock}); their sides and back are the plain W-Y wall, their top and bottom the ceiling
- * panel.</li>
- * <li>The bordered wall, grey base, grey cap and ledge light have a strip at one edge and can go upside down
- * ({@link FlippableWallBlock}); banded walls show their band on all four sides with the plain wall on top and
- * bottom.</li>
- * <li>Wall patterns with a direction use a pillar axis so they run vertical or horizontal; floor patterns with a
- * direction face the way the player looks ({@link FloorFacingBlock}).</li>
- * <li>Every light block gives light level 15, like vanilla lights.</li>
- * <li>The locker is storage that opens like a barrel and spills its contents when broken ({@link LockerBlock}, the USCM
- * class; it has its own block entity type, {@link #LOCKER_BLOCK_ENTITY}).</li>
- * <li>The window connects to its own kind, one white W-Y frame round the whole window ({@link ConnectedWindowBlock}).
- * It never joins the USCM window.</li>
- * </ul>
- * Models, blockstates and item models are hand-written under {@code assets/avp_human}; loot, names and the pickaxe tag
- * come from datagen, which reads {@link #ALL} and {@link #ENGLISH_NAMES}.
+ * The Weyland-Yutani building set: 51 blocks of white facility walls with grey and yellow accents, MUTHUR
+ * screens, rubber floors and its own framed window. Built like {@link HumanUscmBlocks}. Every block is in the
+ * {@code avp_human:faction/wy} item tag, so it is printed only in the fabricator with the W-Y license and never
+ * as an individual blueprint. Blocks with a front, flippable walls, axis and floor patterns, lights (level 15),
+ * the locker and the window each use their own block class below. Models are hand-written; loot, names and tags
+ * come from datagen via {@link #ALL} and {@link #ENGLISH_NAMES}.
  */
 public final class HumanWyBlocks {
 
@@ -198,8 +178,8 @@ public final class HumanWyBlocks {
     );
 
     /**
-     * The W-Y locker's own block entity type. {@link LockerBlockEntity} picks this type for the W-Y locker and the USCM
-     * type for the USCM lockers, so each type only ever holds its own set's blocks.
+     * The W-Y locker's own block entity type. {@link LockerBlockEntity} picks this for the W-Y locker and the USCM
+     * type for USCM lockers, so each type holds only its own set's blocks.
      */
     public static final BLibHolder<BlockEntityType<LockerBlockEntity>> LOCKER_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.createHolder(
         "wy_locker",
@@ -208,13 +188,9 @@ public final class HumanWyBlocks {
 
     private HumanWyBlocks() {}
 
-    /**
-     * Steel-strength properties, from a FRESH builder every call, so a light level chained onto one block can never
-     * leak into another block's properties.
-     */
     private static final List<FacilityShape> SHAPES_MUTABLE = new ArrayList<>();
 
-    /** [stated] Oct 30: slabs, stairs and walls for the W-Y wall faces; slabs and stairs for the W-Y floors. */
+    /** Slabs, stairs and walls for the W-Y wall faces; slabs and stairs for the W-Y floors. */
     public static final List<FacilityShape> SHAPES = Collections.unmodifiableList(SHAPES_MUTABLE);
 
     static {
@@ -227,6 +203,7 @@ public final class HumanWyBlocks {
         shapes(SLAT_FLOOR, "wy_floor_slat_plate", "W-Y Slat Floor", false);
     }
 
+    /** Steel-strength properties from a fresh builder every call, so one block's light level never leaks into another. */
     private static BlockBehaviour.Properties steel(int light) {
         var properties = HumanBlockProperties.STEEL_SUPPLIER.get().build();
         return light > 0 ? properties.lightLevel(state -> light) : properties;

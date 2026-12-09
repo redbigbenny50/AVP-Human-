@@ -17,21 +17,10 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * The NeoForge half of liquid latex: the {@code FluidType} NeoForge demands, its client textures, and the two
- * subclasses that carry the {@code getFluidType()} override common cannot declare. Modelled directly on the
- * avp_prometheus black-goo fluid, which is proven on both loaders.
- * <h2>The properties, and why latex is not water</h2>
- * <ul>
- * <li>density {@value #DENSITY} - heavier than water's 1000, so you sink rather than float</li>
- * <li>viscosity {@value #VISCOSITY} - thick. Together with the Slowness this is what wading through latex feels
- * like</li>
- * <li>{@code canSwim(false)} - ⚠ you CANNOT swim in it. That plus the density is the real teeth behind [stated]
- * "maximum slowness while in it"; the effect alone would still let you stroke out of a deep pool</li>
- * <li>{@code canDrown(true)} - it is a liquid and it will drown you</li>
- * <li>{@code canExtinguish(false)} - latex is not water and does not put you out</li>
- * <li>{@code supportsBoating(false)}</li>
- * </ul>
- * ⚠⚠ {@link #installFactory()} MUST be called before {@code Human.initialize()}. See {@link HumanFluidFactory}.
+ * The NeoForge half of liquid latex: the {@code FluidType}, its client textures, and the subclasses carrying the
+ * {@code getFluidType()} override common cannot declare. Heavier and thicker than water, no swimming (so you
+ * cannot stroke out of a deep pool), drowns you, does not extinguish, no boats.
+ * {@link #installFactory()} must be called before {@code Human.initialize()}; see {@link HumanFluidFactory}.
  */
 public final class NeoForgeLatexFluid {
 
@@ -64,10 +53,8 @@ public final class NeoForgeLatexFluid {
                 .canSwim(false)
                 .canExtinguish(false)
                 .supportsBoating(false)
-                // ⚠ 1.0, NOT THE DEFAULT 0.5. NeoForge multiplies an entity's fall distance by this EVERY TICK it is
-                // inside the fluid, and Fabric has no such thing - so the default made falls into latex soft on
-                // NeoForge
-                // and full-damage on Fabric. Landing rules now live in FluidFallCushion and apply identically on both.
+                // 1.0, not the default 0.5: NeoForge scales fall distance by this every tick inside the fluid and Fabric has no
+                // such thing. Landings are handled by FluidFallCushion on both loaders.
                 .fallDistanceModifier(1.0F)
         ) {
 
@@ -148,8 +135,8 @@ public final class NeoForgeLatexFluid {
     );
 
     /**
-     * [stated] Oct 1: cryofluid has LAVA'S PROPERTIES - lava's own density and viscosity - but it is freezing, so it is
-     * cold, gives no light and puts fires out. You cannot swim up through it, and it will drown you.
+     * Cryofluid has lava's density and viscosity but is freezing: cold, no light, puts fires out. No swimming up
+     * through it, and it drowns you.
      */
     public static final int CRYOFLUID_DENSITY = 3000;
 

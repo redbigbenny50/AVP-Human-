@@ -15,21 +15,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 
 /**
- * The blueprint table's two jobs, for JEI and REI.
+ * The blueprint table's two jobs, for JEI and REI: scan (a scannable item + 1 raw silicon = its blueprint chip) and
+ * copy (a written chip + 2 raw silicon = 2 of that chip). Inputs and outputs cycle in step.
  * <p>
- * [stated] Oct 24 - "blueprint chips should show the blueprint table and its screen shows blocks being changing in the
- * input slot along with 1 silicon to make the blueprint of that block. Also it should show 1 blueprint chip being
- * consumed with 2 silicon to make 2 of that chip."
- * </p>
- * <ul>
- * <li><b>Scan</b>: any item the table accepts + 1 raw silicon = a blueprint chip for it. The input slot cycles through
- * every scannable item and the output cycles in step, always showing the chip for the item on screen.</li>
- * <li><b>Copy</b>: a written chip + 2 raw silicon = 2 of that chip, cycling the same way.</li>
- * </ul>
- * <p>
- * "Scannable" is decided by the table's own rule ({@link BlueprintScanning#check}) against the client's recipe book, so
- * the viewers can never show a scan the table would refuse. avp_human's own items come first in the cycle.
- * </p>
+ * "Scannable" uses the table's own rule ({@link BlueprintScanning#check}) against the client's recipe book, so the
+ * viewers never show a scan the table would refuse. avp_human's own items come first.
  */
 public record BlueprintTableRecipe(
     List<ItemStack> inputs,

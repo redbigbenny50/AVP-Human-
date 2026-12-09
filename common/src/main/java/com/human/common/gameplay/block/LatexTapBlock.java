@@ -31,20 +31,10 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * A tree tap. [stated] Sep 24: "theres a model for and item of a tree tap you place it against jungle trees and it
- * generates latex if its the full tree not just a block of jungle wood", and "one tap per tree unless its a large
- * jungle tree then it can support up to 4".
- * <h2>What counts as a tree</h2> A placed block of jungle wood is not a tree, so the tap walks the trunk it is driven
- * into and demands BOTH:
- * <ul>
- * <li>at least {@value #MIN_TRUNK_LOGS} connected jungle logs, and</li>
- * <li>jungle leaves within {@value #LEAF_SEARCH_RADIUS} of the trunk.</li>
- * </ul>
- * A wall someone built out of jungle logs has no leaves, so it taps nothing. ⚠ The leaf check is what makes this work -
- * log count alone is trivially cheesed by stacking six logs.
- * <h2>How many taps</h2> A large jungle tree has a 2x2 trunk, so trunk WIDTH is what separates the two cases: a trunk
- * occupying more than one column in both horizontal axes allows {@value #MAX_TAPS_LARGE_TREE}, anything else
- * {@value #MAX_TAPS_SMALL_TREE}. Existing taps on the same trunk are counted at placement and a further one is refused.
+ * A tree tap. It only works on a real jungle tree: the trunk it is driven into needs at least {@value #MIN_TRUNK_LOGS}
+ * connected jungle logs and jungle leaves within {@value #LEAF_SEARCH_RADIUS} blocks, so a built wall of logs taps
+ * nothing. A 2x2 trunk (wider than one column on both axes) allows {@value #MAX_TAPS_LARGE_TREE} taps, any other
+ * {@value #MAX_TAPS_SMALL_TREE}; a further tap on a full trunk is refused.
  */
 public class LatexTapBlock extends BaseEntityBlock {
 
@@ -63,8 +53,7 @@ public class LatexTapBlock extends BaseEntityBlock {
     /** Bound on the trunk walk so a player-built jungle-log mega-structure cannot make placement expensive. */
     private static final int MAX_TRUNK_SEARCH = 256;
 
-    // [stated] Oct 5: the hitbox sat on the far side from the model. FACING points AT the trunk and the model fills the
-    // half of the block against it (model x/y 7.1-8.9, from the trunk face to mid-block), so each box does too.
+    // FACING points at the trunk and the model fills the half of the block against it, so each box does too.
     private static final VoxelShape SHAPE_NORTH = Block.box(6.0, 6.0, 0.0, 10.0, 10.0, 8.0);
 
     private static final VoxelShape SHAPE_SOUTH = Block.box(6.0, 6.0, 8.0, 10.0, 10.0, 16.0);
@@ -88,11 +77,7 @@ public class LatexTapBlock extends BaseEntityBlock {
         return CODEC;
     }
 
-    /**
-     * [stated] Oct 3: the tap was invisible. ENTITYBLOCK_ANIMATED means "a block-entity renderer draws this", and the
-     * tap has none - it has an ordinary JSON model (block/latex_tap, turned per facing by its blockstate). MODEL draws
-     * it.
-     */
+    /** MODEL, not ENTITYBLOCK_ANIMATED: the tap has an ordinary JSON model and no block-entity renderer. */
     @Override
     protected @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
         return RenderShape.MODEL;
@@ -220,7 +205,7 @@ public class LatexTapBlock extends BaseEntityBlock {
         return found;
     }
 
-    /** ⚠ The anti-cheese check: a built wall of jungle logs has no canopy. */
+    /** A built wall of jungle logs has no canopy. */
     private static boolean hasLeaves(LevelReader level, Set<BlockPos> trunk) {
         for (var log : trunk) {
             for (

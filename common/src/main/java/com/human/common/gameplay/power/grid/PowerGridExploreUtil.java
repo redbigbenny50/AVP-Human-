@@ -33,17 +33,15 @@ public class PowerGridExploreUtil {
     }
 
     /**
-     * What one step of a walk reaches from {@code current}: the six faces as before, plus the steps through a
-     * multi-block machine's parts ({@link PowerParts}).
+     * What one step of a walk reaches from {@code current}: the six faces, plus the steps through a multi-block
+     * machine's parts ({@link PowerParts}).
      */
     private static List<BlockPos> neighbours(Level level, BlockPos current) {
         var out = new ArrayList<BlockPos>(6);
 
         for (var direction : VALUES) {
-            // ⭐ THE BREAKER CHECK, AND IT MUST BE ON BOTH SIDES. A face is only traversable when the block we are
-            // leaving has that face open AND the block we are entering has ITS facing side open. Checking one end would
-            // make a closed port asymmetric - power could not leave the battery but could still be pulled out of it
-            // from the far side, which is the kind of one-way leak nobody would ever find.
+            // A face is traversable only when both the block we leave and the block we enter have it open. Checking one
+            // end would make a closed port leak one way (power pulled out of a battery from the far side).
             if (!portsOpen(level, current, direction)) {
                 continue;
             }
@@ -55,7 +53,7 @@ public class PowerGridExploreUtil {
                 continue;
             }
 
-            // Oct 31 - a cable against a part of a bigger machine reaches that machine's core.
+            // A cable against a part of a bigger machine reaches that machine's core.
             var core = PowerParts.coreThrough(level, next, direction.getOpposite());
 
             if (core != null) {
@@ -87,17 +85,10 @@ public class PowerGridExploreUtil {
         }
     }
 
+    /** Determines if a connection exists between two adjacent positions. */
     /**
-     * Determines if a connection exists between two adjacent positions.
-     */
-    /**
-     * Collects the positions the walk REFUSED because their chunk was not loaded.
-     * <p>
-     * ⚠⚠ Without this the grid silently splits forever. A cable run between an offsite generator and a base crosses
-     * chunks that contain nothing but cable - no block entity, nothing that ticks. When those chunks load, NOTHING
-     * fires to re-link the two halves, because only a power block entity waking up triggers discovery and there are no
-     * power block entities in a corridor of plain cable. The frontier is what lets the manager notice.
-     * </p>
+     * Collects the positions the walk refused because their chunk was not loaded. Without this a grid split by a
+     * corridor of plain cable would never re-link: nothing ticks there to trigger discovery when those chunks load.
      */
     public static Set<BlockPos> frontierOf(Level level, Set<BlockPos> component) {
         var frontier = new HashSet<BlockPos>();
@@ -122,15 +113,15 @@ public class PowerGridExploreUtil {
 
     /** True when neither side has closed the face between these two positions. */
     public static boolean portsOpen(Level level, BlockPos from, Direction direction) {
-        // ⚠ The chunk guard applies here too: never read a block entity in an unloaded chunk just to test a port.
+        // The chunk guard applies here too: never read a block entity in an unloaded chunk just to test a port.
         if (!level.isLoaded(from)) {
             return false;
         }
 
         var to = from.relative(direction);
 
-        // Oct 22 - two power blocks that join each other directly (solar panels side by side) are connected whatever
-        // their cable faces say - see PowerNodeBlockEntity.joinsNeighbour. Both must agree.
+        // Two power blocks that join each other directly (solar panels side by side) connect whatever their cable faces
+        // say - see PowerNodeBlockEntity.joinsNeighbour. Both must agree.
         if (
             level.isLoaded(to)
                 && level.getBlockEntity(from) instanceof PowerNodeBlockEntity fromNode
@@ -141,8 +132,8 @@ public class PowerGridExploreUtil {
             return true;
         }
 
-        // Oct 24 - any block that says which faces carry power (PowerFaces), not only PowerNodeBlockEntity: the Create
-        // converters cannot extend it and would otherwise connect on every face, gear sides included.
+        // Any block that says which faces carry power (PowerFaces), not only PowerNodeBlockEntity: the Create
+        // converters cannot extend it and would otherwise connect on every face.
         if (level.getBlockEntity(from) instanceof com.human.common.gameplay.power.PowerFaces node && !node.isFaceConnectable(direction)) {
             return false;
         }
@@ -156,10 +147,9 @@ public class PowerGridExploreUtil {
     }
 
     public static boolean isConnectable(Level level, BlockPos blockPos) {
-        // ⚠⚠ THE CHUNK GUARD. level.getBlockState() on an unloaded position LOADS THAT CHUNK, so a cable run reaching
-        // a chunk border used to drag the neighbouring chunk into memory - and each newly loaded chunk could extend
-        // the walk again. One cable laid toward unexplored terrain could chain-load a corridor of chunks and stall
-        // the server. An unloaded neighbour is simply not connected; when it loads, its own placement re-links it.
+        // Chunk guard: getBlockState on an unloaded position loads the chunk, so one cable toward unexplored terrain
+        // could chain-load chunks. An unloaded neighbour is simply not connected; its own placement re-links it when it
+        // loads.
         if (!level.isLoaded(blockPos)) {
             return false;
         }

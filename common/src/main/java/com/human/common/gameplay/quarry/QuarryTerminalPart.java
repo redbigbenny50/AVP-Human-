@@ -6,23 +6,10 @@ import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The six blocks of a quarry terminal ([stated] Oct 13: 3 wide on the bottom against the chunk border, the centre 2
- * deep and 2 tall, the console slope on top of the front block).
- * <p>
- * FACING is the way the FRONT points - toward the player who placed it - and the BACK faces the chunk being mined
- * ([stated] Oct 15: "its front faces you when you place it and the back with the blue thing is what faces inwards
- * towards the chunk and thats where the lasers come out").
- * </p>
- *
- * <pre>
- *            (the chunk)
- *   [BACK_CCW][BACK][BACK_CW]      bottom row, against the frame
- *             [CORE]               + CONSOLE on top of CORE, BACK_TOP on top of BACK
- *            (the player)
- * </pre>
- *
- * The CORE is the model's origin block (front centre, bottom), so the renderer draws from it unmoved. The side blocks
- * are mirror images in the model, so which of them is "clockwise" does not matter for the footprint.
+ * The six blocks of a quarry terminal: 3 wide on the bottom against the chunk border, the centre 2 deep and 2
+ * tall, the console on top of the front block. FACING is where the front points (toward the placer); the back
+ * faces the chunk. CORE is the model's origin (front centre, bottom); the side blocks are mirror images, so which
+ * is clockwise does not matter.
  */
 public enum QuarryTerminalPart implements StringRepresentable {
 

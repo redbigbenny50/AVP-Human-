@@ -10,12 +10,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The desk terminal's screen. [stated] Oct 2: a simple Cryolink-style list of the turrets on the network; clicking one
- * with a camera lens looks through it. MUTHUR grows out of this later.
- * <p>
- * No slots - the list arrives as its own packet. The open menu is what authorises a camera request: the server honours
- * one only from a player who has a terminal open and is still standing at it.
- * </p>
+ * The desk terminal's screen: a Cryolink-style list of the turrets on the network; clicking one with a camera lens
+ * looks through it. No slots; the list arrives as its own packet. The open menu authorises camera requests, so the
+ * server honours one only from a player with a terminal open and still standing at it.
  */
 public class DeskTerminalMenu extends AbstractContainerMenu {
 
@@ -42,8 +39,8 @@ public class DeskTerminalMenu extends AbstractContainerMenu {
     }
 
     /**
-     * Still at the terminal, the terminal is still there, and (Oct 7) it still has power - a terminal that loses its
-     * panel's power closes on everyone using it.
+     * Still at the terminal, the terminal is still there, and it still has power; a terminal that loses power closes
+     * on everyone using it.
      */
     @Override
     public boolean stillValid(@NotNull Player player) {

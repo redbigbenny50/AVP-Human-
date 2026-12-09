@@ -8,14 +8,9 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * How the human factions stand with each other ([stated] Oct 13): "neutral for now but once factions are properly added
- * they can turn hostile on sight depending on relations".
- * <p>
- * NEUTRAL is exactly today's marine rule - two sides ignore each other until one attacks, then MarineHostility's
- * engagement rules take over. HOSTILE means on sight: soldiers of the two factions are never allies (shots connect) and
- * hunt each other ({@code MarineGOAP.isHunted}). Every pair starts NEUTRAL; the future faction system changes a pair
- * through {@link #set}, and every targeting and friendly-fire check already reads from here.
- * </p>
+ * How the human factions stand with each other. NEUTRAL is the normal marine rule: ignore each other until one
+ * attacks. HOSTILE means on sight: never allies, and they hunt each other ({@code MarineGOAP.isHunted}). Every
+ * pair starts NEUTRAL; the future faction system changes pairs through {@link #set}.
  */
 public final class HumanFactionRelations {
 

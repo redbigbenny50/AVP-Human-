@@ -18,13 +18,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * The specimen's data sheet for the controller's SPECIMENS tab, written once when it is frozen - so the screen never
- * has to rebuild a mob to read it.
- * <p>
- * [stated] Oct 2: every stored specimen shows its genes - its type's DEFAULT genes (avp_human's data-driven gene table
- * for that mob) and any BONUS genes it carries itself - plus health, armour, attack and speed, and for xenomorphs its
- * strain, stage and hive.
- * </p>
+ * The specimen's data sheet for the controller's SPECIMENS tab, written once when it is frozen so the screen never has
+ * to rebuild a mob. It holds the type's default genes and any bonus genes, health, armour, attack and speed, and for
+ * xenomorphs its strain, stage and hive.
  */
 public final class SpecimenCard {
 
@@ -60,7 +56,7 @@ public final class SpecimenCard {
             var hive = AlienSpecimenInfo.hive(mob);
             card.putString("hive", hive == null ? "NONE" : hive);
 
-            // [stated] Oct 3: the short name shown on the card (NO_1_2); "hive" keeps the full id for copying.
+            // The short name shown on the card (NO_1_2); "hive" keeps the full id for copying.
             var hiveName = AlienSpecimenInfo.hiveName(mob);
 
             if (hiveName != null) {

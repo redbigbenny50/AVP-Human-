@@ -16,20 +16,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.NotNull;
 
+
 /**
- * The Cryo Station's screen, built to the approved mockup ([stated] Dec 2: cryo_station_gui_mockup.png, "the
- * cryostation needs to have the muthur gui look and maybe have the 3 options as tabs. Also it should have a small
- * description saying what goes in the slot"). Every position below was measured off that mockup.
- * <ul>
- * <li>The vanilla frame and inventory, with a grey title row above a MUTHUR green panel (the Geneticist Station's
- * colours), and three tabs down the left of the frame like the Electronics Workstation's: Cryofluid, Cryogel and Frost
- * Coating.</li>
- * <li>In the panel: the tab's name at the top left and a status at the top right; a top and a bottom input joined by a
- * bracket and arrow to the output; a segmented progress bar, amber while working and green when done; and two lines
- * saying what goes in each slot.</li>
- * <li>An empty input shows a faint outline of what goes in it, and hovering it says so. On the Cryogel tab the bottom
- * slot is not used: it shows as an empty dark box.</li>
- * </ul>
+ * The Cryo Station's screen, positioned to the approved mockup: vanilla frame and inventory, a grey title row over a
+ * MUTHUR-green panel, and three tabs down the left (Cryofluid, Cryogel, Frost Coating). The panel holds two inputs
+ * bracketed to the output, a segmented progress bar and two lines saying what goes in each slot. Empty inputs show a
+ * faint outline; on the Cryogel tab the bottom slot is unused.
  */
 public class CryoStationScreen extends AbstractContainerScreen<CryoStationMenu> {
 
@@ -174,7 +166,7 @@ public class CryoStationScreen extends AbstractContainerScreen<CryoStationMenu> 
 
         well(graphics, CryoStationMenu.OUTPUT_X, CryoStationMenu.OUTPUT_Y);
 
-        // Faint outlines of what goes in an EMPTY input.
+        // Faint outlines of what goes in an empty input.
         if (menu.top().isEmpty()) {
             var ghost = switch (job) {
                 case CRYOFLUID -> GHOST_SNOW;
@@ -185,17 +177,7 @@ public class CryoStationScreen extends AbstractContainerScreen<CryoStationMenu> 
         }
 
         if (job.bottomUsed() && menu.bottom().isEmpty()) {
-            graphics.blit(
-                TEXTURE,
-                left + CryoStationMenu.BOTTOM_X,
-                top + CryoStationMenu.BOTTOM_Y,
-                GHOST_U,
-                GHOST_GEL * 16,
-                16,
-                16,
-                256,
-                256
-            );
+            graphics.blit(TEXTURE, left + CryoStationMenu.BOTTOM_X, top + CryoStationMenu.BOTTOM_Y, GHOST_U, GHOST_GEL * 16, 16, 16, 256, 256);
         }
 
         var status = menu.status();
@@ -329,10 +311,7 @@ public class CryoStationScreen extends AbstractContainerScreen<CryoStationMenu> 
         graphics.pose().popPose();
     }
 
-    private record Line(
-        Component text,
-        int colour
-    ) {}
+    private record Line(Component text, int colour) {}
 
     private static Line statusLine(CryoStationJob job, CryoStationMenu.Status status) {
         return switch (status) {
@@ -364,7 +343,7 @@ public class CryoStationScreen extends AbstractContainerScreen<CryoStationMenu> 
             return;
         }
 
-        // Hovering an EMPTY input says what goes in it.
+        // Hovering an empty input says what goes in it.
         if (hoveredSlot != null && !hoveredSlot.hasItem() && menu.getCarried().isEmpty()) {
             var job = menu.job();
             var key = "gui.avp_human.cryo_station." + job.id();

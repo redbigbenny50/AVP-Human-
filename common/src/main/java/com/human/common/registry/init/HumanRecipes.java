@@ -77,9 +77,8 @@ public class HumanRecipes {
         SERIALIZER_REGISTRY.createHolder("freezing", com.human.common.gameplay.recipe.FreezerRecipe.Serializer::new);
 
     /**
-     * [stated] Nov 12 - the Uranium Processor's recipes, see
-     * {@link com.human.common.gameplay.recipe.UraniumProcessingRecipe}. Other mods' {@code c:dusts/uranium} needs no
-     * recipe here (their own smelting decides).
+     * The Uranium Processor's recipes, see {@link com.human.common.gameplay.recipe.UraniumProcessingRecipe}. Other mods'
+     * {@code c:dusts/uranium} needs no recipe here (their own smelting decides).
      */
     public static final BLibHolder<RecipeType<com.human.common.gameplay.recipe.UraniumProcessingRecipe>> URANIUM_PROCESSING_TYPE =
         create("uranium_processing");
@@ -91,7 +90,7 @@ public class HumanRecipes {
         );
 
     /**
-     * [stated] Nov 13 - not a real recipe: carries the harvest products table to clients for the recipe viewers (see
+     * Not a real recipe: carries the harvest products table to clients for the recipe viewers (see
      * {@link com.human.common.gameplay.harvest.HarvestTableRecipe}).
      */
     public static final BLibHolder<RecipeType<com.human.common.gameplay.harvest.HarvestTableRecipe>> HARVEST_TABLE_TYPE = create(

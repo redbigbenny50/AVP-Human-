@@ -6,12 +6,8 @@ import com.just.ai.goap.goal.Goal;
 public class StandoffGoals {
 
     /**
-     * Keep fighting distance from whatever is being fought.
-     * <p>
-     * A separate goal from the combat one, for the same reason the withdrawal is: its only action holds MOVE, and with
-     * the target already in range the combat plan is the single USE_BEST_WEAPON action holding LOOK and USE_MAIN_HAND.
-     * Disjoint masks, so both plans run at once - the marine keeps swinging or firing while it gives ground, which is
-     * the entire behaviour being asked for.
+     * Keep fighting distance from the target. A separate goal from combat because its only action holds MOVE, while the
+     * in-range combat action holds LOOK and USE_MAIN_HAND: disjoint masks, so the marine keeps firing while it gives ground.
      */
     public static final Goal MAINTAIN_STANDOFF_GOAL = Goal.builder("MaintainStandoffGoal")
         .addPrecondition(StandoffSensors.SHOULD_MAINTAIN_STANDOFF.key(), Expressions.Boolean.isTrue())

@@ -32,7 +32,7 @@ public class BLibLootModifier {
     private final LootTable lootTable;
 
     private BLibLootModifier(Set<ResourceKey<LootTable>> injectionTargets, List<LootPool.Builder> poolBuildersToAdd) {
-        this.injectionTargets = Collections.unmodifiableSet(injectionTargets);
+        this.injectionTargets = Collections.unmodifiableSet(new java.util.LinkedHashSet<>(injectionTargets));
         this.poolBuildersToAdd = poolBuildersToAdd;
 
         var lootTable = LootTable.lootTable();

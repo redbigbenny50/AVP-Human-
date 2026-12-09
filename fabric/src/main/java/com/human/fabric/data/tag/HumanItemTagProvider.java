@@ -55,13 +55,13 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
     @Override
     protected void addTags(HolderLookup.Provider wrapperLookup) {
         getOrCreateTagBuilder(HumanCommonItemTags.LATEX).add(HumanItems.LATEX_SHEET.get());
-        // Oct 7 - [stated] the APE suit mask is ignored by Gigeresque facehuggers.
+        // The APE suit mask is ignored by Gigeresque facehuggers.
         getOrCreateTagBuilder(com.human.common.registry.tag.HumanItemTags.FACEHUGGER_PROOF_HELMETS)
             .add(com.human.common.registry.init.item.HumanArmorItems.WY_APE_HELMET.get());
-        // [stated] Sep 29/30: what the electronics workstation makes. It only ever crafts a member of this tag.
         // Empty on purpose: the grinder decrafts anything with a crafting recipe; pack makers list exceptions here.
         getOrCreateTagBuilder(com.human.common.registry.tag.HumanItemTags.NO_DECRAFT);
 
+        // What the electronics workstation makes. It only ever crafts a member of this tag.
         getOrCreateTagBuilder(com.human.common.registry.tag.HumanItemTags.ELECTRONICS)
             .add(HumanItems.BATTERY_PACK.get())
             .add(HumanItems.CAPACITOR.get())
@@ -78,24 +78,22 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .add(HumanItems.LED.get())
             .add(HumanItems.LED_DISPLAY.get())
             .add(HumanItems.NEODYMIUM_MAGNET.get())
-            // [stated] Nov 13 - the nuclear battery is made at the workstation too (it is in Volume 2's component
-            // chapter).
+            // The nuclear battery is made at the workstation too.
             .add(HumanItems.NUCLEAR_BATTERY.get())
-            // [stated] Nov 13 - the wiring tool is made at the workstation too.
+            // The wiring tool is made at the workstation too.
             .add(HumanItems.WIRING_TOOL.get())
             .add(HumanItems.RECEIVER.get())
             .add(HumanItems.REGULATOR.get())
             .add(HumanItems.RESISTOR.get())
             .add(HumanItems.SERVO.get())
-            // [stated] Oct 20 - the speaker and the resonator are made at the electronics workstation too.
+            // The speaker and the resonator are made at the electronics workstation too.
             .add(HumanItems.SPEAKER.get())
             .add(com.human.common.registry.init.HumanBlocks.RESONATOR_BLOCK.get().asItem())
             .add(HumanItems.SMART_RECEIVER.get())
             .add(HumanItems.TRANSISTOR.get())
             .add(com.human.common.registry.init.item.HumanBlockItems.DESK_TERMINAL_BLOCK.get())
             .add(com.human.common.registry.init.item.HumanBlockItems.MACHINE_BLOCK.get())
-            // [stated] Nov 16 - generators, their parts and the power blocks are made at the workstation too, on its
-            // Generators tab.
+            // Generators, their parts and the power blocks are made at the workstation too, on its Generators tab.
             .add(com.human.common.registry.init.item.HumanBlockItems.SOLAR_PANEL.get())
             .add(com.human.common.registry.init.item.HumanBlockItems.AEROKINETIC_GENERATOR.get())
             .add(com.human.common.registry.init.item.HumanBlockItems.HYDROELECTRIC_GENERATOR.get())
@@ -108,7 +106,7 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .add(com.human.common.registry.init.item.HumanBlockItems.BATTERY.get())
             .add(com.human.common.registry.init.item.HumanBlockItems.CHARGING_HUB.get())
             .add(com.human.common.registry.init.item.HumanBlockItems.FUSE_PANEL.get());
-        // [stated] Nov 16 - which of those the workstation shows on its Generators tab.
+        // Which of those the workstation shows on its Generators tab.
         getOrCreateTagBuilder(com.human.common.registry.tag.HumanItemTags.WORKSTATION_GENERATORS)
             .add(com.human.common.registry.init.item.HumanBlockItems.SOLAR_PANEL.get())
             .add(com.human.common.registry.init.item.HumanBlockItems.AEROKINETIC_GENERATOR.get())
@@ -122,7 +120,7 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .add(com.human.common.registry.init.item.HumanBlockItems.BATTERY.get())
             .add(com.human.common.registry.init.item.HumanBlockItems.CHARGING_HUB.get())
             .add(com.human.common.registry.init.item.HumanBlockItems.FUSE_PANEL.get());
-        // [stated] Nov 16 - the Machinist's Workbench: the base machines and the upgrade cards...
+        // The Machinist's Workbench: the base machines and the upgrade cards...
         getOrCreateTagBuilder(com.human.common.registry.tag.HumanItemTags.MACHINIST)
             .add(com.human.common.registry.init.item.HumanBlockItems.ELECTRIC_FURNACE.get())
             .add(com.human.common.registry.init.item.HumanBlockItems.ELECTRIC_SMOKER.get())
@@ -214,7 +212,7 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
         addAutomatedTagItems();
         addArmorRepairIngredientItems();
 
-        // Nov 2 - aquarium floor decorations.
+        // Aquarium floor decorations.
         getOrCreateTagBuilder(HumanItemTags.AQUARIUM_DECORATIONS)
             .add(net.minecraft.world.item.Items.TUBE_CORAL)
             .add(net.minecraft.world.item.Items.BRAIN_CORAL)
@@ -229,7 +227,7 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .add(net.minecraft.world.item.Items.KELP)
             .add(net.minecraft.world.item.Items.SEAGRASS)
             .add(net.minecraft.world.item.Items.SEA_PICKLE)
-            // [stated] Nov 2: "if you add a log or stone to the tank it makes rocky and wooden decorations"
+            // A log or stone in the tank makes wooden and rocky decorations.
             .addOptionalTag(net.minecraft.tags.ItemTags.LOGS)
             .addOptionalTag(
                 net.minecraft.tags.TagKey.create(
@@ -293,9 +291,8 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .map(Block::asItem)
             .forEach(plasticBlocksTagBuilder::add);
 
-        // Nov 4 - [stated] the 88 full plastic blocks a Plastic Facade is cut from: every colour of plain, cut, framed,
-        // pitted and grate plastic (80), plus the 8 hazard and safety plastic blocks. Slabs, stairs and walls are not
-        // full blocks and stay out.
+        // The 88 full plastic blocks a Plastic Facade is cut from: every colour of plain, cut, framed, pitted and grate
+        // plastic (80), plus the 8 hazard and safety blocks. Slabs, stairs and walls stay out.
         var facadeSourcesTagBuilder = getOrCreateTagBuilder(com.human.common.registry.init.HumanFacades.FACADE_SOURCES);
 
         Stream.of(
@@ -375,9 +372,8 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
         getOrCreateTagBuilder(BLibItemTags.RANGED_WEAPONS)
             .addTag(HumanItemTags.GUNS);
 
-        // Dec 6 - [stated] "our manuals cant seem to go into the chiseled bookshelfs": a chiseled bookshelf (and a
-        // hopper feeding one) only takes items in vanilla's bookshelf_books tag. Every volume is added by the loop, so
-        // a new manual goes in with no line to remember here.
+        // A chiseled bookshelf (and a hopper feeding one) only takes items in vanilla's bookshelf_books tag. Every
+        // volume is added by the loop, so a new manual needs no line here.
         var bookshelfBooks = getOrCreateTagBuilder(ItemTags.BOOKSHELF_BOOKS);
 
         for (var volume : com.human.common.gameplay.manual.ManualVolume.values()) {
@@ -431,9 +427,8 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 HumanArmorItems.MK50_LEGGINGS.get(),
                 HumanArmorItems.MK50_BOOTS.get()
             )
-            // Nov 4 - [stated] Mekanism compat: a full MekaSuit stops radiation like the MK50 (a full set is needed,
-            // as with the MK50 - HumanPredicates.canBeIrradiated). Optional entries: ignored when Mekanism is not
-            // installed, no dependency. IDs checked against Mekanism's MekanismItems (1.21.x branch).
+            // A full MekaSuit stops radiation like the MK50 (full set, see HumanPredicates.canBeIrradiated). Optional
+            // entries, so no dependency on Mekanism.
             .addOptional(ResourceLocation.fromNamespaceAndPath("mekanism", "mekasuit_helmet"))
             .addOptional(ResourceLocation.fromNamespaceAndPath("mekanism", "mekasuit_bodyarmor"))
             .addOptional(ResourceLocation.fromNamespaceAndPath("mekanism", "mekasuit_pants"))
@@ -524,7 +519,7 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .setReplace(false)
             .add(HumanItems.LITHIUM_DUST.get());
 
-        // [stated] Sep 29: the metal dusts, each under its metal's c: tag so other mods' grinders and furnaces agree.
+        // The metal dusts, each under its metal's c: tag so other mods' grinders and furnaces agree.
         getOrCreateTagBuilder(HumanCommonItemTags.DUSTS_IRON)
             .setReplace(false)
             .add(HumanItems.IRON_DUST.get());
@@ -628,8 +623,7 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .addTag(HumanCommonItemTags.NUGGETS_URANIUM)
             .addTag(HumanCommonItemTags.NUGGETS_ZINC);
 
-        // Oct 21 - the composite nugget, and every metal chain in the shared chain tag (the capture chain recipe reads
-        // it).
+        // The composite nugget, and every metal chain in the shared chain tag (the capture chain recipe reads it).
         var compositeNuggets = net.minecraft.tags.TagKey.create(
             net.minecraft.core.registries.Registries.ITEM,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "nuggets/composite")
@@ -658,7 +652,7 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 com.human.common.registry.init.HumanMetalFixtures.COMPOSITE_CHAIN_ITEM.get()
             );
 
-        // [stated] Oct 23 - the metal signs in vanilla's sign item tags.
+        // The metal signs in vanilla's sign item tags.
         var signItems = getOrCreateTagBuilder(net.minecraft.tags.ItemTags.SIGNS);
         var hangingSignItems = getOrCreateTagBuilder(net.minecraft.tags.ItemTags.HANGING_SIGNS);
 
@@ -854,23 +848,17 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
         getOrCreateTagBuilder(foreignItemTag("avp_alien", "facehugger_resistant_helmets"))
             .add(HumanArmorItems.WY_APE_HELMET.get());
 
-        // avp_alien has a resin_blocks BLOCK tag holding exactly the four base strain blocks, but no ITEM equivalent,
-        // and a smelting ingredient needs an item tag. The ids are added by raw ResourceLocation because avp_alien is
-        // compile-only here -- see foreignItemTag below -- and as optional entries so the tag is simply empty, and the
-        // recipe simply never matches, when avp_alien is absent. The optional tag reference means that if avp_alien
-        // ever does ship an item tag of its own, its contents merge in without a change here.
-        // The two sibling mods' music-disc fragments, each in its own tag so marine_chest_personal can offer them
-        // without avp_human requiring either mod. Added as OPTIONAL raw ResourceLocations for the same two reasons as
-        // the resin blocks below: avp_alien/avp_predator are modCompileOnly, so touching their item classes here would
-        // throw NoClassDefFoundError inside datagen and take the entire provider down with it; and an optional entry
-        // leaves the tag simply EMPTY when the mod is absent, which is exactly the wanted behaviour - the loot entry
-        // rolls to nothing instead of breaking the table.
+        // The sibling mods' music-disc fragments, each in its own tag so marine_chest_personal can offer them without
+        // requiring either mod. Optional raw ids: their item classes are compile-only here and would crash datagen, and
+        // an absent mod leaves the tag empty so the loot entry rolls nothing.
         getOrCreateTagBuilder(HumanItemTags.ALIEN_MUSIC_DISC_FRAGMENTS)
             .addOptional(ResourceLocation.fromNamespaceAndPath("avp_alien", "alien_music_disc_1_fragment"));
 
         getOrCreateTagBuilder(HumanItemTags.PREDATOR_MUSIC_DISC_FRAGMENTS)
             .addOptional(ResourceLocation.fromNamespaceAndPath("avp_predator", "predator_music_disc_1_fragment"));
 
+        // avp_alien's resin blocks as an item tag for smelting (its resin_blocks tag is block-only). Optional raw ids,
+        // so the tag is empty without avp_alien; an avp_alien item tag would merge in through the optional reference.
         getOrCreateTagBuilder(HumanItemTags.RESIN_BLOCKS)
             .addOptionalTag(ResourceLocation.fromNamespaceAndPath("avp_alien", "resin_blocks"))
             .addOptional(ResourceLocation.fromNamespaceAndPath("avp_alien", "resin"))
@@ -886,10 +874,8 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
             .addTag(HumanItemTags.MK50_ARMOR)
             .addTag(HumanItemTags.PRESSURE_ARMOR);
 
-        // Ad Astra checks a FULL SET against each of these (SpaceSuitItem.hasFullSet walks all four slots; read from
-        // the 1.16.26 jar). Sep 21 rulings: "pressure suit is for oxygen, mk50 is all four, no tank needed its a built
-        // in recycling system." Acid rain has no armor tag in Ad Astra - that one is handled at the damage, see
-        // MixinLivingEntity_SuitHazardImmunity.
+        // Ad Astra checks a full set against each of these (SpaceSuitItem.hasFullSet). The pressure suit covers vacuum
+        // and oxygen, the MK50 all four; acid rain is handled at the damage (MixinLivingEntity_SuitHazardImmunity).
         getOrCreateTagBuilder(foreignItemTag("ad_astra", "space_resistant_armor"))
             .addTag(HumanItemTags.MK50_ARMOR)
             .addTag(HumanItemTags.PRESSURE_ARMOR);
@@ -904,8 +890,8 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
         getOrCreateTagBuilder(foreignItemTag("ad_astra", "freeze_resistant_armor"))
             .addTag(HumanItemTags.MK50_ARMOR);
 
-        // [stated] Oct 1: only proper suits keep cryofluid out - the MK50 or any other environmental hazard suit, as a
-        // full set. Ad Astra's freeze tag is OPTIONAL so this still loads without Ad Astra installed.
+        // Only proper suits keep cryofluid out - the MK50 or any other hazard suit, as a full set. Ad Astra's freeze tag
+        // is optional so this loads without Ad Astra.
         getOrCreateTagBuilder(HumanItemTags.CRYO_PROTECTIVE_ARMOR)
             .addTag(HumanItemTags.MK50_ARMOR)
             .addOptionalTag(foreignItemTag("ad_astra", "freeze_resistant_armor"));
@@ -937,9 +923,8 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
         // Daggers. The behaviour keys off this tag rather than the item class, so a dagger from another mod joins in
         // by being tagged and one added here never needs code changes.
         getOrCreateTagBuilder(HumanItemTags.DAGGERS).add(HumanItems.TACTICAL_KNIFE.get());
-        // [stated] Dec 2 - weapons the Cryo Station may Frost Coat beyond its own rules (any sword, axe, trident, mace
-        // or
-        // main hand attack-damage item is in already): every dagger. Empty otherwise; a pack adds its own.
+        // Weapons the Cryo Station may Frost Coat beyond its own rules (swords, axes, tridents, maces and attack-damage
+        // items are in already): every dagger. A pack can add more.
         getOrCreateTagBuilder(HumanItemTags.FROST_COATABLE).addOptionalTag(HumanItemTags.DAGGERS);
 
         var gunTagProvider = getOrCreateTagBuilder(HumanItemTags.GUNS);
@@ -1019,13 +1004,8 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
     }
 
     /**
-     * Builds a TagKey owned by ANOTHER mod from its raw id, instead of importing that mod's tag class.
-     * <p>
-     * Datagen only ever needs the tag's IDENTITY to write a JSON file, never the foreign class - and importing it made
-     * this provider fail with NoClassDefFoundError whenever the sibling mod was absent from the DATAGEN runtime
-     * classpath (it is compile-only here). Raw ids keep these compatibility tags working no matter which siblings are
-     * present, and an unused tag file for an absent mod is simply inert data.
-     * </p>
+     * A TagKey owned by another mod, from its raw id. Datagen only needs the tag's identity; importing the sibling's
+     * tag class fails with NoClassDefFoundError when it is absent from the datagen classpath.
      */
     private static TagKey<Item> foreignItemTag(String namespace, String path) {
         return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(namespace, path));

@@ -41,38 +41,30 @@ public class GunStrategy implements WeaponStrategy {
     /** Gap between bursts. Burst LENGTH is per-weapon; see {@code FireModeConfig.burstRounds}. */
     private static final int BURST_PAUSE_IN_TICKS = 30;
 
-    /**
-     * What the crowd-control axis scores when there is only one enemy - the middle, so a single target neither rewards
-     * nor punishes any weapon for its spread.
-     */
+    /** The crowd-control score against a single enemy: the middle, so spread neither helps nor hurts. */
     private static final double NEUTRAL_CROWD_CONTROL_SCORE = 0.5;
 
     /**
-     * Projectiles per second at which the crowd-control term reaches half strength. Set near a rifle's rate so the
-     * curve separates rifles from miniguns rather than bunching them at the top.
+     * Projectiles per second at which the crowd-control term reaches half strength; near a rifle's rate, so rifles
+     * and miniguns separate.
      */
     private static final double CROWD_CONTROL_HALF_POINT = 10.0;
 
     /**
-     * Inside this distance a spin-up weapon starts being the wrong tool. Roughly the point at which something closing
-     * on a marine will reach it before the barrels come up to speed.
+     * Inside this distance a spin-up weapon becomes the wrong tool: something closing in arrives before the barrels
+     * are up to speed.
      */
     private static final double CLOSE_QUARTERS_DISTANCE_IN_BLOCKS = 8.0;
 
     /**
-     * Spin-up at which the close-quarters handicap is at full strength. Old Painless is the only weapon that declares
-     * one at all, at exactly this figure - but the penalty is derived rather than named, so a future spin-up weapon
-     * inherits it and a weapon whose spin-up is tuned down is handicapped less, both without touching this code.
+     * Spin-up at which the close-quarters handicap is at full strength. Derived from the weapon's spin-up rather than
+     * naming Old Painless, so other spin-up weapons inherit it.
      */
     private static final double FULL_SPIN_UP_IN_TICKS = 20.0;
 
     /**
-     * How much of the range score a full spin-up loses at point-blank.
-     * <p>
-     * ⚠ TUNED AGAINST THE ISSUED-WEAPON BONUS, not in isolation. At 0.6 a minigun ranked below the PISTOL at one block,
-     * which is a caricature rather than a handicap. At 0.45 the shotguns take the top spot inside about four blocks
-     * even when the marine was ISSUED the minigun and merely handed the shotgun, the minigun still outranks the pulse
-     * rifle and pistol at every distance, and it reclaims first place by eight blocks.
+     * How much of the range score a full spin-up loses at point-blank. Tuned against the issued-weapon bonus: higher
+     * ranked a minigun below the pistol up close.
      */
     private static final double MAXIMUM_CLOSE_QUARTERS_PENALTY = 0.45;
 
@@ -83,11 +75,8 @@ public class GunStrategy implements WeaponStrategy {
     private static final int NOT_RELOADING = Integer.MIN_VALUE;
 
     /**
-     * A marine swaps magazines once the current one drops below this fraction, the same threshold players are held to.
-     * <p>
-     * Deliberately NOT zero. At zero the gun stops being a valid weapon, GOAP re-scores and hands the marine something
-     * else entirely, and the reload never happens. Reloading while there are still rounds left keeps the weapon
-     * equipped and keeps them dangerous through the swap.
+     * A marine swaps magazines below this fraction, like players. Not zero: an empty gun stops being a valid weapon,
+     * GOAP hands the marine something else, and the reload never happens.
      */
     private static final float RELOAD_THRESHOLD = 0.10F;
 
@@ -117,7 +106,7 @@ public class GunStrategy implements WeaponStrategy {
             return ScoreResult.zero();
         }
 
-        // Oct 5 audit - a rocket that would land danger-close scores nothing, so the marine switches to another gun.
+        // A rocket that would land danger-close scores nothing, so the marine switches guns.
         if (isRocketLauncher(itemStack) && isDangerClose(mob, target)) {
             return ScoreResult.zero();
         }
@@ -192,29 +181,23 @@ public class GunStrategy implements WeaponStrategy {
                 squareBodyToAim(mob);
 
                 if (tickReload(mob, blackboard, gunItem, itemStack)) {
-                    // Committed to the magazine change. Not interruptible, and deliberately not protected either -
-                    // a marine would rather take a hit mid-swap than stand there empty.
+                    // Committed to the magazine change: not interruptible, and not protected either.
                     return;
                 }
 
-                // ⚠ Oct 5 audit - NEVER A ROCKET DANGER-CLOSE. Its blast (stronger than TNT) only spares marines: one
-                // fired at a zombie beside the leader hit the leader. Held here as well as scored out above, for the
-                // ticks before the weapon choice catches up.
+                // Never a rocket danger-close: its blast spares only marines. Checked here as well as in scoring, for the ticks
+                // before the weapon choice catches up.
                 if (isRocketLauncher(itemStack) && isDangerClose(mob, target)) {
                     return;
                 }
 
-                // Oct 7 - only check for a shot that is actually about to be taken. /blib perf: UseBestWeaponAction
-                // cost a marine 159 us per tick (~0.55 ms per run) - the line-of-fire scan pulled every living thing in
-                // a box spanning the whole gun range, every tick, even between shots. The trigger and sight tests are
-                // cheap (sight is cached per tick by vanilla), so they go first; the scan only runs when firing.
+                // Cheap trigger and sight tests first (sight is cached per tick); the costly line-of-fire scan only runs when
+                // actually firing.
                 if (!canPullTrigger(mob, blackboard) || !mob.getSensing().hasLineOfSight(target)) {
                     return;
                 }
 
-                // ⚠⚠ Oct 5 audit - CHECK THE LINE OF FIRE. Bullets only skipped other marines and marine dogs, so the
-                // leader, other players, colonists, villagers and pets standing in the line were shot. A friendly in
-                // the line means hold fire and step sideways to clear it.
+                // Check the line of fire: a friendly in the line means hold fire and step sideways to clear it.
                 var perfLap = com.blib.api.common.perf.v1.BLibPerf.start();
                 var clear = hasClearLineOfFire(mob, target);
                 perfLap = com.blib.api.common.perf.v1.BLibPerf.lap(mob, "marine.gun.lineOfFire", perfLap);
@@ -224,13 +207,12 @@ public class GunStrategy implements WeaponStrategy {
                     return;
                 }
 
-                // [stated] Oct 5: no shots into walls - only fire with a clear line of sight to the target (checked
-                // above).
+                // No shots into walls: firing needs clear line of sight to the target (checked above).
                 {
                     gunItem.onUseTick(mob.level(), mob, itemStack, tickCountdown);
                     com.blib.api.common.perf.v1.BLibPerf.lap(mob, "marine.gun.fire", perfLap);
 
-                    // Oct 5 squad tactics - an anchor's shot pulls the big threat back onto it (MarineSquads).
+                    // Squad tactics: an anchor's shot pulls the big threat back onto it (MarineSquads).
                     if (mob instanceof com.human.common.gameplay.entity.living.human.marine.Marine marine) {
                         com.human.common.gameplay.entity.living.human.marine.squad.MarineSquads.onShot(marine, target);
                     }
@@ -243,7 +225,7 @@ public class GunStrategy implements WeaponStrategy {
         return Action.Signal.CONTINUE;
     }
 
-    /** Oct 5 audit - how close a rocket may land to the marine or to anything friendly, in blocks. */
+    /** How close a rocket may land to the marine or to anything friendly, in blocks. */
     public static final double DANGER_CLOSE_IN_BLOCKS = 6.0;
 
     private static boolean isRocketLauncher(ItemStack itemStack) {
@@ -288,10 +270,9 @@ public class GunStrategy implements WeaponStrategy {
     }
 
     /**
-     * Who a marine must not shoot through or blow up: any player that is not its target (its leader above all), every
-     * human (marines, colonists), villagers and iron golems, and anyone's tamed animal.
-     */
-    /**
+     * Who a marine must not shoot through or blow up: any player that is not its target, every human, villagers and
+     * iron golems, and anyone's tamed animal.
+     *
      * @param mob   the marine
      * @param other the entity in question
      * @return true when the marine must not shoot through or blow up {@code other}
@@ -306,7 +287,7 @@ public class GunStrategy implements WeaponStrategy {
             || other instanceof net.minecraft.world.entity.animal.IronGolem
             || (other instanceof net.minecraft.world.entity.OwnableEntity ownable && ownable.getOwnerUUID() != null)
             || com.human.common.gameplay.entity.living.human.marine.MarineAllyUtil.isMarineAlly(mob, other)
-            // Oct 5 - the alien truce: a yautja fighting the same xenos is not shot through, or grenaded.
+            // The alien truce: a yautja fighting the same xenos is not shot through, or grenaded.
             || (mob instanceof com.human.common.gameplay.entity.living.human.marine.Marine marine
                 && com.human.common.gameplay.entity.living.human.marine.MarineAlienTruce.spares(marine, other));
     }
@@ -325,8 +306,7 @@ public class GunStrategy implements WeaponStrategy {
     private double computeEffectivenessScore(Mob mob, LivingEntity target, ReadableWorldState worldState, ItemStack itemStack) {
         if (itemStack.getItem() instanceof GunItem gunItem) {
             var fireMode = gunItem.getGunConfig().getDefaultFireMode();
-            // ⚠ PELLETS COUNT. A shotgun shell is eight projectiles and the score used to read only one of them, so a
-            // weapon that hits for 128 up close was rated at 16 and ranked below a pistol.
+            // Pellets count: a shotgun shell is several projectiles.
             var attackDamage = fireMode.damage() * Math.max(1, fireMode.pelletCount());
             var attackSpeed = 20.0 / Math.max(fireMode.cooldownInTicks(), 0.001);
             var damagePerSecond = attackDamage * attackSpeed;
@@ -336,13 +316,10 @@ public class GunStrategy implements WeaponStrategy {
             // TODO: This is a very rough approximation and doesn't account for the target's held weapons.
             var incomingDamagePerSecond = AttributeUtil.getAttributeBaseOrDefaultValue(target, Attributes.ATTACK_DAMAGE)
                 * AttributeUtil.getAttributeBaseOrDefaultValue(target, Attributes.ATTACK_SPEED);
-            // How long until the target can kill us?
             var timeToFailureInSeconds = mob.getHealth() / Math.max(incomingDamagePerSecond, 0.001);
-            // If less than 1, the target killing us is faster than us killing the target.
-            // If greater than 1, the target killing us is slower than us killing the target.
+            // Ratio below 1: the target kills us first; above 1: we kill it first.
             var ratio = timeToFailureInSeconds / Math.max(timeToKillInSeconds, 0.001);
-            // Ex. 99 / 100 = 0.99... Larger ratios approach 1.
-            // 0.01 / 1.01 = 0.0099... Smaller ratios approach 0.
+            // Squashed into 0..1.
             var effectiveness = ratio / (ratio + 1.0);
 
             return Math.clamp(effectiveness, 0.0, 1.0);
@@ -352,16 +329,8 @@ public class GunStrategy implements WeaponStrategy {
     }
 
     /**
-     * How well this weapon suits the distance the fight is actually being fought at.
-     * <p>
-     * ⚠ THIS USED TO RETURN A FLAT 1.0 FOR ANYTHING IN RANGE, and since the shortest range in the game is sixteen
-     * blocks, every gun scored full marks in every normal engagement. Range contributed nothing, and a marine would
-     * happily pick a shotgun for a target thirty blocks away.
-     * <p>
-     * The curve is the weapon's OWN damage falloff, the same numbers {@code HitScanGunAttackAction} applies when a
-     * round lands - so a shotgun (falloff from 6 blocks, down to 15% at 20) scores 1.0 in a corridor and 0.15 across a
-     * clearing, while a rifle holds most of its score to 64. Nothing is invented: a weapon that keeps its damage keeps
-     * its score.
+     * How well this weapon suits the fight's distance, using the weapon's own damage falloff (the numbers
+     * {@code HitScanGunAttackAction} applies), so a shotgun scores high in a corridor and low across a clearing.
      */
     private double computeRangeScore(Mob mob, LivingEntity target, ReadableWorldState worldState, ItemStack itemStack) {
         var reach = getRangeForWeapon(mob, itemStack);
@@ -387,14 +356,8 @@ public class GunStrategy implements WeaponStrategy {
     }
 
     /**
-     * The handicap a weapon that has to spin up carries in close quarters.
-     * <p>
-     * A minigun is not the thing you want in your hands when something is already inside arm's reach: the barrels are
-     * still coming up to speed while a shotgun has already fired twice. Read off {@code shootDelayInTicks} rather than
-     * naming a weapon, so it is the SPIN-UP being penalised and not Old Painless specifically.
-     * <p>
-     * Scales from nothing at eight blocks to full strength at point-blank, so the weapon is only ever discouraged where
-     * the problem actually exists - past that distance it is the best gun in the game again.
+     * The close-quarters handicap of a weapon that must spin up, read from {@code shootDelayInTicks}. Nothing at
+     * {@link #CLOSE_QUARTERS_DISTANCE_IN_BLOCKS} blocks, full strength at point-blank.
      */
     private double closeQuartersPenalty(FireModeConfig fireMode, double distance) {
         var spinUpFraction = Math.clamp(fireMode.shootDelayInTicks() / FULL_SPIN_UP_IN_TICKS, 0.0, 1.0);
@@ -413,12 +376,8 @@ public class GunStrategy implements WeaponStrategy {
     }
 
     /**
-     * How well this weapon handles more than one enemy at a time.
-     * <p>
-     * Rated on what actually makes a weapon good in a crowd: how many projectiles leave the barrel per second. A
-     * flamethrower and a minigun win on rate, a shotgun on spread, a bolt-action sniper loses on both. The term is
-     * NEUTRAL against a lone target and only starts mattering as a second and third enemy arrive, so it never drags a
-     * marine off a precise weapon in a duel.
+     * How well this weapon handles several enemies: projectiles per second. Neutral against a lone target, growing
+     * as more enemies arrive, so it never drags a marine off a precise weapon in a duel.
      */
     private double computeCrowdControlScore(ReadableWorldState worldState, ItemStack itemStack) {
         if (!(itemStack.getItem() instanceof GunItem gunItem)) {
@@ -444,12 +403,8 @@ public class GunStrategy implements WeaponStrategy {
     }
 
     /**
-     * A thumb on the scale for the weapon the marine was issued with.
-     * <p>
-     * ⚠ Deliberately small, and this is the balance he asked for: a marine carries spare magazines for its OWN weapon
-     * and none for anything it picks up, so its issued rifle is worth more to it than the same rifle would be to
-     * someone else. But a genuinely better gun handed over by a player still wins on the other four axes - the bonus
-     * settles close calls, it does not veto.
+     * A small bonus for the weapon the marine was issued (it carries spare magazines only for that). It settles close
+     * calls; a better gun from a player still wins on the other axes.
      */
     private double computeFamiliarityScore(ItemStack itemStack) {
         return itemStack.getOrDefault(HumanDataComponents.MARINE_OWNED.get(), false) ? 1.0 : 0.0;
@@ -461,13 +416,8 @@ public class GunStrategy implements WeaponStrategy {
     }
 
     /**
-     * Whether this marine is allowed to fire this tick.
-     * <p>
-     * Marines used to call {@code onUseTick} every single tick and lean entirely on the weapon's own
-     * {@code ItemCooldowns} gate to space the shots out. Whatever the reason that gate was not holding for them, the
-     * result was every gun emptying at tick rate — a pump shotgun sounding like a minigun. Pacing here does not depend
-     * on it: the marine simply does not pull the trigger until its own clock says so, and if the item cooldown IS
-     * working the two agree rather than fight, because both are minimum intervals.
+     * Whether this marine may fire this tick. Paced by its own clock rather than trusting the weapon's
+     * {@code ItemCooldowns}, which did not hold for marines; both are minimum intervals, so they never fight.
      */
     private static boolean canPullTrigger(Mob mob, Blackboard blackboard) {
         var nextShotTick = blackboard.getOrNull(NEXT_SHOT_TICK);
@@ -476,18 +426,15 @@ public class GunStrategy implements WeaponStrategy {
     }
 
     /**
-     * Books the next trigger pull, one weapon cooldown later — or a longer pause if that round finished a burst.
-     * <p>
-     * Burst LENGTH comes from the weapon itself rather than a rule of thumb about its rate of fire: a pulse rifle fires
-     * three, a smartgun sixteen, Old Painless sixty-four. Weapons that declare no burst simply keep firing.
+     * Books the next trigger pull one weapon cooldown later, or after a pause if that round finished a burst. Burst
+     * length comes from the weapon; weapons that declare none keep firing.
      */
     private static void scheduleNextShot(Mob mob, Blackboard blackboard, GunItem gunItem) {
         var fireMode = gunItem.getGunConfig().getDefaultFireMode();
         var cooldownInTicks = Math.max(1, fireMode.cooldownInTicks());
         var burstRounds = fireMode.burstRounds();
 
-        // burstRounds 1 means the weapon does not burst at all - a flamethrower should keep going, a pump shotgun is
-        // already paced by its own twenty-tick cooldown. Only weapons that declare a burst get the pause.
+        // burstRounds 1 means no bursting: a flamethrower keeps going, a pump shotgun is paced by its own cooldown.
         if (burstRounds <= 1) {
             blackboard.set(NEXT_SHOT_TICK, mob.tickCount + cooldownInTicks);
 
@@ -514,10 +461,8 @@ public class GunStrategy implements WeaponStrategy {
     }
 
     /**
-     * Runs the reload state machine. Returns true while the marine is busy swapping magazines and must not fire.
-     * <p>
-     * Started at {@link #RELOAD_THRESHOLD} rather than on empty, so the weapon never stops being valid mid-fight. Once
-     * begun it runs to completion: nothing here cancels it, and nothing here grants immunity.
+     * Runs the reload state machine. Returns true while the marine is swapping magazines and must not fire. Once
+     * begun it runs to completion.
      */
     private static boolean tickReload(Mob mob, Blackboard blackboard, GunItem gunItem, ItemStack itemStack) {
         var reloadFinishTick = blackboard.getOrDefault(RELOAD_FINISH_TICK, NOT_RELOADING);
@@ -546,9 +491,8 @@ public class GunStrategy implements WeaponStrategy {
 
         var currentAmmunition = itemStack.getOrDefault(HumanDataComponents.AMMUNITION.get(), 0);
 
-        // ⚠ Oct 5 - OR ON THE LAST ROUND. For a small magazine 10% is under one round (a shotgun), so this could only
-        // fire at zero - the moment the gun stops being a valid weapon and is put away unreloaded. Never on a full gun,
-        // or a one-round weapon would sit in a reload after every shot.
+        // Or on the last round: for a small magazine 10% is under one round. Never on a full gun, or a one-round weapon
+        // would reload after every shot.
         var maximumAmmunition = gunConfig.maximumAmmunition();
 
         if (
@@ -564,7 +508,7 @@ public class GunStrategy implements WeaponStrategy {
 
         blackboard.set(RELOAD_FINISH_TICK, mob.tickCount + Math.max(1, gunConfig.reloadTimeInTicks()));
 
-        // Oct 5 squad tactics - "cover me": the squad shoots whatever is on this marine while it reloads.
+        // Squad tactics, "cover me": the squad shoots whatever is on this marine while it reloads.
         if (mob instanceof com.human.common.gameplay.entity.living.human.marine.Marine marine) {
             com.human.common.gameplay.entity.living.human.marine.squad.MarineSquads.requestCover(marine);
         }
@@ -609,10 +553,8 @@ public class GunStrategy implements WeaponStrategy {
             return;
         }
 
-        // ⚠ How many ITEMS to take, not one. reloadAmount is how many rounds a single item is worth, and it DEFAULTS
-        // TO 1 - only the flamethrower, smartgun and Old Painless declare otherwise. So taking a single item and adding
-        // reloadAmount gave every round-fed gun exactly one bullet per reload: a shotgun came back from empty with a
-        // single shell in it. This mirrors what GunReloading does for the player.
+        // Take as many items as needed: reloadAmount is rounds per item and defaults to 1, so taking one item gave
+        // round-fed guns one bullet per reload. Mirrors GunReloading.
         var reloadAmount = Math.max(1, gunConfig.reloadAmount());
         var neededItems = (int) Math.ceil(missingAmmunition / (float) reloadAmount);
         var removeResult = inventoryHolder.getInventory().removeItem(ammunitionItemSupplier.get().asItem(), neededItems);
@@ -638,22 +580,9 @@ public class GunStrategy implements WeaponStrategy {
     }
 
     /**
-     * Turns the marine's BODY to face what it is shooting at.
-     * <p>
-     * ⚠⚠ Without this the gun visibly points somewhere the bullets do not go. {@code lookAt} sets {@code yRot}, which
-     * is what the shot is traced along, and {@code yHeadRot}, which turns the head - but NEITHER of those is what the
-     * arms follow. The arms hang off {@code yBodyRot}, and for a STATIONARY mob that is driven by
-     * {@code BodyRotationControl}, whose {@code rotateBodyIfNecessary} only ever pulls the body to within
-     * {@code getMaxHeadYRot()} of the head. That is 75 degrees, and {@code Mth.rotateIfNecessary} stops the moment it
-     * is inside the limit rather than continuing to square up - so a marine standing still and firing settles with its
-     * body up to 75 degrees off its own aim, holding the rifle out sideways.
-     * <p>
-     * A marine that walks while shooting never showed it, because a MOVING mob has its body snapped to {@code yRot}
-     * every tick by that same control. This only reproduces when they plant their feet.
-     * <p>
-     * Assigning the body directly is what a soldier shouldering a weapon actually does, and it agrees with the moving
-     * case rather than fighting it. {@code yBodyRotO} is deliberately left alone so the renderer still interpolates
-     * from the previous angle instead of snapping.
+     * Turns the marine's body to face its target. The arms follow {@code yBodyRot}, which for a standing mob only
+     * comes within 75 degrees of the head ({@code BodyRotationControl}), so the gun pointed off-aim. {@code yBodyRotO}
+     * is left alone so the renderer still interpolates.
      */
     private static void squareBodyToAim(Mob mob) {
         mob.yBodyRot = mob.getYRot();

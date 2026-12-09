@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
-/** Nov 2 - the lab aquarium: its tank block, item and block entity. */
+/** The lab aquarium: its tank block, item and block entity. */
 public final class HumanAquarium {
 
     private static final BLibRegistry<Block> BLOCKS = Human.MOD.registries().create(BuiltInRegistries.BLOCK);
@@ -63,10 +63,7 @@ public final class HumanAquarium {
             )
         );
 
-    /**
-     * [stated] Nov 2: the Specimen Net is part of avp_human - it catches dolphins, turtles and Hybrid Aquatic's
-     * creatures.
-     */
+    /** The Specimen Net, part of avp_human. */
     public static final BLibHolder<Item> SPECIMEN_NET = ITEMS.createHolder(
         "specimen_net",
         () -> new com.human.common.gameplay.aquarium.SpecimenNetItem(false, new Item.Properties().stacksTo(1))

@@ -29,42 +29,25 @@ import java.util.Optional;
 import java.util.WeakHashMap;
 
 /**
- * Industrial Furnace bulk smelting ([stated] Nov 12): a raw ore storage block cooks straight into its metal block - raw
- * iron block to iron block, raw bauxite block to aluminum block - for ANY mod's ore, but "only if it has a matching
- * metal block that uses 9 ingots to make so it keeps the 9 to 9 ratio".
- * <h2>THE RULE, CHECKED AGAINST REAL DATA, NOT A LIST</h2> A conversion exists only when all of these hold, using the
- * {@code c:} convention tags every mod on both loaders shares:
- * <ol>
- * <li>the input is tagged {@code c:storage_blocks/raw_<metal>} and some crafting recipe unpacks it into exactly 9 of
- * something - so a raw block really is nine raw pieces;</li>
- * <li>the output is tagged {@code c:storage_blocks/<metal>} for the same metal;</li>
- * <li>some crafting recipe makes exactly one of that output from exactly nine ingredients, every one of which accepts a
- * {@code c:ingots/<metal>} item - so the metal block really is nine ingots.</li>
- * </ol>
- * Nine raw pieces smelt to nine ingots, nine ingots make one block, so the ratio holds and nothing is gained over a
- * normal furnace except the steps. Raw monazite (magnets have no storage block) and raw silica (not a metal) fail on
- * their own, with no special cases.
- * <h2>COST</h2> [stated] Nov 12: no longer to cook, but it costs eight items' worth of fuel - one coal - even though it
- * yields nine. {@link #FUEL_MULTIPLIER} is applied by the furnace (fuel burns 8x while one cooks) and by the electric
- * version (8x power draw).
- * <h2>WHY COMPUTED, NOT RECIPE FILES</h2> Other mods' ores are only known once their tags and recipes load, so the
- * pairs are worked out from the live recipe manager and cached per manager instance. A data reload makes a new manager,
- * so the cache rebuilds itself.
+ * Industrial Furnace bulk smelting: a raw ore storage block cooks straight into its metal block, for any mod's ore,
+ * only when the 9:9 ratio holds - the {@code c:storage_blocks/raw_<metal>} input unpacks into exactly 9, and the
+ * {@code c:storage_blocks/<metal>} output crafts from exactly nine {@code c:ingots/<metal>}. It costs
+ * {@link #FUEL_MULTIPLIER} items' worth of fuel or power. Computed from the live recipe manager (other mods' tags and
+ * recipes are only known once loaded) and cached; a data reload rebuilds it.
  */
 public final class RawBlockSmelting {
 
     /** Fuel or power cost of one raw block, in items' worth: eight, though it yields nine ingots' worth. */
     public static final int FUEL_MULTIPLIER = 8;
 
-    /** Same cook time as every other Industrial Furnace recipe - [stated] it must not take longer. */
+    /** Same cook time as every other Industrial Furnace recipe. */
     private static final int COOK_TIME = 100;
 
     private static final String ID_PREFIX = "raw_block_smelting/";
 
     /**
-     * Per recipe manager, plus the recipe collection the table was built from. The client keeps ONE manager for the
-     * whole session and swaps its recipes on every join and reload, so the manager alone is not a safe key: when the
-     * collection it hands out is a different object, the table is rebuilt.
+     * Per recipe manager, plus the recipe collection it was built from: the client keeps one manager for the session
+     * and swaps its recipes on join and reload, so the table is rebuilt when the collection object changes.
      */
     private static final Map<RecipeManager, Entry> CACHE = new WeakHashMap<>();
 

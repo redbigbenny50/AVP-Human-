@@ -14,13 +14,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * PRESERVE SPAWNERS ([stated] Oct 15: "spawners collected keeping their type"). The quarry hands out a spawner item
- * carrying its block-entity data, but vanilla only lets OPERATORS place a spawner with data
- * (SpawnerBlockEntity.onlyOpCanSetNbt) - so in survival the spawner the quarry dug up went down EMPTY, its mob lost.
- * <p>
- * This lets the data through for spawners the quarry itself marked ({@link #QUARRIED}, in the stack's custom data), and
- * nothing else: a spawner given with data by any other route still needs an operator, exactly as vanilla.
- * </p>
+ * PRESERVE SPAWNERS: vanilla only lets operators place a spawner with block-entity data, so a quarried spawner would go
+ * down empty in survival. This lets the data through only for spawners the quarry marked ({@link #QUARRIED}); any other
+ * spawner with data still needs an operator.
  */
 @Mixin(BlockItem.class)
 public class MixinBlockItem_QuarriedSpawner {

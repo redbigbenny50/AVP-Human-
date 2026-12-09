@@ -17,14 +17,9 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 /**
- * Nov 29 - a human's head on death. [stated] "any human from the modules drops its head with its skin" by the "same
- * chance" as other heads, and "cooked it makes a skull" (the vanilla Skeleton Skull).
- * <p>
- * The rules are avp_predator's head rules, repeated here so avp_human needs no avp_predator code (see its
- * {@code TrophyHeads}): a player kill only (vanilla's own "killed by a player" flag); 2.5%, the wither skull rate, or
- * 30% on a melee kill with a Trophy Hunter sword or axe; none for an arena mob or a human already beheaded. Trophy
- * Hunter is avp_predator's enchantment, looked up by name: without avp_predator it simply never applies.
- * </p>
+ * A human's head on death, with its skin; cooked it makes a skeleton skull. Mirrors avp_predator's head rules without
+ * its code: player kills only, 2.5% or 30% on a melee kill with a Trophy Hunter weapon, none for arena mobs or a human
+ * already beheaded. Trophy Hunter is looked up by name, so without avp_predator it never applies.
  */
 public final class HumanHeadDrops {
 

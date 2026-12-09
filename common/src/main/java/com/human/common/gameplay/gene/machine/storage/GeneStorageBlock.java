@@ -34,13 +34,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Gene Storage - 2x2 footprint, 2 tall, in bare-metal, W-Y and USCM editions ([stated] Oct 29). One class for all
- * three; the edition decides only the texture.
+ * The Gene Storage: 2x2 footprint, 2 tall, in bare-metal, W-Y and USCM editions (the edition is only the texture).
  * <p>
- * Use: right-click with a filled gene tube stores it; right-click with an empty hand opens it (both stages) - the
- * approved rack screen lands on this in the next pass. Unpowered it stays shut and refuses, but nothing stored is lost.
- * Breaking it drops what is in the rack.
- * </p>
+ * A filled gene tube used on it is stored; an empty hand opens the rack screen. Unpowered it refuses but keeps what it
+ * holds. Broken, its contents ride on the dropped item.
  */
 public class GeneStorageBlock extends HorizontalDirectionalBlock implements EntityBlock, com.human.common.gameplay.power.PowerParts.PartBlock {
 
@@ -61,9 +58,7 @@ public class GeneStorageBlock extends HorizontalDirectionalBlock implements Enti
 
     public static final EnumProperty<GeneStoragePart> PART = EnumProperty.create("part", GeneStoragePart.class);
 
-    /**
-     * The bottom blocks are solid machine; the top blocks are the crown and lift, so only their lower half collides.
-     */
+    /** The bottom blocks are solid machine; the top blocks are the crown and lift, so only their lower half collides. */
     private static final VoxelShape TOP_SHAPE = Block.box(0, 0, 0, 16, 8, 16);
 
     private final Edition edition;
@@ -135,8 +130,8 @@ public class GeneStorageBlock extends HorizontalDirectionalBlock implements Enti
                 level.setBlock(part.fromCore(pos, facing), state.setValue(PART, part), Block.UPDATE_ALL);
             }
         }
-        // Oct 31 - the core linked to the grid the moment it was placed, before these blocks existed; cables at their
-        // faces can only reach it now.
+        // The core joined the grid when placed, before these blocks existed; only now can cables at their faces reach
+        // it.
         if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             com.human.common.gameplay.power.PowerSystem.get(serverLevel).relink(serverLevel, pos);
         }
@@ -172,7 +167,7 @@ public class GeneStorageBlock extends HorizontalDirectionalBlock implements Enti
         @NotNull BlockState state,
         @NotNull Player player
     ) {
-        // Creative skips the loot table; a machine holding anything still drops with it (Nov 16).
+        // Creative skips the loot table; a machine holding anything still drops with it.
         if (!level.isClientSide) {
             var corePos = state.getValue(PART) == GeneStoragePart.CORE ? pos : corePos(pos, state);
             var entity = level.getBlockEntity(corePos);
@@ -198,8 +193,7 @@ public class GeneStorageBlock extends HorizontalDirectionalBlock implements Enti
         return super.playerWillDestroy(level, pos, state, player);
     }
 
-    /** The rack's tubes drop when the core goes, and the storage leaves its network. */
-    /** What a carried machine holds (Nov 16). */
+    /** What a carried machine holds. */
     @Override
     public void appendHoverText(
         @NotNull net.minecraft.world.item.ItemStack stack,
@@ -224,7 +218,7 @@ public class GeneStorageBlock extends HorizontalDirectionalBlock implements Enti
                 pos
             ) instanceof GeneStorageBlockEntity storage
         ) {
-            // [stated] Nov 16 - the contents ride on the dropped machine now; nothing spills.
+            // The contents ride on the dropped machine; nothing spills.
             GeneStorageNetwork.leave(level, pos);
         }
         super.onRemove(state, level, pos, newState, moved);
@@ -317,9 +311,9 @@ public class GeneStorageBlock extends HorizontalDirectionalBlock implements Enti
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * [stated] Oct 31: the genetic machines take power from the BOTTOM ONLY - any of their bottom blocks. A back port
-     * would have sat over the models' counters. The core's own faces are its block entity's ({@code canConnectOn});
-     * this answers for the other blocks.
+     * The genetic machines take power from the bottom only, through any of their bottom blocks (a back port would sit
+     * over the models' counters). The core's own faces are its block entity's {@code canConnectOn}; this covers the
+     * rest.
      */
     @Override
     public @Nullable BlockPos coreThrough(

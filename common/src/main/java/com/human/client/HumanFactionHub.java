@@ -13,11 +13,9 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.List;
 
 /**
- * Nov 29 - avp_human's page in the faction hub (the screen itself is BLib's). Built to the approved mockup: the five
- * human factions with his emblem art, the MU/TH/UR 6000 banner, and [stated] "the first slot should be the faction
- * youre a member of" - every player is a Colonist for now ("the player will be in the colonist faction when they join a
- * server"). [stated] "for now lock rep at nuetral for the human factions"; the reputation, missions, trade, rewards and
- * statistics pages say work in progress until those systems exist.
+ * avp_human's page in BLib's faction hub: the five human factions, the MU/TH/UR 6000 banner, and the player's own
+ * faction in the first slot (every player is a Colonist for now). Reputation is locked at neutral, and the reputation,
+ * missions, trade, rewards and statistics pages show work in progress until those systems exist.
  */
 public final class HumanFactionHub implements FactionHubModule {
 

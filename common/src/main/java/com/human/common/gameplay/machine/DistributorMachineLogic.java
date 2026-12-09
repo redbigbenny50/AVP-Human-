@@ -8,13 +8,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 
 /**
- * The distributor as the shared machine loop sees it: a one-tick job, repeated. [stated] Oct 17: "pours 1 vapor per
- * tick, 30 FE/t, only while pouring". So {@link #work} answers 1 on every tick it should pour - the machine then asks
- * the grid for its 30 FE - and {@link #finish} runs on the tick the grid paid, pouring that tick's vapor. With no
- * power, nothing is poured and nothing is lost.
- * <p>
- * ⚠ Speed cards do nothing here: a one-tick job cannot get shorter. Efficiency cards still cut the draw.
- * </p>
+ * The distributor as the shared machine loop sees it: a one-tick job, repeated. {@link #work} answers 1 on every tick
+ * it should pour, the machine asks the grid for its power, and {@link #finish} pours on the tick the grid paid. With no
+ * power nothing is poured or lost. Speed cards do nothing; efficiency cards still cut the draw.
  */
 public final class DistributorMachineLogic implements MachineLogic {
 
@@ -30,13 +26,13 @@ public final class DistributorMachineLogic implements MachineLogic {
         }
     }
 
-    /** [stated] tanks in from the side: only the five filled vapor tanks - never the empty aluminum tank. */
+    /** Tanks in from the side: only filled vapor tanks, never the empty aluminum tank. */
     @Override
     public boolean accepts(ElectricMachineBlockEntity machine, Level level, ItemStack stack) {
         return VaporKind.fromTank(stack) != null;
     }
 
-    /** [stated] liquid in on top: only the liquids that make a vapor - anything else would sit in the tank forever. */
+    /** Liquid in on top: only liquids that make a vapor, or anything else would sit in the tank forever. */
     @Override
     public boolean acceptsFluid(ElectricMachineBlockEntity machine, Level level, Fluid fluid) {
         return VaporKind.fromFluid(fluid) != null;

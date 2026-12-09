@@ -16,9 +16,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The Gene Recombinator: the edition's texture, and the fluid in the gene's colour ([stated] Oct 29: vials, chamber
- * layers and output tinted, glass see-through). The fluid texels are clear in the skins; a layer draws each fluid cube
- * on its own bone, so the clips (arms pouring, layers filling, piston pressing) move and scale it as before.
+ * The Gene Recombinator: the edition's texture, plus the fluid (vials, chamber layers, output) tinted in the
+ * gene's colour. Fluid texels are clear in the skins; a layer draws each fluid cube on its own bone so the clips
+ * still move and scale it.
  */
 public class GeneRecombinatorRenderer extends AzBlockEntityRenderer<GeneRecombinatorBlockEntity> {
 
@@ -27,8 +27,8 @@ public class GeneRecombinatorRenderer extends AzBlockEntityRenderer<GeneRecombin
     private static final ResourceLocation LIGHT = HumanResources.blockTextureLocation("gene_light");
 
     /**
-     * Bone, then the fluid cube's from/to in block-geo .bbmodel pixels (already shifted onto the 2x1), then its inflate
-     * from the .bbmodel (negative: the fluid sits just inside the glass, so the two never z-fight).
+     * Bone, the fluid cube's from/to in block-geo .bbmodel pixels (already shifted onto the 2x1), then its inflate
+     * (negative, so the fluid sits just inside the glass and never z-fights it).
      */
     private static final Object[][] FLUIDS = {
         { "gOutFluid", 6, 8, -2, 10, 11, 2, -0.003F },

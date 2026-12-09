@@ -34,25 +34,25 @@ public class HumanMenuTypes {
         com.human.common.gameplay.power.menu.BatteryMenu::new
     );
 
-    /** [stated] Sep 30: the sentry turret's power screen - battery slot, or its tank while a fuse panel feeds it. */
+    /** The sentry turret's power screen: battery slot, or its tank while a fuse panel feeds it. */
     public static final BLibHolder<MenuType<com.human.common.gameplay.menu.sentry.SentryTurretMenu>> SENTRY_TURRET = register(
         "sentry_turret",
         com.human.common.gameplay.menu.sentry.SentryTurretMenu::new
     );
 
-    /** [stated] Oct 2: the desk terminal - the turrets on the network, and their cameras. */
+    /** The desk terminal: the turrets on the network, and their cameras. */
     public static final BLibHolder<MenuType<com.human.common.gameplay.menu.terminal.DeskTerminalMenu>> DESK_TERMINAL = register(
         "desk_terminal",
         com.human.common.gameplay.menu.terminal.DeskTerminalMenu::new
     );
 
-    /** [stated] Sep 30: a cable's port screen - how each face treats another mod's energy block. */
+    /** A cable's port screen: how each face treats another mod's energy block. */
     public static final BLibHolder<MenuType<com.human.common.gameplay.power.external.CablePortMenu>> CABLE_PORTS = register(
         "cable_ports",
         com.human.common.gameplay.power.external.CablePortMenu::new
     );
 
-    /** [stated] Sep 30: one pipe end's screen - mode, filter and search. */
+    /** One pipe end's screen: mode, filter and search. */
     public static final BLibHolder<MenuType<com.human.common.gameplay.block.pipe.PipeEndMenu>> PIPE_END = register(
         "pipe_end",
         com.human.common.gameplay.block.pipe.PipeEndMenu::new

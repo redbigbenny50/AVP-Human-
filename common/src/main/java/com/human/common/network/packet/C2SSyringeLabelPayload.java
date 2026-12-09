@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-/** The gene reader's LABEL field, for the syringe in its slot. ⚠ The server trims it to 20 characters. */
+/** The gene reader's label field for the syringe in its slot. The server trims it to 20 characters. */
 public record C2SSyringeLabelPayload(String label) implements CustomPacketPayload {
 
     public static final ResourceLocation PAYLOAD_ID = HumanResources.location("syringe_label");

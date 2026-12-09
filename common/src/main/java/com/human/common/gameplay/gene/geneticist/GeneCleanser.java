@@ -9,13 +9,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
 /**
- * Gene cleansing at the Geneticist Station.
- * <p>
- * [stated] Oct 29: a syringe goes in one slot and a cleanser in the other; a few seconds later a new syringe comes out
- * with added integrity. It cancels the injection's own cost at minimum and raises the receiver's integrity (he
- * suggested 25 - 35%; 35% is the value used, so even a full 5-gene splice, which costs 30%, comes out ahead). Filled or
- * EMPTY syringes both work - an empty one becomes a pure cleansing shot. One cleanse per syringe.
- * </p>
+ * Gene cleansing at the Geneticist Station: a syringe and a cleanser go in, and a few seconds later a syringe comes out
+ * that adds {@link #BONUS} integrity when injected (so even a 30% five-gene splice comes out ahead). Empty syringes
+ * become pure cleansing shots. One cleanse per syringe.
  */
 public final class GeneCleanser {
 

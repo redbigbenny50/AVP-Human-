@@ -19,13 +19,10 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * Species gene data for vanilla and avp_human mobs, written as the team-reviewed donor table (Oct 25/26).
- * <p>
- * Each entry names a gene and the donor's TIER for it; the value is derived from the gene's cap
- * ({@link GeneTier#speciesValue}), so re-tuning a cap in {@link Genes} rescales every donor at once. WEAKNESS entries
- * carry the gene as a penalty. Undead, constructs, spirits, elementals and bosses carry no genes. xenomorph data lives
- * in avp_alien, yautja data in avp_predator.
- * </p>
+ * Species gene data for vanilla and avp_human mobs, as the reviewed donor table. Each entry names a gene and the
+ * donor's tier; the value comes from the gene's cap ({@link GeneTier#speciesValue}), so re-tuning a cap in
+ * {@link Genes} rescales every donor. Undead, constructs, spirits, elementals and bosses carry no genes. Xenomorph
+ * data lives in avp_alien, yautja data in avp_predator.
  */
 public class GeneBonusDataSubProvider extends GeneBonusDataProvider {
 
@@ -45,7 +42,7 @@ public class GeneBonusDataSubProvider extends GeneBonusDataProvider {
                 gene(Genes.ARMOR_TOUGHNESS, GeneTier.STRONG),
                 gene(Genes.STURDINESS, GeneTier.AVERAGE),
                 gene(Genes.MINING_SPEED, GeneTier.STRONG),
-                // [stated] Nov 13 - armadillos are the brushable donor (their scutes come from harvest_products).
+                // Armadillos are the brushable donor (their scutes come from harvest_products).
                 gene(Genes.BRUSHABLE, GeneTier.PRIME)
             )
         );
@@ -632,7 +629,7 @@ public class GeneBonusDataSubProvider extends GeneBonusDataProvider {
             )
         );
 
-        // [stated] No genes at all: undead, constructs, spirits, elementals and bosses.
+        // No genes at all: undead, constructs, spirits, elementals and bosses.
         touchedEntries.add(EntityType.ZOMBIE);
         touchedEntries.add(EntityType.HUSK);
         touchedEntries.add(EntityType.DROWNED);

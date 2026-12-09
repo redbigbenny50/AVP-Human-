@@ -62,8 +62,8 @@ public class CryofluidLiquidBlock extends LiquidBlock {
     }
 
     /**
-     * [stated] Oct 20 - cryofluid freezes the nether resin it touches into netherrack, in its own shape (as powder snow
-     * does). Only on placing and on a neighbour changing - never every tick.
+     * Freezes nether resin it touches into netherrack in the same shape, as powder snow does. Runs only on placing and
+     * when a neighbour changes, never every tick.
      */
     private static void freezeNeighbours(Level level, BlockPos pos) {
         if (!(level instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
@@ -80,9 +80,8 @@ public class CryofluidLiquidBlock extends LiquidBlock {
     }
 
     /**
-     * ⚠ {@code entityInside} runs once for EVERY block the entity overlaps, so a player standing in fluid two blocks
-     * deep would be frozen twice a tick. Only one block counts: the one at the feet, or, when the feet are out of it,
-     * the one at the eyes.
+     * {@code entityInside} runs for every block the entity overlaps, so only one counts: the one at the feet, or the one
+     * at the eyes when the feet are out of it.
      */
     private boolean isCountedBlock(Level level, BlockPos pos, LivingEntity living) {
         var feet = living.blockPosition();

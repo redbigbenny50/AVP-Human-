@@ -23,11 +23,8 @@ public sealed interface Gene {
     }
 
     /**
-     * A gene that is applied as an attribute modifier.
-     * <p>
-     * {@code attributeScale} multiplies the gene's value before it is applied, so a gene can be stored as a positive,
-     * player-facing number while pushing its attribute the other way (Lightweight is a positive % that LOWERS gravity).
-     * </p>
+     * A gene applied as an attribute modifier. {@code attributeScale} multiplies the value first, so a positive
+     * player-facing number can push its attribute the other way (Lightweight lowers gravity).
      */
     record Attribute(
         ResourceLocation id,
@@ -57,8 +54,8 @@ public sealed interface Gene {
     ) implements Gene {}
 
     /**
-     * [stated] Nov 13 - a harvest PRODUCT gene: what one tool gets from the carrier ({@code tool} is brush, shear, bowl
-     * or milk). Created on demand (see HarvestProductGenes), one per tool and item, so it is named after its item.
+     * A harvest product gene: what one tool gets from the carrier ({@code tool} is brush, shear, bowl or milk). Created
+     * on demand (see HarvestProductGenes), one per tool and item, so it is named after its item.
      */
     record Product(
         ResourceLocation id,

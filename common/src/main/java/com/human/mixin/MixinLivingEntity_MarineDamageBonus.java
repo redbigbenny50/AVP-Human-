@@ -9,15 +9,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * Oct 5 - [stated] "the marines do die way to easy to the pred can we increase damage vs predators for them maybe like
- * 200% damage vs preds and 50% more towards aliens."
- * <p>
- * Everything a marine deals - bullets, rockets, grenades, its knife - lands at {@value Marine#DAMAGE_VS_YAUTJA}x on a
- * yautja and {@value Marine#DAMAGE_VS_XENOS}x on any avp_alien creature. Applied at the top of
- * {@code LivingEntity.hurt}, before armour, toughness and the alien caliber rules, so those still scale the bigger hit
- * the same way they scaled the old one. The victim is recognised by registry id, so neither sibling mod has to be
- * installed. Same pattern as avp_predator's {@code MixinPlayer_YautjaDamageToPlayers}.
- * </p>
+ * Everything a marine deals lands at {@value Marine#DAMAGE_VS_YAUTJA}x on a yautja and
+ * {@value Marine#DAMAGE_VS_XENOS}x on any avp_alien creature. Applied at the top of {@code LivingEntity.hurt},
+ * before armour and the alien caliber rules. Victims are matched by registry id, so neither sibling mod needs to
+ * be installed.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_MarineDamageBonus {

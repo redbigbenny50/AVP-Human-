@@ -24,9 +24,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 29 - a human head on the floor. Shape, 16-step rotation and placement are vanilla's SkullBlock's, so it sits and
- * turns exactly like a player head. It is not a vanilla skull block on purpose: vanilla's skull renderers only know
- * vanilla's own head types and would crash on a new one.
+ * A human head on the floor. Shape, 16-step rotation and placement copy vanilla's SkullBlock, but it is not a skull
+ * block: vanilla's skull renderers only know vanilla head types and would crash on a new one.
  */
 public class HumanHeadBlock extends BaseEntityBlock {
 

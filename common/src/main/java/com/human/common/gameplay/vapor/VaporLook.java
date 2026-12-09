@@ -1,17 +1,8 @@
 package com.human.common.gameplay.vapor;
 
 /**
- * How each vapor LOOKS ([stated] Oct 18, the per-vapor mixes he approved): which puff style it starts in at the nozzle,
- * which it turns into further out, which its lingering cloud and the distributor's fog use, how it drifts, and whether
- * it glows.
- * <ul>
- * <li>CRYO - wisps at the nozzle, heavy cotton that sinks and pools; a pale icy white like cryofluid, not the tank's
- * blue.</li>
- * <li>INFERNIUM - wisps, then billowing smoke that rises; glows.</li>
- * <li>ACIDIUM - bubbly droplets, soft clumps, a dripping cloud of droplets.</li>
- * <li>NETHER ACIDIUM - droplets turning to rising smoke as it burns.</li>
- * <li>IRRADIUM - swirling curls all the way through, hanging in place; glows.</li>
- * </ul>
+ * How each vapor looks: its puff style at the nozzle, further out and in its lingering cloud (and the distributor's
+ * fog), how it drifts, and whether it glows.
  *
  * @param near  the style within the first stretch of the blast
  * @param far   the style for the rest of the blast
@@ -32,12 +23,7 @@ public record VaporLook(
     /** Use the vapor's tank colour ({@link VaporKind#colour}). */
     public static final int TANK_COLOUR = -1;
 
-    /**
-     * [stated] Oct 18 - "the cryo mist should be a more whiteish color similar to the cryofluid itself ... its
-     * particles should reflect the fluid more than the tank color". Cryofluid's own light blue (#94C8FA, the brightest
-     * shade of cryofluid_still) taken about a third of the way to white: a pale icy mist. [stated] then "a bit more
-     * blue to the cryo just a bit more" - nudged from #CAE4FD.
-     */
+    /** Cryo mist: cryofluid's light blue (#94C8FA) taken part way to white, a pale icy mist rather than the tank's blue. */
     public static final int CRYO_MIST = 0xB8D9FC;
 
     /** The colour this vapor's puffs are drawn in. */

@@ -16,21 +16,10 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * The quarry terminal on its core block, in its edition's skin and showing its screen state ([stated] Oct 13):
- * {@code _off} blank, the plain texture powered, {@code _working} animated - EIGHT SEPARATE FRAME TEXTURES
- * ({@code _working_0} to {@code _working_7}), stepped here by game time, 3 ticks a frame. Each has its own
- * {@code _glowmask}; the off one holds a single invisible marker pixel (BLib refuses an empty glowmask).
- * <p>
- * ⚠ Oct 16 fix - this WAS one 8-frame strip with a {@code .mcmeta}, left to the texture system to animate. In play the
- * WORKING screen showed the whole strip squeezed onto the model (every face mapped to an eighth of its height), so the
- * terminal looked squashed and rearranged whenever it worked: an animated-texture wrapper other than BLib's (GeckoLib's
- * is installed alongside and wraps the same lookup) is never advanced or cropped by BLib's renderer. Plain single
- * frames chosen by the renderer depend on no animated-texture support at all, from any mod.
- * </p>
- * <p>
- * BLib turns the model to the block's FACING itself (north 0, west 90, south 180, east 270 about +Y), so the model's
- * front (-Z) faces the way the block faces.
- * </p>
+ * The quarry terminal on its core block, in its edition's skin and screen state: {@code _off} blank, plain when
+ * powered, {@code _working} animated. The working screen is eight separate frame textures stepped by game time, not a
+ * {@code .mcmeta} strip, which another mod's animated-texture wrapper would draw whole and squashed. The off glowmask
+ * holds one invisible pixel because BLib refuses an empty glowmask.
  */
 public class QuarryTerminalRenderer extends AzBlockEntityRenderer<QuarryTerminalBlockEntity> implements com.human.client.render.OversizedRender<QuarryTerminalBlockEntity> {
 
@@ -44,7 +33,7 @@ public class QuarryTerminalRenderer extends AzBlockEntityRenderer<QuarryTerminal
     private static final double TRUCK_HALF = 7.0D / 16.0D;
 
     // The moving parts, each its own model in the terminal's edition.
-    /** The cutter (10x10 + 12x12 bit) lowers and spins; the housing and 8x8 stay still ([stated] Oct 5). */
+    /** The cutter (10x10 + 12x12 bit) lowers and spins; the housing and 8x8 stay still. */
     private final QuarryPartRenderer head = new QuarryPartRenderer("quarry_drill_head", true, (terminal, model) -> {
         var cutter = model.getBoneOrNull("cutter");
 
@@ -54,7 +43,7 @@ public class QuarryTerminalRenderer extends AzBlockEntityRenderer<QuarryTerminal
         }
     });
 
-    /** Which shaft segment is being drawn, so the joiner ring shows on every third one only ([stated] Oct 6). */
+    /** Which shaft segment is being drawn, so the joiner ring shows on every third one only. */
     private int segment;
 
     /** This frame's cutter spin, shared by the cutter and the shaft. */
@@ -185,10 +174,7 @@ public class QuarryTerminalRenderer extends AzBlockEntityRenderer<QuarryTerminal
         }
     }
 
-    /**
-     * The drill head on its carriage, and the X and Z arms running from the carriage to trucks on the top frame ring
-     * ([stated] Oct 5: "X and Z arms extend from the top frame like a 3D printer with the head centred on them").
-     */
+    /** The drill head on its carriage, and the X and Z arms running from it to trucks on the top frame ring. */
     private void renderGantry(
         QuarryTerminalBlockEntity terminal,
         float partialTick,
@@ -228,8 +214,7 @@ public class QuarryTerminalRenderer extends AzBlockEntityRenderer<QuarryTerminal
 
         effects(terminal, headAt, terminal.shownDepth());
 
-        // [stated] Oct 19 - the drill's two sounds, one at the bit and one at the head (each moves itself along with
-        // its part from here on).
+        // The drill's two sounds, one at the bit and one at the head; each follows its part from here on.
         com.human.client.sound.QuarryDrillSound.ensure(terminal);
         part(
             carriage,
@@ -306,17 +291,9 @@ public class QuarryTerminalRenderer extends AzBlockEntityRenderer<QuarryTerminal
     private static final int BURST_TICKS = 8;
 
     /**
-     * Smoke from the housing's top vents, and the digging itself at the bit ([stated] Oct 15: "we want the digging
-     * action to look impressive"). Client only - no packets - once per game tick, only within {@link #EFFECT_RANGE} and
-     * only while the screen says WORKING.
-     * <p>
-     * ⚠ VANILLA DROPS ANY ORDINARY PARTICLE MORE THAN 32 BLOCKS FROM THE CAMERA (LevelRenderer.addParticleInternal). A
-     * player at the top of a 50-block pit would have seen nothing at the bit. These go through the always-visible path,
-     * which skips that cut - and also skips the player's PARTICLES setting, so that setting is applied here instead:
-     * ALL = everything, DECREASED = half, MINIMAL = only the occasional burst.
-     * </p>
-     * Per tick at ALL: 24 rim debris + 4 under the face + 2 dust puffs + 1 spark, and a 10-particle burst with the
-     * block's break sound every {@link #BURST_TICKS} ticks - about 32 a tick, well under vanilla's particle cap.
+     * Housing vent smoke and digging effects at the bit, client only, once per tick within {@link #EFFECT_RANGE} while
+     * the screen says WORKING. Uses always-visible particles because vanilla drops ordinary ones over 32 blocks from
+     * the camera; that path skips the Particles setting, so it is applied here (Decreased = fewer, Minimal = bursts only).
      */
     private static void effects(QuarryTerminalBlockEntity terminal, net.minecraft.world.phys.Vec3 headAt, double depth) {
         var level = terminal.getLevel();
@@ -341,7 +318,7 @@ public class QuarryTerminalRenderer extends AzBlockEntityRenderer<QuarryTerminal
         var random = level.getRandom();
 
         if (!minimal) {
-            // Two of the eight top vents (pivots at +-29 / +-13 px, 6 blocks up) puff each tick ([stated] Oct 5).
+            // Some of the eight top vents (pivots at +-29 / +-13 px) puff each tick.
             for (int puff = 0; puff < (all ? 2 : 1); puff++) {
                 var vent = random.nextInt(8);
                 var offset = vent < 4 ? 29.0D / 16.0D : 13.0D / 16.0D;
@@ -360,8 +337,7 @@ public class QuarryTerminalRenderer extends AzBlockEntityRenderer<QuarryTerminal
                 );
             }
 
-            // RIM: the whole 12 x 12 edge every tick - three points on each side, each in its own third of the side,
-            // so the ring is always covered rather than a few random spots. Debris thrown outward and up.
+            // RIM: points spread along each side of the bit every tick, so the ring is always covered.
             var perSide = all ? 3 : 2;
 
             for (int side = 0; side < 4; side++) {
@@ -419,8 +395,8 @@ public class QuarryTerminalRenderer extends AzBlockEntityRenderer<QuarryTerminal
             }
         }
 
-        // BURST: every few ticks a block "breaks" somewhere on the rim - a spray of its pieces and its own break
-        // sound. MINIMAL keeps only these, at a quarter of the rate.
+        // BURST: every few ticks a block "breaks" somewhere on the rim, with its pieces and break sound. MINIMAL keeps
+        // only these, at a quarter of the rate.
         if (level.getGameTime() % (minimal ? BURST_TICKS * 4 : BURST_TICKS) == 0) {
             var side = random.nextInt(4);
             var along = (random.nextDouble() - 0.5D) * 2.0D * BIT_HALF;
@@ -570,15 +546,8 @@ public class QuarryTerminalRenderer extends AzBlockEntityRenderer<QuarryTerminal
     }
 
     /**
-     * ⚠ Oct 17 FIX - [stated] the drill head and the cutter were drawn BLACK. Each part took its light from the one
-     * block its origin sits in - and that block is usually solid: the cutter's origin is the layer it is cutting, the
-     * head's often sits in the frame or in leaves. Inside a solid block the light is 0, so the whole part went black,
-     * while the shaft between them (in the open pit) was lit fine.
-     * <p>
-     * Now each part takes the BRIGHTEST light around its origin - the block itself, the one above, the one below and
-     * the four beside it - sky and block light each at their highest, which is what an object standing there would
-     * show. Seven light reads per part; a quarry draws about a dozen parts.
-     * </p>
+     * The brightest sky and block light at the point and its six neighbours. A part's origin often sits inside a solid
+     * block (the cutter in the layer it cuts), where light is 0 and the whole part would draw black.
      */
     private static int lightAround(net.minecraft.world.level.Level level, net.minecraft.world.phys.Vec3 point) {
         var centre = net.minecraft.core.BlockPos.containing(point);

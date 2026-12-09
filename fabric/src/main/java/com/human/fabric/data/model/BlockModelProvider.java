@@ -75,9 +75,8 @@ public class BlockModelProvider extends FabricModelProvider {
             .door(HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS_DOOR.get())
             .stairs(HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS_STAIRS.get())
             .trapdoor(HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS_TRAP_DOOR.get());
-        // ⚠ NO createTrivialCube HERE. generators.family(block) calls fullBlock() internally, which emits the block's
-        // own CUBE_ALL model and blockstate - so generating the cube separately as well is a DUPLICATE MODEL and
-        // datagen dies on it. The uncoloured glass has always relied on family() for the same reason.
+        // No createTrivialCube here: generators.family(block) already emits the block's own cube model and blockstate,
+        // so generating it again is a duplicate model and datagen fails.
         HumanIndustrialGlassBlocks.DYE_COLOR_TO_INDUSTRIAL_GLASS.forEach((dyeColor, blockSupplier) -> {
             createIndustrialGlassSlab(
                 generators,
@@ -249,9 +248,7 @@ public class BlockModelProvider extends FabricModelProvider {
             .stairs(HumanPlasticBlocks.TRAFFIC_HAZARD_PLASTIC_STAIRS.get())
             .wall(HumanPlasticBlocks.TRAFFIC_HAZARD_PLASTIC_WALL.get());
 
-        // [stated] Oct 3: the infinite power generator had no model at all - now a cube with its own texture on every
-        // side
-        // (block/infinite_power_generator). Its item model follows from this block model.
+        // The infinite power generator: a cube with its own texture on every side; its item model follows from this.
         generators.createTrivialCube(com.human.common.registry.init.HumanBlocks.INFINITE_POWER_GENERATOR.get());
         generators.createTrivialCube(CoreBlocks.ALUMINUM_BLOCK.get());
         generators.createTrivialCube(CoreBlocks.TRINITITE_BLOCK.get());
@@ -437,7 +434,7 @@ public class BlockModelProvider extends FabricModelProvider {
             .slab(HumanSteelBlocks.STEEL_GRATE_SLAB.get())
             .stairs(HumanSteelBlocks.STEEL_GRATE_STAIRS.get());
 
-        // [stated] Oct 3: composite - the steel family's models, on composite's own textures.
+        // Composite: the steel family's models, on composite's own textures.
         generators.createTrivialCube(HumanCompositeBlocks.CHISELED_COMPOSITE.get());
         generators.family(HumanCompositeBlocks.CUT_COMPOSITE.get())
             .slab(HumanCompositeBlocks.CUT_COMPOSITE_SLAB.get())
@@ -646,9 +643,9 @@ public class BlockModelProvider extends FabricModelProvider {
     }
 
     /**
-     * ⚠ The slab takes its SIDE from a dedicated {@code _slab_side} texture rather than the block face - the seam sits
-     * in the middle of the sheet instead of at the top - so every coloured slab needs its own
-     * {@code <colour>_industrial_glass_slab_side.png}. The top and bottom come from the parent block.
+     * The slab takes its side from a dedicated {@code _slab_side} texture (the seam sits mid-sheet, not at the top), so
+     * every coloured slab needs its own {@code <colour>_industrial_glass_slab_side.png}. Top and bottom come from the
+     * block.
      */
     private void createIndustrialGlassSlab(BlockModelGenerators generators, Block block, Block slabBlock) {
         var textureMapping = TextureMapping.cube(block);

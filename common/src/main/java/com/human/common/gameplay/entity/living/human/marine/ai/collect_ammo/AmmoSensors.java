@@ -10,14 +10,9 @@ import com.just.core.functional.option.Option;
 import net.minecraft.world.entity.item.ItemEntity;
 
 /**
- * Oct 5 - dropped ammunition a marine can use. [stated] "pick it up off the ground if they can use it", with the design
- * he approved: only ammunition one of its guns fires, within {@value #SEARCH_RADIUS} blocks, and only while it is not
- * fighting - except a marine with no usable ammunition at all, which may break off for ammunition within
- * {@value #DRY_SEARCH_RADIUS} blocks.
- * <p>
- * Reads the shared item scan every marine already runs (EntitySenseCache), one lookup per ammunition type its guns
- * take, so it costs nothing extra to sense.
- * </p>
+ * Dropped ammunition a marine can use: only ammo one of its guns fires, within {@value #SEARCH_RADIUS} blocks,
+ * and only while not fighting, unless the marine is dry, which may break off for ammo within
+ * {@value #DRY_SEARCH_RADIUS} blocks. Reads the shared EntitySenseCache item scan, so sensing costs nothing extra.
  */
 public final class AmmoSensors {
 
@@ -42,7 +37,7 @@ public final class AmmoSensors {
             var nearestDistance = SEARCH_RADIUS_SQR;
 
             for (var item : marine.getUsableAmmunition()) {
-                // Oct 5 audit - a full pack would walk to the stack and fail to take it, again and again.
+                // A full pack would walk to the stack and fail to take it, again and again.
                 if (!com.human.common.gameplay.entity.living.human.marine.MarineResupply.canPackTake(marine, item)) {
                     continue;
                 }

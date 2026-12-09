@@ -38,7 +38,7 @@ public class IndustrialFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
         SingleRecipeInput singleRecipeInput = new SingleRecipeInput(abstractFurnaceBlockEntity.getItem(0));
         return abstractFurnaceBlockEntity.quickCheck.getRecipeFor(singleRecipeInput, level)
             .map(recipeHolder -> recipeHolder.value().getCookingTime() / 2)
-            // [stated] Nov 12 - raw ore blocks cook into metal blocks at the normal speed.
+            // Raw ore blocks cook into metal blocks at the normal speed.
             .or(
                 () -> com.human.common.gameplay.recipe.RawBlockSmelting.find(level, abstractFurnaceBlockEntity.getItem(0))
                     .map(recipeHolder -> recipeHolder.value().getCookingTime() / 2)
@@ -80,7 +80,7 @@ public class IndustrialFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
             if (bl3) {
                 recipeHolder = abstractFurnaceBlockEntity.quickCheck.getRecipeFor(new SingleRecipeInput(itemStack2), level).orElse(null);
                 if (recipeHolder == null) {
-                    // [stated] Nov 12 - any mod's raw ore block into its 9-ingot metal block; see RawBlockSmelting.
+                    // Any mod's raw ore block into its 9-ingot metal block; see RawBlockSmelting.
                     recipeHolder = com.human.common.gameplay.recipe.RawBlockSmelting.find(level, itemStack2).orElse(null);
                 }
             } else {
@@ -108,9 +108,8 @@ public class IndustrialFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
 
             if (abstractFurnaceBlockEntity.isLit() && canBurn(level.registryAccess(), recipeHolder, abstractFurnaceBlockEntity.items, i)) {
                 ++abstractFurnaceBlockEntity.cookingProgress;
-                // [stated] Nov 12 - a raw block costs eight items' worth of fuel (one coal) though it yields nine: the
-                // fuel
-                // burns 8x as fast while one cooks, so the cook time itself stays normal.
+                // A raw block costs eight items' worth of fuel though it yields nine: fuel burns 8x as fast while one
+                // cooks, so the cook time stays normal.
                 if (com.human.common.gameplay.recipe.RawBlockSmelting.isRawBlockRecipe(recipeHolder)) {
                     abstractFurnaceBlockEntity.litTime = Math.max(
                         0,

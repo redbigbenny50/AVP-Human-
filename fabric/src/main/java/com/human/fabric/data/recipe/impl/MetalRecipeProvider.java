@@ -54,8 +54,8 @@ public class MetalRecipeProvider {
             .requires(1, CommonItemTags.RAW_MATERIALS_COPPER)
             .into(2, HumanItems.RAW_BRASS.get());
 
-        // [stated] Nov 12 - the old crafting-table uranium ingot (four autunite dust round a titanium ingot) was a
-        // placeholder; uranium is now made in the Uranium Processor (data/avp_human/recipe/uranium_processing).
+        // Uranium ingots come from the Uranium Processor (data/avp_human/recipe/uranium_processing), not a crafting
+        // recipe.
 
         createSmeltAndBlastRecipes(builder, CoreBlocks.BAUXITE_ORE.get(), HumanItems.ALUMINUM_INGOT.get());
         createSmeltAndBlastRecipes(builder, CoreBlocks.GALENA_ORE.get(), HumanItems.LEAD_INGOT.get());
@@ -103,9 +103,8 @@ public class MetalRecipeProvider {
             HumanSteelBlocks.STEEL_BLOCK.get()
         );
 
-        // [stated] Oct 3: composite - 2 polymer and a steel ingot make a composite ingot; 9 make the block (and back).
-        // [stated] Nov 2: shaped, not shapeless, "so theres no accidental crafting" - shapeless, these three items also
-        // matched the grip (a steel ingot over two polymer, in a column). A row of polymer, steel, polymer cannot.
+        // Composite: 2 polymer and a steel ingot make an ingot; 9 make the block (and back). Shaped, a row of polymer,
+        // steel, polymer, so it never matches the grip (a steel ingot over two polymer).
         builder.shaped()
             .withCategory(RecipeCategory.MISC)
             .define('P', HumanItems.POLYMER)
@@ -324,8 +323,8 @@ public class MetalRecipeProvider {
     }
 
     /**
-     * [stated] Oct 23 - metal signs, on vanilla's patterns with ingots for planks: six ingots over a stick make three
-     * signs; two of the metal's own chains over six ingots make six hanging signs.
+     * Metal signs on vanilla's patterns with ingots for planks: six ingots over a stick make three signs; two chains
+     * over six ingots make six hanging signs.
      */
     private static void metalSigns(RecipeBuilder builder) {
         signRecipes(
@@ -386,9 +385,8 @@ public class MetalRecipeProvider {
     }
 
     /**
-     * [stated] Oct 21 - bars, chains and ladders for the five metals, and the composite nugget. Bars: six ingots -> 16,
-     * like iron bars (no clash: the chain fences are stonecut from blocks). Chain: nugget, ingot, nugget, like vanilla.
-     * Ladder: an H of seven ingots -> 8.
+     * Bars, chains and ladders for the five metals, and the composite nugget. Bars: six ingots -&gt; 16, like iron bars.
+     * Chain: nugget, ingot, nugget. Ladder: an H of seven ingots -&gt; 8.
      */
     private static void metalFixtures(RecipeBuilder builder) {
         TagKey<Item> COMPOSITE_NUGGETS = TagKey.create(
@@ -501,10 +499,8 @@ public class MetalRecipeProvider {
             .pattern("I I")
             .into(8, com.human.common.registry.init.HumanMetalFixtures.COMPOSITE_LADDER);
 
-        // ⚠ Oct 22 - NOT nuggetToIngot: that names the recipe after its output, and "avp_human:composite_ingot" is
-        // already the recipe that MAKES composite ingots - datagen stopped with "Duplicate recipe". Same 3x3 of
-        // nuggets,
-        // under its own name.
+        // Not nuggetToIngot: that names the recipe after its output, and "avp_human:composite_ingot" already exists
+        // (datagen fails on the duplicate). Same 3x3 of nuggets under its own name.
         builder.shaped()
             .withCategory(RecipeCategory.BUILDING_BLOCKS)
             .withCustomName(name -> name + "_from_nuggets")

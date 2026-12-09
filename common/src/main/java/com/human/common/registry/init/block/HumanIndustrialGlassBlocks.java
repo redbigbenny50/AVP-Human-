@@ -187,8 +187,8 @@ public class HumanIndustrialGlassBlocks {
         );
 
     /**
-     * ⚠ A plain {@link WallBlock}, deliberately - unlike the slabs and stairs it does NOT implement
-     * {@code BeaconBeamBlock}, so a coloured glass wall will not tint a beacon beam.
+     * A plain {@link WallBlock} on purpose: unlike the slabs and stairs it does not implement {@code BeaconBeamBlock}, so
+     * a coloured glass wall does not tint a beacon beam.
      */
     public static final Map<DyeColor, BLibHolder<Block>> DYE_COLOR_TO_INDUSTRIAL_GLASS_WALL =
         Collections.unmodifiableMap(

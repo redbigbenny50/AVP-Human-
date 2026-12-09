@@ -17,10 +17,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /**
- * [stated] Oct 20 - the creative test blocks: the Creative Battery (always full, never fills) and the Creative Fluid
- * Tank (endless supply and void of one chosen fluid). The Creative Generator is the old infinite power generator,
- * renamed - it stays registered in HumanBlocks under its old id so placed ones keep working. All three are creative
- * only: no recipes, magenta art, and a "Creative only" tooltip (CreativeBlockItem).
+ * The creative test blocks: the Creative Battery (always full, never fills) and the Creative Fluid Tank (endless supply
+ * and void of one chosen fluid). The Creative Generator stays in HumanBlocks under its old infinite power generator id.
+ * All three are creative only: no recipes, magenta art and a "Creative only" tooltip (CreativeBlockItem).
  */
 public final class HumanCreativeBlocks {
 

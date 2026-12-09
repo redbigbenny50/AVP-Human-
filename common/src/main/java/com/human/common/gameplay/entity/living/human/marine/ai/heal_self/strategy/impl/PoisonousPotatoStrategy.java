@@ -15,10 +15,7 @@ import net.minecraft.world.item.Items;
 
 import java.util.Collection;
 
-/**
- * Strategy for eating poisonous potatoes. Poisonous potatoes provide food but have a 60% chance of causing poison
- * effect. Only used as a last resort when health is critically low.
- */
+/** Strategy for eating poisonous potatoes: food with a 60% chance of poison, used only when health is critically low. */
 public class PoisonousPotatoStrategy implements HealingStrategy {
 
     // Poisonous potato: 2 nutrition, 1.2 saturation, 60% chance of 5 seconds poison.

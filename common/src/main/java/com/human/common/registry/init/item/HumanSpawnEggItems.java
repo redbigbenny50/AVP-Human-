@@ -20,7 +20,7 @@ public class HumanSpawnEggItems {
 
     public static final BLibHolder<SpawnEggItem> COLONIST_SPAWN_EGG = create("colonist", HumanEntityTypes.COLONIST);
 
-    // [stated] Oct 13 - one egg per soldier type (art supplied; the spec ops eggs recoloured from his commando/elite).
+    // One egg per soldier type.
     public static final BLibHolder<SpawnEggItem> TACTICAL_MARINE_SPAWN_EGG = create("tactical_marine", HumanEntityTypes.TACTICAL_MARINE);
 
     public static final BLibHolder<SpawnEggItem> WY_COMMANDO_SPAWN_EGG = create("wy_commando", HumanEntityTypes.WY_COMMANDO);

@@ -5,14 +5,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * [stated] Nov 1: "in relation to the intelligence gene at the moment have it increase the amount of exp a mob drops."
- * <p>
- * The mob side of the Intelligence gene, on the same scale as the player side ({@link PlayerIntelligence}): a mob drops
- * up to +{@value #DROP_AT_CAP_PERCENT}% experience at the gene's cap (100), in proportion to how much of the cap it
- * carries. A fraction of a point becomes a whole one by chance, so small drops are raised on average instead of never.
- * A negative (weakness) value does nothing, as on a player. Players are left out - a player's own death drop is
- * vanilla's - and it stacks with a smart player's +50% from orbs, which is applied when the orbs are picked up.
- * </p>
+ * The mob side of the Intelligence gene: a mob drops up to +{@value #DROP_AT_CAP_PERCENT}% experience at the gene's cap
+ * (100), in proportion to its value. Fractions round up by chance; negative values do nothing. Players are left out
+ * (their death drop is vanilla's); this stacks with {@link PlayerIntelligence}'s bonus on orb pickup.
  */
 public final class MobIntelligence {
 

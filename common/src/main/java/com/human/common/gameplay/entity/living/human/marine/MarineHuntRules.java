@@ -15,33 +15,11 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Which creatures a marine treats as hostile WITHOUT anyone having listed them - so a third-party mod's monsters and
- * bosses are hunted on sight with no tag work.
+ * Which creatures a marine treats as hostile without being told, so third-party monsters and bosses are hunted on
+ * sight: anything that is an {@code Enemy}, in the MONSTER spawn category, or in {@code c:bosses}.
  * <p>
- * [stated] Oct 5: "is there a way we can make them attack any monster or boss even when its a 3rd party mod we dont
- * have preproggrammed in" - then "yes and yes" to bosses and to the smart-gun HUD using the same rule.
- * </p>
- * <p>
- * ⭐ THREE SIGNALS EVERY MOB ALREADY CARRIES. {@code Enemy} is vanilla's hostile marker; every subclass of vanilla's
- * {@code Monster} has it automatically, which is nearly every modded hostile, plus slimes, ghasts, phantoms, hoglins,
- * shulkers and the dragon. The MONSTER spawn category is what every hostile mod registers its mob under.
- * {@code c:bosses} is the shared NeoForge/Fabric convention tag for bosses. Any one of the three is enough.
- * </p>
- * <p>
- * ⚠ AND THE EXCLUSIONS, which matter as much - in order:
- * </p>
- * <ul>
- * <li><b>Other humans</b> (marines, colonists). Squads that fall out are handled by the alliance rules; nobody is
- * hunted on sight for being a person.</li>
- * <li><b>avp_human:ignored_by_marines</b> - the datapack switch for anything a pack wants left alone. It ships with the
- * yautja, because their ruling stands: a marine fights one only when it targets them uncloaked or strikes first. That
- * holds even though yautja ARE monsters, which is why this tag is needed at all.</li>
- * <li><b>Tamed or owned mobs.</b></li>
- * <li><b>Neutral mobs that are not angry</b> - endermen, zombified piglins, wolves, bees, iron golems, polar bears.
- * Shooting one for looking at it, or setting off a zombified piglin horde, is not marine behaviour. Once angry they are
- * fair game.</li>
- * <li><b>Captives</b> being carried off by a xenomorph.</li>
- * </ul>
+ * Excluded: other humans, {@code avp_human:ignored_by_marines} (ships with the yautja, fought only when they attack or
+ * target uncloaked), tamed or owned mobs, neutral mobs that are not angry, and captives carried by a xenomorph.
  */
 public final class MarineHuntRules {
 
@@ -68,9 +46,8 @@ public final class MarineHuntRules {
     }
 
     /**
-     * The smart-gun HUD's version: the same generic rule and exclusions, EXCEPT the marine ignore list. That list is
-     * about what a marine picks a fight with; the HUD is a player's targeting aid, and an uncloaked yautja is exactly
-     * what it should box.
+     * The smart-gun HUD's version: the same rule and exclusions except the marine ignore list, so the HUD still boxes an
+     * uncloaked yautja.
      */
     public static boolean isHostileForTargeting(LivingEntity entity) {
         return !isExcluded(entity, false) && isGenericallyHostile(entity);

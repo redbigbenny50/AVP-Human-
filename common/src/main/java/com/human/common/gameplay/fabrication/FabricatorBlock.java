@@ -31,11 +31,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The fabricator: standard, W-Y and USCM editions on fabricator_v2. Four blocks - see {@link FabricatorPart}.
- * <h2>PLACING</h2> Like a bed: all four spaces are checked before anything is placed, so it places whole or not at all.
- * <h2>BREAKING</h2> Breaking ANY part breaks the core properly, so the one item with everything in it drops. Parts
- * whose core is gone tidy themselves away; the core itself NEVER removes itself on a neighbour change - it holds the
- * contents, and a block that turns to air drops nothing.
+ * The fabricator: standard, W-Y and USCM editions, four blocks (see {@link FabricatorPart}). Placed like a bed: all
+ * four spaces are checked first, so it places whole or not at all. Breaking any part breaks the core properly so its
+ * item drops with everything in it; orphaned parts tidy themselves away, but the core never removes itself.
  */
 public class FabricatorBlock extends HorizontalDirectionalBlock implements EntityBlock {
 
@@ -190,8 +188,7 @@ public class FabricatorBlock extends HorizontalDirectionalBlock implements Entit
             player.openMenu(
                 new SimpleMenuProvider(
                     (id, inventory, opener) -> new FabricatorMenu(id, inventory, fabricator),
-                    // [stated] Oct 16: the screen's top right names only the TYPE (no "Fabricator"); same words as the
-                    // quarry.
+                    // The screen's top right names only the edition (no "Fabricator"), as the quarry does.
                     Component.translatable(brandKey())
                 )
             );

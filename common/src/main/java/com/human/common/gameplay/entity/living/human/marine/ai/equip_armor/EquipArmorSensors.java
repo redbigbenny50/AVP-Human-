@@ -27,11 +27,9 @@ import net.minecraft.world.item.ArmorItem;
 public class EquipArmorSensors {
 
     /**
-     * ⭐ Oct 6 - performance. Looking for the best armour LYING IN THE WORLD scores every nearby item entity against
-     * every strategy, and it ran on every re-plan. Items on the ground do not appear and vanish tick to tick, so these
-     * four hold their answer for {@value #WORLD_ITEM_REFRESH_TICKS} ticks ({@code Sensors.every}, just-goap's own hold,
-     * honoured while {@code blibGoapSensingOptimizations} is on - the same mechanism the carrier's host count uses). A
-     * held item that is picked up meanwhile is harmless: the pick-up action aborts on a removed item entity.
+     * How long the world-item armour sensors hold their answer ({@code Sensors.every}, honoured while
+     * {@code blibGoapSensingOptimizations} is on). Scoring every nearby item entity on each re-plan was costly; an item
+     * picked up meanwhile is harmless, as the pick-up action aborts on a removed item entity.
      */
     public static final int WORLD_ITEM_REFRESH_TICKS = 10;
 

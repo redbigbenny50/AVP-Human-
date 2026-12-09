@@ -7,9 +7,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * [stated] Nov 16 - the Machinist's Workbench: the electronics workstation's screen with its own two tabs down the
- * left, Machines and Upgrades. The Upgrades tab shows {@code #avp_human:machinist_upgrades}; everything else is on
- * Machines.
+ * The Machinist's Workbench: the electronics workstation's screen with two tabs down the left, Machines and Upgrades.
+ * Upgrades shows {@code #avp_human:machinist_upgrades}; everything else is on Machines.
  */
 public class MachinistWorkbenchScreen extends ElectronicsWorkstationScreen {
 

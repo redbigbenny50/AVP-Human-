@@ -19,10 +19,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
-/**
- * [stated] Nov 16 - the Machinist: his workbench, his outfit, his profession. Registered from {@code Human}'s setup,
- * after the machines it lists.
- */
+/** The Machinist: workbench, outfit and profession. Registered from {@code Human}'s setup, after the machines it lists. */
 public final class HumanMachinist {
 
     private static final BLibRegistry<Block> BLOCKS = Human.MOD.registries().create(BuiltInRegistries.BLOCK);
@@ -65,8 +62,7 @@ public final class HumanMachinist {
         );
 
     /**
-     * [stated] Nov 16 - the outfit: work coveralls like a colony mechanic's, sleeves rolled, a tool belt with a wrench,
-     * a hammer and a pouch, and a welding mask flipped up on his head. Leather-grade, worn by the colonist, never
+     * The outfit: mechanic's coveralls, tool belt and a welding mask flipped up. Leather-grade, worn by the colonist, never
      * dropped.
      */
     public static final BLibHolder<Item> WELDING_MASK = ITEMS.createHolder(

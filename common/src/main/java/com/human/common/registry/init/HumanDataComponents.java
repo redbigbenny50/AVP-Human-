@@ -22,47 +22,35 @@ public class HumanDataComponents {
 
     private static final BLibRegistry<DataComponentType<?>> REGISTRY = Human.MOD.registries().create(BuiltInRegistries.DATA_COMPONENT_TYPE);
 
-    /**
-     * The charge carried on a broken power-storage block's ITEM.
-     * <p>
-     * ⭐ [stated] Sep 25: tier-2 recipes consume the tier-1 block in the fabricator, so breaking an ESU to upgrade is
-     * the intended path - and a full one silently losing 1,500,000 FE on the way would be a nasty surprise. Written by
-     * {@code BatteryBlockEntity.collectImplicitComponents}, copied by the loot table, restored on placement.
-     * </p>
-     * <p>
-     * ⚠ {@code networkSynchronized} so the client can show it in a tooltip; a server-only component would leave the
-     * held item looking empty.
-     * </p>
-     */
-    /** [stated] Sep 30: the fuse panel a wiring tool has selected - dimension and position - for binding devices. */
+    /** The fuse panel a wiring tool has selected (dimension and position), for binding devices. */
     public static final BLibHolder<DataComponentType<net.minecraft.core.GlobalPos>> SELECTED_FUSE_PANEL = create(
         "selected_fuse_panel",
         builder -> builder.persistent(net.minecraft.core.GlobalPos.CODEC).networkSynchronized(net.minecraft.core.GlobalPos.STREAM_CODEC)
     );
 
     /**
-     * [stated] Oct 14: the DEVICE a wiring tool has selected (device first, then the panel) - dimension and position of
-     * a block device. Synced, like the panel, so the tooltip can show it.
+     * The device a wiring tool has selected (device first, then the panel): dimension and position of a block
+     * device. Synced so the tooltip can show it.
      */
     public static final BLibHolder<DataComponentType<net.minecraft.core.GlobalPos>> SELECTED_FUSE_DEVICE = create(
         "selected_fuse_device",
         builder -> builder.persistent(net.minecraft.core.GlobalPos.CODEC).networkSynchronized(net.minecraft.core.GlobalPos.STREAM_CODEC)
     );
 
-    /** [stated] Oct 14: the sentry turret a wiring tool has selected (device first, then the panel) - by its UUID. */
+    /** The sentry turret a wiring tool has selected (device first, then the panel), by UUID. */
     public static final BLibHolder<DataComponentType<java.util.UUID>> SELECTED_FUSE_SENTRY = create(
         "selected_fuse_sentry",
         builder -> builder.persistent(net.minecraft.core.UUIDUtil.CODEC).networkSynchronized(net.minecraft.core.UUIDUtil.STREAM_CODEC)
     );
 
-    /** [stated] Oct 2: a Skin Kit's skin - the id of a skin defined in a resource pack. */
+    /** A Skin Kit's skin: the id of a skin defined in a resource pack. */
     public static final BLibHolder<DataComponentType<net.minecraft.resources.ResourceLocation>> SENTRY_SKIN = create(
         "sentry_skin",
         builder -> builder.persistent(net.minecraft.resources.ResourceLocation.CODEC)
             .networkSynchronized(net.minecraft.resources.ResourceLocation.STREAM_CODEC)
     );
 
-    /** Nov 29 - a human head's look (skin, eyes, hair, beard and their colours). Synced: the client draws it. */
+    /** A human head's look (skin, eyes, hair, beard and their colours). Synced: the client draws it. */
     public static final BLibHolder<DataComponentType<com.human.common.gameplay.head.HumanHeadLook>> HUMAN_HEAD_LOOK = create(
         "human_head_look",
         builder -> builder.persistent(com.human.common.gameplay.head.HumanHeadLook.CODEC)
@@ -70,6 +58,11 @@ public class HumanDataComponents {
             .cacheEncoding()
     );
 
+    /**
+     * Stored charge on an item: a broken power block (written by
+     * {@code PowerNodeBlockEntity.collectImplicitComponents}, restored on placement), battery items, charged tools and
+     * the sentry turret. Synced so tooltips can show it.
+     */
     public static final BLibHolder<DataComponentType<Long>> STORED_POWER = create(
         "stored_power",
         builder -> builder.persistent(Codec.LONG)
@@ -78,12 +71,8 @@ public class HumanDataComponents {
     );
 
     /**
-     * The closed breaker faces, carried on a broken power block's item so a wired room does not have to be reconfigured
-     * after every rebuild.
-     * <p>
-     * ⚠ NAMES, NOT A BITMASK. A mask silently means something different if the direction order ever changes; an
-     * unrecognised name is simply skipped.
-     * </p>
+     * The closed breaker faces, carried on a broken power block's item so a wired room need not be reconfigured.
+     * Names, not a bitmask, so a change in direction order cannot change their meaning; unknown names are skipped.
      */
     public static final BLibHolder<DataComponentType<java.util.List<String>>> POWER_PORTS = create(
         "power_ports",
@@ -93,11 +82,9 @@ public class HumanDataComponents {
     );
 
     /**
-     * [stated] Nov 16 - "machines keep storage liquids etc when broken": a broken machine's SETTINGS (on/off, priority,
-     * redstone mode, port faces, output switches, filter, a distributor's chamber) ride on its item, beside the items
-     * ({@code minecraft:container}) and fluid ({@link #FLUID_CONTENT}). Written only when something differs from a new
-     * machine, so a machine picked up untouched still stacks with a freshly crafted one. Work in progress is never
-     * kept.
+     * A broken machine's settings (on/off, priority, redstone mode, port faces, output switches, filter, a
+     * distributor's chamber), carried beside its items ({@code minecraft:container}) and fluid ({@link #FLUID_CONTENT}).
+     * Written only when something differs from a new machine, so an untouched one still stacks with a crafted one.
      */
     public static final BLibHolder<DataComponentType<net.minecraft.world.item.component.CustomData>> MACHINE_SETTINGS = create(
         "machine_settings",
@@ -139,26 +126,8 @@ public class HumanDataComponents {
     );
 
     /**
-     * ⭐ SHARED BY EVERY GUN WITH A HEAT PROFILE, not just Old Painless. Persistent so a gun put away hot comes back
-     * hot, and network-synchronised because the CLIENT renders the barrel tint from it.
-     * <p>
-     * ⚠ THE OLD {@code old_painless_heat} / {@code old_painless_overheated} TYPES ARE STILL REGISTERED BELOW AND ARE
-     * NOW UNUSED. They are deliberately not deleted: a saved gun in someone's world may still carry them, and
-     * unregistering a component type that exists in saved data is not a safe thing to do to a live world. Nothing reads
-     * them any more, and they fall off the stack the first time it is written.
-     * </p>
-     */
-    /**
-     * The id of a targeting profile fitted to this stack by a bolt-on smart module.
-     * <p>
-     * ⚠⚠ NETWORK-SYNCHRONISED, AND THAT IS LOAD-BEARING. The CLIENT draws the smart HUD, so it must know the stack
-     * carries a module. An unsynced component here would be the muzzle-flash bug again: written only by the server,
-     * seen by the client only when something ELSE about the stack happened to change.
-     * </p>
-     * <p>
-     * ⚠ AN ID, NOT AN INLINED PROFILE. Storing the whole record would bloat every stack and freeze its tuning at the
-     * moment of crafting, so a later balance pass would leave old modules on old numbers forever.
-     * </p>
+     * The id of a targeting profile fitted by a bolt-on smart module. Synced because the client draws the smart HUD.
+     * An id rather than the whole profile, so balance changes reach existing modules.
      */
     public static final BLibHolder<DataComponentType<ResourceLocation>> SMART_MODULE = create(
         "smart_module",
@@ -167,6 +136,11 @@ public class HumanDataComponents {
             .cacheEncoding()
     );
 
+    /**
+     * Heat of any gun with a heat profile. Persistent so a gun put away hot comes back hot, synced because the client
+     * tints the barrel from it. The old {@code old_painless_heat} / {@code old_painless_overheated} types below stay
+     * registered only so saved stacks carrying them still load.
+     */
     public static final BLibHolder<DataComponentType<Integer>> GUN_HEAT = create(
         "gun_heat",
         builder -> builder.persistent(Codec.INT)
@@ -175,8 +149,8 @@ public class HumanDataComponents {
     );
 
     /**
-     * Dec 1 - the game time GUN_HEAT was last written. Heat is worked out from the two on read (GunHeat), so it no
-     * longer has to be rewritten every tick while a gun cools - see GunHeat for why that mattered.
+     * The game time GUN_HEAT was last written. Heat is worked out from the two on read (GunHeat), so it need not be
+     * rewritten every tick while a gun cools.
      */
     public static final BLibHolder<DataComponentType<Long>> GUN_HEAT_TICK = create(
         "gun_heat_tick",
@@ -201,8 +175,8 @@ public class HumanDataComponents {
     );
 
     /**
-     * The vapor the chem thrower showed BEFORE its last reload ("" for an empty gun) - the renderer keeps that tank's
-     * skin on through the remove (and purge) part of the reload, then switches to the new one for the insert.
+     * The vapor the chem thrower showed before its last reload ("" for an empty gun): the renderer keeps that tank's
+     * skin on through the remove and purge, then switches for the insert.
      */
     public static final BLibHolder<DataComponentType<String>> CHEM_PREVIOUS_VAPOR = create(
         "chem_previous_vapor",
@@ -234,20 +208,8 @@ public class HumanDataComponents {
     );
 
     /**
-     * ⭐ Which phase of the barrel spin Old Painless is in: 0 stopped, 1 spinning up, 2 looping.
-     * <p>
-     * ⚠ ON THE STACK, NOT IN A FIELD ON THE ITEM. Item instances are singletons shared by every player and every stack,
-     * so a field would have one wielder's spin state stomping another's. Persistent so a gun saved mid-burst comes back
-     * honest, and network-synchronised because the CLIENT animator is what reads it.
-     * </p>
-     */
-    /**
-     * The tick the gun last fired, used to spin the barrels DOWN on a timeout.
-     * <p>
-     * ⚠ THE SERVER NEVER LEARNS THAT A PLAYER RELEASED FIRE. Players shoot by streaming C2SGunFirePayload every tick
-     * the attack button is held; letting go simply stops the stream, and no "stopped" packet is ever sent. So the only
-     * way to know the trigger was released is that the payloads stopped arriving.
-     * </p>
+     * The tick the gun last fired, used to spin the barrels down on a timeout: the server never learns that fire
+     * was released, only that C2SGunFirePayload stopped arriving.
      */
     public static final BLibHolder<DataComponentType<Integer>> OLD_PAINLESS_LAST_FIRE_TICK = create(
         "old_painless_last_fire_tick",
@@ -264,6 +226,10 @@ public class HumanDataComponents {
             .cacheEncoding()
     );
 
+    /**
+     * Old Painless's barrel spin phase: 0 stopped, 1 spinning up, 2 looping. On the stack, since item instances are
+     * shared; synced because the client animator reads it.
+     */
     public static final BLibHolder<DataComponentType<Integer>> OLD_PAINLESS_SPIN_PHASE = create(
         "old_painless_spin_phase",
         builder -> builder.persistent(Codec.INT)
@@ -300,12 +266,8 @@ public class HumanDataComponents {
     );
 
     /**
-     * ⚠⚠ THIS WAS NOT NETWORK-SYNCHRONISED, AND THAT IS WHY MUZZLE FLASHES WERE ERRATIC. Only the server ever sets it -
-     * the client sends a fire packet and never runs the shoot pipeline itself - so an unsynced value meant the renderer
-     * was reading a component the client had no honest copy of. It appeared to work only because ANY change to the
-     * stack (ammunition, the animation id) resends the whole stack, so the flash arrived as a side effect of some other
-     * component changing, and went missing whenever nothing else happened to change that tick.
-     * </p>
+     * Synced because only the server sets it but the client renders the flash; unsynced, the flash only arrived
+     * when another component happened to change.
      */
     public static final BLibHolder<DataComponentType<Integer>> MUZZLE_FLASH_DURATION_IN_TICKS = create(
         "muzzle_flash_duration_in_ticks",
@@ -328,8 +290,7 @@ public class HumanDataComponents {
             .cacheEncoding()
     );
 
-    // OLD PAINLESS OVERHEAT. Heat is a persisted, network-synced component so the HUD/heat render layer and the
-    // server-side firing lockout agree without a bespoke packet.
+    // Old Painless overheat (superseded by GUN_HEAT; kept registered for saved stacks).
     public static final BLibHolder<DataComponentType<Integer>> OLD_PAINLESS_HEAT = create(
         "old_painless_heat",
         builder -> builder.persistent(ExtraCodecs.NON_NEGATIVE_INT)
@@ -345,8 +306,8 @@ public class HumanDataComponents {
     );
 
     /**
-     * [stated] Dec 2 - the Cryo Station's Frost Coating on a melee weapon: hits left, and whether it turned the shimmer
-     * on. Synced: the tooltip counts it down. See {@link com.human.common.gameplay.cryotech.FrostCoating}.
+     * The Cryo Station's Frost Coating on a melee weapon: hits left, and whether it turned the shimmer on. Synced:
+     * the tooltip counts it down. See {@link com.human.common.gameplay.cryotech.FrostCoating}.
      */
     public static final BLibHolder<DataComponentType<com.human.common.gameplay.cryotech.FrostCoating.Coat>> FROST_COATING = create(
         "frost_coating",

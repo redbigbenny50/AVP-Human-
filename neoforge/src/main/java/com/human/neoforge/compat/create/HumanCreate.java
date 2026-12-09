@@ -21,13 +21,9 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Oct 24 - the Create converters: the ALTERNATOR (Create rotation to avp_human power) and the ELECTRIC GEARBOX
- * (avp_human power to Create rotation), each in steel, W-Y and USCM.
- * <p>
- * ⚠ NeoForge only, and only with Create installed: HumanNeoForge calls {@link #register} after checking for Create, and
- * nothing else touches this package, so none of Create's classes load without it. [stated] Oct 24 - "neo only makes
- * sense since theres no fabric version yet".
- * </p>
+ * The Create converters: the Alternator (Create rotation to avp_human power) and the Electric Gearbox (avp_human power
+ * to Create rotation), each in steel, W-Y and USCM. NeoForge only, and only with Create: HumanNeoForge calls
+ * {@link #register} after checking, and nothing else touches this package, so Create's classes never load without it.
  */
 public final class HumanCreate {
 

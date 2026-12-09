@@ -1,29 +1,15 @@
 package com.human.common.gameplay.distributor;
 
 /**
- * The fog's SHAPE: how strong it is at each block of the 33 x 33 x 33 area, before walls are considered.
- * <h2>[stated] Oct 17 - THE RULINGS THIS IMPLEMENTS</h2>
- * <ul>
- * <li>The area is a 33 x 33 x 33 cube CENTRED on the machine - 16 blocks every way.</li>
- * <li>Full strength in the middle, FADING OVER THE OUTER 6 BLOCKS on all six sides.</li>
- * <li>Corners ROUNDED with a 10-block radius - the fade runs against a rounded box, so the cloud reads as a rounded
- * cloud, not a cube.</li>
- * <li>NO fade against walls - the room scan ({@link DistributorRoom}) cuts the fog off at walls; inside the room it
- * keeps its full strength right up to them.</li>
- * <li>Thickest visibility 45 % - see {@link #MAX_OPACITY}.</li>
- * </ul>
- * <h2>HOW</h2> A rounded box's signed distance (negative inside): the box's half-size is 16.5 (to the outer FACES of
- * the outermost blocks), its corners are spheres of radius 10, and a block's depth inside it is measured from the
- * block's centre. Strength = depth / 6, clamped to 0-1. So the centre plane of a face starts at ~8 % in its outermost
- * block and reaches full 6 blocks in; along a diagonal the corner sphere pulls the cloud in.
+ * The fog's shape: its strength at each block of the 33 x 33 x 33 cube centred on the machine, before walls (the room
+ * scan in {@link DistributorRoom} cuts it off at walls). Full strength in the middle, fading over the outer {@code
+ * FADE} blocks against a box with rounded corners, so it reads as a cloud rather than a cube.
  * <p>
- * ⚡ Worked out ONCE into a table of 35,937 floats (140 KB) the first time it is asked - every call after is an array
- * read. The particles read {@link #strength}.
- * </p>
+ * Built once into a table of 35,937 floats the first time it is asked; after that every call is an array read.
  */
 public final class DistributorFog {
 
-    /** [stated] 16 blocks every way. */
+    /** 16 blocks every way. */
     public static final int RADIUS = 16;
 
     public static final int SIZE = RADIUS * 2 + 1;
@@ -33,21 +19,18 @@ public final class DistributorFog {
     /** To the outer faces of the outermost blocks. */
     private static final double HALF_EXTENT = RADIUS + 0.5;
 
-    /** [stated] corners rounded with a 10-block radius. */
+    /** Corners rounded with a 10-block radius. */
     private static final double CORNER_RADIUS = 10.0;
 
-    /** [stated] fading over the outer 6 blocks. */
+    /** Fade length over the outer 6 blocks. */
     private static final double FADE = 6.0;
 
-    /**
-     * [stated] "fog at its thickest 45 % opaque" - looking through the WHOLE cloud at full strength (33 blocks).
-     */
+    /** Opacity at the thickest: looking through the whole cloud at full strength (33 blocks). */
     public static final float MAX_OPACITY = 0.45F;
 
     /**
-     * The opacity ONE block of full-strength fog adds, so that 33 of them stack to {@link #MAX_OPACITY}:
-     * {@code 1 - 0.55^(1/33)} ≈ 0.0180. Over 8 blocks that is ≈ 13.5 % - [stated] "clear within ~8 blocks". The real
-     * fog renderer (later) should use this; the placeholder particles only approximate it.
+     * The opacity one block of full-strength fog adds, so that 33 of them stack to {@link #MAX_OPACITY}: {@code 1 -
+     * 0.55^(1/33)}, about 0.018 (about 13.5% over 8 blocks).
      */
     public static final float OPACITY_PER_BLOCK = (float) (1.0 - Math.pow(1.0 - MAX_OPACITY, 1.0 / SIZE));
 

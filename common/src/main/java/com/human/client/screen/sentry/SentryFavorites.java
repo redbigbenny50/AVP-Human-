@@ -19,22 +19,14 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Saved sentry configurations, so a player setting up a dozen marines does not fill the same form a dozen times.
+ * Saved sentry configurations, so setting up a dozen marines does not mean filling the same form a dozen times.
  * <p>
- * Deliberately CLIENT-SIDE, in a file next to the game's other config. A favourite is a shortcut for filling in the
- * screen - loading one only populates the widgets, and applying it sends exactly the same packet as editing by hand -
- * so the server never needs to know these exist. That keeps them out of world saves, out of the protocol, and usable on
- * any world or server the player joins.
- * <p>
- * ⚠ The trade-off, worth knowing: favourites live on the machine, not the account. They do not follow a player to
- * another computer.
+ * Client-side only, in a file beside the game's config: loading one just fills the widgets and applying it sends the
+ * normal packet, so it works on any world or server. Favourites stay on this machine and do not follow the account.
  */
 public class SentryFavorites {
 
-    /**
-     * Nine because that is what the row can hold at this panel width, and because a tenth would not fit the mental
-     * model of a hotbar-like strip.
-     */
+    /** Nine: what the row can hold at this panel width. */
     public static final int FAVORITE_COUNT = 9;
 
     private static final String FILE_NAME = "avp_human_sentry_favorites.json";
@@ -67,10 +59,7 @@ public class SentryFavorites {
         save();
     }
 
-    /**
-     * A short human description of what a slot holds, for its tooltip - otherwise nine identical buttons are a memory
-     * test.
-     */
+    /** A short description of what a slot holds, for its tooltip. */
     public static String describe(SentryTargetFilter filter) {
         var categories = new ArrayList<String>();
 
@@ -93,8 +82,7 @@ public class SentryFavorites {
             return;
         }
 
-        // Set before reading, not after: a malformed file should be reported once and then left alone, not re-read and
-        // re-logged on every frame the screen is open.
+        // Set before reading, so a malformed file is reported once rather than on every frame the screen is open.
         loaded = true;
 
         var path = path();

@@ -20,7 +20,7 @@ public class HumanMobEffects {
         return RADIATION.getBackingHolder();
     }
 
-    /** Frozen solid — the shared freeze rule (see FrozenSolid). */
+    /** Frozen solid - the shared freeze rule (see FrozenSolid). */
     private static final BLibHolder<MobEffect> FROZEN_SOLID = create(
         "frozen_solid",
         com.human.common.gameplay.freeze.FrozenSolidStatusEffect::new
@@ -30,7 +30,7 @@ public class HumanMobEffects {
         return FROZEN_SOLID.getBackingHolder();
     }
 
-    /** [stated] Oct 30: a player's temporary gene infusion - its icon and timer; the genes end when it does. */
+    /** A player's temporary gene infusion: its icon and timer. The genes end when it does. */
     private static final BLibHolder<MobEffect> GENE_INFUSION = create(
         "gene_infusion",
         com.human.common.gameplay.gene.infusion.GeneInfusionEffect::new

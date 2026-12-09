@@ -13,10 +13,8 @@ import net.minecraft.world.item.CreativeModeTab;
 import java.util.function.Consumer;
 
 /**
- * [stated] Sep 28 - the USCM faction tab: everything USCM in one place, the USCM LICENSE in the first slot.
- * <p>
- * ⚠ These entries are MOVED here, not copied (the machines came out of the Power tab, the license out of Ingredients,
- * the crates out of Storage) - a stack in two tabs looks like a bug and lists twice in search.
+ * The USCM faction tab: everything USCM in one place, the license in the first slot. Entries are moved here, not
+ * copied, so nothing lists twice in search.
  */
 public class UscmCreativeModeTabInitializer {
 
@@ -26,7 +24,7 @@ public class UscmCreativeModeTabInitializer {
 
         // The base building set, in its build order: walls, lights, floors, ceiling, structure, lockers, window.
         HumanUscmBlocks.ALL.forEach(block -> CreativeModeTabUtil.accept(output, block));
-        // [stated] Oct 30: their slabs, stairs and walls, after the full blocks.
+        // Their slabs, stairs and walls, after the full blocks.
         HumanUscmBlocks.SHAPES.forEach(shape -> CreativeModeTabUtil.accept(output, shape.block()));
 
         // Machines
@@ -47,7 +45,7 @@ public class UscmCreativeModeTabInitializer {
             }
         });
 
-        // [stated] Oct 31 - cosmetic furniture, this faction's editions.
+        // Cosmetic furniture, this faction's editions.
         com.human.common.registry.init.HumanCosmetics.decorItems(com.human.common.gameplay.cosmetic.CosmeticStyle.USCM)
             .forEach(item -> CreativeModeTabUtil.accept(output, item));
     };

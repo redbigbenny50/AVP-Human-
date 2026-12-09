@@ -11,13 +11,9 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A W-Y block with a FRONT (a console, a monitor bank, a wall screen, a rack, a keypad or alarm pillar).
- * <p>
- * [stated] Oct 20: blocks with a front face the player when placed; everything else is a plain cube. The front is drawn
- * on the model's north face ({@code minecraft:block/orientable}); the blockstate file turns the model so that face
- * points back at whoever placed it. Only the four horizontal directions - these stand in walls.
- * <p>
- * COST: one direction property, no block entity, no tick.
+ * A W-Y block with a front (a console, a monitor bank, a wall screen, a rack, a keypad or alarm pillar) that faces the
+ * player when placed. The front is the model's north face ({@code minecraft:block/orientable}); the blockstate turns
+ * it. Horizontal only. One direction property, no block entity, no tick.
  */
 public class FrontFacingBlock extends HorizontalDirectionalBlock {
 
@@ -40,7 +36,7 @@ public class FrontFacingBlock extends HorizontalDirectionalBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        // The player looks INTO the wall, so the front points the opposite way: back at them.
+        // The player looks into the wall, so the front points the opposite way: back at them.
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 }

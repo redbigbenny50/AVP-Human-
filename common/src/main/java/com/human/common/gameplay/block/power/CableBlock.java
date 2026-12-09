@@ -26,12 +26,12 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
     public static final BooleanProperty WATERLOGGED = net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
 
     /**
-     * [stated] Sep 30: whether any arm meets a BLOCK (not another cable) - such a cable ends in his coloured flange
-     * there, drawn by {@link com.human.client.render.block.CableFlangeRenderer}. Only these cables get a block entity.
+     * Whether any arm meets a block (not another cable); such a cable ends in a coloured flange there, drawn by
+     * {@link com.human.client.render.block.CableFlangeRenderer}. Only these cables get a block entity.
      */
     public static final BooleanProperty PORTED = BooleanProperty.create("ported");
 
-    /** Horizontal speed kept each tick while a player squeezes past - about 60 % of walking pace. */
+    /** Horizontal speed kept each tick while a player squeezes past. */
     private static final double SQUEEZE = 0.7D;
 
     private static final Direction[] VALUES = Direction.values();
@@ -168,7 +168,7 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
         var level = context.getLevel();
         var pos = context.getClickedPos();
 
-        // [stated] Oct 5: never into a sentry turret's space.
+        // Never into a sentry turret's space.
         if (com.human.common.gameplay.entity.machine.SentryTurret.standsIn(level, pos)) {
             return null;
         }
@@ -180,8 +180,8 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
     }
 
     /**
-     * Each arm: toward our cables and power blocks as always, and - [stated] Sep 30 - toward another mod's energy block
-     * whose face is not switched Off. Then whether any arm meets a block.
+     * Each arm: toward our cables and power blocks, and toward another mod's energy block whose face is not switched
+     * Off. Then whether any arm meets a block.
      */
     private BlockState computeState(LevelAccessor level, BlockPos pos, BlockState state) {
         var ported = false;
@@ -262,9 +262,8 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
     }
 
     /**
-     * The colour of the flange where this cable meets a block. [stated] RED = power out of our system (a machine),
-     * GREEN = into it (a generator), YELLOW = both (a battery). Another mod's block follows the role its port mode
-     * gives it. A face meeting another cable has no flange.
+     * The flange colour where this cable meets a block: red = power out of our system (a machine), green = into it (a
+     * generator), yellow = both (a battery). Another mod's block follows its port mode. No flange on a cable face.
      */
     private static byte flangeColour(ServerLevel level, BlockPos pos, Direction direction) {
         var target = pos.relative(direction);
@@ -275,7 +274,7 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
 
         PowerNode node = level.getBlockEntity(target) instanceof PowerNode ours ? ours : null;
 
-        // Oct 31 - a machine part shows the flange of the machine it feeds.
+        // A machine part shows the flange of the machine it feeds.
         if (node == null) {
             var core = com.human.common.gameplay.power.PowerParts.coreThrough(level, target, direction.getOpposite());
 
@@ -306,9 +305,8 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
         @NotNull BlockPos pos,
         @NotNull BlockState state
     ) {
-        // Nov 4 - a covered cable keeps its facade cover in this block entity. Unported, every flange colour reads 0,
-        // so
-        // it shows no flanges and opens no port screen.
+        // A covered cable keeps its facade cover in this block entity. Unported, every flange colour reads 0, so it
+        // shows no flanges and opens no port screen.
         return state.getValue(PORTED) || com.blib.api.common.block.v1.facade.FacadeCover.state(
             state
         ) != com.blib.api.common.block.v1.facade.FacadeCover.State.NONE
@@ -334,7 +332,7 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
             );
         }
 
-        // ⚠ The server decides. A client cannot see another mod's energy block, so it keeps what the server sent.
+        // The server decides. A client cannot see another mod's energy block, so it keeps what the server sent.
         if (level.isClientSide()) {
             return state;
         }
@@ -345,15 +343,13 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN, PORTED, WATERLOGGED);
-        // ⭐ Nov 4 - facade covers: none / frame / disguised (a disguised cover blocks light like a real wall).
+        // Facade covers: none / frame / disguised (a disguised cover blocks light like a real wall).
         builder.add(com.blib.api.common.block.v1.facade.FacadeCover.COVER);
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Water - Oct 17 FIX: [stated] "pipes both and cables pop when water touches them and they cant be placed in
-    // water or waterlogged". A thin block that is not a liquid container is one water washes away, and one placed into
-    // water is washed away the moment the water next moves. Now it is WATERLOGGABLE like a vanilla fence or chain: it
-    // can be placed in water, sits in it, and water flowing into it fills it instead of breaking it.
+    // Water: waterloggable like a vanilla fence or chain, so it can be placed in water and flowing water fills it
+    // instead of washing it away.
     // ------------------------------------------------------------------------------------------------------------
 
     @Override
@@ -370,7 +366,7 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
         @NotNull BlockPos pos,
         @NotNull CollisionContext ctx
     ) {
-        // used for outline + ray hit. Nov 4 - a covered cable is also its facade's shape.
+        // used for outline + ray hit. A covered cable is also its facade's shape.
         if (com.blib.api.common.block.v1.facade.FacadeCover.state(state) != com.blib.api.common.block.v1.facade.FacadeCover.State.NONE) {
             return Shapes.or(
                 SHAPES_BY_MASK[maskFromState(state)],
@@ -389,13 +385,13 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
 
     @Override
     public boolean propagatesSkylightDown(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos) {
-        // let skylight pass through to blocks below - unless a disguised facade cover is a wall here (Nov 4).
+        // let skylight pass through to blocks below - unless a disguised facade cover is a wall here.
         return !com.blib.api.common.block.v1.facade.FacadeCover.blocksLight(state);
     }
 
     @Override
     public int getLightBlock(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos) {
-        // this block blocks 0 light (0..15) - a disguised facade cover blocks it all, like a real wall (Nov 4).
+        // blocks no light - unless a disguised facade cover is a wall here.
         return com.blib.api.common.block.v1.facade.FacadeCover.blocksLight(state) ? level.getMaxLightLevel() : 0;
     }
 
@@ -415,7 +411,7 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
     ) {
         super.onPlace(state, level, blockPos, oldState, movedByPiston);
 
-        // ⚠ Only a real placement. The cable's own arm or flange state changing calls this too, and must not re-link.
+        // Only a real placement. The cable's own arm or flange state changing calls this too, and must not re-link.
         if (level.isClientSide || oldState.is(state.getBlock())) {
             return;
         }
@@ -426,7 +422,7 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
             var neighbor = blockPos.relative(direction);
 
             if (canConnectTo(level, neighbor, direction)) {
-                // Oct 31 - through a machine part, the cable joins the machine's CORE, never the part block itself.
+                // Through a machine part, the cable joins the machine's core, never the part block itself.
                 var core = com.human.common.gameplay.power.PowerParts.coreThrough(level, neighbor, direction.getOpposite());
                 manager.union(blockPos, core != null ? core : neighbor);
             }
@@ -457,12 +453,9 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
     }
 
     /**
-     * [stated] Sep 30: bare-hand right-click a cable that touches another mod's energy block opens its port screen,
-     * where each such face is set to auto, out, in, both or off. A cable touching nothing foreign does nothing.
-     */
-    /**
-     * Oct 10 - the wiring tool's cable readout must reach the tool: a cable with an external port consumes the click to
-     * open its port screen, which ran before the tool and swallowed it. Same fix as PowerNodeEntityBlock#useItemOn.
+     * Bare-hand right-click on a cable touching another mod's energy block opens its port screen (auto, out, in, both
+     * or off per face). A wiring tool is let through first so its readout still works, as in
+     * PowerNodeEntityBlock#useItemOn.
      */
     @Override
     protected @NotNull net.minecraft.world.ItemInteractionResult useItemOn(
@@ -478,7 +471,7 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
             return net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
 
-        // Nov 4 - a facade in hand adds a cover; a solid full block disguises a cover.
+        // A facade in hand adds a cover; a solid full block disguises a cover.
         var covered = com.blib.api.common.block.v1.facade.FacadeCover.tryUseItem(stack, state, level, pos, player, hand, hitResult);
 
         if (covered != net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
@@ -496,7 +489,7 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
         @NotNull net.minecraft.world.entity.player.Player player,
         @NotNull net.minecraft.world.phys.BlockHitResult hitResult
     ) {
-        // Nov 4 - sneak + both hands empty takes a cover's disguise back first; otherwise as before.
+        // Sneak with both hands empty takes a cover's disguise back first.
         var undisguised = com.blib.api.common.block.v1.facade.FacadeCover.tryUndisguise(state, level, pos, player);
 
         if (undisguised != net.minecraft.world.InteractionResult.PASS) {
@@ -544,7 +537,7 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
             com.human.common.gameplay.power.external.CablePortModes.get((ServerLevel) level).clear(pos);
         }
 
-        // Nov 4 - the cable itself is gone (exploded, replaced): drop its facade cover and the cover's disguise block.
+        // The cable itself is gone (exploded, replaced): drop its facade cover and the cover's disguise block.
         com.blib.api.common.block.v1.facade.FacadeCover.dropContents(level, pos, state, newState);
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
@@ -561,10 +554,9 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
 
         var blockEntity = level.getBlockEntity(neighbor);
 
-        // ⚠ The neighbour's FACE decides, not merely that it is a power block. A machine takes power at its back only
-        // and a battery never at its front, and a closed breaker is closed to cables too - so the cable neither draws
-        // an arm to that face nor joins the grid through it.
-        // Oct 24 - PowerFaces, so the Create converters' gear sides take no cable arm (see PowerFaces).
+        // The neighbour's face decides, not just that it is a power block: a machine takes power at its back only, a
+        // battery never at its front, a closed breaker never. PowerFaces also keeps the Create converters' gear
+        // sides free of cable arms.
         if (blockEntity instanceof com.human.common.gameplay.power.PowerFaces node) {
             return node.isFaceConnectable(direction.getOpposite());
         }
@@ -573,8 +565,8 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
             return true;
         }
 
-        // Oct 31 - a face of a bigger machine's part block that feeds its core (the underside of any gene
-        // machine's bottom blocks). Block states only, so the client draws the same arm.
+        // A face of a bigger machine's part block that feeds its core (e.g. the underside of a gene machine's bottom
+        // blocks). Block states only, so the client draws the same arm.
         return com.human.common.gameplay.power.PowerParts.takesCable(level, neighbor, direction.getOpposite());
     }
 
@@ -583,10 +575,8 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * [stated] Sep 30: "we want the player to be able to pass through the pipes and wires but you get slowed" - and
-     * also leashed animals the player is pulling, hired marines and pets
-     * ({@link com.human.common.gameplay.block.pipe.PipePassage}). They get no collision; everything else collides as
-     * before.
+     * Players, leashed animals they pull, hired marines and pets pass through, slowed
+     * ({@link com.human.common.gameplay.block.pipe.PipePassage}). Everything else collides.
      */
     @Override
     protected @NotNull VoxelShape getCollisionShape(
@@ -595,7 +585,7 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
         @NotNull BlockPos pos,
         @NotNull CollisionContext context
     ) {
-        // Nov 4 - only a bare cable can be squeezed past; a covered one is as solid as its facade.
+        // Only a bare cable can be squeezed past; a covered one is as solid as its facade.
         if (com.blib.api.common.block.v1.facade.FacadeCover.state(state) != com.blib.api.common.block.v1.facade.FacadeCover.State.NONE) {
             return getShape(state, level, pos, context);
         }
@@ -611,10 +601,9 @@ public class CableBlock extends Block implements net.minecraft.world.level.block
     }
 
     /**
-     * Squeezing past: a player touching the pipe or cable itself - not merely its block space - loses some horizontal
-     * speed each tick, like pushing through berry bushes. Vertical movement is untouched, so jumping, falling and fall
-     * damage are exactly as normal (vanilla's "stuck in block" slow resets fall distance, which would let a fall be
-     * cancelled by dropping through a pipe). Flying and spectating players are not slowed.
+     * A player touching the cable itself loses some horizontal speed each tick, like berry bushes. Vertical movement is
+     * untouched so falls and fall damage stay normal (vanilla's stuck-in-block slow resets fall distance). Flying and
+     * spectating players are not slowed.
      */
     @Override
     protected void entityInside(

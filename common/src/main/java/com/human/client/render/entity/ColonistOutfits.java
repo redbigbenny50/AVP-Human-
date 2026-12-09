@@ -8,10 +8,9 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Every colonist jumpsuit texture present, per sex - [stated] Sep 30, colonists "randomly spawn with" one of a few.
- * Listed from the loaded resources, so a new texture in {@code textures/entity/colonist/<male|female>/outfit/} joins
- * the pool with no code; sorted, so every client orders them the same and a colonist looks the same to everyone. Listed
- * again after a resource reload.
+ * Every colonist jumpsuit texture present, per sex, listed from the loaded resources so a new texture in {@code
+ * textures/entity/colonist/<male|female>/outfit/} joins the pool with no code. Sorted, so every client picks the same
+ * outfit for a colonist. Relisted after a resource reload.
  */
 public final class ColonistOutfits {
 

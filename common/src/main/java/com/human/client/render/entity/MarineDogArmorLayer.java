@@ -69,8 +69,8 @@ public class MarineDogArmorLayer extends RenderLayer<MarineDog, WolfModel<Marine
         model.prepareMobModel(marineDog, limbSwing, limbSwingAmount, partialTick);
         model.setupAnim(marineDog, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
 
-        // Nov 8 - the marine dog's own armour art for vanilla wolf armour (what it is issued); any other dog armour
-        // (avp_predator's Armorer Table: iron, gold, diamond, netherite, veritanium) draws its own texture.
+        // Vanilla wolf armour (what the dog is issued) uses the marine dog's own art; any other dog armour (e.g.
+        // avp_predator's Armorer Table) draws its own texture.
         var texture = armorStack.is(net.minecraft.world.item.Items.WOLF_ARMOR) ? ARMOR_TEXTURE : armorItem.getTexture();
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(texture));
         model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);

@@ -11,22 +11,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 
 /**
- * The dyed cosmetic fabric colour ([stated] Oct 31: only cushions and fabrics take dye). The fabric faces of a dyeable
- * piece's baked model carry tint index 0 over a greyscale texture, so the colour returned here IS the colour the player
- * sees: the dye's, or the faction's own fabric colour while undyed.
+ * The dyed cosmetic fabric colour (only cushions and fabrics take dye). Fabric faces carry tint index 0 over a
+ * greyscale texture, so this is the colour the player sees: the dye's, or the faction's fabric colour while undyed.
  * <p>
- * A REAL provider in vanilla's colour table, because Sodium and Embeddium look providers up there directly instead of
- * calling {@code getColor} - post-processing that call (as the nuked-foliage tint does) would leave dyed fabric grey
- * under them. BLib has no block-colour registration, so it goes in from two places:
- * </p>
- * <ul>
- * <li>{@code BlockColors.createDefault} - where vanilla builds the table. ⚠ Nov 1: on NeoForge the cosmetic blocks were
- * NOT in the block registry yet at that moment, and resolving the first holder crashed the game on startup ("Trying to
- * access unbound value: avp_human:lab_bench"). So nothing is resolved unless EVERY cosmetic holder is bound.</li>
- * <li>{@code ClientLevel} creation - joining a world, long after registration and before any chunk is meshed. If the
- * first attempt was too early, this one registers it.</li>
- * </ul>
- * Registered once; later calls do nothing.
+ * Registered in vanilla's colour table because Sodium and Embeddium read providers from it directly. Tried from
+ * {@code BlockColors.createDefault} and again on {@code ClientLevel} creation; nothing is resolved until every cosmetic
+ * holder is bound, since NeoForge may not have registered them yet at the first call.
  */
 public final class CosmeticFabricColors {
 
@@ -48,7 +38,7 @@ public final class CosmeticFabricColors {
         var water = new ArrayList<Block>();
         for (var holder : HumanCosmetics.DECOR_BLOCKS.values()) {
             if (!holder.isBound()) {
-                // Not registered yet - never resolve it (that is the crash). Retried when a world is joined.
+                // Not registered yet - resolving it would crash. Retried when a world is joined.
                 return;
             }
             if (holder.get() instanceof CosmeticBlock block && CosmeticBlock.dyeable(block.design())) {
@@ -59,9 +49,7 @@ public final class CosmeticFabricColors {
             }
         }
         registered = true;
-        // [stated] Nov 20 - "make the water like game water": the sink's basin water is vanilla's still water texture
-        // on
-        // tint index 1, coloured by the biome exactly as real water is (vanilla's default water blue with no level).
+        // The sink's basin water uses vanilla's still water texture on tint index 1, coloured by the biome like real water.
         if (!water.isEmpty()) {
             colors.register(
                 (state, level, pos, tintIndex) -> tintIndex != 1

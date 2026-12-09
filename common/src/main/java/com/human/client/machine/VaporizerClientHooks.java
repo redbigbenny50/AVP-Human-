@@ -7,12 +7,9 @@ import com.human.client.animation.block.VaporizerAnimator;
 import com.human.common.gameplay.block.entity.machine.ElectricMachineBlockEntity;
 
 /**
- * The vaporizer's model animation, played on the client from the machine's synced working state - the same state its
- * sound follows. [stated] Oct 17: while it runs the gauge needle sits at working pressure, the screen scrolls, the
- * yellow lamp blinks, the liquid boils behind the windows and the relief valve pops; idle, all of that stops.
- * <h2>⚠ THE FIRST-FRAME RULE</h2> BLib silently drops a command sent before the animator exists, and the animator is
- * only made the first time the machine is drawn (the sentry turret's lit-muzzle bug, Oct 17). So the clip is only
- * marked as played once it actually reached an animator; until then it is tried again every tick.
+ * The vaporizer's model animation, driven on the client by the machine's synced working state (the same state its
+ * sound follows). BLib drops commands sent before the animator exists, and that is only made the first time the
+ * machine is drawn, so a clip counts as played only once an animator exists; until then it is retried every tick.
  */
 public final class VaporizerClientHooks {
 

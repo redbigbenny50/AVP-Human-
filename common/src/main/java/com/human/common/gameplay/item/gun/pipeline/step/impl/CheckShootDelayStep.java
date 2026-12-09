@@ -14,7 +14,6 @@ public class CheckShootDelayStep implements GunShootStep {
     @Override
     public GunShootResult apply(GunShootContext context) {
         if (!context.shooter().level().isClientSide) {
-            // Only run this side effect server-side.
             playShootStartSoundEffect(context);
         }
 

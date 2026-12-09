@@ -1,9 +1,9 @@
 package com.human.common.gameplay.vapor;
 
 /**
- * The six puff shapes the vapor particle draws ([stated] Oct 18 - "maybe have different mixes for each type"). Each is
- * six frames in {@code textures/particle/vapor_<id>_<frame>.png}, listed in this order in {@code particles/vapor.json},
- * so a style's frame is sprite {@code ordinal * FRAMES + frame}.
+ * The six puff shapes the vapor particle draws. Each is {@code FRAMES} frames in {@code
+ * textures/particle/vapor_<id>_<frame>.png}, listed in this order in {@code particles/vapor.json}, so a style's frame
+ * is sprite {@code ordinal * FRAMES + frame}.
  */
 public enum VaporStyle {
 

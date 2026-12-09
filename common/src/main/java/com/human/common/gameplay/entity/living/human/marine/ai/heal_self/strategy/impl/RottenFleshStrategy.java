@@ -16,8 +16,7 @@ import net.minecraft.world.item.Items;
 import java.util.Collection;
 
 /**
- * Strategy for eating rotten flesh. Rotten flesh provides food but has a high chance of causing hunger effect. Only
- * used as a last resort when health is critically low.
+ * Strategy for eating rotten flesh: food with a high chance of Hunger, so only a last resort at critically low health.
  */
 public class RottenFleshStrategy implements HealingStrategy {
 

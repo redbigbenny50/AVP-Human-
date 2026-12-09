@@ -11,8 +11,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * [stated] Nov 16 - the Machinist's Workbench's storage: the electronics workstation's (56 slots, hoppers fill it but
- * never empty it, kept on the item when broken) opening the workbench's own menu.
+ * The Machinist's Workbench's storage: the electronics workstation's (56 slots, hoppers fill it but never empty it,
+ * kept on the item when broken), opening the workbench's own menu.
  */
 public class MachinistWorkbenchBlockEntity extends ElectronicsWorkstationBlockEntity {
 

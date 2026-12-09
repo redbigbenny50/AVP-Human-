@@ -6,15 +6,10 @@ import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The four blocks of a fabricator: it is 2 wide, 2 tall and 1 deep. The CORE holds everything; the other three only
- * fill the model's footprint.
+ * The four blocks of a fabricator (2 wide, 2 tall, 1 deep). The core holds everything; the others fill the footprint.
  * <p>
- * Oct 14 FIX ([stated] "fabricator bounding box is bigger than the model"): the extra column is on the core's CLOCKWISE
- * side. The fabricator_v2 geometry extends toward model -X, but BLib mirrors cube X when it loads a model (verified in
- * AzBuiltinBakedModelFactory, as GeckoLib does), so in the world it extends toward +X - and BLib's block rotation
- * (north 0, west 90, south 180, east 270 about +Y) carries +X to the facing's clockwise side every time. The column was
- * on the counter-clockwise side, so the parts stood one block off the model on every facing.
- * </p>
+ * The extra column is on the core's clockwise side: BLib mirrors cube X on load, so the model's -X extends toward world
+ * +X, which BLib's block rotation carries to the facing's clockwise side.
  */
 public enum FabricatorPart implements StringRepresentable {
 

@@ -10,9 +10,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Bunk beds ([stated] Oct 31): vanilla refuses a bed with a solid block over it - and the bottom bunk has the top bunk
- * over it by design. The bunk is never "obstructed"; every other bed keeps vanilla's check. (Respawning needs no hook:
- * sleeping in a bunk sets a FORCED respawn point on the floor in front of it, vanilla's own /spawnpoint route.)
+ * Bunk beds: vanilla refuses a bed with a solid block over it, and the bottom bunk has the top bunk over it by design,
+ * so a bunk is never "obstructed". Sleeping in one sets a forced respawn point in front of it, so respawn needs no hook.
  */
 @Mixin(ServerPlayer.class)
 public abstract class MixinServerPlayer_CosmeticBunk {

@@ -16,30 +16,14 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * The desk terminal.
- * <h2>⭐ Oct 7 - POWERED ONLY THROUGH A FUSE PANEL</h2> [stated] "the terminal block accepts cables but it doesnt look
- * good so lets make the terminal need to wire to a fusepanel to work" / "the terminal works without power people are
- * able to login and use it with no power."
- * <ul>
- * <li><b>No cables:</b> no face connects to a cable ({@link #canConnectOn}). It is powered by a fuse panel it is bound
- * to with the wiring tool (the panel's hidden in-wall wiring), or by a redstone generator directly beneath it.</li>
- * <li><b>Power while in use only</b> ([stated] Sep 22, a terminal "only draws power while in use"): it asks for
- * {@value #DRAW_PER_TICK} FE/t while it is starting up for someone or while anyone has its screen open, and nothing
- * otherwise.</li>
- * <li><b>Start-up:</b> right-clicking an idle terminal asks the panel for power; the screen opens the moment the first
- * delivery arrives (one tick on a working panel). With no power after {@value #BOOT_TICKS} ticks the player is told
- * why: not wired to a panel, or the panel has no power.</li>
- * <li><b>Losing power</b> closes the screen for everyone using it (the menu stops being valid, see
- * {@link DeskTerminalMenu#stillValid}).</li>
- * </ul>
- * Start-up state is not saved: a terminal reloads idle, which it would be anyway once nobody is at it.
+ * The desk terminal. Powered only through a fuse panel it is bound to with the wiring tool, or a redstone generator
+ * directly beneath it; no face takes a cable. It draws {@value #DRAW_PER_TICK} FE/t only while starting up or while
+ * someone has its screen open. With no power after {@value #BOOT_TICKS} ticks the player is told why, and losing power
+ * closes the screen (see {@link DeskTerminalMenu#stillValid}). Start-up state is not saved.
  */
 public class DeskTerminalBlockEntity extends PowerConsumerBlockEntity {
 
-    /**
-     * FE a tick while starting up or in use. [stated] Oct 7: "it should use the same power output as a redstone
-     * generator" - tied to that generator's output (16 FE/t), so one redstone generator runs one terminal exactly.
-     */
+    /** FE a tick while starting up or in use: one redstone generator's output, so one generator runs one terminal. */
     public static final long DRAW_PER_TICK = RedstoneGeneratorBlockEntity.OUTPUT;
 
     /** How long a start-up waits for power before giving up. */
@@ -59,11 +43,8 @@ public class DeskTerminalBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * No cables: power comes from a fuse panel - OR, [stated] Oct 7, "if a terminal is placed above a redstone
-     * generator it will work no wire needed it just needs to touch the generator but only from the bottom". So the
-     * bottom face connects only when a redstone generator sits directly beneath; every other face, and the bottom over
-     * anything else (a cable included), never connects. The grid joins touching power blocks without a cable, the same
-     * way stacked batteries join, so nothing else is needed.
+     * No cables. The bottom face connects only when a redstone generator sits directly beneath; the grid joins
+     * touching power blocks without a cable, like stacked batteries.
      */
     @Override
     public boolean canConnectOn(Direction direction) {

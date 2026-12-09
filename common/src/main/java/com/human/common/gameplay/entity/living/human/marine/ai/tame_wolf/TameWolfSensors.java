@@ -20,9 +20,8 @@ public class TameWolfSensors {
     public static final Sensor.Mono<Marine, Option<Wolf>> NEAREST_UNTAMED_WOLF = Sensors.lazyCompose(
         StateKey.sensed("nearest_untamed_wolf"),
         (marine, worldState) -> {
-            // [stated] Oct 27 - only tactical marines handle dogs. Gated here, in code, because camp structures place
-            // marines whose saved inventories still hold bones from before this rule. A HIRED marine still may: the
-            // player chose to hand him bones, so that dog is on purpose, not a spawn flood.
+            // Only tactical marines handle dogs, gated in code because camp structures place marines whose saved
+            // inventories still hold bones. A hired marine may too: the player chose to give him bones.
             if (!mayHandleDogs(marine)) {
                 return Option.none();
             }

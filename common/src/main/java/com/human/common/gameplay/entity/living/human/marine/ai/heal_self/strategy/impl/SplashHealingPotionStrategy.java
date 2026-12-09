@@ -16,9 +16,7 @@ import net.minecraft.world.item.Items;
 import java.util.Collection;
 import java.util.Objects;
 
-/**
- * Strategy for using splash potions of instant healing.
- */
+/** Strategy for using splash potions of instant healing. */
 public class SplashHealingPotionStrategy implements HealingStrategy {
 
     @Override

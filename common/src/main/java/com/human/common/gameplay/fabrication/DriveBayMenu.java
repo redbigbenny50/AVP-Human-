@@ -101,7 +101,7 @@ public class DriveBayMenu extends AbstractContainerMenu {
         broadcastCapacity();
     }
 
-    /** Usable blueprint slots: 16 per installed SSD. */
+    /** Usable blueprint slots: {@code SLOTS_PER_SSD} per installed SSD. */
     public int capacity() {
         return bay != null ? bay.capacity() : capacity.get();
     }

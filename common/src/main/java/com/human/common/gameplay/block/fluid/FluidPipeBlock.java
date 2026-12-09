@@ -35,10 +35,7 @@ public class FluidPipeBlock extends PipeBlock {
         return FluidConnections.exposesFluid(level, pos, side);
     }
 
-    /**
-     * Oct 7 - open fluid in the world: any fluid that can be scooped (a liquid block, or a waterlogged block). See
-     * PipeBlock.compute and FluidIntakePort.
-     */
+    /** Open fluid in the world counts as a port: a liquid block or a waterlogged block. See FluidIntakePort. */
     @Override
     protected boolean isOpenEndPort(Level level, BlockPos pos) {
         return !level.getFluidState(pos).isEmpty()

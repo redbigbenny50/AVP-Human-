@@ -19,31 +19,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * A player injecting themselves ([stated] Oct 30).
- * <ul>
- * <li><b>Temporary.</b> "like a 3 day mc potion": the genes last {@link #DURATION_TICKS} (3 Minecraft days), shown as
- * the Gene Infusion effect with its timer. Permanent options come later.</li>
- * <li><b>One slot, no stacking.</b> "think of it like a active genes slot": a new injection REPLACES the slot - the old
- * genes come off, the new ones go on, and the timer starts again.</li>
- * <li><b>Every gene in the syringe.</b> A spliced syringe gives its five, a draw from a mob gives everything it held
- * (it can hold more). Genes marked for mobs only are skipped - they do nothing on a player.</li>
- * <li><b>Mutations: yes.</b> An engineered mutation in the syringe is on for the slot's time; and the slot's genes
- * count toward natural mutations at the usual 60% of each recipe gene's cap.</li>
- * <li><b>No integrity cost.</b> A temporary dose leaves nothing behind, so integrity (and the defect risk that comes
- * with it) stays a mob matter; the cleanser stays a mob tool.</li>
- * <li><b>Survives death.</b> [stated] Oct 30: "respawn with the genes still active. It can be another reason to be
- * different from potions." The respawned player gets the same genes and the time that was left ({@link #carryOver},
- * from the vanilla respawn copy).</li>
- * <li><b>Ends cleanly.</b> When its time is up, or on a PURE CLEANSE shot ({@link #cleanseSelf}: an empty, cleansed
- * syringe used on yourself), exactly what the slot put on comes off. [stated] Oct 30: milk does NOT end it - the clock
- * is the slot's own end time, so if milk (or anything) strips the effect, the icon is put back with the time that was
- * left. Checked once a second.</li>
- * <li><b>Game rule</b> {@code humanPlayerGeneInjection}, on by default.</li>
- * </ul>
- * <p>
- * A player has no species genes of their own, so the slot is the only thing in their active gene map; it still records
- * precisely which modifiers and mutations it added and removes only those.
- * </p>
+ * A player injecting themselves. Every player-usable gene in the syringe goes into one active slot for
+ * {@link #DURATION_TICKS} (shown as the Gene Infusion effect); a new injection replaces it. Mutations apply, there is no
+ * integrity cost, and it survives death ({@link #carryOver}). It ends when time runs out or on a pure cleanse shot
+ * ({@link #cleanseSelf}); milk does not end it, the icon is put back. Game rule {@code humanPlayerGeneInjection}.
+ * The slot records exactly which modifiers and mutations it added and removes only those.
  */
 public final class PlayerGeneInfusion {
 
@@ -97,7 +77,7 @@ public final class PlayerGeneInfusion {
 
         manager.setInfusionUntil(player.level().getGameTime() + DURATION_TICKS);
         player.addEffect(new MobEffectInstance(HumanMobEffects.getGeneInfusionHolder(), DURATION_TICKS, 0, false, false, true));
-        // [stated] Nov 1: injecting teaches nothing - only the Gene Analyzer teaches genes.
+        // Injecting teaches nothing; only the Gene Analyzer teaches genes.
         player.level().playSound(null, player.blockPosition(), SoundEvents.HONEY_DRINK, SoundSource.PLAYERS, 0.6F, 1.6F);
         player.displayClientMessage(
             Component.literal(applied == 1 ? "Infused with 1 gene for 3 days." : "Infused with " + applied + " genes for 3 days."),
@@ -107,9 +87,8 @@ public final class PlayerGeneInfusion {
     }
 
     /**
-     * [stated] Oct 30: "a pure cleanse injection can remove it" - an empty syringe from the Geneticist Station's
-     * cleanser, used on yourself, ends the infusion at once. True (syringe used) only when there was an infusion to
-     * end; any player can do this, even with self-injection turned off, so nobody is left stuck with one.
+     * An empty cleansed syringe used on yourself ends the infusion at once. True (syringe used) only when there was one
+     * to end; works even with self-injection turned off, so nobody is stuck with one.
      */
     public static boolean cleanseSelf(ServerPlayer player) {
         var manager = ((GeneCarrier) player).getOrCreateGeneManager();

@@ -1,9 +1,8 @@
 package com.human.common.gameplay.quarry;
 
 /**
- * The three quarry editions ([stated] Oct 13): BARE (worn steel field machine, the crafted one), W-Y (corporate white,
- * grey and yellow) and USCM (olive composite and steel). An edition only changes the skin - the terminal, drill head,
- * shaft and gantry of one quarry always share it.
+ * The three quarry editions: BARE (worn steel, the crafted one), W-Y and USCM. An edition only changes the skin, shared
+ * by the terminal, drill head, shaft and gantry of one quarry.
  */
 public enum QuarryEdition {
 

@@ -8,12 +8,11 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /**
- * The battery pack and nuclear battery as NeoForge energy items - so our charging hub (through
- * {@link NeoForgeItemEnergyBridge}) and any other mod's charger or machine can fill and drain them.
+ * The battery pack and nuclear battery as NeoForge energy items, so our charging hub (through
+ * {@link NeoForgeItemEnergyBridge}) and other mods' chargers and machines can fill and drain them.
  * <p>
- * ⚠ The capability speaks {@code int}; every value is clamped. A nuclear cell drained to zero shrinks its stack IN
- * PLACE ({@link BatteryItem#extract}), so the holder sees it consumed without any callback.
- * </p>
+ * The capability speaks {@code int}; every value is clamped. A nuclear cell drained to zero shrinks its stack in place
+ * ({@link BatteryItem#extract}), so the holder sees it consumed without a callback.
  */
 public final class NeoForgeBatteryEnergy implements IEnergyStorage {
 
@@ -33,7 +32,7 @@ public final class NeoForgeBatteryEnergy implements IEnergyStorage {
             HumanItems.BATTERY_PACK.get(),
             HumanItems.NUCLEAR_BATTERY.get()
         );
-        // [stated] Nov 13 - the charged hand tools, registered here so no entrypoint changes.
+        // The charged hand tools, registered here so no entrypoint changes.
         NeoForgeToolEnergy.register(event);
     }
 

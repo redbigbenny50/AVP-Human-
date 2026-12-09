@@ -17,10 +17,9 @@ import net.minecraft.world.inventory.InventoryMenu;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The coloured flange where a pipe meets a block - his 8x8 flange, 1 pixel thick, on the pipe's face: GREEN where
- * things go into the block, RED where they come out, YELLOW both. One renderer for the fluid and the item pipe, each
- * with its own three flange textures. Drawn here rather than in the block model because the colour depends on the
- * neighbour and the end's setting, and changes live. Joiners are in the block model and cost nothing here.
+ * The coloured 8x8, 1-pixel flange where a pipe meets a block: green where things go in, red where they come out,
+ * yellow both. Shared by the fluid and item pipes. Drawn here, not in the block model, because the colour depends on
+ * the neighbour and the end's setting and changes live.
  */
 public class PipeFlangeRenderer<T extends PipeBlockEntity> implements BlockEntityRenderer<T> {
 
@@ -83,7 +82,7 @@ public class PipeFlangeRenderer<T extends PipeBlockEntity> implements BlockEntit
         }
     }
 
-    /** The flange box for one face, in pixels - centred on the pipe (x 5-11, y 5-11 across its run; centred Oct 18). */
+    /** The flange box for one face, in pixels, centred on the pipe (x 5-11, y 5-11 across its run). */
     private static void flange(VertexConsumer consumer, PoseStack.Pose pose, Direction face, TextureAtlasSprite sprite, int light) {
         float[] box = switch (face) {
             case NORTH -> new float[] { 4, 4, 0, 12, 12, 1 };
@@ -101,7 +100,7 @@ public class PipeFlangeRenderer<T extends PipeBlockEntity> implements BlockEntit
         var y1 = box[4] / 16F;
         var z1 = box[5] / 16F;
 
-        // His flange texture's ring: pixels 0-6 across, 8-14 down.
+        // The flange texture's ring: pixels 0-6 across, 8-14 down.
         var u0 = sprite.getU(0F);
         var u1 = sprite.getU(6F / 16F);
         var v0 = sprite.getV(8F / 16F);

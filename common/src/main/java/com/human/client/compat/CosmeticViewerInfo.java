@@ -18,13 +18,9 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
- * The cosmetic furniture's information pages - what right-clicking a piece does - registered ONCE through BLib's viewer
- * bridge, which shows each as JEI's, REI's and EMI's own native information page. [stated] Oct 24: every new block is
- * recognised by all three viewers. (These used to be added to the JEI and EMI plugins only, so REI - the viewer this
- * mod actually wires - showed none of them.)
- * <p>
- * The crafter's recipe tab stays in each viewer's own plugin: a recipe category is not an information page.
- * </p>
+ * Cosmetic furniture information pages (what right-clicking a piece does), registered once through BLib's
+ * viewer bridge so JEI, REI and EMI each show them natively. The crafter's recipe tab stays in each viewer's own
+ * plugin.
  */
 public final class CosmeticViewerInfo {
 
@@ -33,7 +29,7 @@ public final class CosmeticViewerInfo {
     public static void register() {
         page("cosmetic_contents", CosmeticCatalog::specimenStacks, "contents");
         page("cosmetic_dye", designs(CosmeticBlock::dyeable), "dye");
-        // the grinder and the saw are not on this page: right-click opens their work screens (their own pages)
+        // The grinder and the saw are not on this page: right-click opens their work screens (their own pages).
         page(
             "cosmetic_motion",
             designs(
@@ -59,7 +55,7 @@ public final class CosmeticViewerInfo {
         page("cosmetic_table_map", designs(design -> design == CosmeticDesign.BRIEFING_TABLE), "table_map");
         page("cosmetic_storage", designs(CosmeticStorage::has), "storage");
 
-        // Nov 20 - the furniture that does something: one page per function (water, cooking, lights, switches...).
+        // The furniture that does something: one page per function (water, cooking, lights, switches...).
         for (var key : new java.util.LinkedHashSet<>(com.human.common.gameplay.cosmetic.CosmeticFunctions.HINTS.values())) {
             page(
                 "cosmetic_" + key,

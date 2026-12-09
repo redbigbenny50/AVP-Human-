@@ -13,10 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The blueprint table's screen: the item to scan, the raw silicon, and the chip that comes out.
- * <p>
- * The scan happens only on {@link #SCAN_BUTTON}, which the screen sends after its two-press confirm. The server checks
- * everything again here and never trusts the client: an item that may not be scanned is never touched.
+ * The blueprint table's screen: the item to scan, the raw silicon, and the chip that comes out. The scan runs
+ * only on {@link #SCAN_BUTTON}, sent after the screen's two-press confirm; the server re-checks everything.
  */
 public class BlueprintTableMenu extends AbstractContainerMenu {
 
@@ -61,7 +59,7 @@ public class BlueprintTableMenu extends AbstractContainerMenu {
                 return 1;
             }
 
-            // [stated] Oct 16: raw silicon only in the silicon slot; faction licenses never go in.
+            // Raw silicon only in the silicon slot; faction licenses never go in.
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
                 return BlueprintScanning.mayInsert(stack);
@@ -105,7 +103,7 @@ public class BlueprintTableMenu extends AbstractContainerMenu {
         var silicon = inputs.getItem(SILICON_SLOT);
         var have = silicon.is(HumanItems.SILICON.get()) ? silicon.getCount() : 0;
 
-        // [stated] Oct 16: a chip without its two silicon says NOT ENOUGH SILICON (even with none in).
+        // A chip without its two silicon says NOT ENOUGH SILICON (even with none in).
         if (isCopy() && have < BlueprintScanning.COPY_SILICON) {
             return BlueprintScanning.Result.NOT_ENOUGH_SILICON;
         }

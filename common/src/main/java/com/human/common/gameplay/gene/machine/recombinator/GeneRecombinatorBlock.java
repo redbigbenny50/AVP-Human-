@@ -35,14 +35,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Gene Recombinator - 2 wide, 1 deep, 2 tall, in bare-metal, W-Y and USCM editions ([stated] Oct 29). One class for
- * all three; the edition decides only the texture.
- * <p>
- * Right-click with a filled gene tube: it goes into the sample cradle if that is empty, else into an empty arm's clamp
- * ([stated] the player places vials in the arms' clamps). Right-click with an empty hand opens the screen. Breaking it
- * drops the sample, both vials and the empties. Power from underneath (any bottom block, [stated] Oct 31); no item port
- * ([stated] Oct 27).
- * </p>
+ * The Gene Recombinator (2 wide, 1 deep, 2 tall) in bare-metal, W-Y and USCM editions; the edition only picks the
+ * texture. Right-click with a filled gene tube: into the sample cradle if empty, else an empty arm's clamp. Empty hand
+ * opens the screen. Broken, its contents ride on the dropped machine. Power from any bottom block; no item port.
  */
 public class GeneRecombinatorBlock extends HorizontalDirectionalBlock implements EntityBlock, com.human.common.gameplay.power.PowerParts.PartBlock {
 
@@ -137,8 +132,7 @@ public class GeneRecombinatorBlock extends HorizontalDirectionalBlock implements
                 level.setBlock(part.fromCore(pos, facing), state.setValue(PART, part), Block.UPDATE_ALL);
             }
         }
-        // Oct 31 - the core linked to the grid the moment it was placed, before these blocks existed; cables at their
-        // faces can only reach it now.
+        // The core linked to the grid when placed, before these blocks existed; relink so cables at their faces reach it.
         if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             com.human.common.gameplay.power.PowerSystem.get(serverLevel).relink(serverLevel, pos);
         }
@@ -171,7 +165,7 @@ public class GeneRecombinatorBlock extends HorizontalDirectionalBlock implements
         @NotNull BlockState state,
         @NotNull Player player
     ) {
-        // Creative skips the loot table; a machine holding anything still drops with it (Nov 16).
+        // Creative skips the loot table; a machine holding anything still drops with it.
         if (!level.isClientSide) {
             var corePos = state.getValue(PART) == GeneRecombinatorPart.CORE ? pos : corePos(pos, state);
             var entity = level.getBlockEntity(corePos);
@@ -197,8 +191,7 @@ public class GeneRecombinatorBlock extends HorizontalDirectionalBlock implements
         return super.playerWillDestroy(level, pos, state, player);
     }
 
-    /** Everything inside drops when the core goes. */
-    /** What a carried machine holds (Nov 16). */
+    /** What a carried machine holds. */
     @Override
     public void appendHoverText(
         @NotNull net.minecraft.world.item.ItemStack stack,
@@ -223,7 +216,7 @@ public class GeneRecombinatorBlock extends HorizontalDirectionalBlock implements
                 pos
             ) instanceof GeneRecombinatorBlockEntity machine
         ) {
-            // [stated] Nov 16 - the contents ride on the dropped machine now; nothing spills.
+            // The contents ride on the dropped machine; nothing spills.
         }
         super.onRemove(state, level, pos, newState, moved);
     }
@@ -303,9 +296,8 @@ public class GeneRecombinatorBlock extends HorizontalDirectionalBlock implements
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * [stated] Oct 31: the genetic machines take power from the BOTTOM ONLY - any of their bottom blocks. A back port
-     * would have sat over the models' counters. The core's own faces are its block entity's ({@code canConnectOn});
-     * this answers for the other blocks.
+     * The genetic machines take power from the bottom only, from any of their bottom blocks. The core's own faces are
+     * its block entity's ({@code canConnectOn}); this answers for the other blocks.
      */
     @Override
     public @Nullable BlockPos coreThrough(

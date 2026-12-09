@@ -13,13 +13,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
 /**
- * REFILL HOLE ([stated] Oct 15): fills the dug area back in, chunk by chunk, from MIN Y up to MAX Y, "at the same speed
- * it dug", taking blocks from the 3 x 3 FILL WITH grid in slot order - slot 1 first, then 2, and so on. Mining and
- * refilling never run together; the terminal enforces that.
- * <h2>COST</h2> The same shape as {@link QuarryMiner}: a fixed budget per tick (one layer per {@code secondsPerLayer}),
- * spots that are already solid cost no time so a layer with nothing to fill goes by in a tick, block writes without
- * neighbour updates, nothing per block but a state read and a claim check, and one small client update per layer at
- * most.
+ * Refill hole: fills the dug area back in, chunk by chunk from MIN Y up to MAX Y at the speed it dug, taking blocks from
+ * the 3 x 3 fill grid in slot order. Mining and refilling never run together. Costs like {@link QuarryMiner}: a fixed
+ * budget per tick, already-solid spots cost no time, block writes without neighbour updates, and at most one small
+ * client update per layer.
  */
 final class QuarryFiller {
 
@@ -147,8 +144,8 @@ final class QuarryFiller {
             return QuarryTerminalBlockEntity.Status.REFILLING;
         }
 
-        // ⚠ Oct 16 fix - out of fill blocks stays NO FILL BLOCKS until some arrive, instead of flipping to REFILLING
-        // on every tick the budget had not yet built up to a whole block.
+        // Out of fill blocks stays NO FILL BLOCKS until some arrive, rather than flickering to REFILLING while the budget
+        // builds up.
         if (outOfBlocks) {
             if (nextFillSlot() < 0) {
                 return QuarryTerminalBlockEntity.Status.NO_FILL;
@@ -223,7 +220,7 @@ final class QuarryFiller {
             || state.getBlock() instanceof QuarryContainmentBlock;
     }
 
-    /** Slot 1 first, then 2, and so on ([stated] Oct 15). -1 when the grid is empty. */
+    /** Slot 1 first, then 2, and so on. -1 when the grid is empty. */
     private int nextFillSlot() {
         var fills = terminal.fills();
 

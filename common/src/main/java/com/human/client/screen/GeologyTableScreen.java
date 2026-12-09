@@ -11,13 +11,11 @@ import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The Geology Table's screen, built to the APPROVED mockup ([stated] Nov 17, geology_table_screen_mockup.png): the
- * plain vanilla-grey screen of an unpowered machine, like the Industrial Furnace. The input slot with the job under it
- * (Assaying, Sieving or Cracking), an arrow that fills white as the job runs, and two rows of three output slots.
+ * The Geology Table's screen: plain vanilla grey like the Industrial Furnace. Input slot with the job label under it
+ * (Assaying, Sieving or Cracking), an arrow that fills white as the job runs, and two rows of three outputs.
  * <p>
- * The texture is the mockup's own panel (176 x 166) with the white arrow beside it at 176,0. Every position here is the
- * mockup's: input 44,35, label centred on x 52 at y 56, arrow 68,39 (20 x 9), outputs from 98,26, "Inventory" at 8,73.
- * </p>
+ * The texture is the panel (176 x 166) with the white arrow beside it at 176,0. Positions: input 44,35, label centred
+ * on x 52 at y 56, arrow 68,39 (20 x 9), outputs from 98,26, "Inventory" at 8,73.
  */
 public class GeologyTableScreen extends AbstractContainerScreen<GeologyTableMenu> {
 

@@ -26,8 +26,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 
 /**
- * Nov 29 - a human head on a wall. Shapes and placement are vanilla's WallSkullBlock's. It drops and names itself as
- * the floor head (dropsLike, and the floor block's name), like vanilla's wall heads.
+ * A human head on a wall. Shapes and placement follow vanilla's WallSkullBlock; it drops and names itself as the floor
+ * head, like vanilla's wall heads.
  */
 public class HumanWallHeadBlock extends BaseEntityBlock {
 

@@ -17,45 +17,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A hydroelectric wheel: one block is one SECTION, and sections placed along the axle are one long wheel that turns
- * together. All of the arithmetic below is [stated] Sep 24.
- * <h2>What one section's water is worth</h2>
- * <ul>
- * <li>{@value #STRENGTH_FALLING} - water falling onto it from above ("water flowing from on top down is max")</li>
- * <li>{@value #STRENGTH_NEAR} - flow at the front or back within 1-2 blocks of its source ("normal")</li>
- * <li>{@value #STRENGTH_FAR} - flow from further out ("anything past that is low")</li>
- * <li>0 - the weakest flow block ("the last water flow which is too low it counts as 0"), or nothing</li>
- * </ul>
- * <h2>What the whole wheel does with those</h2>
- *
- * <pre>level = best section's strength - number of DRY sections, clamped 0..3
- * and MAX only if EVERY section is at {@value #STRENGTH_FALLING}</pre>
- *
- * [stated] "the only way the wheel spins at max is if all sections do", and his four worked examples: one waterfall
- * alone is max; adding one dry section drops it to med; two dry to low; three dry stops it; four sections with two
- * waterfalls is low. Adding an unfed section therefore COSTS power, which is the intent - "the extra wheel actually
- * reduces power if its attached without water" - and a wider wheel needs more water to hold its level.
- * <h2>Jamming</h2> [stated] "water flowing from both sides stops it the wheel cant turn if theres water on both sides
- * flowing opposite directions." One jammed section stops the whole wheel, which is how a real axle behaves.
- * <h2>Cost</h2> ⚠ The scan runs every {@value #SENSE_INTERVAL_TICKS} ticks and only on the section that finds itself
- * FIRST along the axle, which then writes the answer to every section. A ten-wide wheel therefore costs ONE scan of ten
- * sections every two seconds, not ten scans; the grid reads a cached number every tick.
+ * A hydroelectric wheel: each block is a section, and sections along the axle turn together as one wheel (at most
+ * {@value #MAX_SECTIONS}; the next starts a new wheel). A section's water is worth {@value #STRENGTH_FALLING} falling
+ * onto it, {@value #STRENGTH_NEAR} near its source, {@value #STRENGTH_FAR} further out, 0 for the thinnest flow. The
+ * wheel's level is the best strength scaled by its wet fraction (at least LOW if any is wet), and MAX only when every
+ * section is falling-fed. Water pushing from both sides jams the whole wheel. Only the wheel's first section scans,
+ * every {@value #SENSE_INTERVAL_TICKS} ticks, and writes the answer to the rest.
  */
 public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity implements PowerNode.PowerProducer {
 
     /**
-     * ⭐ [stated] Sep 25: "since its close to the solar panels volume we can make max power 256 med 128 and low 64 ...
-     * if they are planning to upscale to a structure level of power then they should be rewarded."
-     * <p>
-     * ⚠ PER SECTION, AND SECTIONS MULTIPLY. A ten-wide wheel running at max is 2,560 FE/t - more than twice Oritech's
-     * fuel generator, which is their best. That is deliberate: a wheel that wide is a dam, it needs a river and falling
-     * water along its whole length, and every dry section drags the whole wheel down a band. The reward is meant to
-     * scale with the build, not with the block.
-     * </p>
-     * <p>
-     * A single section at max beats a solar panel at max (96) by 2.7x for roughly comparable volume - which is the
-     * trade for needing water, and for stopping dead when it freezes or the flow is cut.
-     * </p>
+     * Per section, and sections add up: a ten-wide wheel at max is 2,560 FE/t. Deliberate, since a wheel that wide is a dam
+     * that needs falling water along its whole length, and dry sections drag it down.
      */
     public static final long LOW_OUTPUT_PER_SECTION = 64;
 
@@ -78,16 +51,12 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
 
     /** Sanity bound on one wheel so a griefed line of thousands cannot make one scan expensive. */
     /**
-     * ⭐ [stated] Sep 25: "has it support a maximum of 10 together and then the 11th one would start a new wheel."
-     * <p>
-     * ⚠ CAPPING ALONE IS NOT ENOUGH. Only the section with no neighbour behind it scans and drives the rest, so a
-     * 15-long run would have given one 10-wheel and five blocks that never scanned and never turned. Every 10th section
-     * is therefore treated as a NEW wheel start - see the index test in {@code serverTick}.
-     * </p>
+     * Every 10th section starts a new wheel (see the index test in {@code serverTick}); capping alone would leave sections
+     * past the cap that never scan or turn.
      */
     private static final int MAX_SECTIONS = 10;
 
-    /** ⚠ Bounds the backward walk so a malformed or enormous run cannot spin the scan out. */
+    /** Bounds the backward walk so a malformed or enormous run cannot spin the scan out. */
     private static final int MAX_SCAN_BACK = 256;
 
     private long cachedOutput;
@@ -117,11 +86,8 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
             return;
         }
 
-        // Only a wheel START scans; it then writes the result to its own 10 sections.
-        //
-        // ⚠ "Start" means index 0, 10, 20... along the run - NOT simply "nothing behind me". A long line of sections
-        // is cut into independent wheels of MAX_SECTIONS, so an 11th block begins a second wheel that scans and turns
-        // on its own instead of being stranded past the cap.
+        // Only a wheel start scans, then writes the result to its sections. A start is index 0, 10, 20... along the run, not
+        // just "nothing behind me", so an 11th block begins a second wheel instead of being stranded past the cap.
         if (!isWheelStart(level, blockPos, blockState, axle)) {
             return;
         }
@@ -149,12 +115,8 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
     }
 
     /**
-     * True when this section BEGINS a wheel - index 0, 10, 20... along the run.
-     * <p>
-     * ⚠⚠ THE RENDERER USES THIS TOO, and it must: the side plates close a wheel's end, so they have to appear at the
-     * same seams the tick treats as boundaries. Hiding a plate on bare adjacency made a 15-long run look like one
-     * continuous wheel while behaving as two, with the join between the 10th and 11th invisible.
-     * </p>
+     * True when this section begins a wheel: index 0, 10, 20... along the run. The renderer uses this too, so the side
+     * plates close a wheel at the same seams the tick treats as boundaries.
      */
     public static boolean isWheelStart(Level level, BlockPos pos, BlockState blockState, Direction axle) {
         return sectionsBehind(level, pos, blockState, axle.getOpposite()) % MAX_SECTIONS == 0;
@@ -195,33 +157,13 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
         var backward = 0;
 
         for (var section : sections) {
-            // ⚠⚠ SAMPLE THE BLADE ROW AS WELL AS THE HUB ROW.
-            //
-            // The hub is ONE SOLID CUBE and the blades hang a block below it - so once the wheel is placed with its
-            // hub above the waterline (which is what makes it look right and stops water pouring over the top),
-            // every neighbour AT HUB LEVEL is air. Checking only that row meant a wheel sitting perfectly in a river
-            // reported no water at all and never turned.
-            //
-            // Both rows are checked and the stronger wins: a wheel mounted low still reads its hub row exactly as
-            // before, and a correctly-mounted one reads the water its blades are actually in.
-            // ⚠⚠ SAMPLE BOTH ROWS THE WHEEL REACCHES INTO, NOT ONE.
-            //
-            // The wheel spans y -0.50..+1.50 about its hub, so its blades occupy the block BELOW and the block
-            // ABOVE. Picking one row coupled this check to the render offset - and that offset moved three times
-            // while the anchor was being settled, silently pointing detection at the ground or at open air each
-            // time. Checking both rows makes the water test independent of where the model is drawn.
+            // Sample both rows the blades reach into (the wheel spans y -0.50..+1.50 about its hub), and the stronger wins: with
+            // the hub above the waterline every neighbour at hub level is air, and this keeps detection independent of the model.
             var bladeBelow = section.below();
             var bladeAbove = section.above();
 
-            // ⚠⚠ WATER POURING DOWN A FACE IS A FEED, AND flowStrength CANNOT SEE IT.
-            //
-            // flowStrength scores the HORIZONTAL component only (flow.x * stepX + flow.z * stepZ). Water running
-            // down a vertical wall flows almost entirely in Y, so that dot product is ~0 and a curtain of water
-            // falling against the blades scored ZERO - which is exactly the dam he built, and why it would not turn
-            // however much water was poured over it.
-            //
-            // A sheet falling against a face now counts as the strongest feed there is, pushing the wheel away from
-            // that face - the same direction a horizontal flow arriving there would.
+            // Water pouring down a face is a feed that flowStrength cannot see (it scores only the horizontal component), so a
+            // sheet falling against a face counts as the strongest feed, pushing the wheel away from that face.
             var frontFlow = Math.max(
                 Math.max(
                     flowStrength(level, section.relative(facing), facing.getOpposite()),
@@ -251,7 +193,7 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
             // Falling water lands on the hub row from above, or runs down the blade row behind it.
             var falling = Math.max(fallingStrength(level, section), fallingStrength(level, bladeAbove));
 
-            // BOTH SIDES PUSHING = A LOCKED AXLE. One jammed section stops every section.
+            // Both sides pushing locks the axle: one jammed section stops every section.
             if (frontFlow > 0 && backFlow > 0) {
                 jammed = true;
                 break;
@@ -275,14 +217,8 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
             }
         }
 
-        // ⚠⚠ DRY SECTIONS NOW COST A PROPORTION, NOT A COUNT.
-        //
-        // This was best - dry, a raw subtraction. It behaves on a 3-wide wheel and collapses on a long one: a
-        // 10-section wheel with even three dry bays could never leave OFF however hard the rest was fed, because
-        // 3 - 3 is already zero. A dam - the exact build this was meant to reward - was the hardest thing to make work.
-        //
-        // The wet FRACTION scales the level instead, so a partly-fed wheel turns weakly rather than not at all, and
-        // a fully-fed one is unchanged: dry = 0 leaves best untouched, as before.
+        // Dry sections cost a proportion, not a count: the wet fraction scales the level, so a long partly-fed wheel (a dam)
+        // turns weakly rather than not at all. A fully fed wheel is unchanged.
         var wet = sections.size() - dry;
         var level3 = 0;
 
@@ -293,7 +229,7 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
             level3 = Math.max(STRENGTH_FAR, Math.min(STRENGTH_FALLING, Math.round(scaled)));
         }
 
-        // [stated] "the only way the wheel spins at max is if all sections do" - anything short of that caps at med.
+        // Only a wheel whose every section is falling-fed spins at max; anything short of that caps at med.
         if (level3 >= STRENGTH_FALLING && !allFalling) {
             level3 = STRENGTH_NEAR;
         }
@@ -313,15 +249,8 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
                 continue;
             }
 
-            // ⚠⚠ THE SPIN HAS TO REACH THE CLIENT, AND IT NEVER DID.
-            //
-            // cachedSpin was a plain field written only here, on the SERVER. The renderer runs on the client, where
-            // it was therefore ALWAYS 0 - so spinAngleRadians returned 0 every frame and the wheel never moved. The
-            // power mode reached the client because it is a blockstate; the direction had no route at all.
-            //
-            // That is why swapping the rotation axis changed nothing, and why clip playback picked heg.hold: none of
-            // those attempts were ever handed a non-zero spin. Persisting it puts it in the update tag that
-            // PowerNodeBlockEntity already publishes.
+            // Saved so it rides the update tag PowerNodeBlockEntity publishes: the renderer on the client needs the direction, and
+            // unlike the power mode it is not part of the block state.
             var spinChanged = blockEntity.cachedSpin != spin;
 
             blockEntity.cachedMode = mode;
@@ -347,14 +276,8 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
     }
 
     /**
-     * Water falling onto the wheel from above.
-     * <p>
-     * ⚠ Oct 21 (tester screenshot: a row of sources on top of the wheels, flowing ACROSS them, made full power). This
-     * counted ANY water directly above as falling - a still source sitting on the hub, or a sheet running sideways
-     * along the tops, scored the same as a waterfall. [stated] "the intent is water on top is flowing down not across."
-     * Only water actually MOVING DOWN onto the wheel (the same downward-flow test the faces use, {@link #isFalling})
-     * counts now; water lying on or running across the top turns nothing.
-     * </p>
+     * Water falling onto the wheel from above. Only water actually moving down ({@link #isFalling}) counts; a still source
+     * on the hub or a sheet running across the tops turns nothing.
      */
     private static int fallingStrength(Level level, BlockPos section) {
         return isFalling(level, section.above()) ? STRENGTH_FALLING : 0;
@@ -365,11 +288,8 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
      * flow running parallel to the face turns nothing.
      */
     /**
-     * Water falling DOWN one of the wheel's faces, at either the hub row or the blade row.
-     * <p>
-     * ⚠ Tested on the Y component, which is the one {@link #flowStrength} throws away. A source block sitting still
-     * against the face is not a feed; only water with real downward movement is.
-     * </p>
+     * Water falling down one of the wheel's faces, at the hub row or the blade row. Tested on the Y component, which
+     * {@link #flowStrength} ignores; a still source against the face is not a feed.
      */
     private static int fallingOnFace(Level level, BlockPos hubRow, BlockPos bladeRow) {
         return isFalling(level, hubRow) || isFalling(level, bladeRow) ? STRENGTH_FALLING : 0;
@@ -382,10 +302,8 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
             return false;
         }
 
-        // ⚠ Oct 21 - vanilla's FALLING flag first. Checked against vanilla's FlowingFluid.getFlow: it only adds the
-        // downward component when a SOLID face sits beside the falling water, so a waterfall dropping through open air
-        // onto the wheel reported no downward flow at all. FALLING is set on every block of a descending column,
-        // touching a wall or not; a source lying still, or a sheet running sideways, never has it.
+        // Vanilla's FALLING flag first: FlowingFluid.getFlow only adds the downward component beside a solid face, so a
+        // waterfall through open air would show none. FALLING is set on every block of a descending column.
         if (
             fluid.hasProperty(net.minecraft.world.level.material.FlowingFluid.FALLING)
                 && fluid.getValue(net.minecraft.world.level.material.FlowingFluid.FALLING)
@@ -393,7 +311,7 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
             return true;
         }
 
-        // ⚠ Negative Y is downward. A still source returns ~0 here and correctly scores nothing.
+        // Negative Y is downward. A still source returns ~0 here and scores nothing.
         return fluid.getFlow(level, pos).y < -1.0e-4;
     }
 
@@ -419,7 +337,7 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
         var amount = fluid.getAmount();
 
         if (amount <= AMOUNT_WEAKEST) {
-            return 0; // [stated] the last, thinnest flow block counts as nothing
+            return 0; // the last, thinnest flow block counts as nothing
         }
 
         return amount >= AMOUNT_TWO_BLOCKS_OUT ? STRENGTH_NEAR : STRENGTH_FAR;
@@ -430,7 +348,7 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
         return cachedSpin;
     }
 
-    /** ⚠ Rides the update tag PowerNodeBlockEntity publishes, which is how the client learns the direction. */
+    /** Rides the update tag PowerNodeBlockEntity publishes, which is how the client learns the direction. */
     @Override
     protected void saveAdditional(
         net.minecraft.nbt.@org.jetbrains.annotations.NotNull CompoundTag tag,
@@ -460,10 +378,7 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
         return maxAmount;
     }
 
-    /**
-     * [stated] Oct 5: cables connect left or right of its front - it took a cable on any side. Cables, the grid walk
-     * and the wiring tool all read this one rule.
-     */
+    /** Cables connect left or right of its front. Cables, the grid walk and the wiring tool all read this one rule. */
     @Override
     public boolean canConnectOn(Direction direction) {
         var state = getBlockState();

@@ -23,19 +23,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A block that covers several cells, the fabricator's rules generalised to any footprint:
- * <ul>
- * <li><b>PLACING</b> like a bed - every cell is checked first (replaceable, inside the world, nobody standing in it),
- * so it places whole or not at all. The player places the {@link #anchorCell() anchor}; the CORE (cell 0) and the rest
- * follow.</li>
- * <li><b>BREAKING</b> any cell breaks the core properly, so its one item drops. Cells whose core is gone tidy
- * themselves away; the core never removes itself on a neighbour change.</li>
- * </ul>
- * <h2>The cell state is sized to the footprint</h2> Nov 22 - a block carries a {@code cell} state only as large as its
- * own footprint: a 2-cell piece has {@code cell=0..1}, a 12-cell piece {@code cell=0..11}, and a single-cell piece has
- * no {@code cell} state at all. Before, every piece carried all 12 values, which multiplied its block states by up to
- * twelve for nothing. Read the cell through {@link #cell(BlockState)} / {@link #cellOf(BlockState)}, never through a
- * property directly.
+ * A block that covers several cells. It places like a bed (every cell checked first, whole or not at all); the player
+ * places the {@link #anchorCell() anchor}, then the core (cell 0) and the rest follow. Breaking any cell breaks the core
+ * so its one item drops; orphaned cells tidy themselves away.
+ * <p>
+ * The {@code cell} state is sized to the footprint (none for a single cell), so read it through
+ * {@link #cell(BlockState)} / {@link #cellOf(BlockState)}, never a property directly.
  */
 public abstract class CosmeticMultiblock extends HorizontalDirectionalBlock {
 
@@ -68,8 +61,8 @@ public abstract class CosmeticMultiblock extends HorizontalDirectionalBlock {
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * How many cells this block's footprint has. ⚠ Vanilla builds the state definition inside the Block constructor,
-     * before any subclass field is set - so this must answer correctly even then.
+     * How many cells this block's footprint has. Vanilla builds the state definition inside the Block constructor, before
+     * any subclass field is set, so this must answer correctly even then.
      */
     protected abstract int cellCount();
 
@@ -285,13 +278,8 @@ public abstract class CosmeticMultiblock extends HorizontalDirectionalBlock {
     }
 
     /**
-     * Dec 6 - [stated] "some items like the large table having lighting issues". A cell whose box fills its whole block
-     * (each quarter of the large table) counted as a solid cube for soft shadows, so the floor and walls beside the
-     * piece were smudged dark as if a stone block stood there. Furniture never casts that corner shadow.
-     * <p>
-     * The other half of the fix is in the models: every model that reaches outside its own block has
-     * {@code "ambientocclusion": false}, because the game's smooth lighting goes wrong past the block's edge.
-     * </p>
+     * Furniture never casts the solid-cube corner shadow, even where a cell's box fills its block. Models reaching outside
+     * their own block also set {@code "ambientocclusion": false}.
      */
     @Override
     protected float getShadeBrightness(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos) {

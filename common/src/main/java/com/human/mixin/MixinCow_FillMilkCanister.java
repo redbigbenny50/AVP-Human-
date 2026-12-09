@@ -31,8 +31,7 @@ public abstract class MixinCow_FillMilkCanister extends Animal {
         var itemStack = player.getItemInHand(hand);
 
         if (this.isBaby() || !isMilkHoldingCanister(itemStack)) {
-            // Cow is a baby, can't be milked regardless of canister item.
-            // OR is some canister type other than an empty canister or milk canister, then can't fill with milk.
+            // A baby cow, or a canister that is neither empty nor milk: nothing to fill.
             return;
         }
 

@@ -24,18 +24,10 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * {@code /avp_human gene} ([stated] Nov 13) - applies genes to mobs by hand, for structures (Station G7's Penny is a
- * colonist with Milkable and Ink), testing and debugging. Op level 2, like {@code /avp_human test} and {@code debug}.
- * <ul>
- * <li>{@code gene add <targets> <gene> [value]} - gives the gene, ACTIVE (the target itself shows it, not only its
- * offspring). With no value it gets the gene's own cap - 1.0 for on/off genes like Milkable, Ink and Climbing. It
- * always uses the gene's own operation, and sets the value rather than stacking on whatever is there. Marks the target
- * modified, as an injection does.</li>
- * <li>{@code gene remove <targets> <gene>} - takes that gene off.</li>
- * <li>{@code gene clear <targets>} - takes every active and dormant gene off.</li>
- * <li>{@code gene list <target>} - shows the target's active genes and values.</li>
- * </ul>
- * Only living things carry genes; anything else is skipped and counted in the reply.
+ * {@code /avp_human gene} (op level 2): applies genes to mobs by hand, for structures, testing and debugging.
+ * {@code add <targets> <gene> [value]} sets an active gene (default: the gene's cap) and marks the target modified;
+ * {@code remove}, {@code clear} and {@code list} do what they say. Only living things carry genes; others are skipped
+ * and counted in the reply.
  */
 public final class GeneCommand {
 
@@ -128,8 +120,7 @@ public final class GeneCommand {
 
         for (var carrier : carriers) {
             var container = ((GeneCarrier) carrier).getOrCreateGeneManager().getGeneContainer();
-            // Set, not stack: clear whatever this gene held, then add the asked-for amount (clamped to the gene's
-            // range).
+            // Set, not stack: clear this gene, then add the asked-for amount (clamped to the gene's range).
             container.getActiveGeneMap().remove(key);
             container.getActiveGeneMap().add(key, amount);
             container.setModified(true);

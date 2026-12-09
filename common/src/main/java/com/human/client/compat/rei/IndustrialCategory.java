@@ -52,21 +52,18 @@ public class IndustrialCategory implements DisplayCategory<IndustrialDisplay> {
         var outputX = centerX + 28;
         var slotY = centerY - 9;
 
-        // Input slot
         widgets.add(
             Widgets.createSlot(new Point(inputX, slotY))
                 .entries(display.getInputEntries().getFirst())
                 .markInput()
         );
 
-        // Output slot
         widgets.add(
             Widgets.createSlot(new Point(outputX, slotY))
                 .entries(display.getOutputEntries().getFirst())
                 .markOutput()
         );
 
-        // Progress arrow
         widgets.add(
             Widgets.createArrow(new Point(centerX - 9, slotY))
                 .animationDurationTicks(40)

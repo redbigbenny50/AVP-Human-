@@ -13,13 +13,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Draws the titanium capture cord as a braided titanium cable. [stated] Oct 2: textured from the cord item's own rope
- * strip, thicker than a lead but nowhere near chain thick.
- * <p>
- * Built like avp_alien's capture-chain ribbon (two perpendicular textured strips around a sagging curve, so it reads
- * from every angle), but anchored exactly where vanilla anchors a lead, so switching between a lead and a cord does not
- * move the attachment point on the mob.
- * </p>
+ * Draws the titanium capture cord as a braided cable textured from the cord item's rope strip: two perpendicular
+ * strips along a sagging curve, like avp_alien's capture chain, anchored where vanilla anchors a lead.
  */
 public final class CaptureCordRopeRenderer {
 
@@ -41,12 +36,8 @@ public final class CaptureCordRopeRenderer {
 
     /** Called with the pose stack at the held entity's render origin, as vanilla's own {@code renderLeash} is. */
     public static void render(Entity entity, float partialTick, PoseStack poseStack, MultiBufferSource buffers, Entity holder) {
-        // Oct 10 - ATTACH TO THE MIDDLE OF THE BODY. [stated] "the capture cord it doesnt center on the mob it seems to
-        // attach to their head? we want it to kinda attach to the center of the mob like leads and the chain do".
-        // This used vanilla's lead anchor (getLeashOffset), which sits near EYE height and a little forward of the
-        // body - so on most mobs the cord met them at the head. Same point avp_alien's capture chain uses: 60% of the
-        // hitbox height on the centre line (just above the middle, where a harness would sit), so the cord and the
-        // chain meet a mob at the same place. No yaw term is needed once the point is on the centre line.
+        // Attach at 60% of the hitbox height on the centre line, the same point avp_alien's capture chain uses.
+        // Vanilla's lead anchor sits near eye height, so the cord met mobs at the head.
         var entityPos = new Vec3(
             Mth.lerp(partialTick, entity.xo, entity.getX()),
             Mth.lerp(partialTick, entity.yo, entity.getY()),

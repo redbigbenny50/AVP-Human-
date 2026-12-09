@@ -29,8 +29,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * [stated] Oct 13: the drive bay - standard, W-Y and USCM editions, which differ only in their frame. Right-click with
- * an SSD to slot it in; right-click otherwise to open its screen.
+ * The drive bay - standard, W-Y and USCM editions, which differ only in their frame. Right-click with an SSD to slot it
+ * in; right-click otherwise to open its screen.
  */
 public class DriveBayBlock extends HorizontalDirectionalBlock implements EntityBlock {
 

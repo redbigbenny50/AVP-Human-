@@ -24,10 +24,9 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
 import java.util.function.Supplier;
 
 /**
- * [stated] Oct 3: COMPOSITE - steel and plastic combined (2 polymer and a steel ingot make a composite ingot; 9 make
- * the block). As strong as steel - it uses steel's own block properties - and acid resistant: it stands up to xenomorph
- * acid three times longer than steel (tagged avp_human:acid_resistant_3x for avp_alien to read). The same family as
- * steel, minus the bars.
+ * Composite: steel and plastic combined (2 polymer and a steel ingot make an ingot; 9 make the block). Uses steel's
+ * block properties and resists xenomorph acid three times longer (tagged avp_human:acid_resistant_3x for avp_alien).
+ * The same family as steel, minus the bars.
  */
 public class HumanCompositeBlocks {
 

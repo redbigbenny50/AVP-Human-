@@ -3,21 +3,9 @@ package com.human.common.gameplay.power;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Pushes FE into an item held by one of our machines - ours or any other mod's.
- * <h2>⚠⚠ WHY THIS IS A LOADER HOOK AND NOT JUST A METHOD</h2> There is no common way to ask an ItemStack about its
- * energy. NeoForge answers through its own capability system ({@code Capabilities.EnergyStorage.ITEM}), which ships
- * with NeoForge; Fabric answers through Team Reborn's Energy API, which is a THIRD-PARTY library and is not a
- * dependency of this project today. Neither type exists in {@code :common}, so common asks this bridge and each loader
- * installs its own.
- * <p>
- * ⚠ THE DEFAULT IS A DELIBERATE NO-OP, NOT AN OVERSIGHT. With no bridge installed the pad accepts an item, holds it and
- * renders it, and simply transfers nothing. That is the correct behaviour for a loader whose energy API is absent: it
- * fails visibly and harmlessly rather than crashing on a missing class.
- * </p>
- * <p>
- * ⚠ To enable this on FABRIC, Team Reborn Energy has to be added to {@code fabric/build.gradle} and a bridge installed
- * in the Fabric entrypoint the way {@code NeoForgeItemEnergyBridge} does. Until then Fabric charges nothing.
- * </p>
+ * Pushes FE into an item held by one of our machines, ours or any other mod's. A loader hook because common has no
+ * item energy API: NeoForge uses its capability, Fabric would need Team Reborn Energy (not a dependency yet). With no
+ * bridge installed, items are held but nothing transfers, so Fabric charges nothing for now.
  */
 public final class ItemEnergyBridge {
 
@@ -35,10 +23,9 @@ public final class ItemEnergyBridge {
     }
 
     /**
-     * ⚠ TAKES A SLOT, NOT A STACK - see {@link StackSlot}. Fabric needs somewhere to put the modified stack; passing a
-     * bare stack silently loses the charge there while working perfectly on NeoForge.
+     * Takes a slot, not a stack ({@link StackSlot}): Fabric needs somewhere to write the modified stack.
      *
-     * @return how much was ACTUALLY accepted, so the machine only ever bills itself for that. Never more than offered.
+     * @return how much was actually accepted, so the machine only bills itself for that. Never more than offered.
      */
     public static long charge(StackSlot slot, long amount) {
         if (slot == null || slot.get().isEmpty() || amount <= 0L) {
@@ -48,11 +35,9 @@ public final class ItemEnergyBridge {
         return Math.max(0L, Math.min(amount, bridge.charge(slot, amount)));
     }
 
-    /** 0-1 for a display bar, or -1 when the item does not report a capacity. */
     /**
-     * Whether {@code stack} is an energy item that can GIVE power - a battery the cryotube controller (or any machine)
-     * can run from. True for an empty one too: whether it can be placed in a battery slot does not depend on its
-     * charge.
+     * Whether {@code stack} is an energy item that can give power (a battery a machine can run from). True for an empty
+     * one too, since slot eligibility doesn't depend on charge.
      */
     public static boolean canDischarge(ItemStack stack) {
         return !stack.isEmpty() && bridge.canDischarge(StackSlot.readOnly(stack));
@@ -70,6 +55,7 @@ public final class ItemEnergyBridge {
         return Math.max(0L, Math.min(amount, bridge.discharge(slot, amount)));
     }
 
+    /** 0-1 for a display bar, or -1 when the item does not report a capacity. */
     public static float chargeFraction(ItemStack stack) {
         return stack.isEmpty() ? -1.0F : bridge.chargeFraction(StackSlot.readOnly(stack));
     }

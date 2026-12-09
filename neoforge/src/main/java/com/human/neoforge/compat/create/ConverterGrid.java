@@ -8,9 +8,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
 /**
- * Joining and leaving avp_human's power grid, for blocks that cannot extend PowerNodeEntityBlock (the converters must
- * extend Create's kinetic blocks). These are the same calls PowerNodeEntityBlock makes, asked the same way: through the
- * ports on BOTH sides of a face, so a gear side never joins a cable.
+ * Joining and leaving avp_human's power grid for blocks that cannot extend PowerNodeEntityBlock (the converters extend
+ * Create's kinetic blocks). Same calls PowerNodeEntityBlock makes, through the ports on both sides of a face, so a gear
+ * side never joins a cable.
  */
 final class ConverterGrid {
 

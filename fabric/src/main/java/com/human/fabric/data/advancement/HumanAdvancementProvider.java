@@ -57,7 +57,7 @@ public class HumanAdvancementProvider {
         var selfMilkerAdvancement = addSelfMilkerAdvancement(root, consumer);
     }
 
-    /** [stated] Oct 30: rare challenge, granted in code (SelfMilking) - hidden until earned. */
+    /** Rare challenge, granted in code (SelfMilking), hidden until earned. */
     private static AdvancementHolder addSelfMilkerAdvancement(AdvancementHolder parent, Consumer<AdvancementHolder> consumer) {
         return Advancement.Builder.advancement()
             .addCriterion("self_milker", CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()))

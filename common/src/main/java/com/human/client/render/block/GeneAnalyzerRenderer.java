@@ -16,12 +16,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The Gene Analyzer: the edition's texture; the screens go dark through the clips (off scales them away).
- * <p>
- * The tray sample's fluid shows the loaded syringe's colour blend ([stated] Oct 29). Its texels are clear in the skins;
- * a layer draws the fluid cube (.bbmodel sample_fluid, x -17..-15, y 12..15, z -1..1, inflate -0.25) on the
- * gSampleFluid bone in the blend colour, so it rides the tray and vanishes whenever the clips scale the sample away.
- * </p>
+ * The Gene Analyzer: the edition's texture; the screens go dark through the clips. The tray sample shows the
+ * loaded syringe's colour blend: a layer draws the fluid cube on the gSampleFluid bone, so it rides the tray and
+ * vanishes when the clips scale the sample away.
  */
 public class GeneAnalyzerRenderer extends AzBlockEntityRenderer<GeneAnalyzerBlockEntity> {
 

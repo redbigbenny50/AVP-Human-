@@ -14,19 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Converts a disc of chunks around ground zero to the nuked biome, a few chunks per tick.
+ * Converts a disc of chunks around ground zero to the nuked biome, a few chunks per tick, nearest first so the
+ * contamination creeps outward. The fallout has its own radius from the centre, independent of the crater.
  * <p>
- * The fallout zone used to be a by-product of the crater: every chunk containing a destroyed block dragged its
- * immediate neighbours in with it, so the contaminated area was a ragged outline of the blast plus a rim, and its size
- * moved whenever the crater's did. Fallout is its own thing, so it now has its own radius measured from the centre, and
- * comes out round.
- * <p>
- * It is spread over several ticks because a chunk conversion is not cheap — the chunk has to be loaded, which for
- * terrain nobody has visited means generating it, then rewritten and resent to every player tracking it. Doing several
- * hundred of those in one tick would stall the server exactly the way the explosion itself used to.
- * <p>
- * Chunks are converted nearest-first, so the contamination visibly creeps outward from the blast rather than appearing
- * in arbitrary order.
+ * Spread over ticks because a conversion may have to load or even generate the chunk, then rewrite and resend it.
  */
 public class NuclearFalloutSpreader {
 
@@ -47,9 +38,7 @@ public class NuclearFalloutSpreader {
         this.chunks = chunks;
     }
 
-    /**
-     * Begins converting every chunk whose centre lies within {@code radiusInChunks} of the blast.
-     */
+    /** Begins converting every chunk whose centre lies within {@code radiusInChunks} of the blast. */
     public static void spread(ServerLevel level, BlockPos center, int radiusInChunks) {
         var centerChunkX = center.getX() >> 4;
         var centerChunkZ = center.getZ() >> 4;
@@ -115,19 +104,9 @@ public class NuclearFalloutSpreader {
     }
 
     /**
-     * Sends the converted chunks in full, on top of the biome-only resync above.
-     * <p>
-     * ⚠⚠ {@code resendBiomesForChunks} is correct for vanilla — the client only needs to recolour — but it is a
-     * biome-only packet, and mods that build their own world representation do not necessarily listen for it.
-     * <b>Distant Horizons does not</b>: a nuked region rendered as a hole in the world with no bedrock, at every
-     * distance including standing inside it, and came back the moment DH was removed. The world data was never wrong;
-     * DH simply never learned the region had changed.
-     * <p>
-     * A full chunk packet is the one message every renderer reacts to. It is heavier than a biome resync, but this
-     * fires once per nuke over a handful of batched cycles rather than continuously, and the alternative is depending
-     * on another mod to add support on their own schedule.
-     * <p>
-     * ⚠ Only players actually tracking a chunk are sent it, so a distant nuke costs nothing for players elsewhere.
+     * Sends the converted chunks in full, on top of the biome-only resync above. Some mods (Distant Horizons) ignore
+     * the biome packet and would keep showing the old region, but every renderer reacts to a full chunk packet. Only
+     * players tracking a chunk are sent it, and this runs once per nuke.
      */
     private void resendFullChunks(List<ChunkAccess> converted) {
         var chunkMap = level.getChunkSource().chunkMap;

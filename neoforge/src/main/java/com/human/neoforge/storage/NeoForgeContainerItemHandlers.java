@@ -13,25 +13,10 @@ import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 
 /**
- * NeoForge item access for avp_human's item-holding block entities - the electric machines, workstations, fabricator,
- * lockers, ammo and lead chests, and anything added later.
- * <p>
- * ⚠ Nov 1 (tester: "the electric press won't accept jungle logs from an exporter but allows an importer to take the
- * latex"): on NeoForge no avp_human machine registered an ITEM capability - only a fluid one, which is why Refined
- * Storage could pull latex from the press's tank but never put logs in. Fabric's transfer API exposes any container
- * block entity on its own; NeoForge exposes nothing that is not registered. This gives NeoForge the same:
- * </p>
- * <ul>
- * <li>a {@link WorldlyContainer} (the machines) is wrapped per SIDE, so it answers with its own rules - what each
- * face's port allows, the filter, the recipe check, outputs only - exactly as its {@code canPlaceItemThroughFace} /
- * {@code canTakeItemThroughFace} say. Asked with no side, it gives nothing: unsided, every slot would be open, and the
- * machines never expose their fill or upgrade slots;</li>
- * <li>a plain {@link Container} (lockers, chests, the fabricator) is offered whole, as Fabric does;</li>
- * <li>the fabricator, cosmetic crafter and quarry terminal - not containers - offer exactly their pipe ports
- * (PortViews);</li>
- * <li>anything else - the crate (its own handler), gene machines, cosmetics - gets nothing from here.</li>
- * </ul>
- * Every avp_human block entity type is covered, so a new item-holding block needs nothing added here.
+ * NeoForge item access for avp_human's item-holding block entities; NeoForge exposes nothing unregistered, unlike
+ * Fabric's transfer API. A {@link WorldlyContainer} (the machines) is wrapped per side with its own face rules, and
+ * gives nothing unsided; a plain {@link Container} is offered whole; the fabricator, cosmetic crafter and quarry
+ * terminal offer their pipe ports (PortViews). Every avp_human block entity type is covered automatically.
  */
 public final class NeoForgeContainerItemHandlers {
 
@@ -56,7 +41,7 @@ public final class NeoForgeContainerItemHandlers {
 
     /**
      * The fabricator, cosmetic crafter and quarry terminal are not containers: their item ports are PortViews, the same
-     * ports our own pipes use, registered per BLOCK (a port can be on a block without the block entity).
+     * ports our pipes use, registered per block.
      */
     private static void registerPorts(RegisterCapabilitiesEvent event) {
         var blocks = new java.util.ArrayList<net.minecraft.world.level.block.Block>();

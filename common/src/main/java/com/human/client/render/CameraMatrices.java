@@ -8,20 +8,9 @@ import org.joml.Vector4f;
 /**
  * The world-render camera state, captured each frame so HUD code can turn world positions into screen positions.
  * <p>
- * ⚠⚠ THE MATRICES MUST BE CAPTURED, NOT REBUILT. The obvious approach - read the FOV option and construct a projection
- * - is wrong in several ways at once: {@code GameRenderer.getFov} is PRIVATE, it folds in the sprint and speed FOV
- * effects, the underwater multiplier, the death-animation squeeze, and a NeoForge hook any mod can alter. A
- * hand-rebuilt projection is right at rest and drifts the moment the player sprints, which shows up as targeting boxes
- * sitting slightly off their targets exactly when things are moving.
- * </p>
- * <p>
- * ⚠ ALSO NOT AVAILABLE FROM {@code RenderSystem} AT HUD TIME. By the time the Gui renders, the projection has been
- * swapped for the GUI's orthographic one, so reading it there gives a 2D matrix that projects nothing.
- * </p>
- * <p>
- * ⚠ POSITIONS ARE CAMERA-RELATIVE. The frustum matrix carries rotation only; the translation is the camera position
- * subtracted before multiplying. Passing an absolute world position produces coordinates thousands of blocks off.
- * </p>
+ * Capture, don't rebuild: {@code GameRenderer.getFov} is private and folds in sprint, underwater and mod FOV effects,
+ * so a rebuilt projection drifts while moving. {@code RenderSystem} holds the GUI's orthographic matrix at HUD time.
+ * Positions passed in must be camera-relative; the frustum matrix carries rotation only.
  */
 public final class CameraMatrices {
 
@@ -55,10 +44,7 @@ public final class CameraMatrices {
     /**
      * Projects a world position to GUI-scaled screen coordinates, or null if it is behind the camera.
      * <p>
-     * ⚠ THE {@code w <= 0} TEST IS NOT OPTIONAL. Without it, a position behind the player divides by a negative w and
-     * lands on screen MIRRORED - so a xenomorph directly behind you would draw a targeting box in front of you, and the
-     * maths gives no other clue that anything is wrong.
-     * </p>
+     * Keep the {@code w <= 0} test: without it a point behind the player projects mirrored onto the screen.
      */
     public static float @Nullable [] project(Vec3 worldPosition, int guiWidth, int guiHeight) {
         if (!valid) {

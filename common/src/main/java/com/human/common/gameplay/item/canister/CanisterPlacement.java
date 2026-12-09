@@ -13,17 +13,10 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
- * [stated] Sep 29: "shift + left-click places the canister down as a block".
- * <h2>⚠ WHY THIS IS AN EVENT AND NOT THE ITEM</h2> Vanilla asks the held item about a left-click only through
- * {@code Item.canAttackBlock}, and only at the moment a block would actually BREAK (read in
- * {@code ServerPlayerGameMode.destroyBlock} and {@code MultiPlayerGameMode.destroyBlock}) - in survival, after the
- * whole mining time. So each loader's own left-click event calls {@link #tryPlace} the instant the click lands:
- * Fabric's {@code AttackBlockCallback}, NeoForge's {@code LeftClickBlock}. Both fire on the client and the server; on
- * both, a cancelled client click still reaches the server (checked in each loader's code), which is where the block is
- * actually placed.
- * <h2>THE RULE</h2> Sneaking, canister in the MAIN hand, clicking a block face: the canister goes down against that
- * face like any block, carrying its fluid. Anything else - not sneaking, no canister, nowhere to put it - returns false
- * and the click mines as normal.
+ * Sneak + left-click with a canister in the main hand places it as a block, keeping its fluid. An event, not the
+ * item: vanilla only asks the item ({@code canAttackBlock}) when a block would break, after the mining time. Each
+ * loader's left-click event calls {@link #tryPlace}; the cancelled client click still reaches the server, which
+ * places it.
  */
 public final class CanisterPlacement {
 

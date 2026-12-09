@@ -22,9 +22,7 @@ public class VanillaChestRecipeProvider {
             .pattern("###")
             .into(1, HumanBlockItems.LEAD_CHEST);
 
-        // [stated] Nov 13 - the ammo chest shared the steel framed crate's recipe (eight steel round a chest), so it
-        // now
-        // takes aluminum ingots in the four corners.
+        // The ammo chest takes aluminum ingots in the four corners so it doesn't share the steel framed crate's recipe.
         builder.shaped()
             .withCategory(RecipeCategory.DECORATIONS)
             .define('#', HumanCommonItemTags.INGOTS_STEEL)

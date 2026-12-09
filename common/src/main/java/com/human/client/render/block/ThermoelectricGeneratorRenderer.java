@@ -11,9 +11,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * [stated] Sep 24: "when it is off there is no spinning fan it uses the hold anim, when its low it spins at 50% speed
- * when its med its 100% and when its max its 200%." The fan turns the opposite way to the wind rotor, which is how the
- * clip is authored ({@code fan_spin} runs to -360), so the sign is carried here.
+ * The fan holds still when off and spins at 50%, 100% or 200% speed for low, medium and max power. It turns opposite
+ * to the wind rotor ({@code fan_spin} runs to -360), so the sign is carried here.
  */
 public class ThermoelectricGeneratorRenderer extends AzBlockEntityRenderer<ThermoelectricGeneratorBlockEntity> {
 

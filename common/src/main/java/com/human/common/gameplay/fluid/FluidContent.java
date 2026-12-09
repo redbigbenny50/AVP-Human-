@@ -13,15 +13,9 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 /**
- * A quantity of one fluid: the unit every avp_human container speaks - canisters now, machine tanks, pipes and the
- * multiblock tank next.
- * <h2>ANY FLUID, FROM ANY MOD</h2> The fluid is a registry entry, never a hard-coded list. Every mod registers its
- * fluids in the same global registry, so a container that stores one of these can hold any of them without knowing they
- * exist.
- * <h2>UNITS</h2> Millibuckets, {@value #BUCKET} to a bucket - NeoForge's own unit. Fabric counts 81,000 per bucket; the
- * Fabric bridge converts at the loader edge, so common code never sees droplets.
- * <h2>ALWAYS THE SOURCE</h2> A flowing fluid is stored as its source, so "flowing water" and "water" are the same
- * content and merge.
+ * A quantity of one fluid from any mod, the unit every avp_human container uses. Millibuckets, {@value #BUCKET} to a
+ * bucket; the Fabric bridge converts droplets at the loader edge. A flowing fluid is stored as its source, so the two
+ * merge.
  */
 public record FluidContent(
     Fluid fluid,
@@ -40,10 +34,9 @@ public record FluidContent(
     );
 
     /**
-     * For things that HOLD a fluid (an item's contents). Dec 6 - a fluid whose mod was removed reads back as empty.
-     * With {@link #CODEC} it failed to read, and that failure took the whole item with it: a canister of another mod's
-     * fluid vanished from the inventory when that mod was removed. Saved in the same form as {@link #CODEC}. Recipes
-     * keep the strict one, so a recipe naming a missing fluid is still dropped rather than made free.
+     * For things that hold a fluid (an item's contents): a fluid whose mod was removed reads back as empty instead of
+     * failing and losing the whole item. Saved like {@link #CODEC}; recipes keep the strict codec so a recipe naming a
+     * missing fluid is dropped rather than made free.
      */
     public static final Codec<FluidContent> HOLDING_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(

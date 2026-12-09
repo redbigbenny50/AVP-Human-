@@ -13,20 +13,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Uranium Processor ([stated] Nov 12): four lead chambers on a rotor, each holding one input slot. A run takes ONE
- * item from each chamber it uses:
- * <ul>
- * <li>an item with an {@code avp_human:uranium_processing} recipe groups its chambers by the recipe's {@code chambers}
- * count - our autunite dust needs all four for one uranium ingot;</li>
- * <li>any other {@code c:dusts/uranium} makes, per chamber, what its own mod's smelting makes from one dust (four of a
- * 1:1 dust make four ingots) - {@link UraniumDustSmelting};</li>
- * <li>anything else is never accepted, so it can't clog a chamber.</li>
- * </ul>
- * [stated] Nov 12 - "only one mods dusts go in at a time": every chamber holds the same item. The chambers refuse a
- * different item (menu and automation), and if mixed chambers ever exist anyway - an older world, a command - the
- * machine does not run until they are sorted, rather than guessing. A run only starts when its output fits.
- * <h2>COST</h2> {@link #work} runs every tick: four slots against a handful of recipes and one cached map lookup.
- * Nothing is allocated while the chambers are empty.
+ * The Uranium Processor: four lead chambers, one input slot each; a run takes one item from each chamber it uses. An
+ * {@code avp_human:uranium_processing} recipe groups chambers by its {@code chambers} count; any other {@code
+ * c:dusts/uranium} makes per chamber what its smelting makes ({@link UraniumDustSmelting}); anything else is refused.
+ * Every chamber holds the same item, and mixed chambers (old world, command) never run until sorted. {@link #work} runs
+ * every tick but allocates nothing while the chambers are empty.
  */
 public final class UraniumProcessorMachineLogic implements MachineLogic {
 

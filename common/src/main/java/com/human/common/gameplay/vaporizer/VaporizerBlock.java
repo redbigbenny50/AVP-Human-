@@ -21,12 +21,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The vaporizer's BOTTOM block - the machine itself: power, tank, slots and model all live here. [stated] Oct 17 it is
- * 1 x 1 and two blocks tall; {@link VaporizerTopBlock} fills the space above.
- * <h2>PLACING</h2> Like the fabricator: the space above is checked first, so it places whole or not at all.
- * <h2>BREAKING</h2> Breaking either block breaks this one properly, so its item and its contents drop; the top block
- * never holds anything and drops nothing.
- * <h2>EDITIONS</h2> Industrial, W-Y and USCM share one block class and one block entity type; only the skin differs.
+ * The vaporizer's bottom block, the machine itself: power, tank, slots and model live here; {@link VaporizerTopBlock}
+ * fills the space above. It places whole or not at all, like the fabricator, and breaking either block breaks this one
+ * so its item and contents drop. Industrial, W-Y and USCM editions differ only in skin.
  */
 public class VaporizerBlock extends ElectricMachineBlock implements WorldlyContainerHolder {
 
@@ -66,7 +63,7 @@ public class VaporizerBlock extends ElectricMachineBlock implements WorldlyConta
         }
     }
 
-    /** When the machine goes, its top block goes with it. Its contents ride on the dropped machine (Nov 16). */
+    /** When the machine goes, its top block goes with it. Its contents ride on the dropped machine. */
     @Override
     protected void onRemove(
         @NotNull BlockState state,

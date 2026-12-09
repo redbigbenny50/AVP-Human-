@@ -14,14 +14,9 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * A running cosmetic machine's working loop ([stated] Oct 31: placeholder sounds for cosmetics that need them). Built
- * like the powered machines' {@code MachineWorkingSound}: ONE looping instance, not a clip re-triggered each cycle, and
- * it stops itself the moment the piece is switched off, broken, or left out of range - so a room full of switched-on
- * fans the player has walked away from costs nothing.
- * <p>
- * Cutting and shaping tools (lathe, mill, saws, grinder, assembly rig) play the tool loop; everything else that turns
- * (fans, the centrifuge, projectors) plays the hum. Both are placeholders in sounds.json.
- * </p>
+ * A running cosmetic machine's working loop, built like {@code MachineWorkingSound}: one looping instance that stops
+ * itself when the piece is switched off, broken or out of range. Cutting and shaping tools (lathe, mill, saws, grinder,
+ * assembly rig) play the tool loop; everything else that turns plays the hum. Both are placeholders in sounds.json.
  */
 public class CosmeticMachineSound extends AbstractTickableSoundInstance {
 
@@ -29,9 +24,8 @@ public class CosmeticMachineSound extends AbstractTickableSoundInstance {
     static final double RANGE = 16.0D;
 
     /**
-     * At most this many cosmetic loops play at once. A hall of running fans would otherwise stack dozens of identical
-     * loops into noise and eat the sound engine's channels; past the cap, extra machines simply stay quiet until a
-     * playing one stops.
+     * At most this many cosmetic loops play at once, so a hall of running fans does not eat the sound engine's channels;
+     * extra machines stay quiet until a playing one stops.
      */
     static final int MAX_LOOPS = 6;
 

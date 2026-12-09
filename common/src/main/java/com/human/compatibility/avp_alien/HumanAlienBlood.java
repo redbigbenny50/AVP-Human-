@@ -5,21 +5,10 @@ import net.minecraft.world.entity.Entity;
 import java.util.OptionalInt;
 
 /**
- * Resolves the kill-effect fluid type for xenomorph strains, without avp_alien being required at runtime.
- * <p>
- * The gun hit pipeline used to reference {@code com.alien...Alien} directly from
- * {@code HitScanGunAttackAction#killFluidType}. That is a hard link to another mod's class sitting in the firing path
- * of every conventional firearm - anyone running avp_human on its own would take a {@link NoClassDefFoundError} the
- * first time they shot something.
- * <p>
- * THE GUARD IS THE INNER CLASS, NOT THE IF. A method that merely checks {@code isLoaded()} before touching
- * {@code Alien} does not help: the JVM resolves the types a method references when that method is first verified, so
- * the crash arrives anyway. Keeping every avp_alien reference inside {@link Compatibility} means that class is not
- * loaded until control actually reaches it, which only happens once the mod check has passed. This mirrors the
- * {@code MixinItem_ChorusEmbryo$Compatibility} pattern already used in this codebase.
- * <p>
- * Returns EMPTY rather than a default so the caller keeps its own registry-key fallback, which still classifies aliens
- * from other sources when avp_alien is absent.
+ * Resolves the kill-effect fluid type for xenomorph strains without needing avp_alien at runtime. Every avp_alien
+ * reference lives in the inner {@code Compatibility} class, which only loads after the mod check passes; an
+ * {@code isLoaded()} check in the same method would not help, since the JVM resolves a method's types when verifying it.
+ * Returns EMPTY so the caller keeps its own registry-key fallback.
  */
 public final class HumanAlienBlood {
 

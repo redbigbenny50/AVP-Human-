@@ -21,21 +21,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The chem thrower's selection wheel. [stated] Oct 18, from his reference image (a weapon wheel):
- * <ul>
- * <li>The gun in the MIDDLE, empty - no tank.</li>
- * <li>Around it, one segment per kind of vapor tank CARRIED - only those ([stated] "not all the tanks possible ever") -
- * each with its tank and its name under it.</li>
- * <li>HOVER a tank and its skin appears on the gun in the middle. CLICK it and it goes on (the insert clip).</li>
- * <li>[stated] "i can still move and jump etc the menu doesnt stop that": movement, jump, sneak and sprint keep working
- * while it is up - their keys are passed straight through. Only looking around stops, since the mouse is the
- * pointer.</li>
- * <li>[stated] Switching to another hotbar slot (number keys or the scroll wheel, both still work) closes it. The gun
- * stays EMPTY; the reload key brings the wheel back - so it can be carried ready, with no menu in the way.</li>
- * <li>Esc or right-click closes it the same way.</li>
- * </ul>
- * Hover works by DIRECTION: anywhere outside the middle, the segment the pointer points at is the one - a flick toward
- * a tank is enough. The palette is the MUTHUR screen one; same font and size as every other GUI ([stated] Oct 16).
+ * The chem thrower's selection wheel: the empty gun in the middle, ringed by one segment per vapor tank kind carried.
+ * Hovering a segment (by direction from the centre) shows its skin on the gun; clicking loads it.
+ * <p>
+ * Movement keys pass straight through; only looking around stops. Switching hotbar slot, Esc or right-click closes it
+ * and leaves the gun empty; the reload key reopens it.
  */
 public class ChemWheelScreen extends Screen {
 
@@ -58,7 +48,7 @@ public class ChemWheelScreen extends Screen {
 
     private static final int MID = 0xFF33974F;
 
-    /** Rim width - the lit outer edge of the hovered segment, like the blue arc in his reference. */
+    /** Rim width: the lit outer edge of the hovered segment. */
     private static final int RIM = 3;
 
     private List<VaporKind> kinds = new ArrayList<>();
@@ -75,8 +65,8 @@ public class ChemWheelScreen extends Screen {
     protected void init() {
         super.init();
         refreshKinds();
-        // ⚠ Opening a screen releases every key; a player already holding W would stop dead. Re-read what is
-        // physically held so movement carries straight on.
+        // Opening a screen releases every key, so a player holding W would stop dead. Re-read what is physically held
+        // so movement carries on.
         KeyMapping.setAll();
     }
 

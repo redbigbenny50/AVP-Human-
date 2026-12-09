@@ -53,7 +53,7 @@ public class ThermoelectricGeneratorBlock extends PowerNodeEntityBlock<Thermoele
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
-    /** Oct 21 - lava, fire or a furnace placed, removed or lit beside it: the plates are re-read on the next tick. */
+    /** Lava, fire or a furnace placed, removed or lit beside it: the plates are re-read on the next tick. */
     @Override
     protected void neighborChanged(
         @NotNull BlockState state,

@@ -13,22 +13,11 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * The quarry's two working loops, each placed on its part of the machine and moved with it every tick:
- * <ul>
- * <li><b>BIT</b> - [stated] Oct 19 "this plays at the bit end so its distance increases as the bit moves down": at the
- * bottom of the cutter. As the bit sinks, a player at the rim hears it fall away into the pit.</li>
- * <li><b>HEAD</b> - [stated] Oct 19 "for the drill head at the surface while it runs": at the drill head on its gantry,
- * which stays at the top while the cutter goes down, and follows the head as it travels between columns.</li>
- * <li><b>ARMS</b> - [stated] Oct 19 "a sound for the arms moving for the quarry": the gantry's servos, at the head
- * (where the X and Z arms meet), only while the head is actually travelling to the next chunk - from the moment the
- * cutter is up and the carriage sets off until it arrives. A recording made deeper, louder and shorter.</li>
- * </ul>
- * Both play while the terminal says WORKING (the state that spins the cutter and throws the dig debris) and stop
- * themselves when the quarry stops, is broken, or the player walks away. Each clip is a ten-second cut of the supplied
- * recording with its ends cross-faded, so the loops have no seam.
- * <p>
- * Heavy machinery: played at volume {@value #VOLUME}, which Minecraft hears out to about {@code 16 x volume} blocks.
- * </p>
+ * The quarry's three working loops, each placed on its part of the machine and moved with it every tick: BIT at the
+ * bottom of the cutter (it falls away into the pit as it digs), HEAD at the drill head on its gantry, and ARMS at the
+ * head only while it travels to the next chunk. BIT and HEAD play while the terminal is WORKING; each stops when the
+ * quarry stops, is broken or the player moves beyond {@link #RANGE}. The clips are seamless ten-second loops.
+ * Played at volume {@value #VOLUME}, heard out to about {@code 16 x volume} blocks.
  */
 public class QuarryDrillSound extends AbstractTickableSoundInstance {
 
@@ -69,8 +58,7 @@ public class QuarryDrillSound extends AbstractTickableSoundInstance {
     }
 
     /**
-     * Called by the quarry's renderer every frame: starts each loop this quarry should be playing and is not yet. Cheap
-     * when both are already playing - two map lookups.
+     * Called by the quarry's renderer every frame: starts each loop this quarry should be playing and is not yet.
      */
     public static void ensure(QuarryTerminalBlockEntity terminal) {
         var sounds = PLAYING.computeIfAbsent(terminal, key -> new EnumMap<>(Part.class));
@@ -116,10 +104,9 @@ public class QuarryDrillSound extends AbstractTickableSoundInstance {
     }
 
     /**
-     * The carriage is travelling: where it is shown is not yet where it is going, and the cutter is already up (it
-     * rises first and only then does the head move - QuarryTerminalBlockEntity.animate). The shown position is advanced
-     * here too, by the time that has passed, so the sound keeps track while the quarry is out of view; it is
-     * time-based, so the renderer's own calls are not doubled.
+     * The carriage is travelling (the cutter rises first, then the head moves). Advances the shown position by elapsed
+     * time so the sound keeps track while the quarry is out of view; being time-based, the renderer's calls don't
+     * double it.
      */
     private static boolean armsMoving(QuarryTerminalBlockEntity terminal) {
         terminal.animate(0.0F);

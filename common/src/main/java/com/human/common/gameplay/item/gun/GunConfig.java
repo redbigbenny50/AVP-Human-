@@ -22,12 +22,8 @@ public record GunConfig(
     int reloadTimeInTicks,
 
     /**
-     * This gun's NATIVE smart tracker, if it was built with one.
-     * <p>
-     * ⚠⚠ NEVER READ THIS FIELD DIRECTLY - go through {@code SmartTargeting.resolve(ItemStack)}. GunConfig is
-     * per-item-type and static, so a bolt-on smart module living on the STACK could never be seen here. The resolver
-     * checks the stack first and falls back to this; anything reading the field alone silently ignores attachments.
-     * </p>
+     * This gun's native smart tracker, if it was built with one. Never read this field directly: go through
+     * {@code SmartTargeting.resolve(ItemStack)}, which checks the stack (bolt-on modules) first and falls back to this.
      */
     @Nullable GunTargetingProfile targetingProfile
 ) {

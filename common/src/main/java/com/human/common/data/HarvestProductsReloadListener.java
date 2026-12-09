@@ -25,8 +25,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Loads {@code data/<namespace>/harvest_products/*.json} ([stated] Nov 13) - see HarvestProducts for the format. A bad
- * file or a bad entry is logged and skipped; it never stops the reload or the other files.
+ * Loads {@code data/<namespace>/harvest_products/*.json} - see HarvestProducts for the format. A bad file or entry is
+ * logged and skipped; it never stops the reload or the other files.
  */
 public class HarvestProductsReloadListener extends SimpleJsonResourceReloadListener {
 

@@ -33,7 +33,7 @@ public class ItemModelProvider extends FabricModelProvider {
         generateStandardItem(generators, HumanItems.LATEX_BUCKET);
         generateStandardItem(generators, HumanItems.HONEY_BUCKET);
         generateStandardItem(generators, HumanItems.CRYOFLUID_BUCKET);
-        // [stated] Oct 17 - the chem line: the acid buckets and the gas tanks.
+        // The chem line: the acid buckets and the gas tanks.
         generateStandardItem(generators, com.human.common.registry.init.HumanChemicals.XENO_ACID_BUCKET);
         generateStandardItem(generators, com.human.common.registry.init.HumanChemicals.NETHER_XENO_ACID_BUCKET);
         generateStandardItem(generators, com.human.common.registry.init.HumanChemicals.IRRADIATED_XENO_ACID_BUCKET);
@@ -142,8 +142,8 @@ public class ItemModelProvider extends FabricModelProvider {
         generateStandardItem(generators, HumanItems.BLUEPRINT_M4RA_BATTLE_RIFLE);
         generateStandardItem(generators, HumanItems.BLUEPRINT_ZX_76_SHOTGUN);
         generateStandardItem(generators, HumanItems.BRASS_INGOT);
-        // ⚠ HumanItems.CANISTER is NOT generated here any more: the universal canister needs a filled-model override,
-        // so its model is hand-written in resources (models/item/canister.json + canister_filled.json).
+        // HumanItems.CANISTER is not generated here: it needs a filled-model override, so its model is hand-written
+        // (models/item/canister.json + canister_filled.json).
         generateStandardItem(generators, HumanItems.WATER_CANISTER);
         generateStandardItem(generators, HumanItems.LATEX_CANISTER);
         generateStandardItem(generators, HumanItems.LAVA_CANISTER);
@@ -222,18 +222,17 @@ public class ItemModelProvider extends FabricModelProvider {
         generateStandardItem(generators, HumanItems.FERROALUMINUM_NUGGET);
         generateStandardItem(generators, HumanItems.STEEL_NUGGET);
         generateStandardItem(generators, HumanItems.GENE_READER);
-        // [stated] Nov 12 - the Building Better Worlds manuals.
+        // The Building Better Worlds manuals.
         generateStandardItem(generators, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_1);
         generateStandardItem(generators, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_2);
         generateStandardItem(generators, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_3);
-        // [stated] Nov 20 - the Furnishing Better Worlds furniture catalogues.
+        // The Furnishing Better Worlds furniture catalogues.
         generateStandardItem(generators, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_1);
         generateStandardItem(generators, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_2);
-        // [stated] Nov 20 - the genetics manual.
+        // The genetics manual.
         generateStandardItem(generators, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_LIFE_1);
         generateStandardItem(generators, com.human.common.registry.init.HumanManuals.THE_COLD_SHOULDER);
-        generateTwoLayeredItem(generators, HumanItems.SYRINGE); // [stated] Oct 29 - barrel shows the gene blend
-                                                                // (syringe_overlay)
+        generateTwoLayeredItem(generators, HumanItems.SYRINGE); // barrel (syringe_overlay) shows the gene blend
         generateStandardItem(generators, HumanItems.BRASS_NUGGET);
         generateStandardItem(generators, HumanItems.TITANIUM_NUGGET);
         generateStandardItem(generators, HumanItems.ZINC_NUGGET);

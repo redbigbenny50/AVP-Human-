@@ -25,11 +25,9 @@ import java.util.List;
 public class CrateBlockEntity extends BlockEntity {
 
     /**
-     * Where the master is, measured in the CRATE'S OWN FRAME: blocks to its right, up, and forward along its facing
-     * (the frame {@link CrateFootprint} lays the blocks out in). [stated] Nov 19 - a crate inside a structure must
-     * survive the structure being rotated: vanilla turns the block's FACING with the structure but never touches block
-     * entity data, so an offset saved in world directions pointed every non-master block of a rotated 2x2 crate or
-     * container at the wrong block. Measured against the facing, the offset turns with it.
+     * Where the master is, in the crate's own frame: blocks to its right, up, and forward along its facing (as
+     * {@link CrateFootprint} lays them out). Structures rotate the block's facing but not block entity data, so an offset
+     * measured against the facing still points at the master after rotation.
      */
     private int masterRight;
 
@@ -48,17 +46,9 @@ public class CrateBlockEntity extends BlockEntity {
     private boolean skipDrop;
 
     /**
-     * A loot table still waiting to fill this crate, or null.
-     * <p>
-     * [stated] Oct 23 - "add loot table support for the crates." The mining camps keep their grinder dusts and smelter
-     * ingots in crates, and crates could not carry a loot table. Now one works as it does on a chest: set
-     * {@code LootTable} (and optionally {@code LootTableSeed}) on the crate - by command or in a structure - and it
-     * fills the first time anything reaches into the crate: a player opening it, a pipe, another mod's storage view, or
-     * breaking it. A seed of 0 (what a structure leaves) rolls fresh loot for every copy of the structure.
-     * </p>
-     * <p>
-     * Only the MASTER block's table counts; the crate's other blocks have no inventory of their own.
-     * </p>
+     * A loot table still waiting to fill this crate, or null. Works as on a chest: {@code LootTable} (and optionally
+     * {@code LootTableSeed}) fills it the first time anything reaches in. A seed of 0 rolls fresh loot for every copy of a
+     * structure. Only the master block's table counts.
      */
     private net.minecraft.resources.@Nullable ResourceKey<net.minecraft.world.level.storage.loot.LootTable> lootTable;
 
@@ -260,7 +250,7 @@ public class CrateBlockEntity extends BlockEntity {
             masterUp = tag.getInt("MasterUp");
             masterForward = tag.getInt("MasterForward");
         } else {
-            // Saved before Nov 19: a world-direction offset, still valid for the facing the block has now.
+            // An old save: a world-direction offset, still valid for the facing the block has now.
             setWorldOffset(new BlockPos(tag.getInt("MasterX"), tag.getInt("MasterY"), tag.getInt("MasterZ")), facing());
         }
 
@@ -268,9 +258,8 @@ public class CrateBlockEntity extends BlockEntity {
             inventory().load(CrateInventory.readList(tag, "Items"), registries);
         }
 
-        // Read AFTER the items: loading them goes through inventory(), and a table set before that would roll into
-        // a crate that is about to be overwritten. (It would not anyway - there is no level yet during a load - but
-        // the order keeps it obviously safe.)
+        // Read after the items, so loading them through inventory() can never roll a table into a crate about to be
+        // overwritten.
         if (tag.contains("LootTable", net.minecraft.nbt.Tag.TAG_STRING)) {
             lootTable = net.minecraft.resources.ResourceKey.create(
                 net.minecraft.core.registries.Registries.LOOT_TABLE,

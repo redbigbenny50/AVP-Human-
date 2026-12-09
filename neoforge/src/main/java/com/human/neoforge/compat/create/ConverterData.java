@@ -3,9 +3,8 @@ package com.human.neoforge.compat.create;
 import net.minecraft.world.inventory.ContainerData;
 
 /**
- * ⚠ Menu numbers travel as 16-BIT values: vanilla's container-data packet writes each one with writeShort (checked in
- * ClientboundContainerSetDataPacket). An alternator with four speed cards loads Create with 98,304 SU, which does not
- * fit - so every number that can pass 32,767 goes as two halves and is put back together on the client.
+ * Menu numbers travel as 16-bit values (vanilla writes container data with writeShort), and an alternator with four
+ * speed cards reaches 98,304 SU, so every number that can pass 32,767 goes as two halves rejoined on the client.
  */
 public final class ConverterData {
 

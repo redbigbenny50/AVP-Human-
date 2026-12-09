@@ -15,17 +15,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Gene Storage screen's menu (approved mockup gene_storage_ingame_scale3.png).
- * <p>
- * The 90 rack slots exist only to sync the rack to the client: they sit far off-screen and refuse clicks, because the
- * screen draws the rack itself (tube glyphs, selection, search dimming). Everything you do to the rack goes through
- * {@link #clickMenuButton}: store all, take a tube, sort, AUTO SORT, ISOLATED. Shift-clicking a filled tube in your
- * inventory stores it.
- * </p>
- * <p>
- * Network figures (storages on this grid, their tubes and room, this one's fill rank) are worked out once a second
- * while the screen is open - never per tick, never while nobody is looking.
- * </p>
+ * The Gene Storage screen's menu. The 90 rack slots only sync the rack: they sit off-screen and refuse clicks,
+ * since the screen draws the rack itself and every action goes through {@link #clickMenuButton}. Shift-clicking a
+ * filled tube stores it. Network figures are refreshed once a second while open.
  */
 public class GeneStorageMenu extends AbstractContainerMenu {
 
@@ -33,16 +25,14 @@ public class GeneStorageMenu extends AbstractContainerMenu {
 
     public static final int SCREEN_WIDTH = 384;
 
-    public static final int SCREEN_HEIGHT = 342;
+    public static final int SCREEN_HEIGHT = 336;
 
-    /**
-     * Player inventory, matching the mockup's lower-left panel (cells at 10 + c * 18, 246 + r * 18; hotbar row at 304).
-     */
+    /** Player inventory slots at (11 + c * 18, 241 + r * 18); hotbar row at 299. */
     public static final int INVENTORY_X = 11;
 
-    public static final int INVENTORY_Y = 247;
+    public static final int INVENTORY_Y = 241;
 
-    public static final int HOTBAR_Y = 305;
+    public static final int HOTBAR_Y = 299;
 
     private static final int OFF_SCREEN = -10000;
 

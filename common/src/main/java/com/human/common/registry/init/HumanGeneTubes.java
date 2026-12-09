@@ -8,8 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 
 /**
- * Gene tubes. [stated] Oct 27 - Empty Gene Tube = a copper ingot over a glass V (glass-bottle shape), makes 8. [stated]
- * Oct 28 - the Separator fills one tube per gene holding all of that gene's doses, and filled tubes stack to 16 when
+ * Gene tubes. The Separator fills one tube per gene with all of that gene's doses; filled tubes stack to 16 when
  * gene, value and donor match. Registered from Genes.initialize.
  */
 public final class HumanGeneTubes {

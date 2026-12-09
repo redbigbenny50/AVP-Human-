@@ -8,9 +8,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * [stated] Dec 2 - a Frost Coated weapon "does 1.5x additional damage to mobs weak to cold". Applied at the top of
- * {@code LivingEntity.hurt}, before armour and the alien caliber rules, the same place as the marine's bonus - so those
- * still scale the bigger hit as they scaled the old one. The chill, the freeze and the wear come after the hit lands
+ * A Frost Coated weapon does 1.5x damage to mobs weak to cold. Applied at the top of {@code LivingEntity.hurt}, before
+ * armour and the alien caliber rules, so those scale the bigger hit. The chill and wear come after the hit
  * ({@code MixinLivingEntity_FrozenAttacker}). See {@link FrostCoating}.
  */
 @Mixin(LivingEntity.class)

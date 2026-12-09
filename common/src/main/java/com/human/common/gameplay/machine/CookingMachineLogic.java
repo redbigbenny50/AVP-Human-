@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 
 /**
  * The furnace-type machines: the same recipes as their fuel-burning versions, one input, one output, experience kept
- * for whoever takes the output. This is the cooking code that lived in the machine block entity, moved here unchanged.
+ * for whoever takes the output.
  */
 public final class CookingMachineLogic implements MachineLogic {
 
@@ -64,9 +64,7 @@ public final class CookingMachineLogic implements MachineLogic {
             || rawBlockRecipe(level, stack) != null);
     }
 
-    /**
-     * [stated] Nov 12 - a raw ore block costs eight items' worth of power while it cooks; everything else costs one.
-     */
+    /** A raw ore block costs eight items' worth of power while it cooks; everything else costs one. */
     @Override
     public double drawMultiplier(ElectricMachineBlockEntity machine, Level level) {
         var recipe = recipe(machine, level);

@@ -30,7 +30,6 @@ public class PlaceWaterToBreakFallAction {
 
         if (currentWaterPosOption.isNone()) {
 
-            // Get the landing position.
             var landingPosOption = worldState.getOrDefault(
                 BreakFallSensors.LANDING_BLOCK_POS.key(),
                 Option.none()
@@ -43,24 +42,22 @@ public class PlaceWaterToBreakFallAction {
             var landingPos = landingPosOption.unwrap();
             var level = marine.level();
 
-            // Verify the block can still have water placed on it.
+            // The landing block may have changed since planning.
             var landingState = level.getBlockState(landingPos);
 
             if (!landingState.canBeReplaced()) {
                 return Action.Signal.ABORT;
             }
 
-            // Place the water.
             level.setBlock(landingPos, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
             currentWaterPosOption = Option.some(landingPos);
             blackboard.set(KEY_WATER_POS_OPTION, currentWaterPosOption);
-            // Replace the water bucket with an empty bucket.
             marine.setItemInHand(HAND_TO_USE, new ItemStack(Items.BUCKET));
 
         }
 
-        // [stated] Oct 5: keep the marine told about the water each tick, so if this action is dropped without
-        // its finish callback the marine takes the water back itself (Marine.tick).
+        // Keep the marine told about the water each tick, so if this action is dropped without its finish callback the
+        // marine takes the water back itself (Marine.tick).
         blackboard.getOrDefault(KEY_WATER_POS_OPTION, Option.none()).ifSome(marine::trackPlacedWater);
 
         return Action.Signal.CONTINUE;
@@ -78,14 +75,11 @@ public class PlaceWaterToBreakFallAction {
                 blockState.is(Blocks.WATER)
                     && marine.distanceToSqr(blockPos.getCenter()) <= INTERACT_RANGE_IN_BLOCKS * INTERACT_RANGE_IN_BLOCKS
             ) {
-                // Block state is water AND marine is close enough to pick up block state.
-                // Set the block state to air.
+                // Water, and close enough to scoop it back up.
                 marine.level().setBlock(blockPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                // Add the water bucket back to the marine's inventory.
                 marine.getInventory().addItem(Items.WATER_BUCKET);
             } else {
-                // Otherwise block state is not water OR marine is too far away from it to pick it up, so return an
-                // empty bucket to the marine's inventory.
+                // Gone or out of reach: return just the empty bucket.
                 marine.getInventory().addItem(Items.BUCKET);
             }
 

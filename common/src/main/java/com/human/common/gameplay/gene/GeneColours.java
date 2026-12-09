@@ -7,12 +7,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The one place gene colours come from, so a gene looks the same everywhere it shows: the tube item's fluid, the
- * syringe's barrel, the Gene Storage carousel and the Analyzer's sample tube.
- * <p>
- * A single gene has a fixed colour (gold for mutations, dark red for defects, otherwise a stable hue from its id).
- * [stated] Oct 29 - a syringe shows a BLEND of the colours of the genes it holds, weighted by how strong each gene is,
- * so one dominant gene tints it most.
+ * The one place gene colours come from, so a gene looks the same everywhere it shows. A single gene has a fixed colour
+ * (gold for mutations, dark red for defects, else a stable hue from its id); a syringe blends its genes' colours
+ * weighted by strength.
  */
 public final class GeneColours {
 

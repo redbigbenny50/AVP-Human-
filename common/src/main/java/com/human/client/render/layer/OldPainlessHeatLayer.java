@@ -23,12 +23,8 @@ public class OldPainlessHeatLayer implements AzRenderLayer<UUID, ItemStack> {
     public void preRender(AzRendererPipelineContext<UUID, ItemStack> context) {}
 
     /**
-     * ⚠⚠ HAND RENDERS ONLY. This layer runs on EVERY render of the item type, GUI icons included, so without this gate
-     * a hot gun tinted its own hotbar icon (and any other Old Painless icon on screen) red.
-     * <p>
-     * ⚠ {@code AzItemRendererPipelineContext} is NOT generic - it already fixes {@code <UUID, ItemStack>}, so writing a
-     * type argument on the instanceof is a compile error.
-     * </p>
+     * Hand renders only: this layer runs on every render of the item, so without this a hot gun tinted its hotbar icon.
+     * {@code AzItemRendererPipelineContext} already fixes its type arguments, so the instanceof takes none.
      */
     private static boolean isHandRender(AzRendererPipelineContext<UUID, ItemStack> context) {
         if (!(context instanceof AzItemRendererPipelineContext itemContext)) {
@@ -48,9 +44,7 @@ public class OldPainlessHeatLayer implements AzRenderLayer<UUID, ItemStack> {
             return;
         }
 
-        // ⚠ THE CEILING COMES FROM THE GUN'S OWN HEAT PROFILE, NOT A CONSTANT IN THIS FILE. It used to read
-        // OldPainlessHeat.MAX_HEAT; now that heat is shared machinery, a copy of that number here would be a second
-        // source of truth waiting to drift from GunData.
+        // The heat ceiling comes from the gun's own heat profile, not a constant here.
         var itemStack = context.animatable();
 
         if (!(itemStack.getItem() instanceof GunItem gunItem)) {
@@ -89,11 +83,8 @@ public class OldPainlessHeatLayer implements AzRenderLayer<UUID, ItemStack> {
         var blue = 1.0F - intensity;
         var oldColor = context.renderColor();
 
-        // ⚠⚠ RESTORE THE PREVIOUS HIDDEN STATE, DO NOT BLANKET-UNHIDE. This used to finish with
-        // `forEach(bone -> bone.setHidden(false))`, which un-hid EVERY top-level bone on a model that is SHARED by
-        // every render of this item type - including the six gFlash muzzle bones that OldPainlessItemRenderer's
-        // prerender had deliberately hidden. The next render (a GUI icon) then drew them, which is the grey flash
-        // that appeared on the hotbar icons while firing.
+        // Restore each bone's previous hidden state rather than un-hiding all: the model is shared by every render of
+        // this item, and un-hiding the gFlash bones the prerender hid made them show on hotbar icons.
         var wasHidden = new HashMap<AzBone, Boolean>();
         context.bakedModel().getTopLevelBones().forEach(bone -> wasHidden.put(bone, bone.isHidden()));
 

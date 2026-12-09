@@ -86,17 +86,17 @@ public class HumanClient {
     public static final BLibClientMod MOD = BLibClientMod.createFor(Human.MOD);
 
     public static void initialize() {
-        // Oct 24 - drops on BLib's shared JEI, REI and EMI tabs.
+        // Drops on BLib's shared JEI, REI and EMI tabs.
         com.human.client.compat.HumanViewers.register();
-        // [stated] Oct 31 - the cosmetic furniture's info pages, shown in JEI, REI and EMI alike.
+        // The cosmetic furniture's info pages, shown in JEI, REI and EMI alike.
         com.human.client.compat.CosmeticViewerInfo.register();
 
         // The wiring tool shows a resonator's sphere through this hook (see ResonatorSphereHook).
         com.human.common.gameplay.block.resonator.ResonatorSphereHook.show =
             com.human.client.render.ResonatorSphereDisplay::show;
 
-        // [stated] Nov 12 - the Building Better Worlds manuals open their pages through this bridge, so the common-side
-        // item never touches a client class.
+        // The Building Better Worlds manuals open through this bridge, so the common-side item never touches a client
+        // class.
         com.human.common.gameplay.manual.ManualScreenOpener.install(
             volume -> net.minecraft.client.Minecraft.getInstance()
                 .setScreen(
@@ -111,13 +111,9 @@ public class HumanClient {
     }
 
     /**
-     * Nov 30 - fills in the sign texture lookups for our sign types, if vanilla's sign sheet didn't already pick them
-     * up.
-     * <p>
-     * Called when the sign renderers are first made, during the resource load, never while mods are still starting.
-     * Touching the sign sheet during startup made it load too early ("Sheets loaded too early" in the log), which can
-     * leave other mods' banner, pot and sign patterns without their textures. A no-op once done, and a no-op for any
-     * type vanilla already has.
+     * Fills in the sign texture lookups for our sign types if vanilla's sign sheet did not pick them up. Called when
+     * the sign renderers are made, during resource load: touching the sheet during startup loads it too early and can
+     * leave other mods' patterns without textures. No-op once done.
      */
     private static void fillSignMaterials() {
         if (signMaterialsFilled) {
@@ -148,12 +144,12 @@ public class HumanClient {
     private static boolean signMaterialsFilled;
 
     private static void runInitialization() {
-        // Nov 30 - the player's own options on the settings screen (MY SETTINGS).
+        // The player's own options on the settings screen (MY SETTINGS).
         com.blib.api.common.settings.v1.BLibSettings.registerClient("human", com.human.client.config.HumanClientSettings::sections);
         registerArmorRenderers();
         registerBlockEntityRenderers();
         registerBlockRenderLayers();
-        // [stated] Oct 18 - the vapor puff (Gasworks-style gas), for the chem thrower, its cloud and the distributor.
+        // The vapor puff (Gasworks-style gas), for the chem thrower, its cloud and the distributor.
         MOD.registries()
             .registerParticleProviderFactory(
                 com.human.common.registry.init.HumanParticles.VAPOR,
@@ -167,11 +163,11 @@ public class HumanClient {
         HumanQuarryClient.initialize();
         HumanFacadeClient.initialize();
         HumanMuralClient.initialize();
-        // Nov 29 - the human head.
+        // The human head.
         HumanHeadClient.initialize();
-        // Nov 29 - the human page of BLib's faction hub.
+        // The human page of BLib's faction hub.
         HumanFactionHub.register(MOD);
-        // Nov 2 - the aquarium's two-table screen.
+        // The aquarium's two-table screen.
         MOD.registries()
             .registerMenuScreen(
                 com.human.common.registry.init.HumanAquarium.AQUARIUM_MENU,
@@ -187,7 +183,7 @@ public class HumanClient {
                 com.human.common.registry.init.HumanFabrication.DRIVE_BAY_MENU,
                 com.human.client.screen.DriveBayScreen::new
             );
-        // [stated] Oct 23 - the metal signs, drawn by vanilla's own sign renderers under our two block entity types.
+        // The metal signs, drawn by vanilla's own sign renderers under our two block entity types.
         MOD.registries()
             .registerBlockEntityRenderer(
                 com.human.common.registry.init.HumanSigns.SIGN_BLOCK_ENTITY,
@@ -209,7 +205,7 @@ public class HumanClient {
                 com.human.common.registry.init.HumanFabrication.DRIVE_BAY_BLOCK_ENTITY,
                 com.human.client.render.block.DriveBayRenderer::new
             );
-        // [stated] Oct 20 - the Creative Fluid Tank's window shows the fluid it is set to.
+        // The Creative Fluid Tank's window shows the fluid it is set to.
         MOD.registries()
             .registerBlockEntityRenderer(
                 com.human.common.registry.init.HumanCreativeBlocks.CREATIVE_FLUID_TANK_BLOCK_ENTITY,
@@ -241,7 +237,7 @@ public class HumanClient {
                 name -> () -> new com.human.client.render.item.FabricatorItemRenderer("uscm_fabricator")
             );
 
-        // [stated] Oct 31 - the Cosmetic Crafter: its screen, its animated model, and its three editions in the hand.
+        // The Cosmetic Crafter: its screen, its animated model, and its three editions in the hand.
         MOD.registries()
             .registerMenuScreen(
                 com.human.common.registry.init.HumanCosmetics.CRAFTER_MENU,
@@ -285,8 +281,8 @@ public class HumanClient {
             }
         }
 
-        // [stated] Oct 17 - the vaporizer: its geo model (with the real liquid behind the windows), the shared machine
-        // screen on its own art, and the model in the hand for all three editions.
+        // The vaporizer: its geo model (with the liquid behind the windows), the shared machine screen on its own art,
+        // and the model in the hand for all three editions.
         MOD.registries()
             .registerBlockEntityRenderer(
                 com.human.common.registry.init.HumanVaporizer.VAPORIZER_BLOCK_ENTITY,
@@ -313,8 +309,8 @@ public class HumanClient {
                 name -> () -> new com.human.client.render.item.VaporizerItemRenderer("uscm_vaporizer")
             );
 
-        // [stated] Nov 12 - the Uranium Processor: its geo model (lid, rotor, screen, state glow), the shared machine
-        // screen on its own art, and the model in the hand for all three editions.
+        // The Uranium Processor: its geo model (lid, rotor, screen, state glow), the shared machine screen on its own
+        // art, and the model in the hand for all three editions.
         MOD.registries()
             .registerBlockEntityRenderer(
                 com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR_BLOCK_ENTITY,
@@ -341,7 +337,7 @@ public class HumanClient {
                 name -> () -> new com.human.client.render.item.UraniumProcessorItemRenderer("uscm_uranium_processor")
             );
 
-        // [stated] Oct 17 - the distributor: the shared machine renderer (its fan strip and LED) and its own screen.
+        // The distributor: the shared machine renderer (its fan strip and LED) and its own screen.
         MOD.registries()
             .registerBlockEntityRenderer(
                 com.human.common.registry.init.HumanDistributor.DISTRIBUTOR_BLOCK_ENTITY,
@@ -356,7 +352,7 @@ public class HumanClient {
         // The machines' client tick - animation clock and working sound. Handed in from here so common code never
         // names a client class.
         ElectricMachineBlockEntity.clientTicker = MachineClientHooks::tick;
-        // [stated] Oct 31 - cosmetic machines (fans, saws, lathe, ...) play a working loop while they run.
+        // Cosmetic machines (fans, saws, lathe, ...) play a working loop while they run.
         com.human.common.gameplay.cosmetic.CosmeticBlockEntity.clientTicker = com.human.client.sound.CosmeticMachineSound::tick;
 
         HumanKeybindingRegistry.initialize();
@@ -385,7 +381,7 @@ public class HumanClient {
                 com.human.client.render.armor.ElectricianArmorRenderer::new,
                 List.of(HumanArmorItems.ELECTRICIAN_HARD_HAT, HumanArmorItems.ELECTRICIAN_JACKET)
             );
-        // [stated] Nov 16 - the Machinist's coveralls, tool belt and flipped-up welding mask.
+        // The Machinist's coveralls, tool belt and flipped-up welding mask.
         MOD.registries()
             .registerArmorRenderer(
                 com.human.client.render.armor.MachinistArmorRenderer::new,
@@ -395,7 +391,7 @@ public class HumanClient {
                     com.human.common.registry.init.HumanMachinist.COVERALL_LEGS
                 )
             );
-        // [stated] Dec 2 - the Cryotech's red goggles, insulated lab coat and coat tails.
+        // The Cryotech's red goggles, insulated lab coat and coat tails.
         MOD.registries()
             .registerArmorRenderer(
                 com.human.client.render.armor.CryotechArmorRenderer::new,
@@ -405,7 +401,7 @@ public class HumanClient {
                     com.human.common.registry.init.HumanCryotech.COAT_TAILS
                 )
             );
-        // [stated] Nov 17 - the Geologist's hard hat with its headlamp, his coat and his trousers.
+        // The Geologist's hard hat with its headlamp, coat and trousers.
         MOD.registries()
             .registerArmorRenderer(
                 com.human.client.render.armor.GeologistArmorRenderer::new,
@@ -479,7 +475,7 @@ public class HumanClient {
 
     private static void registerBlockEntityRenderers() {
         MOD.registries().registerBlockEntityRenderer(HumanBlockEntityTypes.AMMO_CHEST, ChestRenderer::new);
-        // Nov 2 - the lab aquarium's fish and decorations.
+        // The lab aquarium's fish and decorations.
         MOD.registries()
             .registerBlockEntityRenderer(
                 com.human.common.registry.init.HumanAquarium.AQUARIUM_TANK_BLOCK_ENTITY,
@@ -580,7 +576,7 @@ public class HumanClient {
             }
         }
 
-        // [stated] Oct 2: a Skin Kit's label takes its skin's colour.
+        // A Skin Kit's label takes its skin's colour.
         MOD.registries()
             .registerItemColor(
                 (itemStack, layer) -> layer == 1
@@ -660,7 +656,7 @@ public class HumanClient {
         MOD.registries().registerBlockRenderLayer(HumanFerroaluminumBlocks.FERROALUMINUM_CHAIN_FENCE, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(HumanFerroaluminumBlocks.FERROALUMINUM_GRATE, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(HumanSteelBlocks.STEEL_BARS, RenderType.cutout());
-        // Oct 21 - metal bars, chains and ladders: see-through, like their vanilla counterparts.
+        // Metal bars, chains and ladders: see-through, like their vanilla counterparts.
         com.human.common.registry.init.HumanMetalFixtures.bars()
             .forEach(block -> MOD.registries().registerBlockRenderLayer(block, RenderType.cutout()));
         com.human.common.registry.init.HumanMetalFixtures.chains()
@@ -672,9 +668,8 @@ public class HumanClient {
         MOD.registries().registerBlockRenderLayer(HumanTitaniumBlocks.TITANIUM_CHAIN_FENCE, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(HumanTitaniumBlocks.TITANIUM_GRATE, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(HumanBlocks.RAZOR_WIRE, RenderType.cutout());
-        // ⚠ CUTOUT, NOT SOLID: the battery gauge and the machines' LED are overlay faces with transparent pixels. On
-        // the
-        // default solid layer every transparent pixel draws BLACK and hides the face underneath.
+        // Cutout, not solid: the battery gauge and machine LEDs are overlay faces with transparent pixels, which draw
+        // black on the solid layer.
         MOD.registries().registerBlockRenderLayer(HumanBlocks.BATTERY, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(HumanBlocks.ELECTRIC_FURNACE, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(HumanBlocks.ELECTRIC_SMOKER, RenderType.cutout());
@@ -684,9 +679,7 @@ public class HumanClient {
         MOD.registries().registerBlockRenderLayer(HumanBlocks.ELECTRIC_PRESS, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(HumanBlocks.ELECTRIC_HYDRATOR, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(HumanBlocks.ELECTRIC_FREEZER, RenderType.cutout());
-        // ⚠ Oct 19 (his report: "the front of the distributor when powered turns black"). The distributor's three
-        // editions have the same LED overlay face as every other machine but were never put on the cutout layer, so
-        // the overlay's transparent pixels drew BLACK over the whole front the moment it was powered.
+        // Same for the distributor's LED overlay, or its front turns black when powered.
         MOD.registries().registerBlockRenderLayer(com.human.common.registry.init.HumanDistributor.DISTRIBUTOR, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(com.human.common.registry.init.HumanDistributor.WY_DISTRIBUTOR, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(com.human.common.registry.init.HumanDistributor.USCM_DISTRIBUTOR, RenderType.cutout());
@@ -697,7 +690,7 @@ public class HumanClient {
         MOD.registries().registerBlockRenderLayer(HumanTitaniumBlocks.TITANIUM_DOOR, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(HumanFerroaluminumBlocks.FERROALUMINUM_TRAP_DOOR, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(CoreBlocks.TRINITITE_BLOCK, RenderType.translucent());
-        // Nov 2 - the aquarium tank's glass and water tint.
+        // The aquarium tank's glass and water tint.
         MOD.registries().registerBlockRenderLayer(com.human.common.registry.init.HumanAquarium.AQUARIUM_TANK, RenderType.translucent());
         MOD.registries().registerBlockRenderLayer(HumanFerroaluminumBlocks.FERROALUMINUM_GRATE_SLAB, RenderType.cutout());
         MOD.registries().registerBlockRenderLayer(HumanFerroaluminumBlocks.FERROALUMINUM_GRATE_STAIRS, RenderType.cutout());
@@ -743,7 +736,7 @@ public class HumanClient {
 
     private static void registerEntityHeadData() {
         EntityHeadDataCache.put(HumanEntityTypes.MARINE, HumanEntityHeadData.MARINE);
-        // [stated] Oct 13 - the soldier types share the marine's proportions.
+        // The soldier types share the marine's proportions.
         EntityHeadDataCache.put(HumanEntityTypes.TACTICAL_MARINE, HumanEntityHeadData.MARINE);
         EntityHeadDataCache.put(HumanEntityTypes.WY_COMMANDO, HumanEntityHeadData.MARINE);
         EntityHeadDataCache.put(HumanEntityTypes.WY_ELITE, HumanEntityHeadData.MARINE);
@@ -759,7 +752,7 @@ public class HumanClient {
         MOD.registries().registerEntityRenderer(HumanEntityTypes.COSMETIC_SEAT, net.minecraft.client.renderer.entity.NoopRenderer::new);
         MOD.registries().registerEntityRenderer(HumanEntityTypes.GRENADE_THROWN, ThrownItemRenderer::new);
         MOD.registries().registerEntityRenderer(HumanEntityTypes.MARINE, MarineRenderer::new);
-        // [stated] Oct 13 - the tactical marine keeps the marine body; the Weyland-Yutani units wear the employee body.
+        // The tactical marine keeps the marine body; the Weyland-Yutani units wear the employee body.
         MOD.registries().registerEntityRenderer(HumanEntityTypes.TACTICAL_MARINE, MarineRenderer::new);
         MOD.registries()
             .registerEntityRenderer(HumanEntityTypes.WY_COMMANDO, com.human.client.render.entity.WeylandYutaniSoldierRenderer::new);
@@ -778,8 +771,7 @@ public class HumanClient {
             com.human.client.render.entity.WeylandYutaniEmployeeOutfits::forSex
         );
         MOD.registries().registerEntityRenderer(HumanEntityTypes.COLONIST, com.human.client.render.entity.ColonistRenderer::new);
-        // [stated] Sep 30: colonists pick a random jumpsuit from every outfit texture present - listed here, on the
-        // client.
+        // Colonists pick a random jumpsuit from every outfit texture present, listed here on the client.
         com.human.common.gameplay.entity.living.human.colonist.ColonistFeatureManager.installOutfitCatalog(
             com.human.client.render.entity.ColonistOutfits::forSex
         );
@@ -860,16 +852,16 @@ public class HumanClient {
         MOD.registries().registerMenuScreen(HumanMenuTypes.ELECTRIC_GRINDER, ElectricMachineScreen::new);
         MOD.registries()
             .registerMenuScreen(HumanMenuTypes.ELECTRONICS_WORKSTATION, com.human.client.screen.ElectronicsWorkstationScreen::new);
-        // [stated] Nov 16 - the Machinist's Workbench: the workstation's screen with Machines and Upgrades tabs.
+        // The Machinist's Workbench: the workstation's screen with Machines and Upgrades tabs.
         MOD.registries()
             .registerMenuScreen(
                 com.human.common.registry.init.HumanMachinist.WORKBENCH_MENU,
                 com.human.client.screen.MachinistWorkbenchScreen::new
             );
-        // [stated] Dec 2 - the Cryo Station: the approved MUTHUR screen with its three tabs.
+        // The Cryo Station: the MUTHUR screen with its three tabs.
         MOD.registries()
             .registerMenuScreen(com.human.common.registry.init.HumanCryotech.STATION_MENU, com.human.client.screen.CryoStationScreen::new);
-        // [stated] Nov 17 - the Geology Table: the approved vanilla-style screen.
+        // The Geology Table: the vanilla-style screen.
         MOD.registries()
             .registerMenuScreen(com.human.common.registry.init.HumanGeologist.TABLE_MENU, com.human.client.screen.GeologyTableScreen::new);
         MOD.registries().registerMenuScreen(HumanMenuTypes.FUSE_PANEL, com.human.client.screen.FusePanelScreen::new);

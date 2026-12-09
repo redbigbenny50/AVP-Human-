@@ -23,13 +23,12 @@ public class EmbryoUtil {
     ) {
         var embryoList = new ArrayList<Entity>();
 
-        // 1 added here to guarantee 1 birth by default.
+        // baseBirthCount is the guaranteed minimum; the gene adds to it.
         var birthBonus = baseBirthCount + parentGeneContainer.getActiveGeneMap()
             .getValue(Genes.BONUS_EMBRYO_COUNT);
         var baseOffspring = (int) birthBonus;
         var fractionalChance = birthBonus - baseOffspring;
 
-        // Guaranteed births based on whole number values.
         for (int i = 0; i < baseOffspring; i++) {
             var embryo = embryoFactory.apply(parentEntity);
 
@@ -38,7 +37,7 @@ public class EmbryoUtil {
             }
         }
 
-        // Probabilistic birth based on fractional values.
+        // The fractional part is a chance of one more.
         if (parentEntity.getRandom().nextDouble() < fractionalChance) {
             var embryo = embryoFactory.apply(parentEntity);
 
@@ -50,16 +49,15 @@ public class EmbryoUtil {
         return embryoList;
     }
 
-    /** Normal facehugger: the burster takes half of its host's stats. [stated] Oct 27 */
+    /** Normal facehugger: the burster takes half of its host's stats. */
     public static final double HOST_SHARE_NORMAL = 0.5;
 
-    /** Royal facehugger: the burster takes three quarters of its host's stats. [stated] Oct 27 */
+    /** Royal facehugger: the burster takes three quarters of its host's stats. */
     public static final double HOST_SHARE_ROYAL = 0.75;
 
     /**
-     * [stated] "a host's inbreeding strain should carry over to the burster and add to its genetic integrity loss". At
-     * the locked damage share: a normal facehugger takes half of it, a royal one a quarter (royals keep more of the
-     * good and less of the bad). Host strain 1.0 costs a normal burster -0.5 integrity.
+     * How much of a host's inbreeding strain carries over as integrity loss: a normal burster takes half, a royal one a
+     * quarter. Host strain 1.0 costs a normal burster -0.5 integrity.
      */
     public static final double HOST_STRAIN_SHARE_NORMAL = 0.5;
 
@@ -75,15 +73,9 @@ public class EmbryoUtil {
     }
 
     /**
-     * Gives a host-born embryo its genes.
-     * <ul>
-     * <li>The parasite line ({@code parentGeneContainer}, what the facehugger carried in) passes in full, dormant genes
-     * waking.</li>
-     * <li>The HOST passes {@code hostShare} of its stats: its species values plus whatever genes the host itself
-     * carries (e.g. a host that was injected), so a modified host makes a modified burster.</li>
-     * <li>[stated] Oct 27 - the host's own integrity carries over to the burster as it is (not scaled by the share),
-     * but facehugging itself adds no integrity cost the way a syringe injection does.</li>
-     * </ul>
+     * Gives a host-born embryo its genes. The parasite line passes in full (dormant genes waking); the host passes
+     * {@code hostShare} of its stats, species values plus any genes it carries. The host's integrity carries over unscaled,
+     * but facehugging itself adds no integrity cost the way an injection does.
      */
     public static void applyGenesToEmbryo(
         EntityType<?> hostType,
@@ -94,14 +86,13 @@ public class EmbryoUtil {
     ) {
         var offspringGeneContainer = offspring.getOrCreateGeneManager().getGeneContainer();
 
-        // Transfer the parasite line's genes.
         parentGeneContainer.transfer(offspringGeneContainer, true);
 
         if (hostShare > 0.0) {
             addHostShare(hostType, offspringGeneContainer, hostShare, hostGeneContainer);
         }
 
-        // Born UNSTABLE or worse: a chance of a defect.
+        // Born Unstable or worse: a chance of a defect.
         var random = offspring instanceof Entity entity ? entity.getRandom() : net.minecraft.util.RandomSource.create();
         com.human.common.gameplay.gene.GeneDefects.rollAtBirth(offspringGeneContainer, random);
     }

@@ -12,21 +12,14 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Advanced genes: a bonus on top of base genes that keep working (team-reviewed list, Oct 25/26).
- * <ul>
- * <li>A <b>MUTATION</b> is active while EVERY base gene in its recipe is at or above {@link #THRESHOLD} of that gene's
- * cap, and switches off as soon as one drops below.</li>
- * <li>An <b>ENGINEERED</b> gene is locked in by the genetics machines whatever the base genes do, and replaces any
- * mutation in its category.</li>
- * <li>A mob holds at most <b>one advanced gene per category</b>. When two mutations qualify, the one whose base genes
- * are stronger wins and the other reads BLOCKED. A gene that explicitly replaces another (Moonwalker replaces Leaper)
- * always beats it.</li>
- * </ul>
- * The threshold is a single dial here: [stated] Oct 30, 60% of each cap (was the proposed 50%).
+ * Advanced genes, a bonus on top of base genes. A mutation is active while every base gene in its recipe is at or above
+ * {@link #THRESHOLD} of its cap; an engineered gene is locked in by the genetics machines and replaces any mutation in
+ * its category. One advanced gene per category: the stronger qualifying mutation wins (the other reads BLOCKED), and an
+ * explicit replacement (Moonwalker over Leaper) always wins.
  */
 public final class AdvancedGenes {
 
-    /** [stated] Oct 30: 60% of each recipe gene's cap. */
+    /** Share of each recipe gene's cap a mutation needs. */
     public static final double THRESHOLD = 0.6;
 
     public enum AdvancedCategory {

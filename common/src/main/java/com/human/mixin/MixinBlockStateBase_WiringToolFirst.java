@@ -14,19 +14,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * [stated] Oct 14: "when holding a wiring tool it should not open the block you are clicking on. it should be trying to
- * wire it or give you one of the messages why it cant be wired."
- * <p>
- * Vanilla asks the BLOCK first (useItemOn, then - only on PASS_TO_DEFAULT_BLOCK_INTERACTION - its plain right-click,
- * useWithoutItem, which opens screens) and only then the ITEM (useOn). Read in the 1.21.1 ServerPlayerGameMode
- * bytecode; the client's MultiPlayerGameMode runs the same order. So a fuse panel, a generator, the cryo controller,
- * the fabricator - any block with a screen, from any mod - opened it before the wiring tool was ever asked.
- * </p>
- * <p>
- * SKIP_DEFAULT_BLOCK_INTERACTION is vanilla's own "not the block - go straight to the item" result: the block's click
- * never runs and WiringToolItem.useOn always gets the click, on both sides. Sneaking already skipped the block in
- * vanilla, so the tool's sneak actions are unchanged.
- * </p>
+ * Holding a wiring tool, a click wires the block (or says why not) instead of opening its screen. Vanilla asks the block
+ * first (useItemOn, then useWithoutItem) and the item last, so any block with a screen opened before the tool was
+ * asked. Returning SKIP_DEFAULT_BLOCK_INTERACTION sends the click straight to WiringToolItem.useOn on both sides.
  */
 @Mixin(BlockBehaviour.BlockStateBase.class)
 public abstract class MixinBlockStateBase_WiringToolFirst {

@@ -10,9 +10,8 @@ public class HumanEnchantmentTags {
     public static final TagKey<Enchantment> GUN_ENCHANTMENTS = create("gun_enchantments");
 
     /**
-     * [stated] Nov 26 - the JSON list the gunEnchantmentControl game rule enforces: while the rule is ON, nothing in
-     * this tag can go on a gun, and any already on one is taken off. Starts as Infinity and Mending; a data pack can
-     * add to or replace it.
+     * The list the gunEnchantmentControl game rule enforces: while ON, nothing in this tag can go on a gun and any
+     * already on one is removed. Starts as Infinity and Mending; data packs can change it.
      */
     public static final TagKey<Enchantment> GUN_BLOCKED = create("gun_blocked");
 

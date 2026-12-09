@@ -17,10 +17,7 @@ public class InfinitePowerGeneratorBlock extends PowerNodeEntityBlock<InfinitePo
         super(properties);
     }
 
-    /**
-     * [stated] Oct 3: draw the block's model. ⚠ It inherits BaseEntityBlock's render shape, which is INVISIBLE - and
-     * with no block renderer of its own, the generator was invisible in the world.
-     */
+    /** Draws the block's model; BaseEntityBlock's default render shape is invisible. */
     @Override
     protected @NotNull net.minecraft.world.level.block.RenderShape getRenderShape(
         @NotNull net.minecraft.world.level.block.state.BlockState state

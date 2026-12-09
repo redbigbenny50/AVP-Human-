@@ -43,10 +43,9 @@ public final class FabricCrateItemStorage {
     }
 
     /**
-     * Fabric's combined storage walks every slot on each insert and extract - up to 1620 for a container, on every
-     * hopper or modded-pipe transfer. This one goes straight to the slots that matter through the crate's item index:
-     * slots already holding the item, then empty slots. Each slot still handles its own transaction and rollback, so
-     * aborted transfers restore exactly.
+     * Fabric's combined storage walks every slot on each transfer (up to 1620 for a container crate). This goes
+     * straight to the slots that matter through the crate's item index: slots holding the item, then empty ones. Each
+     * slot still handles its own transaction and rollback.
      */
     private static final class IndexedCrateStorage extends CombinedStorage<ItemVariant, CrateSlot> {
 

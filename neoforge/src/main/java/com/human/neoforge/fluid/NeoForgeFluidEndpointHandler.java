@@ -8,11 +8,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Any {@link FluidEndpoint} - placed canister, fluid tank - as a NeoForge fluid handler for one face.
- * <p>
- * The face's rule is asked on every fill and drain ({@link FluidEndpoint#canFill}), never captured here: NeoForge and
- * other mods cache this handler, and a tank side toggled to output must take effect for a pipe that already holds it.
- * </p>
+ * Any {@link FluidEndpoint} (placed canister, fluid tank) as a NeoForge fluid handler for one face. The face's rule
+ * ({@link FluidEndpoint#canFill}) is asked on every call, never captured, because other mods cache this handler and a
+ * side toggled later must still take effect.
  */
 public final class NeoForgeFluidEndpointHandler implements IFluidHandler {
 

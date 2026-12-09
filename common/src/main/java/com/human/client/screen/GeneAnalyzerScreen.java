@@ -32,14 +32,11 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The Gene Analyzer database screen - built to the approved mockup (genetic_analyzer_v2_ingame_scale3.png, 432x336, Oct
- * 28) at its exact positions: header with counts, the five tabs (GENES with BASE / LOOT/HARVEST / MUTATIONS, SPECIES,
- * SAMPLE, SEARCH, PRINT), the list with its scrollbar, the right-hand detail panel, the two-line description strip,
- * inventory, and the SAMPLE TRAY / SCAN / PRINT SUPPLIES panel.
+ * The Gene Analyzer database screen, built to the approved mockup's positions: header, the five tabs, the list, the
+ * detail panel, the description strip, inventory and the sample tray / scan / print supplies panel.
  * <p>
- * Everything shown is this player's own knowledge ([stated] "DISCOVERIES ARE YOURS ONLY"): genes and species they have
- * not discovered are ???, donors they have not met are ???, and best-donor advice only ever uses discovered species.
- * </p>
+ * Everything shown is this player's own knowledge: undiscovered genes, species and donors are ???, and best-donor
+ * advice only uses discovered species.
  */
 public class GeneAnalyzerScreen extends AbstractContainerScreen<GeneAnalyzerMenu> {
 
@@ -322,7 +319,7 @@ public class GeneAnalyzerScreen extends AbstractContainerScreen<GeneAnalyzerMenu
                 default -> "STATS";
             };
             var known = knowsGene(entry.id());
-            // [stated] the scan reads the sample: names show from the first DNA screen (50%) on.
+            // Names show from the first DNA screen (50%) on.
             var name = known || revealed ? rawGeneName(entry.id()) : "???";
             var value = value(entry.id(), entry.operation(), entry.value());
             if (!known) {
@@ -779,7 +776,7 @@ public class GeneAnalyzerScreen extends AbstractContainerScreen<GeneAnalyzerMenu
         line(graphics);
         var fresh = contents.geneBonusDataEntries().stream().filter(entry -> !knowsGene(entry.id())).count();
         kv(graphics, "NEW DISCOVERIES", String.valueOf(fresh), fresh > 0 ? A : G);
-        // [stated] -0.10 per injection plus -0.05 per extra gene.
+        // -0.10 per injection plus -0.05 per extra gene.
         kv(graphics, "INJECT COST", String.format(Locale.ROOT, "%.2f", -(0.10D + 0.05D * Math.max(0, genes - 1))), A);
         line(graphics);
         var progress = menu.data(GeneAnalyzerMenu.DATA_PROGRESS);
@@ -1206,8 +1203,8 @@ public class GeneAnalyzerScreen extends AbstractContainerScreen<GeneAnalyzerMenu
     }
 
     /**
-     * Donor tier from how many draws reach the cap: Prime 8, Strong 12, Average 16, Weak 32; a negative carrier is a
-     * penalty.
+     * Donor tier from how many doses reach the cap: Prime up to 9, Strong up to 13, Average up to 20, Weak beyond. A
+     * negative carrier is a penalty.
      */
     private static String tier(ClientAnalyzerDatabase.GeneInfo info, double value) {
         if (value < 0) {

@@ -17,14 +17,10 @@ import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A shaped recipe that turns a smaller crate into a bigger one and keeps whatever was inside.
- * <p>
- * The items never pass through the crafting grid. A full crate item only carries the id of its contents in
- * {@link CrateStorageData}, so the upgrade moves that id onto the new crate: the old crate is used up by the craft,
- * leaving exactly one item that points at the contents. The bigger crate always has more slots than the smaller one, so
- * every item keeps its slot when the new crate is placed.
- * <p>
- * The JSON is the same as {@code minecraft:crafting_shaped}, with {@code "type": "avp_human:crate_upgrade"}.
+ * A shaped recipe that turns a smaller crate into a bigger one and keeps its contents. A full crate item only carries
+ * the id of its contents ({@link CrateStorageData}), so the id moves to the new crate; the bigger crate always has more
+ * slots, so every item keeps its slot. JSON is {@code minecraft:crafting_shaped} with
+ * {@code "type": "avp_human:crate_upgrade"}.
  */
 public class CrateUpgradeRecipe extends ShapedRecipe {
 

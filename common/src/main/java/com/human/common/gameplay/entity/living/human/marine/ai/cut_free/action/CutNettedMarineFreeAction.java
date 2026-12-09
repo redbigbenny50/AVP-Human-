@@ -29,7 +29,7 @@ public class CutNettedMarineFreeAction {
 
     private static final EquipmentSlot HAND_TO_USE = EquipmentSlot.MAINHAND;
 
-    /** ⚠ ACTION scope: it must reset every time the action starts, and it does not need to survive a replan. */
+    /** Action scope: resets every time the action starts and need not survive a replan. */
     private static final StateKey<Integer> CUT_TICKS = StateKey.sensed("cut_free_ticks");
 
     public static Action.Signal perform(Action.Context<? extends Marine> context) {

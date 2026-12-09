@@ -14,16 +14,11 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * The Uranium Processor's model clips ([stated] Nov 12), played on the client from what the server already syncs: the
- * block state (off / on / working) and the lid flag. The same three tracks and rules as the gene separator:
- * <ul>
- * <li>LID - opens while someone has the screen open, closes after; never open while spinning;</li>
- * <li>ROTOR - spin_up into the spinning loop while it works; spin_down when it stops, started at the loop's start angle
- * so the rotor never jumps;</li>
- * <li>SCREEN - dark with no power, steady bars when powered, dancing bars while working.</li>
- * </ul>
- * <h2>⚠ THE FIRST-FRAME RULE</h2> BLib silently drops a command sent before the animator exists, and the animator is
- * only made the first time the machine is drawn - so nothing is marked as shown until it actually reached an animator.
+ * The Uranium Processor's model clips, played from what the server already syncs (block state and lid flag), on the
+ * gene separator's three tracks: the lid (open while the screen is, never while spinning), the rotor (spin_up into the
+ * loop, spin_down from the loop's start angle) and the screen (dark, steady or dancing bars).
+ * <p>
+ * BLib drops a command sent before the animator exists, so nothing is marked shown until it reached an animator.
  */
 public final class UraniumProcessorClientHooks {
 

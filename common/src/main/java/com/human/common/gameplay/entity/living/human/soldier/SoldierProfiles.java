@@ -15,12 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Every soldier entity type and its profile ([stated] Oct 13: the Weyland-Yutani units and the tactical marine split
- * out of the marine, each with its own spawn egg).
- * <p>
- * All of them are the same {@code Marine} class, so the squad AI, the inventory screen, the guns and everything else
- * that works for a marine works for them unchanged; only the type - and through it this profile - differs.
- * </p>
+ * Every soldier entity type and its profile. They are all the same {@code Marine} class, so squad AI, the inventory
+ * screen and guns work unchanged; only the type, and through it this profile, differs.
  */
 public final class SoldierProfiles {
 

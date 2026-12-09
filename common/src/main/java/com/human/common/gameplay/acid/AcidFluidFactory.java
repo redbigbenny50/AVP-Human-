@@ -3,13 +3,9 @@ package com.human.common.gameplay.acid;
 import net.minecraft.world.level.material.Fluid;
 
 /**
- * Loader hook for the acid fluids - the same pattern, and for the same reason, as
- * {@link com.human.common.gameplay.fluid.HumanFluidFactory}: NeoForge needs subclasses that add {@code getFluidType()},
- * which common cannot declare. The defaults are the plain common classes, which is what Fabric uses.
- * <p>
- * ⚠⚠ NeoForge must install its factory BEFORE {@code Human.initialize()} - the fluid holders only call their suppliers
- * during registration, which runs inside it.
- * </p>
+ * Loader hook for the acid fluids, as {@link com.human.common.gameplay.fluid.HumanFluidFactory}: NeoForge needs
+ * subclasses adding {@code getFluidType()}, which common cannot declare. Defaults are the plain common classes (Fabric).
+ * NeoForge must install its factory before {@code Human.initialize()}, where the fluid holders are registered.
  */
 public final class AcidFluidFactory {
 

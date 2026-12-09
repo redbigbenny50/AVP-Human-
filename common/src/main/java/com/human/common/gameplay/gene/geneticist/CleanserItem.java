@@ -9,10 +9,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-/**
- * [stated] Oct 29: the cleanser - an empty gene tube and a diamond. Used up cleansing one syringe at the Geneticist
- * Station.
- */
+/** The cleanser (a gene tube and a diamond). Used up cleansing one syringe at the Geneticist Station. */
 public class CleanserItem extends Item {
 
     public CleanserItem(Properties properties) {

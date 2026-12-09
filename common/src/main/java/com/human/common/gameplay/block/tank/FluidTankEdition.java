@@ -1,8 +1,8 @@
 package com.human.common.gameplay.block.tank;
 
 /**
- * The six fluid tank editions. [stated] Sep 28/29 design review: each edition is its own block sharing one code path,
- * all with identical stats - the choice is purely looks - and a tank only merges with its OWN edition.
+ * The six fluid tank editions. Each is its own block on one shared code path with identical stats (the choice is only
+ * looks), and a tank only merges with its own edition.
  */
 public enum FluidTankEdition {
 

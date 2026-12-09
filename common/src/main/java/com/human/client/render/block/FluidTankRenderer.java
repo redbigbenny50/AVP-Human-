@@ -17,13 +17,11 @@ import net.minecraft.world.inventory.InventoryMenu;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Draws a tank block's VALVES: one on each face that has a pipe attached. [stated] Sep 29: green where fluid goes IN to
- * the tank (the top, and sides set to input), red where it comes OUT (the bottom, and sides set to output) - the same
- * colours as the power flanges. Each edition has its own valve art.
- * <h2>WHY A RENDERER AND NOT THE BLOCK MODEL</h2> A valve state for each of six faces, on top of the tank's position
- * properties, would multiply every tank block into hundreds of thousands of block states. The valves live in the block
- * entity instead, and this draws them. A block with no pipe returns at once - the first line of {@link #render} - so
- * the other blocks of a big tank cost next to nothing. Pass 3 draws the tank's fluid from here too.
+ * Draws a tank block's valves, one on each face with a pipe attached: the in art (green) or out art (red), matching
+ * the power flanges. Each edition has its own valve art.
+ * <p>
+ * Valves live in the block entity rather than block states, which would multiply into hundreds of thousands. A block
+ * with no pipe returns at once. The tank's fluid is drawn from here too.
  */
 public class FluidTankRenderer implements BlockEntityRenderer<FluidTankBlockEntity>, com.human.client.render.OversizedRender<FluidTankBlockEntity> {
 
@@ -57,15 +55,12 @@ public class FluidTankRenderer implements BlockEntityRenderer<FluidTankBlockEnti
                 continue;
             }
 
-            // In = green, out = red. Oct 18: a SIDE is both ways and
-            // the attached pipe's flange decides - the flange already shows the direction in colour, so the valve only
-            // marks the port with the existing art: EXTRACT = out, anything else = in (the look an untouched side
-            // always had), OFF = no port, no valve. [stated] no new art: "the pipes already make colored flanges".
+            // A side follows the attached pipe's setting: extract shows the out valve, anything else the in valve,
+            // off shows none. The pipe's flange already shows the direction in colour.
             String valve;
 
             if (face.getAxis().isVertical()) {
-                // Dec 6 - the top and bottom ports can be changed by the player: an out-only port shows the out
-                // valve, in-only or both the in valve (as a both-ways side does).
+                // Top and bottom follow the tank's port setting: out-only shows the out valve, otherwise the in valve.
                 valve = tank.port(face) == com.human.common.gameplay.block.tank.FluidTankBlockEntity.PORT_OUT ? "out" : "in";
             } else {
                 var setting = tank.getLevel()
@@ -93,10 +88,8 @@ public class FluidTankRenderer implements BlockEntityRenderer<FluidTankBlockEnti
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * ⚠ Only the CONTROLLER is drawn from anywhere on screen. It sits in the tank's bottom corner, and a 32-tall tank
-     * spans several chunk sections; without this, looking at the top of a tall tank with its bottom section off screen
-     * would make the fluid vanish. Vanilla keeps such block entities in a global list (read in
-     * {@code SectionCompiler}). Every other tank block stays in the normal per-section list.
+     * Only the controller (in the tank's bottom corner) is drawn from anywhere on screen, so a tall tank's fluid does
+     * not vanish when its bottom section is off screen. Every other tank block stays in the per-section list.
      */
     @Override
     public boolean shouldRenderOffScreen(@NotNull FluidTankBlockEntity tank) {

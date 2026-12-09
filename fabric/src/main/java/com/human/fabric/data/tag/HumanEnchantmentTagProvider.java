@@ -19,8 +19,8 @@ public class HumanEnchantmentTagProvider extends FabricTagProvider.EnchantmentTa
         getOrCreateTagBuilder(HumanEnchantmentTags.GUN_ENCHANTMENTS)
             .add(
                 Enchantments.FLAME,
-                // [stated] Nov 26 - Infinity and Mending are gun enchantments again; the gunEnchantmentControl game
-                // rule blocks them (see #avp_human:gun_blocked below) unless it is turned off.
+                // Infinity and Mending are gun enchantments; the gunEnchantmentControl game rule blocks them (see
+                // #avp_human:gun_blocked below) unless it is turned off.
                 Enchantments.INFINITY,
                 Enchantments.MENDING,
                 Enchantments.MULTISHOT,
@@ -32,7 +32,7 @@ public class HumanEnchantmentTagProvider extends FabricTagProvider.EnchantmentTa
                 Enchantments.VANISHING_CURSE
             );
 
-        // [stated] Nov 26 - the list the gunEnchantmentControl game rule enforces while ON. A data pack can extend it.
+        // The list the gunEnchantmentControl game rule enforces while on. A data pack can extend it.
         getOrCreateTagBuilder(HumanEnchantmentTags.GUN_BLOCKED)
             .add(
                 Enchantments.INFINITY,

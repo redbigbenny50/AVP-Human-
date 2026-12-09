@@ -46,8 +46,8 @@ public class HumanArmorItems {
     public static final BLibHolder<ArmorItem> MK50_BOOTS = create("mk50_boots", () -> new MK50ArmorItem(ArmorItem.Type.BOOTS));
 
     /**
-     * [stated] Sep 30: the electrician colonist's work clothes - a hard hat and a hi-vis jacket, worn over his normal
-     * clothes. Leather's protection: they are work clothes, not armour.
+     * The electrician colonist's work clothes: a hard hat and a hi-vis jacket worn over normal clothes. Leather's
+     * protection, since they are work clothes, not armour.
      */
     public static final BLibHolder<ArmorItem> ELECTRICIAN_HARD_HAT = create(
         "electrician_hard_hat",

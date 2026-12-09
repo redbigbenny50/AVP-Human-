@@ -112,8 +112,8 @@ public class Flamethrow extends ThrowableProjectile {
         BFS.traverse(
             originPos,
             pos -> Arrays.stream(VALUES).map(pos::relative).filter(this::shouldPlaceFireAt).toList(),
-            // Dec 1 - lit only where fire can stay and is not already burning (see canBurnAt), with the fire that
-            // suits the spot (soul fire on soul sand), as vanilla lights it.
+            // Lit only where fire can stay and is not already burning (see canBurnAt), with the fire that suits the
+            // spot (soul fire on soul sand), as vanilla lights it.
             pos -> {
                 if (canBurnAt(pos)) {
                     var fire = net.minecraft.world.level.block.BaseFireBlock.getState(level(), pos);
@@ -140,10 +140,8 @@ public class Flamethrow extends ThrowableProjectile {
     }
 
     /**
-     * Dec 1 - whether fire is actually lit here. The spread above still walks every open spot around the hit, but fire
-     * was being SET in all of them: in mid-air, where it goes out on its next tick, and on top of fire already burning.
-     * Each was a light-15 block switched on and off for nothing - a light recalculation and a chunk re-mesh for every
-     * client nearby, several times a tick from a held trigger.
+     * Whether fire is actually lit here. The spread still walks every open spot, but lighting mid-air or already
+     * burning spots only toggles a light source, costing nearby clients a light update and re-mesh each time.
      */
     private boolean canBurnAt(BlockPos pos) {
         var level = level();

@@ -1,16 +1,9 @@
 package com.human.common.gameplay.block.tank;
 
 /**
- * The tank's limits. [stated] Sep 28/29 design review: square footprint 1 x 1 to 5 x 5 (width = depth, like Create), 1
- * to 32 tall, 64 buckets per block - so the biggest tank, 5 x 5 x 32, holds 51,200 buckets.
- * <p>
- * The design asked for max height and buckets-per-block as SERVER CONFIG. avp_human has no config system yet, and
- * vanilla's game-rule registration is private (it would need access wideners on both loaders), so for now they live
- * here, in one place, ready to move into a config when the mod gets one.
- * </p>
- * <h2>WHY THESE NUMBERS ARE SAFE</h2> 51,200 buckets = 51.2 million mB, about 40x under an int's ceiling, so NeoForge's
- * int millibuckets hold it. Fabric's droplets (81 per mB) would overflow an int, but the Fabric bridge converts in
- * long.
+ * The tank's limits: square footprint 1 x 1 to 5 x 5, 1 to 32 tall, 64 buckets per block, so the biggest tank holds
+ * 51,200 buckets. Kept here until avp_human has a config system. 51.2 million mB fits NeoForge's int millibuckets; the
+ * Fabric bridge converts droplets in long.
  */
 public final class FluidTankRules {
 

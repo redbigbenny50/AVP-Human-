@@ -9,9 +9,8 @@ import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Nov 2 - the aquarium screen, drawn to the approved mockup (aquarium_gui_mockup.png): 176 x 229, the decorations table
- * (8 x 3) at 8,28 and the fish table (8 x 2) at 8,96, each with a scrollbar at x 154, the inventory at 7,146. All text
- * is the standard font and size, inside its frame. Slots past a small tank's capacity are dimmed.
+ * The aquarium screen, 176 x 229: decorations table (8 x 3) at 8,28 and fish table (8 x 2) at 8,96, each with a
+ * scrollbar at x 154, inventory at 7,146. Slots past a small tank's capacity are dimmed.
  */
 public class AquariumScreen extends AbstractContainerScreen<AquariumMenu> {
 
@@ -89,7 +88,7 @@ public class AquariumScreen extends AbstractContainerScreen<AquariumMenu> {
         renderTooltip(graphics, mouseX, mouseY);
     }
 
-    // ---- scrolling: the mouse wheel over a table, or dragging its scroller
+    // ---- Scrolling: the mouse wheel over a table, or dragging its scroller
 
     private int tableAt(double mouseX, double mouseY) {
         double x = mouseX - leftPos, y = mouseY - topPos;

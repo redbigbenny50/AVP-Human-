@@ -14,10 +14,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * [stated] Oct 20 - "shift right click should show the sphere through blocks too so you can actually see it". The
- * resonator's 32-block field drawn as a wire sphere (latitude and longitude rings) for {@value #SHOW_TICKS} ticks after
- * the wiring tool's shift-click, depth test OFF so it shows through terrain, fading out over its last second. Client
- * only; drawn from MixinLevelRenderer_ResonatorSphere. Nothing is drawn (or computed) while none is showing.
+ * The resonator's field drawn as a wire sphere for {@value #SHOW_TICKS} ticks after the wiring tool's
+ * shift-click, depth test off so it shows through terrain, fading over its last second. Client only; drawn from
+ * MixinLevelRenderer_ResonatorSphere. Costs nothing while none is showing.
  */
 public final class ResonatorSphereDisplay {
 
@@ -29,7 +28,7 @@ public final class ResonatorSphereDisplay {
 
     private static final int SEGMENTS = 64;
 
-    /** resonator position -> {expiry game time, radius}. */
+    /** Resonator position -&gt; {expiry game time, radius}. */
     private static final Map<BlockPos, long[]> SHOWING = new HashMap<>();
 
     private ResonatorSphereDisplay() {}

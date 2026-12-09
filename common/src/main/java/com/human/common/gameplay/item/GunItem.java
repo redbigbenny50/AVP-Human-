@@ -142,7 +142,7 @@ public class GunItem extends Item {
         int slotId,
         boolean selected
     ) {
-        // Nov 26 - server only: the rule is the server's, and stripping on the client would flicker the tooltip.
+        // Server only: the rule is the server's, and stripping on the client would flicker the tooltip.
         if (!level.isClientSide) {
             com.human.common.gameplay.item.gun.GunEnchantmentControl.update(level);
             com.human.common.gameplay.item.gun.GunEnchantmentControl.sanitize(itemStack);
@@ -156,14 +156,8 @@ public class GunItem extends Item {
     }
 
     /**
-     * Burns the muzzle flash down and drops the firing flag when it expires.
-     * <p>
-     * ⚠⚠ SERVER-SIDE ONLY, AND THAT IS THE WHOLE POINT. Both components are network-synchronised, so the server owns
-     * them and the client renders whatever it was last sent. This used to run on BOTH sides: the client counted its own
-     * copy down to zero and cleared IS_FIRING locally, while the server - re-lighting the flash every tick of a held
-     * trigger - saw no CHANGE to send, so the correction never arrived. A client that edits a synced component is
-     * racing the server for a value it does not own.
-     * </p>
+     * Burns the muzzle flash down and drops the firing flag when it expires. Server only: both components are synced,
+     * and a client counting its own copy down would race the server and miss corrections.
      */
     private void tickMuzzleFlash(ItemStack itemStack, Level level) {
         if (level.isClientSide) {
@@ -186,16 +180,8 @@ public class GunItem extends Item {
     }
 
     /**
-     * Cooling, smoke and the overheat warning, for any gun that has a heat profile.
-     * <p>
-     * ⚠⚠ THIS IS THE ONLY PLACE COOLING IS TICKED. It used to live in {@code OldPainlessItem.inventoryTick}; a second
-     * caller would double the passive cooling rate and halve the gun's time to overheat, and it would do so silently -
-     * nothing would look broken, the ceiling would just never arrive when the numbers say it should.
-     * </p>
-     * <p>
-     * ⚠ SMOKE AND THE WARNING ARE GATED ON {@code selected}, COOLING IS NOT. A hot gun stowed in the pack still cools
-     * down; it simply does not smoke through its owner's chest or shout at them about a gun they are not holding.
-     * </p>
+     * Smoke and the overheat warning for a gun with a heat profile, only while selected. Cooling is not ticked here;
+     * heat is computed from when it was set (GunHeat.getHeat).
      */
     private void tickHeat(ItemStack itemStack, Level level, Entity entity, boolean selected) {
         var heatProfile = gunConfig.heatProfile();
@@ -205,7 +191,7 @@ public class GunItem extends Item {
             return;
         }
 
-        // Dec 1 - no per-tick cooling write any more: heat is worked out from when it was set (GunHeat.getHeat).
+        // No per-tick cooling write: heat is worked out from when it was set (GunHeat.getHeat).
 
         if (selected) {
             GunHeat.tickSmoke(entity, itemStack, heatProfile);
@@ -218,9 +204,8 @@ public class GunItem extends Item {
     }
 
     /**
-     * Whether guns refuse this enchantment right now - see
-     * {@link com.human.common.gameplay.item.gun.GunEnchantmentControl} ([stated] Nov 26: the gunEnchantmentControl game
-     * rule and its {@code #avp_human:gun_blocked} list).
+     * Whether guns refuse this enchantment right now: the gunEnchantmentControl game rule and its
+     * {@code #avp_human:gun_blocked} list (see {@link com.human.common.gameplay.item.gun.GunEnchantmentControl}).
      */
     public static boolean isBlockedGunEnchantment(Holder<Enchantment> enchantment) {
         return com.human.common.gameplay.item.gun.GunEnchantmentControl.isBlocked(enchantment);
@@ -269,10 +254,7 @@ public class GunItem extends Item {
             );
         }
 
-        // ⚠ THE OLD PAINLESS EXCLUSION THAT USED TO SIT HERE IS GONE. It was correct when the gun had
-        // maximumAmmunition(Integer.MAX_VALUE) and no magazine to report - printing "37 / 2147483647" would have been
-        // noise. Since the drum pass it holds a real 1500 and hides the one number that tells the player when to
-        // reload.
+        // Old Painless has a real drum now, so it shows its ammunition like every other gun.
         TooltipUtil.appendLabel(
             list,
             "tooltip.avp.ammunition",

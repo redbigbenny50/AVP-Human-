@@ -5,18 +5,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * The Cryo Station's three tabs ([stated] Dec 2: "the 3 options as tabs"), each with what goes in its two slots, what
- * comes out and how long it takes. Read by the station's menu and screen and by the recipe viewers, so they can never
- * disagree.
- * <ul>
- * <li><b>Cryofluid</b> - [stated] "a bucket of powdered snow makes 1 bucket of fluid", and "a water bucket plus a
- * cryogel makes a fluid bucket too". Skips the press and the vaporizer's input: "in a pinch they can skip some steps to
- * get cryofluid quicker".</li>
- * <li><b>Cryogel</b> - [stated] "slime balls directly into cryogel": no blue ice. Free: the hand-only station is the
- * cost.</li>
- * <li><b>Frost Coating</b> - a melee weapon and one Cryogel: the weapon is coated for {@link FrostCoating#HITS} hits
- * (see {@link FrostCoating}).</li>
- * </ul>
+ * The Cryo Station's three tabs, each with what goes in its two slots, what comes out and how long it takes. Read by the
+ * station's menu and screen and by the recipe viewers, so they never disagree: Cryofluid (a powder snow bucket, or a
+ * water bucket plus Cryogel), Cryogel (from slime balls), and Frost Coating (a melee weapon plus Cryogel, for
+ * {@link FrostCoating#HITS} hits).
  */
 public enum CryoStationJob {
 

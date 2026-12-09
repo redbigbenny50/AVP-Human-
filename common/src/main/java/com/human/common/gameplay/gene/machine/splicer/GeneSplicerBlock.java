@@ -36,13 +36,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Gene Splicer - 2 wide, 1 deep, 2 tall like the Recombinator, in bare-metal, W-Y and USCM editions ([stated] Oct
- * 29). One class for all three; the edition decides only the texture.
- * <p>
- * Right-click with a filled gene tube puts it in the first empty rack holder; an empty hand opens the screen. Power at
- * the back of the core; [stated] Oct 27 the Splicer also takes an ITEM PORT for empty syringes - the clockwise outer
- * face of its side block. Breaking it drops everything inside.
- * </p>
+ * The Gene Splicer: 2 wide, 1 deep, 2 tall, in bare-metal, W-Y and USCM editions (texture only). Right-click with a
+ * filled gene tube puts it in the first empty rack holder; an empty hand opens the screen. Empty syringes go in through
+ * an item port on the side block's clockwise outer face. Contents ride on the dropped machine.
  */
 public class GeneSplicerBlock extends HorizontalDirectionalBlock implements EntityBlock, net.minecraft.world.WorldlyContainerHolder, com.human.common.gameplay.power.PowerParts.PartBlock {
 
@@ -135,8 +131,7 @@ public class GeneSplicerBlock extends HorizontalDirectionalBlock implements Enti
                 level.setBlock(part.fromCore(pos, facing), state.setValue(PART, part), Block.UPDATE_ALL);
             }
         }
-        // Oct 31 - the core linked to the grid the moment it was placed, before these blocks existed; cables at their
-        // faces can only reach it now.
+        // The core linked to the grid when placed, before these blocks existed; cables at their faces can only reach it now.
         if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             com.human.common.gameplay.power.PowerSystem.get(serverLevel).relink(serverLevel, pos);
         }
@@ -169,7 +164,7 @@ public class GeneSplicerBlock extends HorizontalDirectionalBlock implements Enti
         @NotNull BlockState state,
         @NotNull Player player
     ) {
-        // Creative skips the loot table; a machine holding anything still drops with it (Nov 16).
+        // Creative skips the loot table; a machine holding anything still drops with it.
         if (!level.isClientSide) {
             var corePos = state.getValue(PART) == GeneRecombinatorPart.CORE ? pos : corePos(pos, state);
             var entity = level.getBlockEntity(corePos);
@@ -195,8 +190,7 @@ public class GeneSplicerBlock extends HorizontalDirectionalBlock implements Enti
         return super.playerWillDestroy(level, pos, state, player);
     }
 
-    /** Everything inside drops when the core goes. */
-    /** What a carried machine holds (Nov 16). */
+    /** What a carried machine holds. */
     @Override
     public void appendHoverText(
         @NotNull net.minecraft.world.item.ItemStack stack,
@@ -221,7 +215,7 @@ public class GeneSplicerBlock extends HorizontalDirectionalBlock implements Enti
                 pos
             ) instanceof GeneSplicerBlockEntity machine
         ) {
-            // [stated] Nov 16 - the contents ride on the dropped machine now; nothing spills.
+            // The contents ride on the dropped machine; nothing spills.
         }
         super.onRemove(state, level, pos, newState, moved);
     }
@@ -315,9 +309,8 @@ public class GeneSplicerBlock extends HorizontalDirectionalBlock implements Enti
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * [stated] Oct 31: the genetic machines take power from the BOTTOM ONLY - any of their bottom blocks. A back port
-     * would have sat over the models' counters. The core's own faces are its block entity's ({@code canConnectOn});
-     * this answers for the other blocks.
+     * The genetic machines take power from the bottom only (any of their bottom blocks); a back port would sit over the
+     * models' counters. The core's own faces are its block entity's ({@code canConnectOn}); this answers for the others.
      */
     @Override
     public @Nullable BlockPos coreThrough(

@@ -12,18 +12,10 @@ import java.util.HashSet;
 import java.util.List;
 
 /**
- * [stated] Oct 13: the storage a fabricator can see and print from - anything TOUCHING any of its four blocks, and
- * anything on an item pipe network a pipe touching it belongs to.
- * <h2>RULES</h2>
- * <ul>
- * <li>Each inventory counts once, however many faces or pipes reach it (double chests and crates have one
- * identity).</li>
- * <li>MACHINES are left out - a furnace's input is not a store of materials - and so is the fabricator itself.</li>
- * <li>Unloaded blocks are skipped, never loaded.</li>
- * <li>At most {@value #MAX_SOURCES} inventories, so a huge network can never turn one look into a lag spike.</li>
- * </ul>
- * <h2>COST</h2> 4 blocks x 6 faces, plus a map lookup per touching pipe for its network's end list. Called while the
- * screen is open (twice a second at most) and when a print starts or finishes - never per tick.
+ * The storage a fabricator can print from: anything touching its four blocks, and anything on an item pipe network
+ * touching it. Each inventory counts once; machines and the fabricator itself are left out; unloaded blocks are
+ * skipped; at most {@value #MAX_SOURCES} inventories. Called while the screen is open and when a print starts or
+ * finishes, never per tick.
  */
 public final class FabricatorSources {
 

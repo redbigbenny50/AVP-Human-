@@ -5,18 +5,8 @@ import net.minecraft.world.entity.LivingEntity;
 import java.lang.reflect.Method;
 
 /**
- * Asks avp_predator whether an entity is cloaked, without avp_human depending on avp_predator.
- * <p>
- * ⚠⚠ REFLECTION, AND IT HAS TO BE. avp_predator is a modCompileOnly OPTIONAL dependency: the class compiles against it
- * and it may simply not be present at runtime. A direct call to {@code PredatorCloakClientState.isCloaked} would
- * compile perfectly and then throw NoClassDefFoundError the first time a xenomorph walked into frame on any install
- * without the predator mod - which is most of them. This is the same trap that took down a datagen provider through an
- * innocent-looking import.
- * </p>
- * <p>
- * ⚠ THE LOOKUP HAPPENS ONCE. Resolved on first use and cached, including the failure - a reflective lookup per entity
- * per tick would be a real cost in a scan that already runs twenty times a second.
- * </p>
+ * Asks avp_predator whether an entity is cloaked, by reflection: avp_predator is an optional compile-only dependency,
+ * so a direct call would throw NoClassDefFoundError without it. The lookup is resolved once and cached, failure too.
  */
 public final class CloakedTargets {
 
@@ -27,13 +17,7 @@ public final class CloakedTargets {
     private static Method isCloakedMethod;
 
     /**
-     * ⭐ A CLOAKED TARGET IS NOT A CONTACT. [stated] the tracker "cant track cloaked targets" - which is the whole point
-     * of the predator's cloak, and a smart weapon that boxed one anyway would make the cloak worthless against the one
-     * thing it most needs to work against.
-     * <p>
-     * ⚠ VANILLA INVISIBILITY COUNTS TOO. An invisible mob is not something a thermal-and-EM optic should be drawing a
-     * box around either, and it costs nothing to check.
-     * </p>
+     * Cloaked targets (and vanilla-invisible ones) are not contacts: the tracker must not box a cloaked predator.
      */
     public static boolean isCloaked(LivingEntity entity) {
         if (entity.isInvisible()) {

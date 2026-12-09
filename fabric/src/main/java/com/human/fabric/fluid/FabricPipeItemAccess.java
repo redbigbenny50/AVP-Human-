@@ -11,13 +11,12 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Other mods' inventories that are not vanilla-style containers, for our item pipes, on Fabric: the Transfer API. Each
- * move runs in its own transaction, committed only when it is real. The storage default applies ([stated] top and sides
- * in, bottom out); the flange click changes any end.
+ * Other mods' inventories that are not vanilla-style containers, for our item pipes on Fabric, through the Transfer API.
+ * Each move runs in its own transaction, committed only when real. Storage defaults to top and sides in, bottom out.
  */
 public final class FabricPipeItemAccess implements PipeItemAccess {
 
-    /** Oct 13 hardening - most entries one look reads, so a huge modded storage cannot stall a pipe round. */
+    /** Most entries one look reads, so a huge modded storage cannot stall a pipe round. */
     private static final int MAX_VIEWS = 512;
 
     private FabricPipeItemAccess() {}
@@ -36,7 +35,7 @@ public final class FabricPipeItemAccess implements PipeItemAccess {
 
         return new Port() {
 
-            /** Oct 13 - every non-empty view, for the fabricator's storage view. Reading moves nothing. */
+            /** Every non-empty view, for the fabricator's storage view. Reading moves nothing. */
             @Override
             public void listContents(java.util.function.ObjIntConsumer<ItemStack> sink) {
                 for (var view : storage.nonEmptyViews()) {
@@ -65,12 +64,11 @@ public final class FabricPipeItemAccess implements PipeItemAccess {
                     return null;
                 }
 
-                // [stated] Oct 7 MOST WORN FIRST: a damageable item gives the most damaged copy of that item. Found
-                // first, then offered - same measuring as before, just aimed at the right variant.
+                // Most worn first: a damageable item gives the most damaged copy of that item.
                 net.fabricmc.fabric.api.transfer.v1.item.ItemVariant chosen = null;
                 var chosenDamage = -1;
 
-                // Oct 13 hardening: one look reads at most MAX_VIEWS entries of a huge modded storage.
+                // One look reads at most MAX_VIEWS entries of a huge modded storage.
                 var looked = 0;
 
                 for (var view : storage.nonEmptyViews()) {
@@ -174,7 +172,7 @@ public final class FabricPipeItemAccess implements PipeItemAccess {
                 return null;
             }
 
-            /** Oct 13 hardening - takes back what the pipe just put in, when its source gave less than promised. */
+            /** Takes back what the pipe just put in, when its source gave less than promised. */
             @Override
             public int retract(ItemStack like, int count) {
                 if (like.isEmpty() || count <= 0 || Transaction.isOpen()) {

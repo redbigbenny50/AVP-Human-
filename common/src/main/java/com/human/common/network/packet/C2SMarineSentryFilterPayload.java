@@ -9,11 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A player applying a sentry's target filter.
- * <p>
- * Carries no entity id on purpose. The server takes the marine from the container the player currently has open, which
- * is the same validation vanilla's own container-button packet relies on - so a client cannot use this to reconfigure a
- * marine it was never allowed to open, or one on the other side of the world.
+ * A player applying a sentry's target filter. Carries no entity id on purpose: the server takes the marine from the
+ * container the player has open, so a client can't reconfigure a marine it never opened.
  */
 public record C2SMarineSentryFilterPayload(
     SentryTargetFilter filter

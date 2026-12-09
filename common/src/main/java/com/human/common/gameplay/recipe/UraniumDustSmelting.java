@@ -18,17 +18,11 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Other mods' uranium dust in the Uranium Processor ([stated] Nov 12): "if say oritech or mekanism needs 1 uranium dust
- * to make an ingot then the 4 slots would make 4 ingots". So anything tagged {@code c:dusts/uranium} makes, per
- * chamber, exactly what that mod's own furnace recipe makes from one dust - read from the live smelting recipes, never
- * assumed, so it always matches whatever the other mod does.
+ * Other mods' uranium dust ({@code c:dusts/uranium}) in the Uranium Processor: each chamber makes exactly what that
+ * mod's own furnace recipe makes from one dust, read from the live smelting recipes. An
+ * {@code avp_human:uranium_processing} recipe takes precedence; a dust with no smelting recipe is refused.
  * <p>
- * A dust with an {@code avp_human:uranium_processing} recipe uses that recipe instead (the machine logic checks recipes
- * first); a dust with no smelting recipe is simply not accepted.
- * </p>
- * <h2>COST</h2> Worked out once per recipe manager and cached; a reload or a new server builds a fresh table. The table
- * is keyed on the manager AND the recipe collection it hands out, because the client keeps one manager for the whole
- * session and swaps its recipes on every join and reload.
+ * Cached per recipe manager and recipe collection, since the client keeps one manager and swaps its recipes on join.
  */
 public final class UraniumDustSmelting {
 

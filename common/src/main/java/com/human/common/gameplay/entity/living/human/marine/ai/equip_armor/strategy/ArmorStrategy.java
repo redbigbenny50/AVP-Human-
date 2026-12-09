@@ -14,9 +14,7 @@ public interface ArmorStrategy extends ItemStrategy {
             && armorItem.getEquipmentSlot() == type().getSlot();
     }
 
-    /**
-     * @param defense
-     */
+    /** How much each armour stat counts when scoring a piece. */
     record Weights(
         double defense,
         double toughness,

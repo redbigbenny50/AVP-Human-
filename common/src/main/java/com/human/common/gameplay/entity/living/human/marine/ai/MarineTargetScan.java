@@ -10,28 +10,11 @@ import java.util.List;
 import java.util.function.BiPredicate;
 
 /**
- * One marine's target scan: which enemies it can see right now, nearest first.
- * <p>
- * 🚨 Oct 5 - THE COST IT REPLACES, MEASURED BY {@code /blib perf}. The old sensor took every living thing in the
- * marine's 40-block sense cache, ran the full threat check on each, and sight-checked (a raycast) every one that passed
- * - on every tick, for every marine. At night beside a camp that is dozens of raycasts per marine per tick: one marine
- * measured 384 µs of AI per tick with no path searches at all.
- * </p>
- * <p>
- * ⭐ WHAT IT DOES INSTEAD. All the cheap rules first (allies, leader, cloak, sentry filter, self defence, the hunt
- * rules); then the survivors are sight-checked NEAREST FIRST, stopping at {@link #MAX_VISIBLE_TARGETS} in sight or
- * {@link #MAX_SIGHT_CHECKS} raycasts. The answer is kept for {@link #SCAN_INTERVAL_TICKS} ticks; in between, only
- * targets that died or despawned are dropped. A fresh scan happens at once when the marine is hit, or when the list it
- * held has emptied. Each marine's scan tick is offset by its entity id, so a camp does not all scan on the same tick.
- * </p>
- * <p>
- * [stated] Oct 5: "lets give it a try at youre preference" - and 6 rather than 8 visible targets. Six is still more
- * than the four at which weapon choice stops caring how big the crowd is (GunStrategy's crowd score), and the marine
- * always shoots the nearest anyway.
- * </p>
- * <p>
- * Server thread only, one instance per marine. Switched off by {@code /gamerule humanMarineTargetScanCap false}.
- * </p>
+ * One marine's target scan: which enemies it can see, nearest first. Cheap rules run first, then survivors are
+ * sight-checked nearest first, stopping at {@link #MAX_VISIBLE_TARGETS} in sight or {@link #MAX_SIGHT_CHECKS}
+ * raycasts. Reused for {@link #SCAN_INTERVAL_TICKS} ticks (dropping dead targets), rescanned at once when hit or
+ * when the list empties; scan ticks are staggered by entity id. Server thread only. Switched off by
+ * {@code /gamerule humanMarineTargetScanCap false}.
  */
 public final class MarineTargetScan {
 
@@ -64,7 +47,7 @@ public final class MarineTargetScan {
     public List<LivingEntity> sense(Marine marine, BiPredicate<Marine, LivingEntity> isEligible) {
         var now = marine.tickCount;
 
-        // Oct 24 - a facehugged marine sees nothing to shoot at (AbstractHuman.isFacehugged).
+        // A facehugged marine sees nothing to shoot at (AbstractHuman.isFacehugged).
         if (com.human.common.gameplay.entity.living.human.AbstractHuman.isFacehugged(marine)) {
             targets = List.of();
             hasScanned = false;
@@ -82,9 +65,8 @@ public final class MarineTargetScan {
 
             var stillThere = withoutTheDead(targets);
 
-            // ⚠ Rescan the moment a held list runs out - a marine that just killed its last target should find the next
-            // one now, not up to a quarter second later. An empty list that was ALREADY empty waits for the interval,
-            // or a quiet camp would scan every tick.
+            // Rescan the moment a held list runs out so the next target is found now. A list that was already empty waits
+            // for the interval, or a quiet camp would scan every tick.
             if (!stillThere.isEmpty()) {
                 targets = stillThere;
                 return targets;

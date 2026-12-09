@@ -28,25 +28,10 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * The USCM marine-base building set: 50 blocks.
- * <p>
- * [stated] Sep 28: every USCM block is printed in the FABRICATOR only (no crafting-table recipe) and needs the USCM
- * LICENSE; none can be made into an individual blueprint, just like the USCM machine editions. Both rules come from the
- * {@code avp_human:faction/uscm} item tag every one of these items is in - the fabricator reads it for the license and
- * the blueprint table refuses anything in it.
- * <ul>
- * <li>Most blocks are plain cubes on composite/steel strength.</li>
- * <li>{@code composite_wall} rotates at random when placed - done in its blockstate file, no code.</li>
- * <li>{@code bordered_composite_wall} can go upside down ({@link FlippableWallBlock}).</li>
- * <li>Wall patterns with a direction use a pillar axis so they run vertical or horizontal; floor patterns with a
- * direction face the way the player looks ({@link FloorFacingBlock}).</li>
- * <li>Every light block gives light level 15, like vanilla lights.</li>
- * <li>The two lockers are storage that opens like a barrel and spills its contents when broken
- * ({@link LockerBlock}).</li>
- * <li>The window connects to its own kind, one steel frame round the whole window ({@link ConnectedWindowBlock}).</li>
- * </ul>
- * Models, blockstates and item models are hand-written under {@code assets/avp_human}; loot, names and the pickaxe tag
- * come from datagen, which reads {@link #ALL} and {@link #ENGLISH_NAMES}.
+ * The USCM marine-base building set: 50 blocks, printed only in the fabricator with the USCM license and never as
+ * individual blueprints (both via the {@code avp_human:faction/uscm} item tag). Most are plain cubes; some flip, face
+ * the player or run on a pillar axis, lockers open like barrels, and the window connects to its own kind. Models are
+ * hand-written; loot, names and tags come from datagen via {@link #ALL} and {@link #ENGLISH_NAMES}.
  */
 public final class HumanUscmBlocks {
 
@@ -204,10 +189,7 @@ public final class HumanUscmBlocks {
 
     private static final List<FacilityShape> SHAPES_MUTABLE = new ArrayList<>();
 
-    /**
-     * [stated] Oct 30: slabs, stairs and walls for the composite and USCM wall faces; slabs and stairs for the USCM
-     * floors.
-     */
+    /** Slabs, stairs and walls for the composite and USCM wall faces; slabs and stairs for the USCM floors. */
     public static final List<FacilityShape> SHAPES = Collections.unmodifiableList(SHAPES_MUTABLE);
 
     static {
@@ -223,9 +205,8 @@ public final class HumanUscmBlocks {
     private HumanUscmBlocks() {}
 
     /**
-     * Steel-strength properties, from a FRESH builder every call. Some blocks here chain {@code lightLevel} or
-     * {@code noOcclusion} onto the result; a fresh builder guarantees that can never leak into another block's
-     * properties, whatever the shared {@code STEEL} builder does internally.
+     * Steel-strength properties from a fresh builder every call, so a {@code lightLevel} or {@code noOcclusion} chained
+     * onto one block can never leak into another's.
      */
     private static BlockBehaviour.Properties steel() {
         return HumanBlockProperties.STEEL_SUPPLIER.get().build();

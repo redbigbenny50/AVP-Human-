@@ -19,8 +19,7 @@ public final class MarineModeCodec {
     ) {
         return schema.getField(input, TYPE)
             .andThen(schema::getStringValue)
-            // ⚠ The type string is the ENTIRE payload - see encode. Handing `input` (a map) to the enum sub-codecs
-            // would have them try to read a string and fail, which is the mirror image of the encode bug.
+            // The type string is the whole payload (see encode); the enum sub-codecs would fail reading a map.
             .andThen(type -> switch (type) {
                 case KEY_FOLLOW -> Result.<MarineMode, T>ok(MarineMode.FOLLOW);
                 case KEY_HOLD -> Result.<MarineMode, T>ok(MarineMode.HOLD);
@@ -30,24 +29,9 @@ public final class MarineModeCodec {
     }
 
     /**
-     * ⚠⚠ THE BASE MUST BE A MAP, NOT THE ENUM'S OWN ENCODING. This previously built each branch on top of
-     * {@code MarineMode.Follow.CODEC.encode(...)}, but those are {@code EnumCodec}s, so what came back was the bare
-     * STRING {@code "INSTANCE"} — and {@code createField} cannot add a {@code type} key to a string. The mode therefore
-     * persisted as a naked {@code "INSTANCE"} tag, and {@link #decode} then failed its very first step
-     * ({@code schema.getField(input, TYPE)}) on every world load:
-     *
-     * <pre>
-     * [Server thread/ERROR] [avp_human/]: Failed to load tag 'mode'. Tag: "INSTANCE"
-     * </pre>
-     * <p>
-     * The consequence was silent because {@code readAdditionalSaveData} uses {@code inspectErr} (log, do not throw):
-     * every marine came back on its DEFAULT mode, so a marine left on HOLD or SENTRY reverted to FOLLOW on every reload
-     * — the exact bug the persistence was added to fix.
-     * </p>
-     * <p>
-     * ⚠ The three enum sub-codecs are deliberately no longer called at all. Each enum has a single INSTANCE, so the
-     * {@code type} string IS the whole payload; encoding the constant name as well only re-created the confusion.
-     * </p>
+     * The base must be a map, not the enum's own encoding: an {@code EnumCodec} yields a bare string that
+     * {@code createField} cannot add a {@code type} key to, so every marine reloaded on its default mode. Each enum
+     * has one INSTANCE, so the {@code type} string is the whole payload.
      */
     public static <T> T encode(
         CodecSchema<T> schema,

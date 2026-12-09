@@ -14,15 +14,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Quarry-Com screen's container ([stated] Oct 15: tabs WORK AREA, SETTINGS, PROGRESS, STORAGE; START/STOP in the
- * header on every tab).
- * <p>
- * Tabs are client-side. Slots exist all the time and report themselves inactive off their tab, which is how vanilla
- * hides a slot. The player's inventory sits in a different place on PROGRESS (beside the upgrades) and STORAGE (under
- * the storage grid), so it is added twice - one set per tab, both the same inventory.
- * </p>
- * <h2>THE 128 SLOTS</h2> Only 32 are shown at once (8 wide, 4 rows) and the view scrolls. The visible slots look into
- * the storage through {@link ScrolledView}; the scroll row is a menu button, so the server's view follows the client's.
+ * The Quarry-Com screen's container: tabs WORK AREA, SETTINGS, PROGRESS, STORAGE, with START/STOP on every tab. Tabs
+ * are client-side; off-tab slots report inactive. The player inventory is added twice (PROGRESS and STORAGE place it
+ * differently). Only 32 of the 128 storage slots show at once, through {@link ScrolledView}; the scroll row is a menu
+ * button so the server's view follows.
  */
 public class QuarryTerminalMenu extends AbstractContainerMenu {
 
@@ -160,7 +155,7 @@ public class QuarryTerminalMenu extends AbstractContainerMenu {
 
     public static final int DATA_MAP = DATA_PROBLEM + 9;
 
-    /** Mining progress (phase 4a). All fit the 16 bits a data slot carries: no block counts, only layers. */
+    /** Mining progress. All fit the 16 bits a data slot carries: no block counts, only layers. */
     public static final int DATA_MINING = DATA_MAP + QuarryTerminalBlockEntity.MAP_SIZE * QuarryTerminalBlockEntity.MAP_SIZE;
 
     public static final int DATA_CHUNK = DATA_MINING;
@@ -173,7 +168,7 @@ public class QuarryTerminalMenu extends AbstractContainerMenu {
 
     public static final int DATA_LAYERS_TOTAL = DATA_MINING + 4;
 
-    /** BLOCKS MINED in two 16-bit halves (a data slot carries 16 bits; a 3 x 3 area is ~885,000 blocks). */
+    /** Blocks mined, in two 16-bit halves (a 3 x 3 chunk area is ~885,000 blocks). */
     public static final int DATA_MINED_LO = DATA_MINING + 5;
 
     public static final int DATA_MINED_HI = DATA_MINING + 6;
@@ -189,7 +184,7 @@ public class QuarryTerminalMenu extends AbstractContainerMenu {
 
     public static final int DATA_TANK_FLUID = DATA_MINING + 11;
 
-    /** REFILL (phase 4c). */
+    /** Refill. */
     public static final int DATA_FILL_RUNNING = DATA_MINING + 12;
 
     public static final int DATA_REFILL_MIN = DATA_MINING + 13;

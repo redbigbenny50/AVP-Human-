@@ -12,17 +12,9 @@ public class GunInputHandler {
     private static boolean wasFiring;
 
     /**
-     * Drives gun fire from vanilla's own resolved attack signal.
-     * <p>
-     * ⚠⚠ TAKE THE FLAG, DO NOT READ THE KEY. {@code attackDown} is the exact boolean {@code Minecraft.handleKeybinds}
-     * passes to {@code continueAttack}, and it is the ONLY place a controller mod's attack input exists. Controllable
-     * delivers its attack button with an {@code @ModifyExpressionValue} on the {@code KeyMapping.isDown()} call INSIDE
-     * that argument expression - it never touches the KeyMapping itself. So reading {@code options.keyAttack.isDown()}
-     * here, as this used to, returns the RAW keyboard state and a controller trigger can swing a sword but never fires
-     * a gun.
-     * <p>
-     * Taking the flag also inherits vanilla's own screen and mouse-grabbed checks for free, since they are part of the
-     * same expression - and it works for ANY input mod that patches that call, not just Controllable.
+     * Drives gun fire from vanilla's resolved attack flag, the value {@code handleKeybinds} passes to
+     * {@code continueAttack}. Don't read {@code keyAttack.isDown()}: controller mods such as Controllable inject their
+     * attack input into that expression only, so the raw key never sees it.
      */
     public static void tick(Minecraft minecraft, boolean attackDown) {
         if (!attackDown || !isTryingToFireGun(minecraft)) {
@@ -38,10 +30,9 @@ public class GunInputHandler {
         firingTicks++;
 
         if (itemStack.getItem() instanceof GunItem gunItem) {
-            // [stated] Oct 18 - an EMPTY chem thrower with more than one vapor carried: the wheel is only ever opened
-            // by the reload key, so a player can carry it empty "without a menu floating in front of me until i make a
-            // decision" - the trigger just says how. (One kind carried: the server loads it on the trigger.)
-            // ⚠ Here, not in the fire pipeline: the pipeline runs on the SERVER only.
+            // An empty chem thrower with more than one vapor carried: the trigger only says to use the reload key, so
+            // the wheel never pops up unasked. With one kind, the server loads it on the trigger. Done here because
+            // the fire pipeline runs on the server only.
             if (
                 com.human.common.gameplay.item.gun.chem.ChemThrowerReloading.isChemThrower(itemStack)
                     && itemStack.getOrDefault(com.human.common.registry.init.HumanDataComponents.AMMUNITION.get(), 0) <= 0
@@ -59,12 +50,11 @@ public class GunInputHandler {
     }
 
     /**
-     * Everything about firing EXCEPT the attack signal itself, which arrives as the flag above. The screen and
-     * mouse-grabbed tests are kept as a belt-and-braces guard - vanilla folds them into the same expression, but this
-     * method is cheap and a future caller might not.
+     * Everything about firing except the attack signal. The screen and mouse-grabbed tests repeat vanilla's own as a
+     * cheap guard for other callers.
      */
     private static boolean isTryingToFireGun(Minecraft minecraft) {
-        // Dec 4 - a spectator keeps the gun it was holding, but has no trigger to pull.
+        // A spectator keeps the gun it was holding, but cannot fire it.
         return minecraft.screen == null
             && minecraft.player != null
             && !minecraft.player.isSpectator()

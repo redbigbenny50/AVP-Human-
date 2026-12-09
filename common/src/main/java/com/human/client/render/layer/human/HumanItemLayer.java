@@ -28,9 +28,7 @@ public class HumanItemLayer<T extends AbstractHuman> extends AzBlockAndItemLayer
 
     @Override
     protected ItemDisplayContext getTransformTypeForStack(AzBone bone, ItemStack stack, T animatable) {
-        // Nov 8 - the off hand is the LEFT hand: it used the right hand's context too, so off-hand items (the
-        // dual-wield
-        // dagger, shields) were drawn with right-hand angles on the left arm.
+        // The off hand is the left hand; using the right hand's context drew off-hand items with right-hand angles.
         return LEFT_HAND.equals(bone.getName()) ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
     }
 
@@ -40,9 +38,8 @@ public class HumanItemLayer<T extends AbstractHuman> extends AzBlockAndItemLayer
         context.poseStack().mulPose(Axis.YP.rotationDegrees(0));
         context.poseStack().mulPose(Axis.ZP.rotationDegrees(0f));
         context.poseStack().translate(0.0D, 0.1D, -0.1D);
-        // Nov 8 - drawn here instead of through super: BLib's AzBlockAndItemLayer always passes leftHand=false, and
-        // vanilla mirrors a left-hand item only through that flag. Every avp_human item keeps identical left/right
-        // display values and relies on it (1025 of them; none is hand-mirrored to compensate).
+        // Drawn here instead of through super: BLib's AzBlockAndItemLayer always passes leftHand=false, and vanilla
+        // mirrors a left-hand item only through that flag. avp_human items rely on it for their left/right display.
         var displayContext = getTransformTypeForStack(bone, itemStack, animatable);
         net.minecraft.client.Minecraft.getInstance()
             .getItemRenderer()

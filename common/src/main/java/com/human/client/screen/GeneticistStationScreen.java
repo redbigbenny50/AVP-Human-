@@ -11,15 +11,8 @@ import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The Geneticist Station's cleanser screen, built to the approved mockup ([stated] Oct 29:
- * geneticist_station_ingame_scale3.png). A worktable screen like the blueprint table - MUTHUR green panel, vanilla
- * frame and inventory - with a title row above the panel.
- * <p>
- * Panel (all y below are +{@link GeneticistStationMenu#TOP} for the title row): syringe slot (26,25) and cleanser slot
- * (26,51) joined by a bracket and arrow to the output (134,38); the info box (50-126 x 11-38) says what the shot will
- * do; the segmented progress bar (50-125 x 51-58) fills amber while cleansing and turns green when done; the status
- * line sits under it at (50,63). Every line was measured against its frame in the mockup.
- * </p>
+ * The Geneticist Station's cleanser screen, built to the approved mockup: MUTHUR-green panel, vanilla frame and
+ * inventory, and a title row above the panel. Panel y values below are offset by {@link GeneticistStationMenu#TOP}.
  */
 public class GeneticistStationScreen extends AbstractContainerScreen<GeneticistStationMenu> {
 
@@ -49,7 +42,7 @@ public class GeneticistStationScreen extends AbstractContainerScreen<GeneticistS
     protected void renderBg(@NotNull GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
 
-        // Faint outlines of what goes in an EMPTY slot.
+        // Faint outlines of what goes in an empty slot.
         if (menu.slots.get(GeneticistStationMenu.SYRINGE_SLOT).getItem().isEmpty()) {
             graphics.blit(TEXTURE, leftPos + 26, topPos + 25 + TOP, 176, 0, 16, 16);
         }
@@ -156,7 +149,7 @@ public class GeneticistStationScreen extends AbstractContainerScreen<GeneticistS
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
 
-        // Hovering an EMPTY input says what goes in it.
+        // Hovering an empty input says what goes in it.
         if (hoveredSlot != null && !hoveredSlot.hasItem() && menu.getCarried().isEmpty()) {
             if (hoveredSlot.index == GeneticistStationMenu.SYRINGE_SLOT) {
                 com.human.client.screen.widget.GuiText.tooltip(

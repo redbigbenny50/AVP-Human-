@@ -8,10 +8,10 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import team.reborn.energy.api.EnergyStorage;
 
 /**
- * The wiring tool and gene reader as Team Reborn Energy items on Fabric ([stated] Nov 13), so the charging hub's plate
- * (through {@link FabricItemEnergyBridge}) and other mods' chargers can fill them. RECEIVE ONLY: a tool is never a
- * power source. As with the batteries, the change goes back through the context, inside the caller's transaction.
- * Registered beside the batteries (see {@link FabricBatteryEnergy#register}).
+ * The wiring tool and gene reader as Team Reborn Energy items on Fabric, so the charging hub (through
+ * {@link FabricItemEnergyBridge}) and other mods' chargers can fill them. Receive only: a tool is never a power source.
+ * As with the batteries, changes go through the context inside the caller's transaction. Registered beside the
+ * batteries (see {@link FabricBatteryEnergy#register}).
  */
 public final class FabricToolEnergy implements EnergyStorage {
 

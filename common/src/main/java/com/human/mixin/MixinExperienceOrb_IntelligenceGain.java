@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * [stated] Oct 30: the Intelligence gene raises the XP a player gets from orbs (see PlayerIntelligence). Wraps the one
- * call in {@code playerTouch} that hands the orb's points (after any Mending repair) to the player.
+ * The Intelligence gene raises the XP a player gets from orbs (see PlayerIntelligence). Wraps the call in
+ * {@code playerTouch} that hands the orb's points (after any Mending repair) to the player.
  */
 @Mixin(ExperienceOrb.class)
 public abstract class MixinExperienceOrb_IntelligenceGain {

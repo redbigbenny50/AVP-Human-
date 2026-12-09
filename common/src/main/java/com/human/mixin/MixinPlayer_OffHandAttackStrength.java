@@ -21,9 +21,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinPlayer_OffHandAttackStrength implements OffHandAttacker {
 
     /**
-     * A hand at or above this fraction of its cooldown counts as recovered. Matched to the point vanilla stops calling
-     * a hit weak - below it a swing is a tap, and letting the off hand strike there would turn dual wielding into a
-     * flurry of chip damage rather than two proper strikes.
+     * A hand at or above this fraction of its cooldown counts as recovered: where vanilla stops calling a hit weak, so
+     * dual wielding gives two proper strikes rather than chip damage.
      */
     @Unique
     private static final float AVP_HUMAN$READY_THRESHOLD = 0.9F;

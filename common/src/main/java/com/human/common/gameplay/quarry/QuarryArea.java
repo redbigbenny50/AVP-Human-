@@ -8,12 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The geometry of a quarry's work area, worked out from where the terminal stands.
- * <h2>THE GRID</h2> Seen from the terminal's screen, looking at the chunk: DEPTH counts chunks away (1 = the chunk the
- * terminal's back touches), LATERAL counts chunks to the player's right (+) or left (-). The area is up to 3 x 3 chunks
- * ([stated] Oct 5) and must include the depth-1 chunk straight ahead, so it can only use depths 1-3 and laterals -2..2.
- * <h2>THE FRAME</h2> [stated] Oct 15: a ring one block outside the area at the quarry's own level, the four corners
- * going up four blocks, then a second ring on top - 2 rings + 16 leg blocks.
+ * The geometry of a quarry's work area, from where the terminal stands. DEPTH counts chunks away (1 = the chunk the
+ * terminal's back touches), LATERAL chunks to the player's right (+) or left (-). The area is up to 3 x 3 and must
+ * include the depth-1 chunk straight ahead, so depths 1-3 and laterals -2..2. The frame is a ring one block outside the
+ * area at the quarry's level, four corner legs {@link #LEG_HEIGHT} tall, and a second ring on top.
  */
 public final class QuarryArea {
 
@@ -58,11 +56,8 @@ public final class QuarryArea {
     }
 
     /**
-     * Oct 17 - [stated] "you can only choose a 3x3 but a 3x5 area is what can be chosen so im kinda confused". The 3 x
-     * 3 may sit centred on the front chunk or one column to either side, so the map holds 5 columns - but only 3 of
-     * them can ever be in one area. Whether {@code (depth, lateral)} can still be ADDED to {@code mask} and leave a
-     * 3-wide area that includes the front chunk: the columns of the selection, the new chunk and the front chunk
-     * (lateral 0) must all fit in 3. Depth always fits - there are only 3 rows.
+     * Whether {@code (depth, lateral)} can be added to {@code mask} and still leave an area at most 3 columns wide that
+     * includes the front chunk (lateral 0). The map shows 5 columns because the 3 x 3 may sit one column to either side.
      */
     public static boolean canAdd(int mask, int depth, int lateral) {
         if (!isCandidate(depth, lateral)) {

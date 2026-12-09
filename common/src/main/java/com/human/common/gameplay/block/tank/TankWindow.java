@@ -4,9 +4,9 @@ import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Which part of the centred window a block carries on the faces along one axis. FULL on odd widths (the middle block);
- * on even widths the window straddles the middle seam: LOW is the half on the lower-coordinate block, HIGH the half on
- * the higher. NONE everywhere else, and everywhere when windows are off.
+ * Which part of the centred window a block carries on the faces along one axis. FULL is the middle block on odd
+ * widths; on even widths LOW and HIGH are the halves either side of the middle seam. NONE elsewhere, or when
+ * windows are off.
  */
 public enum TankWindow implements StringRepresentable {
 

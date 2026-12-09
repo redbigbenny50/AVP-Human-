@@ -11,14 +11,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.Map;
 
 /**
- * A colonist's job. [stated] Sep 30: the colonist mob belongs to avp_human; professions can come from any mod - the
- * electrician is avp_human's, the navigator is the dropship mod's. A mod registers its own with
- * {@link ColonistProfessions#register} during its setup, and the colonist does the rest: claiming a free workstation
- * within 8 blocks, wearing the outfit, walking back to the station, trading, and losing the job when the station is
- * broken or claimed by another colonist.
- * <h2>WHAT A PROFESSION DECIDES</h2> Only what differs between jobs: which block is its workstation, what it wears, its
- * trade screen's title, and its trades. Per-colonist state a profession wants to keep (a trade tab, sold-out counters)
- * goes in {@link ColonistEntity#getProfessionData()}, which is saved with the colonist.
+ * A colonist's job; any mod can add one with {@link ColonistProfessions#register} during setup. The colonist
+ * handles the rest: claiming a free workstation within 16 blocks, the outfit, trading, and losing the job when
+ * the station breaks. A profession decides only its workstation, outfit, title and trades; per-colonist state goes
+ * in {@link ColonistEntity#getProfessionData()}.
  */
 public interface ColonistProfession {
 

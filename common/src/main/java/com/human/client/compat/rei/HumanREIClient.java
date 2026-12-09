@@ -19,7 +19,7 @@ public class HumanREIClient implements REIClientPlugin {
 
         registry.addWorkstations(IndustrialCategory.INDUSTRIAL_FURNACE, EntryStacks.of(HumanBlocks.INDUSTRIAL_FURNACE.get()));
 
-        // Oct 24 - where every blueprint is found (BlueprintSources), and the blueprint table's scan and copy.
+        // Where every blueprint is found (BlueprintSources), and the blueprint table's scan and copy.
         registry.add(new BlueprintSourceDisplays.SourceCategory());
         registry.add(
             new HumanMachineDisplays.MachineCategory(
@@ -38,7 +38,7 @@ public class HumanREIClient implements REIClientPlugin {
             EntryStacks.of(com.human.common.registry.init.HumanBlocks.BLUEPRINT_BLOCK.get())
         );
 
-        // Oct 24 - every machine with its own recipes gets a tab (see HumanMachineDisplays).
+        // Every machine with its own recipes gets a tab (see HumanMachineDisplays).
         registry.add(new HumanMachineDisplays.MachineCategory(HumanMachineDisplays.GRINDING, HumanMachineDisplays.grinder()));
         registry.add(new HumanMachineDisplays.MachineCategory(HumanMachineDisplays.PRESSING, HumanMachineDisplays.press()));
         registry.add(new HumanMachineDisplays.MachineCategory(HumanMachineDisplays.FREEZING, HumanMachineDisplays.freezer()));
@@ -66,7 +66,7 @@ public class HumanREIClient implements REIClientPlugin {
         for (var vaporizer : HumanMachineDisplays.vaporizers()) {
             registry.addWorkstations(HumanMachineDisplays.VAPORIZING, EntryStacks.of(vaporizer));
         }
-        // [stated] Nov 12 - the Uranium Processor's tab, all three editions as its workstations.
+        // The Uranium Processor's tab, with all three editions as workstations.
         registry.add(
             new HumanMachineDisplays.MachineCategory(
                 HumanMachineDisplays.URANIUM_PROCESSING,
@@ -103,8 +103,8 @@ public class HumanREIClient implements REIClientPlugin {
             HumanRecipes.INDUSTRIAL_FURNACE_RECIPE_TYPE.get(),
             IndustrialDisplay::new
         );
-        // [stated] Nov 12 - the computed raw ore block -> metal block recipes are not in the recipe manager, so the
-        // filler above never sees them; they are added as displays directly.
+        // The computed raw ore block -> metal block recipes are not in the recipe manager, so the filler above never
+        // sees them; add them as displays directly.
         var level = net.minecraft.client.Minecraft.getInstance().level;
         if (level != null) {
             for (var holder : com.human.common.gameplay.recipe.RawBlockSmelting.all(level.getRecipeManager(), level.registryAccess())) {
@@ -169,8 +169,8 @@ public class HumanREIClient implements REIClientPlugin {
     }
 
     /**
-     * [stated] Oct 17: without avp_alien, everything made from xeno blood - the acid tanks, buckets and fluids - is
-     * hidden, so nobody looks up an item they could never make. Matched by id, items and fluids alike.
+     * Without avp_alien, everything made from xeno blood (acid tanks, buckets, fluids) is hidden, so nobody looks up
+     * an item they could never make. Matched by id, items and fluids alike.
      */
     @Override
     public void registerEntries(me.shedaniel.rei.api.client.registry.entry.EntryRegistry registry) {

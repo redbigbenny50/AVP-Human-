@@ -9,9 +9,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Predicate;
 
 /**
- * A crate seen from a pipe. Every block of a crate returns a port on the SAME inventory and the SAME identity (the
- * master's position), so the pipe network treats a 3x3 or a container as one storage, not 27 or 45. It goes straight
- * through the crate's slot index, so it never scans all of a big crate's slots.
+ * A crate seen from a pipe. Every block of a crate returns a port on the same inventory and identity (the master's
+ * position), so the network treats a 3x3 or a container as one storage. Goes straight through the crate's slot index,
+ * so it never scans every slot.
  */
 final class CratePipePort implements PipeItemAccess.Port {
 
@@ -64,9 +64,8 @@ final class CratePipePort implements PipeItemAccess.Port {
 
             @Override
             public int take(int count) {
-                // The pipe has ALREADY put these items into the destination, so taking fewer than {@code count}
-                // here would duplicate them. Take from the peeked slot if it still holds this exact item, and make
-                // up any shortfall from other slots of the same item and components.
+                // The pipe has already put these items into the destination, so taking fewer than {@code count} would
+                // duplicate them. Take from the peeked slot, then make up any shortfall from matching slots.
                 var held = inventory.get(slot);
                 var taken = 0;
 
@@ -83,7 +82,7 @@ final class CratePipePort implements PipeItemAccess.Port {
         };
     }
 
-    /** Oct 13 hardening - takes back items the pipe just put in, when their source gave less than promised. */
+    /** Takes back items the pipe just put in, when their source gave less than promised. */
     @Override
     public int retract(ItemStack like, int count) {
         return inventory.extract(like, count, false).getCount();
@@ -99,7 +98,7 @@ final class CratePipePort implements PipeItemAccess.Port {
         return identity;
     }
 
-    /** Oct 13 - the crate's condensed list (each item once, with its total), straight from its item index. */
+    /** The crate's condensed list (each item once, with its total), straight from its item index. */
     @Override
     public void listContents(java.util.function.ObjIntConsumer<net.minecraft.world.item.ItemStack> sink) {
         for (var entry : inventory.summarize()) {

@@ -34,11 +34,8 @@ public final class CryoDisplay {
     }
 
     /**
-     * Dec 6 - [stated] "cryofrozen pillagers should have their banner and weapons removed or somehow put away until
-     * they are frozen. disarmed is what im saying." A pillager's crossbow stuck out through the tank's glass. The copy
-     * that is DRAWN in the tank has its hands emptied, and a banner worn on the head taken off (a raid captain's).
-     * Armour and helmets stay: they sit on the body. ⚠ Only this display copy is touched - the specimen's saved data
-     * keeps everything, so it thaws out holding what it was frozen with.
+     * Empties the hands of the copy drawn in the tank and takes off a banner worn on the head, so a pillager's crossbow
+     * doesn't poke through the glass. Only this display copy changes; the specimen thaws out with everything it had.
      */
     public static void disarm(Entity entity) {
         if (!(entity instanceof net.minecraft.world.entity.LivingEntity living)) {
@@ -61,11 +58,9 @@ public final class CryoDisplay {
     }
 
     /**
-     * [stated] Oct 19 (a queen sticking out of the top of her tank, and "floating off the bottom"). The copy's frozen
-     * pose as actually drawn: the posed model's box, {minX, minY, minZ, maxX, maxY, maxZ} in model space (blocks,
-     * before the body's turn and the mob's own scale). Measured by {@link CryoPose} from the bones every frame the copy
-     * is posed; the tank renderer fits and seats the specimen by THIS, not by its hitbox - a curled queen is a block
-     * taller than hers, and her pose does not start at her feet.
+     * The copy's frozen pose as drawn: the posed model's box {minX, minY, minZ, maxX, maxY, maxZ} in model space (blocks,
+     * before the body's turn and the mob's scale), measured by {@link CryoPose}. The tank fits the specimen by this, not
+     * its hitbox, since a curled queen is taller than her hitbox.
      */
     private static final Map<Entity, float[]> BOUNDS = new WeakHashMap<>();
 

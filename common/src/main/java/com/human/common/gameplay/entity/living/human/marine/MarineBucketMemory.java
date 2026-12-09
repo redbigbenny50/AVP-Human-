@@ -7,14 +7,9 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Oct 5 - dimensions where a bucket of water is no use. [stated] "for marines who attempt to use a bucket and no water
- * comes out or the fire doesnt extinguish have them smart enough to not try it again in that dimension. this should
- * cover dimensions that dont allow water that arent ultra hot."
- * <p>
- * Ultra-warm dimensions (the Nether) are known up front. Anything else is learned: a marine pours water at its feet and
- * either no water appears or it is still burning two seconds later, and from then on no marine reaches for a bucket to
- * fight fire in that dimension. Shared by all marines on the server; not saved, so a restart lets them check again.
- * </p>
+ * Dimensions where a water bucket is no use for fighting fire. Ultra-warm dimensions are known up front; others are
+ * learned when a marine pours at its feet and no water appears or it is still burning two seconds later. Shared by all
+ * marines on the server; not saved, so a restart lets them check again.
  */
 public final class MarineBucketMemory {
 

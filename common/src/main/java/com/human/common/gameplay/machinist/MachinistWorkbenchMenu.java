@@ -9,8 +9,8 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * [stated] Nov 16 - the Machinist's Workbench's menu: the electronics workstation's menu (same storage, same layout,
- * same craft-by-picking) working from the workbench's own lists, {@link MachinistCrafting#BENCH}.
+ * The Machinist's Workbench's menu: the electronics workstation's menu (same storage, layout and craft-by-picking)
+ * working from the workbench's own lists, {@link MachinistCrafting#BENCH}.
  */
 public class MachinistWorkbenchMenu extends ElectronicsWorkstationMenu {
 

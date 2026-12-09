@@ -4,14 +4,9 @@ import com.human.common.gameplay.block.entity.machine.ElectricMachineBlockEntity
 import net.minecraft.client.Minecraft;
 
 /**
- * The client side of a machine: its own animation clock and its working sound.
- * <h2>⭐ THE MACHINE'S OWN CLOCK</h2> [stated] Sep 29: machines must not animate in lockstep. The moment a machine is
- * seen to START working, the current game tick is recorded on it; its renderer counts frames from there and its sound
- * starts on the same tick. So each machine starts at frame 0 when it starts, and two started a minute apart stay a
- * minute apart.
- * <p>
- * This reads only the block state the server already syncs - no packet, no server work.
- * </p>
+ * The client side of a machine: its own animation clock and working sound. The tick a machine is seen to start
+ * working is recorded, so its animation and sound start at frame 0 and machines never animate in lockstep. Reads
+ * only the synced block state.
  */
 public final class MachineClientHooks {
 
@@ -42,17 +37,17 @@ public final class MachineClientHooks {
             machine.clientSound = null;
         }
 
-        // [stated] Oct 17: the vaporizer animates its geo model rather than a texture strip.
+        // The vaporizer animates its geo model rather than a texture strip.
         if (machine.getKind() == com.human.common.gameplay.machine.ElectricMachineKind.VAPORIZER) {
             VaporizerClientHooks.tick(machine, working);
         }
 
-        // [stated] Nov 12: the Uranium Processor's lid, rotor and screen clips on its geo model.
+        // The Uranium Processor's lid, rotor and screen clips on its geo model.
         if (machine.getKind() == com.human.common.gameplay.machine.ElectricMachineKind.URANIUM_PROCESSOR) {
             UraniumProcessorClientHooks.tick(machine, working);
         }
 
-        // [stated] Oct 17: the distributor's fog - placeholder particles in the vapor's colour.
+        // The distributor's fog: placeholder particles in the vapor's colour.
         if (machine instanceof com.human.common.gameplay.distributor.DistributorBlockEntity distributor) {
             DistributorClientHooks.tick(distributor, working);
         }

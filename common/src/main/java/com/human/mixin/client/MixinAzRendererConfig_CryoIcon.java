@@ -11,9 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * A CRYOLINK icon copy is drawn with the flat-green twin of its own texture (see {@link CryoIcon#flatFor}): the texture
- * the config would have used is swapped on the way out, and the render type is built from that twin. Every other entity
- * is untouched.
+ * A Cryolink icon copy is drawn with the flat-green twin of its texture (see {@link CryoIcon#flatFor}): the texture is
+ * swapped on the way out and the render type built from the twin. Every other entity is untouched.
  */
 @Mixin(value = AzRendererConfig.class, remap = false)
 public abstract class MixinAzRendererConfig_CryoIcon {
@@ -43,10 +42,8 @@ public abstract class MixinAzRendererConfig_CryoIcon {
     }
 
     /**
-     * [stated] Oct 3: a frozen marine's portrait showed only its eyes. For the humans BLib passes the ENTITY as null
-     * and the marine as the ANIMATABLE, so a check on the entity alone never saw the icon: the texture was not
-     * flattened and only human/base's own four eye pixels drew. The layer hook already looks at the animatable; this
-     * matches it.
+     * For humans BLib passes the entity as null and the marine as the animatable, so both are checked; checking only the
+     * entity left a frozen marine's portrait showing just its eyes.
      */
     private static boolean avp_human$isIcon(Entity entity, Object animatable) {
         var target = entity != null ? entity : animatable instanceof Entity animatableEntity ? animatableEntity : null;

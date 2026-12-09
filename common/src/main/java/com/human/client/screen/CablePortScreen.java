@@ -86,7 +86,6 @@ public class CablePortScreen extends AbstractContainerScreen<CablePortMenu> {
             var y = topPos + ROW_Y + row * ROW_H;
             var external = menu.hasExternal(face);
 
-            // What the face touches.
             if (minecraft != null && minecraft.level != null) {
                 var block = minecraft.level.getBlockState(cable.relative(face)).getBlock();
                 var icon = new ItemStack(block.asItem());

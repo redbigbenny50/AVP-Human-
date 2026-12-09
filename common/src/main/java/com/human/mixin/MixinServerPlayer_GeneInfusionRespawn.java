@@ -8,10 +8,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * [stated] Oct 30: a player respawns with their gene infusion still active - "another reason to be different from
- * potions". Vanilla builds the respawned player and copies what it keeps in {@code restoreFrom(old, keepEverything)};
- * effects are not among them and neither is the gene manager, so the infusion is copied here, after vanilla's copy,
- * with the time that was left. Covers both a death respawn and the return from the End.
+ * A player respawns with their gene infusion still active. Vanilla's {@code restoreFrom} copies neither effects nor
+ * the gene manager, so the infusion and its remaining time are copied here, after it. Covers death and the End return.
  */
 @Mixin(ServerPlayer.class)
 public abstract class MixinServerPlayer_GeneInfusionRespawn {

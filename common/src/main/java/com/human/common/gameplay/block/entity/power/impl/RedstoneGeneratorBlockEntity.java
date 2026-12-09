@@ -7,12 +7,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The redstone generator. [stated] Oct 3: an infinite power source, but a SMALL one - 16 FE a tick, less than a solar
- * panel's dimmest output, with no fuel and no conditions. Enough for one low-power device; its main use is the dropship
- * plugin's terminal, oxygen machine and the like, which are sized to draw no more than this.
- * <p>
- * It works like every other producer: it offers {@link #OUTPUT} each tick and the grid takes what it needs, up to that.
- * </p>
+ * The redstone generator: an endless but small power source, {@link #OUTPUT} FE a tick with no fuel or conditions.
+ * Enough for one low-power device such as a desk terminal. Like every producer, it offers its output each tick and the
+ * grid takes what it needs.
  */
 public class RedstoneGeneratorBlockEntity extends PowerNodeBlockEntity implements PowerNode.PowerProducer {
 

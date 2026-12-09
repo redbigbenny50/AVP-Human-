@@ -18,20 +18,11 @@ import java.util.Optional;
 import java.util.WeakHashMap;
 
 /**
- * Dec 7 - what our block entities need to put their saved data right when a structure places them (see BLib's
- * {@code StructurePlacedBlockEntity}). [stated] "check and fix" the blocks that save settings by compass direction or
- * as a fixed spot in the world.
- * <p>
- * Turning per-face data needs only the mirror and rotation, which BLib hands over. A link to another block (a device's
- * fuse panel, a panel's devices) is saved as a position in the world the structure was BUILT in, and a template does
- * not keep where that was. It can be worked out, though: a device in the template names its panel's old position, and
- * the panel is in the template too, so old position minus the panel's spot in the template is the old corner. With
- * that, any old position inside the template maps to where that block is now. A link to a block that was NOT part of
- * the template, or a template with no panel to work from, maps to nothing and the link is dropped - the same rule as a
- * ship move ({@code ShipMove.remap}).
- * </p>
- * Set by {@code MixinStructureTemplate_StructurePlacement} for the length of one {@code placeInWorld}, and only read
- * from inside it, so worldgen threads each see their own placement.
+ * Lets our block entities fix their saved data when a structure places them (see BLib's
+ * {@code StructurePlacedBlockEntity}). Per-face data only needs the mirror and rotation. Links saved as world positions
+ * from the build world are remapped through a panel found in the template; links outside it are dropped, as in
+ * {@code ShipMove.remap}. Set by {@code MixinStructureTemplate_StructurePlacement} for one {@code placeInWorld} only,
+ * so worldgen threads each see their own placement.
  */
 public final class StructurePlacement {
 
@@ -92,9 +83,9 @@ public final class StructurePlacement {
     }
 
     /**
-     * A link a structure-placed block read back. Saved as an offset ({@code fromOffset}), it already followed the block
-     * and only needs turning with the structure. Saved as an old world position (a structure built before links were
-     * saved as offsets), it is worked out with {@link #remap}. Null when the link cannot be kept.
+     * A link a structure-placed block read back. Saved as an offset ({@code fromOffset}), it already followed the
+     * block and only needs turning with the structure. Saved as an old world position (a structure built before links
+     * were saved as offsets), it is worked out with {@link #remap}. Null when the link cannot be kept.
      */
     public static @Nullable BlockPos relink(
         BlockPos self,

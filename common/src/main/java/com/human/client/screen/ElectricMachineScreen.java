@@ -21,36 +21,20 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The screen for every tier-1 cooking machine.
- * <h2>LAYOUT</h2> The main panel is his art, 176x166, one texture per machine. The lightning bolt fills from the bottom
- * as an item cooks, using his {@code indicator} sprite laid exactly over the bolt's grey interior at (83, 35) -
- * measured from the art, the same spot in all four.
- * <h2>THE LEFT PANEL</h2> [stated] Sep 29: "all machines should have a filter option on the left of the gui ... an item
- * filter ... and a priority". His GUI art has no panel for it, so it is drawn here in the same vanilla grey, joined to
- * the left edge:
- * <ul>
- * <li>the PRIORITY button on top - one, two or three bars for deferrable, default and critical, click to cycle</li>
- * <li>four FILTER slots below - click with an item to add it, click empty-handed to clear. Empty filter =
- * anything.</li>
- * <li>[stated] readme - the press only: its two KEEP switches below the filter, item output and fluid output. A red
- * cross means that output is being thrown away.</li>
- * </ul>
- * <h2>THE TANK</h2> The press, hydrator and freezer draw their tank where his art puts it
- * ({@link com.human.common.gameplay.machine.ElectricMachineKind.Tank}), filling from the bottom. A fluid he drew an
- * overlay for uses it ({@code textures/gui/container/fluid/<machine>_<fluid>_overlay.png} - water, lava, honey, latex);
- * any other fluid, from any mod, is drawn from its own texture and tint.
+ * The screen for every tier-1 cooking machine: a 176x166 panel per machine, with the bolt indicator filling from
+ * the bottom as an item cooks. A left panel holds the priority button, four filter slots (empty = anything) and,
+ * for the press, two KEEP switches (a red cross means that output is thrown away). Tank machines draw their
+ * fluid at {@link com.human.common.gameplay.machine.ElectricMachineKind.Tank}, using a hand-drawn overlay when
+ * one exists, else the fluid's own texture and tint.
  */
 public class ElectricMachineScreen extends AbstractContainerScreen<ElectricMachineMenu> {
 
     private static final ResourceLocation INDICATOR = HumanResources.location("textures/gui/container/machine_indicator.png");
 
-    /**
-     * [stated] Oct 2: empty side-panel slots show what they are for, in the same line-art style as the sentry GUI's
-     * slot symbols - drawn only while the slot is empty, like vanilla's empty armour slots.
-     */
+    /** Empty side-panel slots show what they are for, in the sentry GUI's line-art style, only while empty. */
     private static final ResourceLocation HUB_SYMBOL = HumanResources.location("textures/gui/container/slot/hub_chip.png");
 
-    /** Where the bolt is comes from the machine's layout - it moves between machines on his GUI art. */
+    /** The bolt's position comes from the machine's layout; it differs between machines. */
     private int indicatorX() {
         return menu.getKind().layout().indicatorX();
     }
@@ -85,15 +69,14 @@ public class ElectricMachineScreen extends AbstractContainerScreen<ElectricMachi
     private static final int SLOT_FILL = 0xFF8B8B8B;
 
     /**
-     * [stated] Oct 2: the machine's own area is a MUTHUR "screen" the player looks at (the Cryolink palette, carried by
-     * the textures); the title sits on it, so it is drawn in the screen's mint. Everything else - the frame, the side
-     * panel with its slots, and the player inventory - stays vanilla.
+     * The machine's own area is a MUTHUR screen (the Cryolink palette), so the title on it is drawn in mint.
+     * Everything else stays vanilla.
      */
     private static final int SCREEN_MINT = 0xFF6EF68D;
 
     private final ResourceLocation texture;
 
-    /** [stated] Oct 2: priority, filter, redstone and the press outputs - side buttons with pop-up sub-menus. */
+    // Priority, filter, redstone and the press outputs: side buttons with pop-up sub-menus.
     /** Protected so a machine's own screen (the distributor) can respect an open pop-up before handling its clicks. */
     protected com.human.client.screen.widget.MachineSideControls controls;
 
@@ -110,7 +93,7 @@ public class ElectricMachineScreen extends AbstractContainerScreen<ElectricMachi
         super.init();
         titleLabelX = (imageWidth - font.width(title)) / 2;
 
-        // [stated] Nov 12 - the Uranium Processor's title sits 2 px lower, giving the name room above the rotor.
+        // The Uranium Processor's title sits 2 px lower, giving the name room above the rotor.
         if (isUraniumProcessor()) {
             titleLabelY = 8;
         }
@@ -118,9 +101,8 @@ public class ElectricMachineScreen extends AbstractContainerScreen<ElectricMachi
     }
 
     /**
-     * The title sits on the machine's screen, so it is drawn in the screen's mint. [stated] Oct 2 the inventory label
-     * is left out: the screen runs down to the inventory, and the label already overlapped the press's and hydrator's
-     * pipes.
+     * The title is drawn in the screen's mint. The inventory label is left out: it overlapped the press's and
+     * hydrator's pipes.
      */
     @Override
     protected void renderLabels(@NotNull GuiGraphics graphics, int mouseX, int mouseY) {
@@ -131,9 +113,7 @@ public class ElectricMachineScreen extends AbstractContainerScreen<ElectricMachi
         }
     }
 
-    // ------------------------------------------------------------------------------------------------------------
-    // [stated] Nov 12 - the Uranium Processor's HEAT / PRES / SPIN readouts (the approved mockup)
-    // ------------------------------------------------------------------------------------------------------------
+    // The Uranium Processor's HEAT / PRES / SPIN readouts.
 
     /** The readouts' label colour - the screen's mid green; the values are the screen's mint. */
     private static final int READOUT_LABEL = 0xFF33974F;
@@ -240,7 +220,7 @@ public class ElectricMachineScreen extends AbstractContainerScreen<ElectricMachi
         graphics.fill(left + 1, top + 1, left + 2, bottom - 1, LIGHT);
         graphics.fill(left + 2, bottom - 2, right, bottom - 1, SHADOW);
 
-        // [stated] Oct 2: the side panel holds the four upgrade slots, one card each.
+        // The side panel holds the four upgrade slots, one card each.
         for (var index = 0; index < ElectricMachineBlockEntity.UPGRADE_SLOTS; index++) {
             drawWell(graphics, x + ElectricMachineMenu.FILTER_X - 1, y + ElectricMachineMenu.upgradeSlotY(menu.getKind(), index) - 1, 18);
         }
@@ -270,7 +250,7 @@ public class ElectricMachineScreen extends AbstractContainerScreen<ElectricMachi
         return ElectricMachineMenu.upgradeSlotY(menu.getKind(), ElectricMachineBlockEntity.UPGRADE_SLOTS - 1) + 17 + 4 - PANEL_Y;
     }
 
-    /** The tank, filled from the bottom - his overlay for the fluid if he drew one, else the fluid's own texture. */
+    /** The tank, filled from the bottom: the hand-drawn overlay for the fluid if there is one, else its own texture. */
     private void drawTank(GuiGraphics graphics, int x, int y) {
         var tank = menu.getKind().tank();
         var content = menu.getFluid();
@@ -346,10 +326,7 @@ public class ElectricMachineScreen extends AbstractContainerScreen<ElectricMachi
         return controls.keyPressed(keyCode) || super.keyPressed(keyCode, scanCode, modifiers);
     }
 
-    /**
-     * Clicks on the left panel or the side controls are not clicks outside the window - without this, clicking them
-     * would drop the held item.
-     */
+    /** Clicks on the left panel or side controls are not outside the window; otherwise they would drop the held item. */
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int button) {
         var inPanel = mouseX >= guiLeft + PANEL_X && mouseX < guiLeft && mouseY >= guiTop + PANEL_Y && mouseY < guiTop + PANEL_Y

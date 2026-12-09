@@ -12,20 +12,10 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Copied from avp_predator, where it keeps the net off a villager's empty hat; the frost overlay needs the same check.
- * <p>
- * Answers "does this villager actually have a hat?" the way vanilla answers it for itself.
- * <p>
- * A villager's {@code hat} / {@code hat_rim} parts are geometry on EVERY villager; whether anything shows is decided by
- * the textures. {@code VillagerProfessionLayer} reads a {@code villager} section from each texture's {@code .mcmeta}
- * ({@code "hat": "none" | "partial" | "full"}) for the biome TYPE texture and the PROFESSION texture. If either says
- * there is a hat, the hat has pixels and the net should cover it; if both say none (an unemployed plains villager), the
- * hat is invisible and the net must skip it — [stated] "detect if a villager is a farmer or not so you can turn
- * covering that hat layer on or off."
- * <p>
- * Texture paths follow vanilla's own convention:
- * {@code textures/entity/<villager|zombie_villager>/<type|profession>/<key>.png}. Results are cached per texture; the
- * cache is cleared on resource reload beside {@code NetTextureScale}.
+ * Whether a villager actually shows a hat, answered the way vanilla's {@code VillagerProfessionLayer} does: from the
+ * {@code "hat"} value in the {@code villager} section of its type and profession textures' {@code .mcmeta}. The hat
+ * parts exist on every villager, so the frost overlay must skip an invisible one. Copied from avp_predator's net.
+ * Results are cached per texture and cleared on resource reload beside {@code NetTextureScale}.
  */
 public final class VillagerHatMeta {
 
@@ -73,7 +63,7 @@ public final class VillagerHatMeta {
                 .map(VillagerMetaDataSection::getHat)
                 .orElse(VillagerMetaDataSection.Hat.NONE);
         } catch (Exception exception) {
-            // ⚠ Swallowed deliberately: a missing or unreadable texture is one mob's cosmetic problem, not a crash.
+            // Swallowed on purpose: a missing or unreadable texture is one mob's cosmetic problem, not a crash.
             return VillagerMetaDataSection.Hat.NONE;
         }
     }

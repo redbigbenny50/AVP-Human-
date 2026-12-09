@@ -69,7 +69,7 @@ public final class HumanGeneticist {
         () -> new com.human.common.gameplay.gene.discovery.GeneticResearchItem(new Item.Properties().stacksTo(16))
     );
 
-    /** [stated] Oct 29: the cleanser - an empty gene tube and a diamond; cleanses one syringe at the station. */
+    /** The cleanser: an empty gene tube and a diamond; cleanses one syringe at the station. */
     public static final BLibHolder<Item> CLEANSER = ITEMS.createHolder(
         "cleanser",
         () -> new com.human.common.gameplay.gene.geneticist.CleanserItem(new Item.Properties().stacksTo(16))

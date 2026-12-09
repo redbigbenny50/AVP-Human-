@@ -26,16 +26,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * [stated] Oct 13: the drive bay. Blueprints always live HERE, never on an SSD: each SSD in the bay only unlocks 16 of
- * its blueprint slots, up to 4 SSDs for 64. Take an SSD out and the slots grey out from the bottom up - their
- * blueprints stay, can still be taken out by hand, but no fabricator can print from them until the capacity is back.
- * <h2>NETWORK</h2> Fabricators find drive bays through the power grid they share ({@link #onGridOf}), so a bay is on a
- * network exactly when a power cable joins it. Nothing scans the world.
- * <h2>COST</h2> One boolean per tick from the power base class. Once a second it reads whether its grid has supply,
- * from numbers the grid already measured, and changes nothing unless that flips. It asks for power only while a
- * fabricator is reading one of its SSDs.
- * <h2>DATA SAFETY</h2> Every change calls {@link #setChanged()}. Unloading never touches the contents. Breaking it
- * drops ONE item that carries everything ({@link #collectImplicitComponents}), protected like a full crate.
+ * The drive bay. Blueprints always live here, never on an SSD: each SSD unlocks 16 slots, up to 4 for 64. Removing one
+ * greys slots from the bottom (blueprints stay, but cannot print). Fabricators find bays through their shared power grid
+ * ({@link #onGridOf}); power is drawn only while a fabricator reads. Breaking it drops one item that carries everything
+ * ({@link #collectImplicitComponents}), protected like a full crate.
  */
 public class DriveBayBlockEntity extends PowerConsumerBlockEntity {
 
@@ -256,7 +250,7 @@ public class DriveBayBlockEntity extends PowerConsumerBlockEntity {
     // Power
     // ------------------------------------------------------------------------------------------------------------
 
-    /** [stated] Sep 29: machines take power at the BACK. */
+    /** Machines take power at the back. */
     @Override
     public boolean canConnectOn(Direction direction) {
         var state = getBlockState();

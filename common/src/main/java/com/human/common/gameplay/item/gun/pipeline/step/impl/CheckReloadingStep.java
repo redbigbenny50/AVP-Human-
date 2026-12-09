@@ -9,27 +9,9 @@ import net.minecraft.world.entity.player.Player;
 /**
  * Decides whether the gun has a round to fire, and starts a reload when it does not.
  * <p>
- * ⚠⚠ DO NOT RE-ADD AN OLD PAINLESS SPECIAL CASE HERE. This step used to open with a hardcoded Old Painless branch that
- * ignored the AMMUNITION component entirely and instead tried to consume {@code consumedAmmunitionPerShot} AMMUNITION
- * ITEMS straight out of the player's inventory on every single shot. That was correct for the ORIGINAL Old Painless,
- * which had {@code maximumAmmunition(Integer.MAX_VALUE)}, no reload at all, and ate loose bullets as it fired. The
- * drum-cannister pass gave it a real 1500-round magazine, a real reload and a whole-unit ammunition item - and that
- * branch was not removed with the rest of the old design.
- * </p>
- * <p>
- * ⭐⭐ THE RESULT WAS A GUN THAT COULD ONLY FIRE IN CREATIVE. With a drum as the ammunition item and
- * {@code consumedAmmunitionPerShot} at 6, the branch demanded SIX DRUM CANNISTERS in the inventory PER SHOT - and a
- * drum is {@code stacksTo(1)}, so six free slots of drums bought one round and the player's spares evaporated. In
- * practice it never once returned Full, so every shot returned FAILURE. The barrels still span, because the spin phase
- * is stamped by {@code OldPainlessItem.onFired} from the packet handler BEFORE the pipeline runs, and the reload still
- * worked and still ate the drum, because that path never came through here. Creative was unaffected only because
- * {@code isShooterImmortal} returns early above.
- * </p>
- * <p>
- * Old Painless is now an ordinary magazine-fed gun as far as this step is concerned: the drum is consumed by
- * {@code GunReloading.reload}, the magazine is spent 6 rounds at a time by {@code GunShootContext.consumeAmmunition},
- * and an empty magazine falls through to the auto-reload below like every other weapon.
- * </p>
+ * Don't add an Old Painless special case: it is an ordinary magazine-fed gun now. The drum is consumed by
+ * {@code GunReloading.reload}, rounds by {@code GunShootContext.consumeAmmunition}, and an empty magazine auto-reloads
+ * like any other weapon. An old branch that ate drums from the inventory per shot left it firing only in creative.
  */
 public class CheckReloadingStep implements GunShootStep {
 
@@ -50,9 +32,8 @@ public class CheckReloadingStep implements GunShootStep {
                 // OR player is immortal...
                 || isShooterImmortal
         ) {
-            // Then don't bother checking for reload requirements, just continue.
-            // ⚠ Marines come through here: their ammunition is issued by MarineGearDecoratorUtil and spent from the
-            // AMMUNITION component, and GunStrategy owns their reload. Nothing to check on their behalf.
+            // Then don't bother checking for reload requirements, just continue. Marines come through here too: their
+            // ammunition is spent from the AMMUNITION component and GunStrategy owns their reload.
             return GunShootResult.CONTINUE;
         }
 

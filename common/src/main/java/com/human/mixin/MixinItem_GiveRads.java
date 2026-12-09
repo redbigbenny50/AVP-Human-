@@ -30,8 +30,7 @@ public class MixinItem_GiveRads {
         if (
             // Only want to run this logic server-side.
             level.isClientSide()
-                // Nov 4 - the radioactiveItems game rule: off, carried items give no radiation (attacks and the
-                // environment are separate routes and keep working).
+                // The radioactiveItems game rule: off, carried items give no radiation (attacks and the environment still do).
                 || !level.getGameRules().getBoolean(com.human.common.registry.init.HumanGameRules.RADIOACTIVE_ITEMS)
                 // Only run this logic for radiation-emitting items.
                 || !stack.is(HumanItemTags.RADIOACTIVE_ITEMS)
@@ -43,12 +42,9 @@ public class MixinItem_GiveRads {
             return;
         }
 
-        // A hot item in the pocket marks the carrier as exposed for as long as it is carried; the exposure manager
-        // turns sustained contact into a rising sickness level. Drop it and the marking stops, so the level decays.
-        //
-        // Strength scales with BOTH what it is and HOW MUCH of it there is: a single nugget is a manageable risk,
-        // a stack of solid blocks is a death sentence. Items nested inside a lead chest never reach this code at
-        // all - they are not loose inventory slots - so shielded hauling stays completely safe.
+        // A carried hot item marks the carrier as exposed; the exposure manager turns sustained contact into a rising level
+        // that decays once it is dropped. Strength scales with potency and stack size. Items inside a lead chest are not loose
+        // inventory slots, so they never reach this code.
         ((RadiationExposure) livingEntity).avp_human$markRadiationSource(avp_human$radiationRateFor(stack));
     }
 

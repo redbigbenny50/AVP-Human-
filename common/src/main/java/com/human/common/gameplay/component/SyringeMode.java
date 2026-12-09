@@ -7,11 +7,11 @@ import org.jetbrains.annotations.NotNull;
 
 public enum SyringeMode {
 
-    // Allows player to empty the syringe on demand.
+    // Empties the syringe.
     EMPTY,
-    // Allows player to extract mob genes and merge with current genes.
+    // Extracts the mob's genes and merges them with the ones already held.
     EXTRACT,
-    // Allows player to inject genes into a mob.
+    // Injects the held genes into a mob.
     INJECT;
 
     public static final Codec<SyringeMode> CODEC = Codec.STRING.xmap(

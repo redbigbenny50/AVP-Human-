@@ -14,32 +14,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The drip. [stated] Sep 24: "lets make it a solid 120 reason is there will be a machine that extracts things faster
- * later" - {@value #TICKS_PER_DRIP} ticks per cauldron level, so a cauldron fills in 6 minutes.
- * <h2>Why a flat counter and not a random tick</h2> ⭐ DELIBERATELY UNLIKE the liquid block and the cauldron cure, which
- * are random-ticked. Vanilla dripstone is random too, and that makes two identical farms finish minutes apart. A tap is
- * infrastructure a player builds and plans throughput around, so it is a counter: exact, predictable, and a fair
- * baseline for the extraction machine to beat.
- * <h2>Where the latex goes</h2> [stated] "you need to place a cauldron under the latex". The tap looks straight DOWN
- * for a cauldron, up to {@value #MAX_DROP} blocks, and stops at the first block that is not air - so a cauldron can
- * hang below with a gap, as with dripstone, but you cannot run latex through a wall. Without a cauldron the timer
- * simply holds: nothing is produced and nothing is wasted, so a tap waiting for its bucket is not quietly dripping onto
- * the floor.
+ * The latex tap: a flat {@value #TICKS_PER_DRIP}-tick counter per cauldron level (a cauldron fills in 6 minutes), not
+ * random ticks, so throughput is exact and plannable. It drips into the first non-air block up to {@value #MAX_DROP}
+ * below if that is a cauldron; with none, the timer holds and nothing is wasted.
  */
 public class LatexTapBlockEntity extends BlockEntity {
 
-    /** [stated] Sep 24: a solid 120 seconds per level. */
+    /** 120 seconds per level. */
     public static final int TICKS_PER_DRIP = 2400;
 
     public static final int MAX_DROP = 8;
 
     private int dripTimer;
 
-    /**
-     * ⚠ Oct 23 - the cauldron below is looked for once a second, not every tick. A tester's /blib perf report put one
-     * latex tap at 221 us a tick, the heaviest avp block entity in the world, for a job that changes only when a player
-     * places or breaks a cauldron. The drip timer still counts every tick while a cauldron was there at the last look.
-     */
+    /** The cauldron below is looked for once a second, not every tick: it only changes when a player places or breaks one. */
     private static final int CAULDRON_CHECK_INTERVAL_TICKS = 20;
 
     private int cauldronCheckCooldown;
@@ -56,7 +44,7 @@ public class LatexTapBlockEntity extends BlockEntity {
             hasCauldron = findCauldron(level, pos) != null;
         }
 
-        // No cauldron: hold the timer rather than spend it. The player loses nothing by fitting the pot later.
+        // No cauldron: hold the timer rather than spend it.
         if (!hasCauldron) {
             return;
         }
@@ -65,12 +53,11 @@ public class LatexTapBlockEntity extends BlockEntity {
             return;
         }
 
-        // Looked up again at the moment of filling, never trusted from the last check: in the second since, the
-        // cauldron may have been broken or swapped, and fill() must only ever touch a cauldron.
+        // Looked up again at the moment of filling: the cauldron may have been broken or swapped since the last check.
         var cauldron = findCauldron(level, pos);
         if (cauldron == null) {
             hasCauldron = false;
-            dripTimer = TICKS_PER_DRIP - 1; // fills the moment a cauldron is back, as the old per-tick check did
+            dripTimer = TICKS_PER_DRIP - 1; // fills the moment a cauldron is back
             return;
         }
 

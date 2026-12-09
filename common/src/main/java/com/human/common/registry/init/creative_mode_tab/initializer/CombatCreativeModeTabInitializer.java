@@ -30,7 +30,7 @@ public class CombatCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, HumanItems.SHOTGUN_SHELL);
         CreativeModeTabUtil.accept(output, HumanItems.ROCKET);
         CreativeModeTabUtil.accept(output, HumanItems.FUEL_TANK);
-        // [stated] Oct 17 - the gas tanks, next to the fuel tank. The acid ones need avp_alien.
+        // The gas tanks, next to the fuel tank. The acid ones need avp_alien.
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanChemicals.ALUMINUM_TANK);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanChemicals.CRYO_TANK);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanChemicals.INFERNIUM_TANK);

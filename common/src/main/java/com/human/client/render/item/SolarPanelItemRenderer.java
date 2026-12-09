@@ -16,9 +16,8 @@ public class SolarPanelItemRenderer extends AzItemRenderer {
         super(
             AzItemRendererConfig.builder(HumanResources.blockGeoModelLocation(NAME), HumanResources.blockTextureLocation(NAME))
                 .useNewOffset(true)
-                // ⚠ AFTER removing the authored gui translation of -9.25 (which was what threw it off the bottom of
-                // the frame), the panel sits correctly but its TOP is still proud: the geo spans y 0..18px against a
-                // 16px block. 16/18 trims exactly that overhang. ITEM-ONLY - placed blocks render full size.
+                // The geo spans y 0..18px against a 16px block, so 16/18 trims the overhang. Item only; placed blocks
+                // render full size.
                 .setScale(16.0F / 18.0F)
                 .build()
         );

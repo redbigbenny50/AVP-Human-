@@ -25,10 +25,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The lead chest. [stated] Nov 13 - containers must accept loot tables (the crates once could not): this is a
- * {@link RandomizableContainerBlockEntity}, the same base as the ammo chest and the locker, so a {@code LootTable} set
- * on it - by command or in a structure - fills it the first time anything reaches inside: a player opening it, a
- * hopper, a pipe, or breaking it. Saved chests keep their items; only the base class changed.
+ * The lead chest. A {@link RandomizableContainerBlockEntity} like the ammo chest and the locker, so a {@code LootTable}
+ * set on it (by command or a structure) fills it the first time anything reaches inside: a player, a hopper, a pipe, or
+ * breaking it.
  */
 public class LeadChestBlockEntity extends RandomizableContainerBlockEntity implements LidBlockEntity {
 

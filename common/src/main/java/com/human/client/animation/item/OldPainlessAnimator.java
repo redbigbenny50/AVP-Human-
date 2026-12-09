@@ -29,17 +29,10 @@ public class OldPainlessAnimator extends GunItemAnimator {
     }
 
     /**
-     * ⚠⚠ DELIBERATELY DOES NOT CALL {@code runGunAnimationEvents}, UNLIKE EVERY OTHER GUN ANIMATOR.
-     * <p>
-     * Old Painless's barrels are turned PROCEDURALLY by {@code OldPainlessItemRenderer}, which sets gBarrel's rotZ
-     * every frame. Wiring the animation clips up here as well made two things rotate the same bone, which renders as a
-     * spinning model ghosting over a still one - most obvious as red/grey checkering once the heat layer tints it.
-     * </p>
-     * <p>
-     * ⚠ animation.barrelspinup / barrelspinloop / barrelspindown still exist in old_painless.animation.json and are
-     * still wired through OldPainlessAnimationDispatcher, but NOTHING dispatches them and nothing should. If you want
-     * to move to clip-driven barrels, delete the rotZ code in the renderer FIRST.
-     * </p>
+     * Deliberately does not call {@code runGunAnimationEvents}, unlike every other gun animator: the barrels are spun
+     * procedurally by {@code OldPainlessItemRenderer} (gBarrel rotZ), and running the clips too makes two things rotate the
+     * same bone, which ghosts. The barrelspin clips still exist but nothing should dispatch them; to switch to clip-driven
+     * barrels, delete the renderer's rotZ code first.
      */
     @Override
     public void setCustomAnimations(ItemStack animatable, float partialTicks) {

@@ -4,13 +4,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
 /**
- * Ad Astra's three environmental hazards, asked of its public API, without Ad Astra being required at runtime. Read
- * from the 1.16.26 jar: {@code OxygenApi.API.hasOxygen(Level, BlockPos)}, {@code TemperatureApi.API.isHot} and
- * {@code isCold(Level, BlockPos)} - the same calls its own {@code entityTick} makes before dealing damage.
- * <p>
- * THE GUARD IS THE INNER CLASS, NOT THE IF - same shape as {@code HumanAlienBlood}. Every Ad Astra type lives in
- * {@link Compatibility}, which is not loaded until the mod check has passed; Ad Astra is a compile-only dependency for
- * exactly these three lines.
+ * Ad Astra's three environmental hazards from its public API ({@code OxygenApi.API.hasOxygen},
+ * {@code TemperatureApi.API.isHot} / {@code isCold}), the same calls its own {@code entityTick} makes. Ad Astra is
+ * compile-only: every Ad Astra type lives in {@link Compatibility}, which loads only after the mod check passes.
  */
 public final class AdAstraHazards {
 

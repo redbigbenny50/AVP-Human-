@@ -29,25 +29,12 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * What every pipe shares - the fluid pipe and the item pipe. [stated] Sep 29/30: his models (a 6x6 core, an arm to each
- * connected face, an 8x8 flange) and the same rules for both.
- * <h2>DUMB</h2> A pipe holds nothing and does nothing on its own: its NETWORK moves things straight from the blocks
- * feeding it into the blocks accepting it.
- * <h2>WHAT EACH FACE IS</h2> {@link Side#NONE}, {@link Side#PIPE} (another pipe OF THE SAME KIND - item and fluid pipes
- * never join) or {@link Side#PORT} (a block the pipe can move things in or out of). A port's flange is coloured by what
- * that face does - green in, red out, yellow both - drawn by the pipe's renderer; only pipes with a port have a block
- * entity.
- * <h2>THE FLANGE CLICK</h2> [stated] Sep 30: a bare-hand right-click on a pipe's flange sets that end: Auto (what the
- * block's face does), Pull (red - take from this block), Push (green - put into it), Both (yellow - a buffer) or Off.
- * <h2>JOINERS</h2> [stated] Sep 30:
- * <ul>
- * <li>A straight run gets a joiner between block 5 and 6, 10 and 11 ... counted from where the run starts.</li>
- * <li>"Any kind of direction change count it like an additional piece of pipe": a bend, T or cross is a FITTING, with a
- * joiner on each of its pipe arms, and the run after it starts counting again.</li>
- * </ul>
- * {@link #RUN} carries it: 0-4 is the position in a straight run, {@value #FITTING} a fitting. Each pipe reads the pipe
- * BEHIND it (west / north / down), so a change re-numbers the run through ordinary neighbour updates, and the model
- * draws every joiner without any renderer: a fitting on its pipe arms, a straight pipe at 4 on its forward face.
+ * Shared by the fluid and item pipes. A pipe holds nothing; its network moves things straight from feeding blocks to
+ * accepting ones. Each face is {@link Side#NONE}, {@link Side#PIPE} (same kind only) or {@link Side#PORT}, whose
+ * flange a bare-hand click cycles through Auto, Pull, Push, Both and Off.
+ * <p>
+ * Straight runs get a joiner every 5 pipes; a bend, T or cross is a fitting ({@value #FITTING} in {@link #RUN}) that
+ * restarts the count. Each pipe reads the one behind it (west / north / down), so the model draws joiners unaided.
  */
 public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft.world.level.block.SimpleWaterloggedBlock, com.blib.api.common.block.v1.facade.FacadeCoverable {
 
@@ -56,7 +43,7 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
 
     public static final int FITTING = 5;
 
-    /** Horizontal speed kept each tick while a player squeezes past - about 60 % of walking pace. */
+    /** Horizontal speed kept each tick while a player squeezes past. */
     private static final double SQUEEZE = 0.7D;
 
     public static final IntegerProperty RUN = IntegerProperty.create("run", 0, FITTING);
@@ -91,11 +78,7 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
         }
     }
 
-    /**
-     * Oct 18 - CENTRED. [stated] "its supposed to" sit centre: the fluid and item pipes ran y 6-12, a pixel above the
-     * block's centre (the cables and cryoconduit were already centred), so a machine port centred on its face never met
-     * the flange evenly. Now y 5-11, centred like x, with the up and down arms 5 long each like the side arms.
-     */
+    /** Centred on every axis (y 5-11), like the cables, so a port centred on a machine face meets the flange evenly. */
     private static final VoxelShape CORE = Block.box(5, 5, 5, 11, 11, 11);
 
     private static final Map<Direction, VoxelShape> ARMS = new EnumMap<>(Direction.class);
@@ -110,9 +93,8 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
     }
 
     /**
-     * Every possible pipe shape - core plus any set of arms, 64 of them - built once. {@code getShape} is called for
-     * every collision check near a pipe and every frame its outline is drawn, and merging shapes is one of the costlier
-     * geometry operations; a table lookup is not.
+     * Every pipe shape - core plus any set of arms, 64 of them - built once. {@code getShape} runs for every nearby
+     * collision check and outline frame, and merging shapes is costly.
      */
     private static final VoxelShape[] SHAPES = new VoxelShape[64];
 
@@ -161,17 +143,13 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(RUN, WATERLOGGED);
         SIDES.values().forEach(builder::add);
-        // ⭐ Nov 4 - facade covers. [stated] "a disguised facade over a pipe blocks light like a real wall": lighting
-        // and
-        // mob pathfinding only see the block state, so it records none / frame / disguised.
+        // Facade cover state: lighting and mob pathfinding only see the block state, so it records none / frame /
+        // disguised.
         builder.add(com.blib.api.common.block.v1.facade.FacadeCover.COVER);
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Water - Oct 17 FIX: [stated] "pipes both and cables pop when water touches them and they cant be placed in
-    // water or waterlogged". A thin block that is not a liquid container is one water washes away, and one placed into
-    // water is washed away the moment the water next moves. Now it is WATERLOGGABLE like a vanilla fence or chain: it
-    // can be placed in water, sits in it, and water flowing into it fills it instead of breaking it.
+    // Water: waterloggable like a fence, so it can be placed in water and flowing water fills it instead of breaking it.
     // ------------------------------------------------------------------------------------------------------------
 
     @Override
@@ -196,8 +174,8 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
     protected abstract boolean isPort(Level level, BlockPos pos, Direction side);
 
     /**
-     * Oct 7 - whether the block at {@code pos} is open fluid an OPEN PIPE END may draw from (see compute). Only the
-     * fluid pipe says yes; item pipes never do.
+     * Whether the block at {@code pos} is open fluid an open pipe end may draw from (see compute). Only the fluid pipe
+     * says yes.
      */
     protected boolean isOpenEndPort(Level level, BlockPos pos) {
         return false;
@@ -209,18 +187,14 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
     /** Tell this pipe's network something changed here. */
     protected abstract void invalidate(ServerLevel level, BlockPos pos);
 
-    /**
-     * [stated] Oct 14 - the wiring-tool readout for this pipe's network: its ends, what each is set to and actually
-     * does, and why nothing moves. Read-only.
-     */
+    /** The wiring-tool readout for this pipe's network: its ends, their settings and what they do, and why nothing moves. */
     protected abstract java.util.List<net.minecraft.network.chat.Component> diagnose(ServerLevel level, BlockPos pos);
 
     /** @return what this pipe carries, for the readout - "fluid" or "items" */
     protected abstract String cargo();
 
     /**
-     * [stated] Oct 14: "build in that pipe detection with the wiring tool so it tells us whats not working or being
-     * seen". Called by WiringToolItem.useOn - with the wiring tool in hand no block sees the click any more
+     * Called by WiringToolItem.useOn: with the wiring tool in hand blocks no longer see the click
      * (MixinBlockStateBase_WiringToolFirst), so the readout is printed from the tool's side.
      */
     public void printWiringReadout(ServerLevel level, BlockPos pos, BlockState state, Player player) {
@@ -237,8 +211,7 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
     }
 
     /**
-     * The "being seen" half: faces of THIS pipe that touch a machine or container (a block with a block entity) but are
-     * not connected - so a player sees at once that the pipe does not count that block. Plain blocks are skipped.
+     * Faces of this pipe that touch a block entity but are not connected, so a player sees the pipe ignores that block.
      */
     private java.util.List<net.minecraft.network.chat.Component> unconnectedFaces(ServerLevel level, BlockPos pos, BlockState state) {
         var lines = new java.util.ArrayList<net.minecraft.network.chat.Component>();
@@ -274,7 +247,7 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        // [stated] Oct 5: never into a sentry turret's space (see SentryTurret.standsIn).
+        // Never into a sentry turret's space (see SentryTurret.standsIn).
         var pos = context.getClickedPos();
 
         if (com.human.common.gameplay.entity.machine.SentryTurret.standsIn(context.getLevel(), pos)) {
@@ -305,8 +278,7 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
             );
         }
 
-        // ⚠ The server decides. A client may not see another mod's block the way the server does, so it keeps what
-        // the server sent rather than guessing.
+        // The server decides; a client may not see another mod's block the same way, so it keeps what the server sent.
         if (level.isClientSide()) {
             return state;
         }
@@ -369,7 +341,7 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
             invalidate((ServerLevel) level, pos);
         }
 
-        // Nov 4 - the pipe itself is gone (exploded, replaced): drop its facade cover and the cover's disguise block.
+        // The pipe itself is gone (exploded, replaced): drop its facade cover and the cover's disguise block.
         com.blib.api.common.block.v1.facade.FacadeCover.dropContents(level, pos, state, newState);
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
@@ -388,9 +360,8 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
             }
         }
 
-        // ⭐ Oct 7 - [stated] "a pipe that ends in a liquid can be set to intake fluid". A pipe END - connected on
-        // exactly one side - whose far face looks into open fluid gets a port there, so its flange can be set to Pull
-        // (intake). Only an end: a pipe running along a lake bed or through a flooded corridor sprouts no flanges.
+        // A pipe end (connected on one side only) whose far face looks into open fluid gets a port there, so its
+        // flange can be set to Pull. Pipes running through fluid sprout no flanges.
         if (connections == 1 && level instanceof Level world) {
             for (var direction : Direction.values()) {
                 if (!side(state, direction).connected()) {
@@ -466,7 +437,7 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
         var behind = level.getBlockState(pos.relative(back));
 
         if (!(behind.getBlock() instanceof PipeBlock) || !joins(behind) || straightAxis(behind) != axis) {
-            // The run starts here - after a fitting, [stated] "count it like an additional piece of pipe".
+            // The run starts here, after a fitting.
             return 0;
         }
 
@@ -486,7 +457,7 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
         @NotNull BlockPos pos,
         @NotNull CollisionContext context
     ) {
-        // Nov 4 - a covered pipe is also its facade's shape (outline, clicks and collision).
+        // A covered pipe is also its facade's shape (outline, clicks and collision).
         if (com.blib.api.common.block.v1.facade.FacadeCover.state(state) != com.blib.api.common.block.v1.facade.FacadeCover.State.NONE) {
             return Shapes.or(SHAPES[mask(state)], com.blib.api.common.block.v1.facade.FacadeCover.coverShape(state, level, pos));
         }
@@ -504,10 +475,8 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * [stated] Sep 30: "we want the player to be able to pass through the pipes and wires but you get slowed" - and
-     * also leashed animals the player is pulling, hired marines and pets
-     * ({@link com.human.common.gameplay.block.pipe.PipePassage}). They get no collision; everything else collides as
-     * before.
+     * Players, leashed animals, hired marines and pets pass through pipes, slowed
+     * ({@link com.human.common.gameplay.block.pipe.PipePassage}); everything else collides.
      */
     @Override
     protected @NotNull VoxelShape getCollisionShape(
@@ -516,7 +485,7 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
         @NotNull BlockPos pos,
         @NotNull CollisionContext context
     ) {
-        // Nov 4 - only a bare pipe can be squeezed past; a covered one is as solid as its facade.
+        // Only a bare pipe can be squeezed past; a covered one is as solid as its facade.
         if (
             com.blib.api.common.block.v1.facade.FacadeCover.state(state) == com.blib.api.common.block.v1.facade.FacadeCover.State.NONE
                 && context instanceof net.minecraft.world.phys.shapes.EntityCollisionContext entityContext
@@ -565,9 +534,8 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
     /** Only a pipe that touches a port needs one - for its coloured flanges and for the network to find it. */
     @Override
     public @Nullable BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
-        // Nov 4 - a covered pipe keeps its facade cover in this block entity. A mid-run pipe has no port, so it still
-        // never opens a port screen or shows a flange (both look for a PORT side), and the networks only read the
-        // block entities of the ends they found from block states.
+        // A covered pipe keeps its facade cover in this block entity. A mid-run pipe still has no port, so it never
+        // opens a port screen or shows a flange.
         if (com.blib.api.common.block.v1.facade.FacadeCover.state(state) != com.blib.api.common.block.v1.facade.FacadeCover.State.NONE) {
             return newPortEntity(pos, state);
         }
@@ -597,8 +565,7 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
         @NotNull Player player,
         @NotNull BlockHitResult hitResult
     ) {
-        // Nov 4 - sneak + both hands empty takes a cover's disguise back first; with no disguise the port screen opens
-        // as before.
+        // Sneak + both hands empty takes a cover's disguise back first; with no disguise the port screen opens.
         var undisguised = com.blib.api.common.block.v1.facade.FacadeCover.tryUndisguise(state, level, pos, player);
 
         if (undisguised != InteractionResult.PASS) {
@@ -615,7 +582,7 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
             return InteractionResult.SUCCESS;
         }
 
-        // [stated] Sep 30: sneak opens that end's screen - mode, filter and search. A plain click cycles the mode.
+        // Sneak opens that end's screen (mode, filter and search); a plain click cycles the mode.
         if (player.isShiftKeyDown()) {
             var serverLevel = (ServerLevel) level;
             var end = face;
@@ -651,7 +618,7 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
         return InteractionResult.CONSUME;
     }
 
-    /** Nov 4 - a facade in hand adds a cover; a solid full block disguises a cover. Everything else as before. */
+    /** A facade in hand adds a cover; a solid full block disguises a cover. */
     @Override
     protected @NotNull net.minecraft.world.ItemInteractionResult useItemOn(
         @NotNull net.minecraft.world.item.ItemStack stack,
@@ -671,7 +638,7 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }
 
-    /** Nov 4 - a disguised cover blocks light like a real wall; a bare frame lets it through. */
+    /** A disguised cover blocks light like a real wall; a bare frame lets it through. */
     @Override
     protected int getLightBlock(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos) {
         return com.blib.api.common.block.v1.facade.FacadeCover.blocksLight(state)

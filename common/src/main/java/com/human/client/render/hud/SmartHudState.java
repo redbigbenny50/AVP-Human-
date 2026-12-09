@@ -11,17 +11,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Objects;
 
 /**
- * Client-side liveness for the smart HUD: when the tracker last powered on, and how far through its boot sweep it is.
- * <p>
- * ⚠⚠ TIMED IN WALL-CLOCK MILLISECONDS, NOT TICKS. Anything keyed to a tick counter advances twenty times a second no
- * matter the player's frame rate, so a sweep driven by ticks stutters visibly at 144fps and is the single difference
- * between reading as a device and reading as a slideshow. The game clock is for game state; animation is for the screen
- * clock.
- * </p>
- * <p>
- * ⚠ STATE LIVES HERE, NOT IN THE RENDERER. The renderer runs per frame and must stay a pure function of this state - a
- * field mutated inside a draw call is the trap that had one firing minigun spinning every hotbar icon.
- * </p>
+ * Client-side state for the smart HUD: when the tracker last powered on and how far through its boot sweep it is.
+ * Timed in wall-clock milliseconds, not ticks, so the sweep stays smooth at high frame rates. State lives here so the
+ * renderer stays a pure function of it.
  */
 public final class SmartHudState {
 
@@ -37,21 +29,9 @@ public final class SmartHudState {
     private static boolean pendingBootSound;
 
     /**
-     * ⚠⚠ COMPARES THE ITEM AND THE SMART MODULE ONLY - NEVER THE WHOLE STACK. This used to call
-     * {@code ItemStack.isSameItemSameComponents}, which was catastrophically wrong: a firing gun rewrites AMMUNITION,
-     * MUZZLE_FLASH_DURATION_IN_TICKS, IS_FIRING, GUN_HEAT and GUN_ANIMATION_ID EVERY SINGLE TICK, so the stack never
-     * compared equal while the trigger was held. The optic re-booted twenty times a second - which blanked the HUD
-     * (boot progress restarted from zero every tick, so alpha never climbed) and queued twenty overlapping copies of
-     * the half-second boot sound, which then kept playing long after the trigger was released.
-     * <p>
-     * ⚠ THE ORIGINAL INTENT WAS STILL RIGHT: fitting or removing a smart module genuinely changes the tracker and
-     * SHOULD re-boot it. That is why the module component is compared explicitly instead of dropping to a bare item
-     * check - the fix keeps the intent and drops the volatile components that had nothing to do with it.
-     * </p>
-     * <p>
-     * ⚠ IF ANOTHER STACK VALUE EVER NEEDS TO RE-BOOT THE OPTIC, ADD IT HERE BY NAME. Never widen this back to a
-     * whole-stack comparison; every component a gun writes while firing is in that comparison.
-     * </p>
+     * Re-boots the optic when the held item or its smart module changes. Compares only those two: a firing gun rewrites
+     * other components every tick, and a whole-stack comparison re-booted the optic twenty times a second. Add any
+     * other value that should re-boot it here by name.
      */
     public static void tick(ItemStack heldStack) {
         var item = heldStack.isEmpty() ? null : heldStack.getItem();
@@ -73,13 +53,7 @@ public final class SmartHudState {
         }
     }
 
-    /**
-     * 0.0 through 1.0 across the power-on sweep, or 1.0 once settled.
-     * <p>
-     * ⚠ RETURNS 1.0 IMMEDIATELY WHEN THE ANIMATION IS TURNED OFF - the HUD is then drawn fully formed rather than
-     * skipped, so the toggle removes the sweep without removing the display.
-     * </p>
-     */
+    /** 0.0 through 1.0 across the power-on sweep, or 1.0 once settled or when the animation is turned off. */
     public static float bootProgress(boolean animationEnabled) {
         if (!animationEnabled || bootStartedAtMillis == 0L) {
             return 1.0F;
@@ -95,11 +69,8 @@ public final class SmartHudState {
     }
 
     /**
-     * True exactly ONCE per power-on, then false until the next one.
-     * <p>
-     * ⚠ A FLAG, NOT A TIME WINDOW. Testing "less than N milliseconds since boot" looks equivalent and is not - the
-     * renderer runs every frame, so a 40ms window fires the sound two or three times at 60fps and a dozen at 300.
-     * </p>
+     * True exactly once per power-on. A flag, not a time window: the renderer runs every frame, so a window would
+     * fire the sound several times.
      */
     public static boolean consumeBootSound() {
         if (!pendingBootSound) {
@@ -111,13 +82,8 @@ public final class SmartHudState {
     }
 
     /**
-     * ⭐ SMOOTHING FOR THINGS THAT MOVE FASTER THAN THE EYE FOLLOWS. Both chases below run per FRAME toward a value that
-     * changes per TICK, which is what turns a stepped 20Hz jump into continuous motion.
-     * <p>
-     * ⚠ FRAME-RATE COMPENSATED, NOT A FIXED FRACTION PER FRAME. A plain {@code current += (target - current) * 0.3F}
-     * chases more than three times as fast at 180fps as at 60 - so the box would feel glued on a strong machine and
-     * sluggish on a weak one. Raising the retention to the power of elapsed time makes the RATE identical everywhere.
-     * </p>
+     * Per-frame smoothing toward values that change per tick. Frame-rate compensated (retention raised to the elapsed
+     * time) so the chase rate is the same at any fps.
      */
     private static float @Nullable [] boxChase;
 
@@ -151,10 +117,7 @@ public final class SmartHudState {
         boxChase = null;
     }
 
-    /**
-     * ⚠ THE GHOST ONLY TRAILS DOWNWARD. Healing snaps the ghost straight to the new value - a pale bar creeping
-     * BACKWARDS up the gauge reads as the target regenerating far more than it actually is.
-     */
+    /** The ghost bar only trails downward; healing snaps it straight to the new value. */
     public static float chaseHealth(float fraction) {
         var elapsed = elapsedMillis();
 

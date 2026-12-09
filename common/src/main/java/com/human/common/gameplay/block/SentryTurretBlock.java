@@ -47,7 +47,7 @@ public class SentryTurretBlock extends Block {
             sentryTurret.setEnergy(stored);
         }
 
-        // [stated] Oct 2: a picked-up turret carries its ammo, cards, lens, network card, battery and targeting.
+        // A picked-up turret carries its ammo, cards, lens, network card, battery and targeting.
         sentryTurret.unpackFromItem(stack);
 
         if (placer != null) {

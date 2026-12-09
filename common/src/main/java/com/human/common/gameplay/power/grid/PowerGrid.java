@@ -12,44 +12,11 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * One electrically connected network, and the per-tick accounting for it.
- * <h2>⚠⚠ WHY THIS WAS REWRITTEN - the old tick created and destroyed power</h2>
- * <ol>
- * <li><b>Return values were ignored.</b> {@code consumer.receivePower(requested)} was called and the result thrown
- * away, so a consumer that accepted less than it asked for had the difference VANISH, and one that accepted power the
- * grid had not actually extracted got it for free.</li>
- * <li><b>Producers were drained completely.</b> Both branches ended with {@code producer.extractPower(offered)} for
- * every producer regardless of what consumers used, so surplus generation was destroyed rather than banked - and in the
- * surplus path producers were extracted TWICE in one tick.</li>
- * <li><b>Rationing was all-or-nothing.</b> If producers plus stores could not cover the full demand, the code fell
- * through and NOBODY got anything - a grid one FE short ran completely dead instead of running slightly slow.</li>
- * <li><b>Repeated polling.</b> {@code getAvailablePower()} and {@code getRequestedPower()} were called up to four times
- * per node per tick, through streams and again in each loop. Every one of those is real work on a block entity (a solar
- * panel reads the sky, a thermoelectric reads five neighbours), and worse, a node answering differently between two
- * calls in the same tick breaks the arithmetic silently.</li>
- * </ol>
- * <h2>The order of operations, which is now fixed and deliberate</h2>
- * <ol>
- * <li>Poll every node ONCE into a snapshot. Nothing is asked twice in a tick.</li>
- * <li>Serve consumers from PRODUCERS first - generation is use-it-or-lose-it, stored power is not.</li>
- * <li>Cover any shortfall from STORES.</li>
- * <li>Deliver, honouring each consumer's accepted amount, and extract from producers EXACTLY what was delivered.</li>
- * <li>Charge stores from whatever generation is left over.</li>
- * </ol>
- * ⭐ Step 2-before-3 and step 5 together are what stop a battery charging and discharging on the same tick, and stop two
- * batteries trading charge back and forth forever. A single node cannot enforce that about itself; only the grid can,
- * which is why {@code BatteryBlockEntity} documents it as out of its hands.
- * <h2>Rationing when short</h2> Consumers are served by PRIORITY first
- * ({@link PowerNode.PowerConsumer#getPowerPriority()}, lower number served first), and within one priority band the
- * remaining power is split PROPORTIONALLY to what each asked for. So a cryotube keeps its occupant alive while the
- * lights dim, and two identical machines brown out together rather than one running and one dying by map iteration
- * order.
- * <p>
- * Oct 13 audit: a machine built on PowerConsumerBlockEntity runs on its FULL request or not at all, so a proportional
- * share in a shortage was always refused and "brown out together" meant every such machine OFF. A second pass now gives
- * what the split left to the consumers that got nothing, starting from a turn that rotates each tick - the same
- * fairness (nobody favoured by iteration order), with machines taking turns instead of all stopping.
- * </p>
+ * One connected power network and its per-tick accounting. Each tick: poll every node once, serve consumers from
+ * producers first, cover any shortfall from stores, extract from producers exactly what was delivered, then charge
+ * stores from leftover generation (so batteries never charge and discharge on one tick). When short, consumers are
+ * served by priority, split proportionally within a band, then a rotating second pass gives the remainder to
+ * all-or-nothing machines that got nothing, so they take turns instead of all stopping.
  */
 public class PowerGrid {
 
@@ -60,21 +27,16 @@ public class PowerGrid {
     private final Set<PowerNode.PowerStore> stores;
 
     /**
-     * ⚠ REUSED ACROSS TICKS, NEVER ESCAPES THIS CLASS. A grid ticks once per server tick on the server thread, so these
-     * are safe to keep and refill. Allocating two ArrayLists per grid per tick is 40 short-lived lists a second for a
-     * single grid, and a base with a dozen networks turns that into steady GC pressure for no reason - the kind of cost
-     * that never shows in a profiler as one big number but raises the floor of every tick.
+     * Reused across ticks and never escapes this class (grids tick on the server thread), to avoid allocating lists per
+     * grid per tick.
      */
     private final List<Offer<PowerNode.PowerProducer>> supplyBuffer;
 
     private final List<Offer<PowerNode.PowerConsumer>> demandBuffer;
 
     /**
-     * ⚠⚠ TWO OUTPUT BUFFERS, AND THAT IS NOT REDUNDANCY. {@code chargeStores} passes the list it received from
-     * {@code drawFromProducers} straight back INTO {@code drawFromProducers}. With one shared buffer the nested call
-     * clears the very list it is about to iterate, the loop sees nothing, the producers are never billed and the stores
-     * keep power that was never generated. A fuzz run caught this on 37,608 of 200,000 random grids. Each call site
-     * therefore writes into its own buffer.
+     * Two output buffers on purpose: {@code chargeStores} passes its list back into {@code drawFromProducers}, and a shared
+     * buffer would be cleared mid-iteration, leaving producers unbilled and minting power.
      */
     private final List<Offer<PowerNode.PowerProducer>> unusedBuffer;
 
@@ -91,8 +53,8 @@ public class PowerGrid {
     private int diagnosticTicks;
 
     /**
-     * Generation offered on the last tick this grid actually ran. Kept so a machine can ask "is there power here?"
-     * without polling every producer again - a solar panel reads the sky and a thermoelectric reads five neighbours.
+     * Generation offered on the last tick this grid ran, so machines can ask "is there power here?" without polling every
+     * producer again.
      */
     private long lastSupply;
 
@@ -141,14 +103,12 @@ public class PowerGrid {
     ) {}
 
     public void tick() {
-        // ⚠ IDLE FAST PATH. A base with no consumers and no storage has nothing to move, and polling every producer
-        // to discover that costs real work - a solar panel reads the sky, a thermoelectric reads five neighbours.
-        // An unfinished or abandoned wing of a base should cost nothing at all.
+        // Idle fast path: with no consumers and no storage there is nothing to move, so skip polling the producers.
         if (consumers.isEmpty() && stores.isEmpty()) {
             return;
         }
 
-        // STEP 1 - poll once. Everything below works from these snapshots, never from a fresh call.
+        // Step 1: poll once. Everything below works from these snapshots, never a fresh call.
         var supply = supplyBuffer;
 
         supply.clear();
@@ -172,7 +132,7 @@ public class PowerGrid {
         var criticalDemand = 0L;
 
         for (var consumer : consumers) {
-            // [stated] Sep 30: a device bound to a fuse panel is powered through the panel only - never by cable.
+            // A device bound to a fuse panel is powered through the panel only, never by cable.
             if (isOnFusePanel(consumer)) {
                 continue;
             }
@@ -196,7 +156,7 @@ public class PowerGrid {
             return;
         }
 
-        // STEP 2 and 3 - producers first, then top up from stores.
+        // Steps 2 and 3: producers first, then top up from stores.
         var budget = Math.min(totalDemand, totalSupply);
         var fromStores = 0L;
 
@@ -209,14 +169,11 @@ public class PowerGrid {
             return;
         }
 
-        // STEP 4 - deliver, and count what was really taken.
+        // Step 4: deliver, and count what was really taken.
         var delivered = distribute(demand, budget, totalDemand, shortageTurn++);
 
-        // STEP 5 - pay for exactly what was delivered.
-        //
-        // ⚠⚠ PRODUCERS ARE BILLED FIRST, STORES ONLY FOR THE REMAINDER. Store power was withdrawn up front in step 3
-        // on the assumption consumers would take it; a consumer that accepted less than offered leaves that withdrawal
-        // unspent, and it MUST go back. Letting it evaporate destroys power; billing producers for it creates power.
+        // Step 5: pay for exactly what was delivered, producers first, stores only for the rest. Store power withdrawn in
+        // step 3 that a consumer declined must go back, or power is destroyed.
         var fromProducers = Math.min(delivered, totalSupply);
         var storePowerUsed = Math.max(0L, delivered - fromProducers);
         var unspentStorePower = fromStores - storePowerUsed;
@@ -227,9 +184,8 @@ public class PowerGrid {
             returnToStores(unspentStorePower);
         }
 
-        // Generation nobody wanted tops up storage - and is extracted from the producers as the stores accept it.
-        // Oct 13 audit: the before/after store totals exist only for the diagnostics log, so they are measured only
-        // when it is on (they walked every store on the grid every tick).
+        // Generation nobody wanted tops up storage, extracted from producers as the stores accept it. Store totals are only
+        // measured for the diagnostics log, and only when it is on.
         var diagnostics = PowerDiagnostics.isEnabled();
         var storedBefore = diagnostics ? totalStored() : 0L;
 
@@ -250,12 +206,7 @@ public class PowerGrid {
         return total;
     }
 
-    /**
-     * Writes one diagnostic line, but only when something moved or the heartbeat is due.
-     * <p>
-     * ⚠ A grid that logged every tick would bury the interesting lines under twenty a second.
-     * </p>
-     */
+    /** Writes one diagnostic line, but only when something moved or the heartbeat is due. */
     private void report(long generated, long delivered, long fromStores, long toStores) {
         var stored = totalStored();
         var demand = 0L;
@@ -285,8 +236,7 @@ public class PowerGrid {
         PowerDiagnostics.logTick(
             System.identityHashCode(this) & 0xFFFF,
             diagnosticDimension(),
-            // ⚠ No position: PowerNode exposes none, and adding one to the interface for a debug log is not worth
-            // the churn. Dimension plus node counts identify a grid well enough to follow it.
+            // No position: PowerNode exposes none. Dimension plus node counts identify a grid well enough.
             null,
             producers.size(),
             consumers.size(),
@@ -304,7 +254,7 @@ public class PowerGrid {
         return diagnosticLevel == null ? "?" : diagnosticLevel.dimension().location().toString();
     }
 
-    /** Oct 13 audit - rotates the shortage pass's first consumer every tick (see distribute). */
+    /** Rotates the shortage pass's first consumer every tick (see distribute). */
     private int shortageTurn;
 
     /**
@@ -330,11 +280,8 @@ public class PowerGrid {
             return delivered;
         }
 
-        // Short. Lower priority number is served first.
-        //
-        // ⚠ The sort is SKIPPED when every consumer shares a priority, which is the overwhelmingly common case - a
-        // base of ordinary machines with no life support. Sorting there allocates a copy and does n log n comparisons
-        // to produce the order it already had.
+        // Short. Lower priority number is served first. The sort is skipped when every consumer shares a priority, the
+        // common case.
         var uniformPriority = true;
         var firstPriority = demand.get(0).node().getPowerPriority();
 
@@ -354,13 +301,9 @@ public class PowerGrid {
             ordered.sort(Comparator.comparingInt(entry -> entry.node().getPowerPriority()));
         }
 
-        // Oct 13 audit - FIX, shortage = blackout. The base consumer (every machine on PowerConsumerBlockEntity) takes
-        // its FULL request or nothing, and the proportional split below always offers less than the request in a
-        // shortage - so every one refused and the band went dark even when some could run (two machines wanting 200 on
-        // 399 supply: neither ran). Shares also round down, so a budget smaller than the consumer count gave everyone
-        // zero. A second pass now hands what the split left to the band's consumers that got NOTHING - each its full
-        // request while it fits - starting from a turn that rotates every tick, so a lasting shortage is shared out in
-        // turns. A consumer that took part power in the first pass is never offered twice.
+        // Machines on PowerConsumerBlockEntity take their full request or nothing, so a proportional share in a shortage is
+        // always refused. A second pass gives what the split left to the band's consumers that got nothing, each its full
+        // request while it fits, from a turn that rotates every tick. A consumer that took part power is never offered twice.
         var accepted = new long[ordered.size()];
         var index = 0;
 
@@ -436,8 +379,7 @@ public class PowerGrid {
 
         for (var offer : supply) {
             if (remaining <= 0L) {
-                // ⚠ NOT extracted. Untaken generation is simply never produced - extracting it here is what
-                // destroyed surplus power in the old code.
+                // Not extracted: untaken generation is simply never produced.
                 unused.add(offer);
                 continue;
             }
@@ -468,18 +410,12 @@ public class PowerGrid {
         }
     }
 
-    /**
-     * Takes what the producers could not cover, primaries before reserves.
-     * <p>
-     * ⚠ The sort is SKIPPED when every store shares a band, which is the ordinary case - a base with no backup room
-     * pays nothing for the feature existing.
-     * </p>
-     */
+    /** Takes what the producers could not cover, primaries before reserves. The sort is skipped when all share a band. */
     private long drawFromStores(long needed, long criticalShortfall) {
         var remaining = needed;
         var drawn = 0L;
 
-        // PASS 1 - unreserved power only: what any machine may use.
+        // Pass 1: unreserved power only, which any machine may use.
         for (var store : orderedStores()) {
             if (remaining <= 0L) {
                 break;
@@ -501,10 +437,8 @@ public class PowerGrid {
             remaining -= extracted;
         }
 
-        // PASS 2 - emergency reserves, and only what Critical machines still lack after generators and pass 1.
-        // ⚠ distribute() serves priority bands in order, Critical first, so everything pass 2 adds to the budget is
-        // consumed by Critical machines before any lower band is reached: reserve power cannot reach a Normal or Low
-        // machine. [stated] Sep 29: below the line, only Critical machines like cryopods may draw.
+        // Pass 2: emergency reserves, only for what Critical machines still lack. distribute() serves Critical first, so
+        // reserve power can never reach a Normal or Low machine.
         var reserveAllowance = Math.min(remaining, Math.max(0L, criticalShortfall - drawn));
 
         for (var store : orderedStores()) {
@@ -556,14 +490,7 @@ public class PowerGrid {
         return ordered;
     }
 
-    /**
-     * Banks leftover generation.
-     * <p>
-     * ⚠⚠ THE STORES ARE CHARGED AND THE PRODUCERS ARE BILLED FOR EXACTLY THAT AMOUNT. An earlier version charged stores
-     * from a loose surplus figure and then billed an EMPTY producer list, which minted power out of nothing - the
-     * precise failure this whole ordering exists to prevent.
-     * </p>
-     */
+    /** Banks leftover generation; stores are charged and producers billed for exactly that amount. */
     private void chargeStores(List<Offer<PowerNode.PowerProducer>> supply) {
         var surplus = 0L;
 
@@ -577,8 +504,7 @@ public class PowerGrid {
 
         var remaining = surplus;
 
-        // ⚠ SAME ORDER AS DISCHARGE, deliberately: primaries fill first, so a reserve tops up only from what is
-        // genuinely spare and never competes with the batteries actually carrying the base.
+        // Same order as discharge: primaries fill first, so reserves only top up from what is genuinely spare.
         for (var store : orderedStores()) {
             if (remaining <= 0L) {
                 break;
@@ -587,7 +513,7 @@ public class PowerGrid {
             remaining -= Math.max(0L, store.receivePower(remaining));
         }
 
-        // Writes to the NESTED buffer: supply here IS unusedBuffer, and clearing it mid-iteration was the bug above.
+        // Writes to the nested buffer: supply here is unusedBuffer, which must not be cleared mid-iteration.
         drawFromProducers(supply, surplus - remaining, unusedBufferNested);
     }
 
@@ -600,12 +526,8 @@ public class PowerGrid {
     }
 
     /**
-     * Whether this grid could power a machine right now: something generated on the last tick, or a store that is
-     * allowed to discharge still holds charge.
-     * <p>
-     * ⚠ It reads what the last tick already measured and never polls a producer, so it is safe to call from every
-     * machine on the grid. It drives the machine's ON light only - actual power delivery is still decided by the tick.
-     * </p>
+     * Whether this grid could power a machine right now: something generated last tick, or a dischargeable store holds
+     * charge. Reads last tick's numbers only, so any machine may call it; it drives the ON light, not delivery.
      */
     public boolean hasSupply() {
         if (lastSupply > 0L) {
@@ -621,13 +543,7 @@ public class PowerGrid {
         return false;
     }
 
-    /**
-     * One reading of the whole grid, for the wiring tool.
-     * <p>
-     * ⚠ This DOES poll every producer and consumer, so it must only ever be called from a player action, never from a
-     * tick. One right-click, one walk.
-     * </p>
-     */
+    /** One reading of the whole grid, for the wiring tool. Polls every node, so only call it from a player action. */
     public Snapshot snapshot() {
         var generation = 0L;
         var demand = 0L;

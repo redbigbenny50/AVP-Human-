@@ -9,9 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Opens the harvest wheel ([stated] Nov 13 - for any tool, not only the bucket). {@code options} is the items the mob
- * gives for {@code tool}, as item ids joined by ';', in the server's order - the pick sends back an index into it, and
- * the server works the list out again before giving anything.
+ * Opens the harvest wheel for any tool. {@code options} is the items the mob gives for {@code tool}, as item ids joined
+ * by ';', in the server's order; the pick sends back an index and the server works the list out again before giving.
  */
 public record S2COpenHarvestWheelPayload(
     int entityId,

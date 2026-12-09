@@ -9,14 +9,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * One flat colour per fluid: the average of its still texture, times its tint. What the canister's window is tinted by.
- * <h2>⚠ WHY THE TEXTURE FILE IS READ, NOT THE ATLAS</h2> Vanilla 1.21.1 exposes no public way to read a stitched
- * sprite's pixels - the image data sits in private and package-private fields. The texture file itself is public
- * through the resource manager, so it is read from there once, averaged, and cached. The cost is one small PNG read per
- * fluid per session, the first time a canister of it is drawn.
- * <h2>⚠ BYTE ORDER</h2> {@code NativeImage.getPixelRGBA} returns ABGR despite its name (it reads the raw little-endian
- * RGBA bytes as one int), and it only works on RGBA images - so the image is read as RGBA explicitly and red is the LOW
- * byte.
+ * One flat colour per fluid (average of its still texture times its tint), used to tint the canister window.
+ * <p>
+ * Reads the texture file, not the atlas: 1.21.1 has no public way to read a stitched sprite's pixels. Read once per
+ * fluid and cached. {@code NativeImage.getPixelRGBA} actually returns ABGR, so red is the low byte.
  */
 public final class FluidColors {
 

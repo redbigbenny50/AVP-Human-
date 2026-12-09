@@ -17,14 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.Optional;
 
 /**
- * [stated] Sep 29: a battery with the armoured upgrade has OBSIDIAN blast resistance.
- * <p>
- * Vanilla reads blast resistance from the BLOCK, one value for every battery, so an upgrade in one battery cannot
- * change it there. Every explosion asks {@code ExplosionDamageCalculator.getBlockExplosionResistance} per block - on
- * both loaders; NeoForge changes the method's body but keeps its signature (checked in both jars) - so the answer is
- * raised here, at RETURN, for an armoured battery only. Entity-specific calculators (a creeper's, a wither skull's)
- * extend this one and call it through super, so they are covered too.
- * </p>
+ * A battery with the armoured upgrade has obsidian blast resistance. Vanilla reads blast resistance from the block, so
+ * the answer is raised here at RETURN of {@code ExplosionDamageCalculator.getBlockExplosionResistance}, which every
+ * explosion asks per block on both loaders; entity-specific calculators call it through super.
  */
 @Mixin(ExplosionDamageCalculator.class)
 public abstract class MixinExplosionDamageCalculator_ArmoredBattery {

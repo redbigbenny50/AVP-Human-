@@ -22,16 +22,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Gene effects that hook vanilla living-entity behaviour (genetics phase 2, Oct 27):
- * <ul>
- * <li><b>Armor Penetration</b> - the attacker's hits ignore part of the target's armour AND toughness, like Breach (cap
- * 60%). It never touches resistance genes.</li>
- * <li><b>Stealth</b> - mobs notice the carrier later: its visibility to them drops by up to half at 100%. (Silent
- * footsteps at 100% are in MixinEntity_GeneStealth.)</li>
- * <li><b>Forager</b> - a kill by a carrier has a chance (the gene's value) to roll the victim's loot table again.</li>
- * <li><b>Radiation / Toxin Resistance at 100%</b> - the matching effects can't be applied at all (radiation and
- * radiation sickness; poison and wither), the same way fire/cold/acid immunity work.</li>
- * </ul>
+ * Gene effects hooked into vanilla living-entity behaviour: Armor Penetration (ignores part of armour and toughness),
+ * Stealth (lower visibility to mobs), Forager (chance to roll the victim's loot again), 100% Radiation/Toxin Resistance
+ * (those effects cannot be applied), plus the advanced genes and defects below.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_GeneEffects {
@@ -219,9 +212,8 @@ public abstract class MixinLivingEntity_GeneEffects {
     }
 
     /**
-     * Volatile Acid (advanced): bursts in an acid splash when it dies. At the END of die(), and only if die() is what
-     * killed it: a death cancelled by another mod (NeoForge's death event returns early, before the end) never
-     * splashes, and a second die() call on an already-dead mob doesn't splash twice.
+     * Volatile Acid (advanced): bursts in an acid splash on death. At the end of die(), and only if die() killed it, so a
+     * death cancelled by another mod or a second die() call does not splash.
      */
     @Inject(method = "die", at = @At("TAIL"))
     private void avp_human$volatileAcid(DamageSource damageSource, CallbackInfo ci) {
@@ -252,8 +244,8 @@ public abstract class MixinLivingEntity_GeneEffects {
     }
 
     /**
-     * Loot genes: extra drops at death, right after the mob's own loot - so they obey doMobLoot exactly as its normal
-     * drops do, and on NeoForge they ride the same living-drops capture as everything else.
+     * Loot genes: extra drops right after the mob's own loot, so they obey doMobLoot and ride NeoForge's living-drops
+     * capture like normal drops.
      */
     @Inject(
         method = "dropAllDeathLoot",

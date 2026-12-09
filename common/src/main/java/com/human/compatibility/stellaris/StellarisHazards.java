@@ -4,10 +4,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * Stellaris' one environmental hazard the marines dress for - no air - asked of its public
- * {@code PlanetUtil.hasOxygenAt(ServerLevel, BlockPos)} (read from the 1.4.25 jar; it is what
- * {@code DimensionOxygenManager.breath} consults, room bubbles included). Same inner-class guard as
- * {@code AdAstraHazards}; Stellaris is compile-only.
+ * Stellaris' no-air hazard, the one marines dress for, from its public {@code PlanetUtil.hasOxygenAt} (what its own
+ * breathing check uses, room bubbles included). Same inner-class guard as {@code AdAstraHazards}; compile-only.
  */
 public final class StellarisHazards {
 

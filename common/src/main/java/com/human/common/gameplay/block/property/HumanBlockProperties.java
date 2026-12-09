@@ -80,12 +80,8 @@ public class HumanBlockProperties {
         .isViewBlocking(Blocks::never);
 
     /**
-     * ⚠ Oct 20 (tester: "redstone signal still does not travel through industrial glass"). Copying vanilla glass copies
-     * its isRedstoneConductor(never) too, so no industrial glass ever carried a signal. It now uses vanilla's OWN
-     * default rule for solid blocks: a block conducts redstone when its collision shape is a full cube. So the full
-     * blocks (clear, dyed, and the USCM / W-Y window glass that shares these properties) carry power like stone, while
-     * the stairs, slabs, walls, panes, doors and trapdoors - not full cubes - do not, exactly as stone's own stairs and
-     * slabs don't.
+     * Conducts redstone when the collision shape is a full cube (vanilla's default for solid blocks), overriding the
+     * glass rule copied from vanilla. Full glass blocks carry power like stone; stairs, slabs, panes and the like don't.
      */
     private static final Supplier<BlockPropertyBuilder> INDUSTRIAL_GLASS_SUPPLIER = () -> BlockPropertyBuilder.inherit(Blocks.GLASS)
         .requiresCorrectToolForDrops()
@@ -294,14 +290,8 @@ public class HumanBlockProperties {
         );
 
     /**
-     * Padding, built to wool's numbers WITHOUT inheriting from it.
-     * <p>
-     * ⚠ Inheriting `Blocks.WHITE_WOOL` copied its {@code ignitedByLava()} flag, which is what let lava and fire set
-     * padding alight and burn it away. Vanilla's {@code Properties} has a setter for that flag and no way to clear it,
-     * so the only way to be rid of it is to stop copying wool and state the values outright.
-     * <p>
-     * Everything wool actually declares is reproduced here - map colour, guitar instrument, 0.8 strength, wool sound -
-     * so padding keeps looking, sounding and mining exactly as it did. Only the fire behaviour changes.
+     * Padding, built to wool's numbers without inheriting from it: inheriting copied wool's {@code ignitedByLava()} flag,
+     * which can't be cleared, so lava and fire burned padding away. Colour, instrument, strength and sound match wool.
      */
     public static final Map<DyeColor, BlockPropertyBuilder> DYE_COLOR_TO_PADDING_PROPERTIES = Arrays.stream(DyeColor.values())
         .collect(

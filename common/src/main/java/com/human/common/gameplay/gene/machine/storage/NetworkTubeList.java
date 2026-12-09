@@ -12,9 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The NETWORK STORAGE list a genetic machine's screen shows (Recombinator, Splicer): the filled tubes in Gene Storage
- * on the machine's power grid, ISOLATED storages left out. Built once a second while the screen is open and sent only
- * when it changed; the server keeps what each listed index points at, so a click is resolved and re-checked here.
+ * The network storage list a genetic machine's screen shows (Recombinator, Splicer): filled tubes in Gene Storage on
+ * the machine's power grid, isolated storages excluded. Rebuilt once a second while open and sent only on change; the
+ * server keeps what each index points at, so clicks are resolved and re-checked here.
  */
 public final class NetworkTubeList {
 

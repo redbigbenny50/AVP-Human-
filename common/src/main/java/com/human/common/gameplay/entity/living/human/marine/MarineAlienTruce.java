@@ -6,19 +6,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Oct 5 - the comics alliance. [stated] "like in the comics the yautja and humans will team up to fight the aliens. if
- * the marines and yautja do encounter aliens allow them both to focus on the aliens and not eachother then have a 90s
- * truce period where the two wont attack eachother."
- * <p>
- * A marine within {@value #CONTACT_RADIUS} blocks of a live, hostile xenomorph - or fighting one - is in ALIEN CONTACT.
- * From then until {@value #TRUCE_SECONDS} seconds after the last contact it and its whole squad (shared through the
- * squad, the same way callouts are) treat yautja as neither a threat nor a target: they drop a yautja they were
- * fighting, never shoot through one, and ignore a stray blow from one. Players are not part of it - only marines and
- * yautja. avp_predator runs the mirror image, so each side honours it on its own and neither mod needs the other.
- * </p>
- * <p>
- * Cost: one bounding-box query per marine per second, skipped whenever the marine is already fighting a xeno.
- * </p>
+ * The marine/yautja truce against the aliens. A USCM marine within {@value #CONTACT_RADIUS} blocks of a hostile
+ * xenomorph (or fighting one) is in contact; until {@value #TRUCE_SECONDS} seconds after the last contact it and its
+ * squad don't target, shoot through or retaliate against yautja. Players aren't part of it. avp_predator runs the
+ * mirror image, so neither mod needs the other. Costs one box query per marine per second.
  */
 public final class MarineAlienTruce {
 
@@ -65,10 +56,8 @@ public final class MarineAlienTruce {
     }
 
     /**
-     * Review pass 1 - contact is a xenomorph nearby, OR a yautja nearby that is itself fighting one. Each side measures
-     * from where it stands, so without the second half a marine twenty blocks from the xenos honoured the truce while a
-     * yautja thirty blocks out did not - and the marine, holding fire, would have been the only one keeping it. Seeing
-     * the other side fight the aliens counts, on both sides.
+     * Contact is a xenomorph nearby, or a nearby yautja that is fighting one. Each side measures from where it stands,
+     * so seeing the other side fight the aliens counts too.
      */
     private static boolean isContact(LivingEntity entity) {
         return isHostileXeno(entity)
@@ -90,8 +79,7 @@ public final class MarineAlienTruce {
      * @param marine the marine
      */
     public static void tick(Marine marine) {
-        // [stated] Oct 13 - "its actually ok if the yautja truce doesnt apply to the WY units": W-Y soldiers never
-        // join it, so they skip the contact search altogether.
+        // W-Y soldiers never join the truce, so they skip the contact search altogether.
         if (!takesPart(marine)) {
             return;
         }
@@ -139,14 +127,9 @@ public final class MarineAlienTruce {
     }
 
     /**
-     * {@return whether the truce spares {@code other} from this marine} True for a yautja while the truce holds -
-     * unless that yautja is itself going after a marine.
-     * <p>
-     * ⚠ Pre-merge review: each side measures contact from where it stands, so a yautja further from the xenos can be
-     * outside the truce while this marine is inside it. A yautja honouring the truce never keeps a marine as its target
-     * (avp_predator drops it at once), so one that DOES is not honouring it - and without this exception the marine
-     * would have held its fire while being cut down.
-     * </p>
+     * {@return whether the truce spares {@code other} from this marine} True for a yautja while the truce holds, unless
+     * that yautja has a marine as its target: avp_predator drops marine targets during the truce, so one that keeps
+     * one isn't honouring it.
      *
      * @param marine the marine
      * @param other  the candidate
@@ -162,16 +145,15 @@ public final class MarineAlienTruce {
     }
 
     /**
-     * A USCM soldier (the marine or the tactical marine) or a marine dog: a yautja going after one of these is not
-     * honouring the truce. Oct 13: this matched ids starting with "marine", which missed the tactical marine; W-Y
-     * soldiers are outside the truce by ruling, so a yautja hunting one does not break it.
+     * A USCM soldier (marine or tactical marine) or a marine dog: a yautja going after one of these is not honouring
+     * the truce. W-Y soldiers are outside the truce, so hunting one doesn't break it.
      */
     private static boolean isMarine(Entity entity) {
         return (entity instanceof Marine soldier && takesPart(soldier))
             || entity instanceof com.human.common.gameplay.entity.living.dog.MarineDog;
     }
 
-    /** USCM soldiers take part in the truce; Weyland-Yutani soldiers do not ([stated] Oct 13). */
+    /** USCM soldiers take part in the truce; Weyland-Yutani soldiers do not. */
     private static boolean takesPart(Marine marine) {
         return marine.faction() == com.human.common.gameplay.fabrication.Faction.USCM;
     }

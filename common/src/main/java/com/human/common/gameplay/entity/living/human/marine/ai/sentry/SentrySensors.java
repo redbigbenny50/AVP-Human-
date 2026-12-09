@@ -33,10 +33,9 @@ public class SentrySensors {
     );
 
     /**
-     * Whether the marine has strayed past the leash and needs to come back.
-     * <p>
-     * ⚠ Hysteresis is the point of the two distances: leaving is judged at 16 blocks and arriving at 4, so a sentry
-     * hovering right on the boundary does not flip between returning and not returning every few ticks.
+     * Whether the marine has strayed past the leash and needs to come back. Leaving is judged at
+     * {@link #SENTRY_LEASH_IN_BLOCKS} and arriving at {@link #SENTRY_RETURN_DISTANCE_IN_BLOCKS}, so a sentry on the
+     * boundary does not flip every few ticks.
      */
     public static final Sensor.Mono<Marine, Boolean> IS_AWAY_FROM_POST = Sensors.map(
         StateKey.sensed("is_away_from_post"),

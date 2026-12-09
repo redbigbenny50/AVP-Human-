@@ -5,16 +5,9 @@ import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Something in the world that holds one fluid: a placed canister, a fluid tank, later the machines' tanks.
- * <p>
- * [stated] Sep 29: pipes are dumb and contents live at the ENDPOINTS - this is the endpoint. One NeoForge handler and
- * one Fabric storage serve every endpoint, and so do the bucket and canister interactions, so a new endpoint gets
- * pipes, other mods' pipes and bucket handling by implementing these methods.
- * </p>
- * <h2>PER-FACE RULES ARE ASKED, NOT CAPTURED</h2> {@link #canFill} and {@link #canDrain} are called at the moment of
- * each transfer. NeoForge and other mods cache the handler they are given; if a face's rule were baked into the
- * handler, toggling that face (a tank side switched to output) would not reach a pipe that already cached it.
- * </p>
+ * Something in the world that holds one fluid: a placed canister, a fluid tank, a machine's tank. Pipes hold nothing;
+ * contents live here. One NeoForge handler and one Fabric storage serve every endpoint, so implementing this gets pipes
+ * and bucket handling. {@link #canFill} and {@link #canDrain} are asked per transfer, since other mods cache handlers.
  */
 public interface FluidEndpoint {
 
@@ -32,8 +25,8 @@ public interface FluidEndpoint {
     int extract(@Nullable Fluid fluid, int maxAmount, boolean simulate);
 
     /**
-     * ⚠ TRANSACTIONAL CALLERS ONLY (Fabric): change without saving or syncing; the change may still be rolled back.
-     * Follow with {@link #notifyContentChanged()} once it is final.
+     * For transactional callers only (Fabric): change without saving or syncing, since it may be rolled back. Follow
+     * with {@link #notifyContentChanged()} once final.
      */
     void setContentSilently(FluidContent content);
 

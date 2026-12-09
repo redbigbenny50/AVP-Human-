@@ -14,28 +14,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Empties the water out of a finished crater.
- * <p>
- * A blast under or beside an ocean leaves a bowl that the sea immediately fills, which hides the crater and undoes the
- * look entirely. This clears every water block in the cylinder above the crater — the full crater diameter, from its
- * floor upward — so what is left is an open hole rather than a lake.
- * <p>
- * The upper bound of each column comes from the {@code MOTION_BLOCKING} heightmap, which counts water, so a column on
- * dry land scans almost nothing and only genuinely flooded columns cost anything. Scanning to the world ceiling instead
- * would be millions of pointless checks for the common case.
- * <p>
- * Like the fallout spread this is budgeted across ticks. It runs once the explosion has finished, so it is draining a
- * crater that has stopped changing shape rather than racing the blast front.
- * <p>
- * Water outside the cleared radius is untouched and will seep back in over time. Holding it out permanently would mean
- * walling the crater, which is a different feature.
+ * Empties the water out of a finished crater so the sea does not hide it: clears every water block in the
+ * cylinder above the crater floor. Each column's top comes from the {@code MOTION_BLOCKING} heightmap, so dry
+ * columns cost almost nothing. Budgeted across ticks, after the blast. Water outside the radius may seep back.
  */
 public class NuclearCraterDrainer {
 
-    /**
-     * Columns drained per tick. Each one is a heightmap lookup plus a short vertical scan, so this is far cheaper per
-     * unit than a chunk conversion and can afford a bigger batch.
-     */
+    /** Columns drained per cycle (a cycle runs about every 50 ms). Each is a heightmap lookup plus a short scan. */
     private static final int COLUMNS_PER_CYCLE = 256;
 
     private static final int BLOCK_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_KNOWN_SHAPE;
@@ -99,7 +84,7 @@ public class NuclearCraterDrainer {
                 var state = level.getBlockState(cursor);
 
                 if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
-                    // Drain the block rather than destroying it — a waterlogged fence is still a fence.
+                    // Drain the block rather than destroying it: a waterlogged fence is still a fence.
                     if (state.getValue(BlockStateProperties.WATERLOGGED)) {
                         level.setBlock(cursor, state.setValue(BlockStateProperties.WATERLOGGED, false), BLOCK_FLAGS);
                     }

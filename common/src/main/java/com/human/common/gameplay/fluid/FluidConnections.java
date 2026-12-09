@@ -5,13 +5,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 
 /**
- * "Is something that carries fluid attached here?" - asked in each loader's own way.
- * <p>
- * The tank uses this to know where a pipe is attached: [stated] Sep 29, a bare-hand right-click on a side with a pipe
- * attached switches that port, and a valve will be drawn where a pipe attaches. It asks the NEIGHBOUR whether it
- * exposes fluid on the face that touches us - which is how every mod's pipe presents itself (NeoForge's fluid
- * capability, Fabric's Transfer API), and how ours will. Only asked on a click or a neighbour change, never per tick.
- * </p>
+ * "Is something that carries fluid attached here?" - asked in each loader's own way. The tank uses it to find attached
+ * pipes by asking the neighbour whether it exposes fluid on the touching face (NeoForge capability, Fabric Transfer
+ * API). Only asked on a click or neighbour change, never per tick.
  */
 public final class FluidConnections {
 
@@ -36,7 +32,7 @@ public final class FluidConnections {
             return false;
         }
 
-        // [stated] Sep 30: our own fluid pipe holds nothing, so it exposes no fluid storage - but it IS attached.
+        // Our own fluid pipe holds nothing, so it exposes no fluid storage, but it is attached.
         if (level.getBlockState(neighbour).getBlock() instanceof com.human.common.gameplay.block.fluid.FluidPipeBlock) {
             return true;
         }

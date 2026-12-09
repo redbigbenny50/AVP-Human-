@@ -10,10 +10,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Machinist's Workbench. [stated] Nov 16 - stonecutter-style like the electronics workstation, with two tabs,
- * Machines and Upgrades: it builds the base edition of each machine and the upgrade cards from what its storage holds,
- * crafting basic parts on the way (see {@link com.human.common.gameplay.workstation.MachinistCrafting}). UNPOWERED,
- * keeps its storage when broken, and is the Machinist colonist's job site.
+ * The Machinist's Workbench: stonecutter-style with Machines and Upgrades tabs, building base machines and
+ * upgrade cards from its storage, crafting basic parts on the way (see
+ * {@link com.human.common.gameplay.workstation.MachinistCrafting}). Unpowered, keeps its storage when broken, and is
+ * the Machinist colonist's job site.
  */
 public class MachinistWorkbenchBlock extends ElectronicsWorkstationBlock {
 

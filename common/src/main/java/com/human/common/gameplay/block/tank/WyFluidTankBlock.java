@@ -6,8 +6,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /**
- * The Weyland-Yutani tank. [stated] design review: W-Y hulls are large white panels, 1 block wide x 2 tall, staggered
- * by one block between neighbouring columns - so each block also knows which half of a panel it is on each axis.
+ * The Weyland-Yutani tank. W-Y hulls are large white panels, 1 block wide x 2 tall, staggered by one block between
+ * neighbouring columns, so each block also knows which half of a panel it is on each axis.
  */
 public class WyFluidTankBlock extends FluidTankBlock {
 

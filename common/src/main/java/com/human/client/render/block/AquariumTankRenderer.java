@@ -19,26 +19,19 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Nov 2 - draws what lives in a lab aquarium tank: its fish swimming and its decorations scattered on the sand.
- * <p>
- * [stated] Nov 2: fish "swim around inside, animated", drawn "about 35% smaller" (65% size); decorations "small on the
- * bottom", the sandy floor "with the corals and kelp and such scattered around filling it". Only the tank's master
- * block draws, for the whole tank. Fish are display copies of each bucket's creature - never added to the world - kept
- * per tank and rebuilt only when the tank's fish change. Past 48 blocks nothing is drawn.
- * </p>
+ * Draws what lives in a lab aquarium tank: fish swimming (display copies, never added to the world) and decorations on
+ * the sand. Only the tank's master block draws, for the whole tank; nothing is drawn past 48 blocks.
  */
 public class AquariumTankRenderer implements BlockEntityRenderer<AquariumTankBlockEntity>, com.human.client.render.OversizedRender<AquariumTankBlockEntity> {
 
-    /** [stated] Nov 2: "make mobs in the tank about 35% smaller". */
+    /** Fish are drawn at 65% size. */
     public static final float FISH_SCALE = com.human.common.gameplay.aquarium.AquariumCreatures.TANK_SCALE;
 
     private static final float DECOR_SCALE = 0.45F;
 
     /**
-     * [stated] Nov 28: "is it possible the larger tanks allow larger corals instead of the one block sized ones" - yes,
-     * and "have other things grow too if they can". Decorations start at {@link #DECOR_SCALE} of a block in a one-block
-     * tank and reach a full block once the tank is this many blocks in its smallest measure (height, width or depth -
-     * so a tall thin tank's coral never pokes through its glass).
+     * Decorations start at {@link #DECOR_SCALE} of a block in a one-block tank and reach a full block once the tank's
+     * smallest measure reaches this, so a tall thin tank's coral never pokes through its glass.
      */
     private static final int FULL_GROWN_AT = 10;
 
@@ -95,14 +88,8 @@ public class AquariumTankRenderer implements BlockEntityRenderer<AquariumTankBlo
     // ---- decorations: each at a fixed scattered spot on the floor, stable per tank and slot
 
     /*
-     * [stated] Nov 28: "we want the tanks to be as resource friendly as possible however you need to do it without
-     * compromising aesthetics. coral should be able to get 3 blocks high and 3 blocks wide for structure coral. treat
-     * it like an actual mini reef not just 1 block sections." So the floor is laid out ONCE per tank (and again only
-     * when its decorations or its size change), not worked out again every frame: where each piece stands, how big it
-     * is, and which corals grow into reef structures. A frame then only draws the finished list. Structures are given
-     * room - none is put where it would stand inside another - so a reef is a few big corals with gaps between them,
-     * which is both what a reef looks like and far less to draw than many small pieces packed together. A coral with no
-     * room left for a structure stays a small single coral in the gaps, as undergrowth.
+     * The floor is laid out once per tank (and again when its decorations or size change), so a frame only draws the
+     * finished list. Reef structures are spaced apart; a coral with no room for one stays a small single coral.
      */
 
     /** One thing to draw: a block scaled and turned, or a whole coral structure. */
@@ -126,16 +113,10 @@ public class AquariumTankRenderer implements BlockEntityRenderer<AquariumTankBlo
 
     private final Map<AquariumTankBlockEntity, Layout> layouts = new WeakHashMap<>();
 
-    /**
-     * The largest a coral structure may be, in blocks, high or wide: in the smallest tank that grows them, and
-     * full-grown.
-     */
+    /** The largest a coral structure may be, in blocks: in the smallest reef tank, and full-grown. */
     private static final float REEF_SIZE_MIN = 0.9F, REEF_SIZE_MAX = 3.0F;
 
-    /**
-     * Structures stand at least this share of their combined half-widths apart (a little overlap of branches reads as a
-     * reef).
-     */
+    /** Structures stand at least this share of their combined half-widths apart (a little branch overlap is fine). */
     private static final double REEF_SPACING = 0.85D;
 
     /** Beyond this distance a structure is drawn without its small corals and fans. */
@@ -228,15 +209,13 @@ public class AquariumTankRenderer implements BlockEntityRenderer<AquariumTankBlo
             double x = (cell % sx) + 0.15 + random.nextDouble() * 0.7;
             double z = (cell / sx) + 0.15 + random.nextDouble() * 0.7;
             float turn = random.nextFloat() * 360.0F;
-            // Each piece is somewhere between the small size and this tank's full growth, so a reef is not all one
-            // size.
+            // Each piece is between the small size and this tank's full growth, so a reef is not all one size.
             float scale = DECOR_SCALE + (grown - DECOR_SCALE) * (0.5F + 0.5F * random.nextFloat());
             float grow = scale / DECOR_SCALE;
             var block = blockItem.getBlock();
             var stack = decor.get(i);
 
-            // In a tank at least 3 blocks in every measure, a coral grows into a reef structure (tree, claw or
-            // mushroom) of its own colour - up to 3 blocks high and 3 wide in a full-grown tank.
+            // In a tank at least 3 blocks in every measure, a coral grows into a reef structure of its own colour.
             var reef = smallest >= REEF_MIN_TANK ? AquariumCoralStructures.of(block) : null;
 
             if (reef != null) {
@@ -312,7 +291,7 @@ public class AquariumTankRenderer implements BlockEntityRenderer<AquariumTankBlo
                 continue;
             }
 
-            // [stated] Nov 2: "if you add a log or stone to the tank it makes rocky and wooden decorations".
+            // A log or stone makes driftwood or rocks.
             if (stack.is(net.minecraft.tags.ItemTags.LOGS)) {
                 // Driftwood: a short length of the log lying on its side, its grain running along it.
                 var state = block.defaultBlockState();
@@ -340,9 +319,7 @@ public class AquariumTankRenderer implements BlockEntityRenderer<AquariumTankBlo
             pieces.add(new Piece(block.defaultBlockState(), x, SAND_TOP, z, turn, scale, scale, scale, null, null));
         }
 
-        // Undergrowth only where it shows: a small coral standing inside a structure's trunk would be drawn for
-        // nothing.
-        // ...and never more than one for each block of floor: past that they only pile into each other.
+        // Undergrowth only where it shows (not inside a structure's trunk), and at most one per block of floor.
         int shown = 0;
 
         for (var small : undergrowth) {

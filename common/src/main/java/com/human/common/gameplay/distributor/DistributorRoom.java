@@ -10,26 +10,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.BitSet;
 
 /**
- * Which blocks of the 33 x 33 x 33 area the fog can actually reach.
- * <h2>[stated] Oct 17 - THE RULE</h2> "Fog leaves through the fan, then spreads only through open space reachable from
- * the fan - never through blocks (walls, floors, ceilings, closed doors). Flows through doorways, gaps, down past
- * ledges." So this is a flood fill that starts on the block in front of the fan and stops at:
- * <ul>
- * <li>any block whose COLLISION SHAPE IS A FULL CUBE - stone, planks, glass, concrete, a solid machine;</li>
- * <li>a CLOSED door or trapdoor (they are thin, so the full-cube test alone would let fog through them);</li>
- * <li>the edge of the area, and any block in a chunk that is not loaded (⚠ the scan NEVER loads a chunk).</li>
- * </ul>
- * Everything else is open: air, water, slabs, stairs, fences, bars, panes, open doors - air moves through those.
- * <h2>[stated] "spread over ticks, cached ... no TPS spike"</h2>
- * <ul>
- * <li>Each {@link #step} checks at most a budget of blocks (the owner passes it). A fully open area is 35,937 blocks,
- * so at 2,048 a tick a worst-case scan finishes in under a second.</li>
- * <li>The finished result is KEPT ({@link #contains}, {@link #cells}) while the next scan runs into separate arrays,
- * then swapped in - so the fog never blinks out during a rescan.</li>
- * <li>No allocation per block: one reused mutable position, a flat int queue and two bit sets made once.</li>
- * </ul>
- * The same class runs on the server (the sensor and the vapor effects) and on each client that sees the fog (the
- * particles), so no packet carries the room.
+ * Which blocks of the 33x33x33 area the fog reaches: a flood fill from the block in front of the fan, stopped by
+ * full-cube collision shapes, closed doors and trapdoors, the area edge and unloaded chunks (never loaded).
+ * Each {@link #step} checks a budget of blocks; the finished room is kept while the next scan runs, so the fog
+ * never blinks. Runs on the server and on each client that sees the fog, so no packet carries the room.
  */
 public final class DistributorRoom {
 
@@ -113,7 +97,7 @@ public final class DistributorRoom {
                 var ny = dy + direction.getStepY();
                 var nz = dz + direction.getStepZ();
 
-                // The machine's own block is never fog, and the area ends at 16.
+                // The machine's own block is never fog, and the area ends at the radius.
                 if (!DistributorFog.inArea(nx, ny, nz) || nx == 0 && ny == 0 && nz == 0) {
                     continue;
                 }
@@ -154,7 +138,7 @@ public final class DistributorRoom {
         return true;
     }
 
-    /** ⚠ Never loads a chunk: an unloaded block counts as a wall. */
+    /** Never loads a chunk: an unloaded block counts as a wall. */
     private static boolean isOpen(Level level, BlockPos pos) {
         if (!level.isLoaded(pos)) {
             return false;
@@ -218,12 +202,12 @@ public final class DistributorRoom {
         return doneCount;
     }
 
-    /** The flat index of the n-th reached block (0 <= n < {@link #size()}). */
+    /** The flat index of the n-th reached block (0 &lt;= n &lt; {@link #size()}). */
     public int cell(int n) {
         return doneCells[n];
     }
 
-    /** Forgets the room entirely - the machine was emptied or switched off long enough not to matter. */
+    /** Forgets the room entirely. */
     public void clear() {
         done.clear();
         doneCells = new int[0];

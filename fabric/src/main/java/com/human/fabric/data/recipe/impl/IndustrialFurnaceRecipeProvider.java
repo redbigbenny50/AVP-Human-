@@ -22,9 +22,7 @@ public class IndustrialFurnaceRecipeProvider {
     public static void provide(RecipeBuilder builder) {
         provideIndustrialGlass();
 
-        // Latex -> Rubber. [stated] Sep 24: "if you cook latex blocks in an industrial furnace you will get rubber
-        // blocks." Only the industrial furnace does it - a vanilla furnace will not, which is what makes the
-        // industrial one worth building before the power tree.
+        // Latex -> Rubber. Only the industrial furnace does it, which makes it worth building before the power tree.
         industrialFurnaceSmelting(CoreBlocks.LATEX_BLOCK.get())
             .withCategory(RecipeCategory.BUILDING_BLOCKS)
             .withExperience(0.3f)
@@ -235,10 +233,8 @@ public class IndustrialFurnaceRecipeProvider {
             .into(Items.TERRACOTTA);
 
         // Alien Recipes
-        //
-        // The long way round is four resin balls smelted to slime balls, smelted to polymer, then crafted into a
-        // plastic block. Since four resin balls are also one resin block, cooking the block whole lands on the same
-        // plastic block for the same resin -- it buys steps, not material. Every strain's base resin qualifies.
+        // A resin block is four resin balls, which the long way (slime balls, polymer, crafting) make one plastic
+        // block, so cooking the block whole gives the same result in fewer steps. Every strain's base resin counts.
         industrialFurnaceSmelting(HumanItemTags.RESIN_BLOCKS, "resin_blocks")
             .withCategory(RecipeCategory.BUILDING_BLOCKS)
             .withExperience(0.1f)
@@ -247,15 +243,8 @@ public class IndustrialFurnaceRecipeProvider {
     }
 
     /**
-     * Tag-input variant. The item overload below derives its unlock criterion and recipe id from the input item, and a
-     * tag has neither, so both are passed in: the recipe unlocks on the RESULT being obtained, and the caller names the
-     * recipe explicitly.
-     */
-    /**
-     * Dec 5 - everything a blast furnace turns into clear Industrial Glass, the Industrial Furnace does too: glass,
-     * every stained glass, and every dyed Industrial Glass. [stated] "add glass to industrial glass to industrial
-     * furnace too like the blast furnace". It already made the glass from sand, and its manual page spoke of stained
-     * glass, so players reasonably put the glass straight back in - and nothing happened.
+     * Everything a blast furnace turns into clear Industrial Glass, the Industrial Furnace does too: glass, every
+     * stained glass and every dyed Industrial Glass.
      */
     private static void provideIndustrialGlass() {
         industrialFurnaceSmelting(Items.GLASS)
@@ -265,9 +254,7 @@ public class IndustrialFurnaceRecipeProvider {
             .into(HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS.get());
 
         for (var dyeColor : DyeColor.values()) {
-            industrialFurnaceSmelting(
-                BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(dyeColor.getName() + "_stained_glass"))
-            )
+            industrialFurnaceSmelting(BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(dyeColor.getName() + "_stained_glass")))
                 .withCategory(RecipeCategory.BUILDING_BLOCKS)
                 .withExperience(0.1f)
                 .withCookingTime(100)
@@ -281,6 +268,7 @@ public class IndustrialFurnaceRecipeProvider {
         }
     }
 
+    /** Tag-input variant: a tag has no item to derive the recipe id from, so the caller names it. */
     private static IndustrialFurnaceRecipeBuilder industrialFurnaceSmelting(TagKey<Item> tag, String name) {
         IndustrialFurnaceRecipeBuilder builder = IndustrialFurnaceRecipeBuilder.smelting(
             Ingredient.of(tag),

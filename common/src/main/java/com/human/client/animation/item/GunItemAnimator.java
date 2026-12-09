@@ -14,8 +14,7 @@ public abstract class GunItemAnimator extends AzItemAnimator {
     private int previousAnimationId = Integer.MIN_VALUE;
 
     /** The game time idle was last restarted (see restartIdleIfStopped). */
-    // Oct 14 FIX - was Long.MIN_VALUE: "now - Long.MIN_VALUE" OVERFLOWS to a huge negative number, so the time check
-    // never passed. Half of it leaves room to subtract any real game time.
+    // Half of Long.MIN_VALUE: "now - Long.MIN_VALUE" would overflow and the interval check would never pass.
     private long lastIdleKick = Long.MIN_VALUE / 2;
 
     /** At most twice a second while the track sits stopped. */
@@ -26,10 +25,9 @@ public abstract class GunItemAnimator extends AzItemAnimator {
     }
 
     /**
-     * [stated] Oct 5: after zooming out of the sniper or a reload, its arms vanished. Nothing ever started a gun's idle
-     * - only shoot, reload and spin events from the server are dispatched - so once a play-once clip ended the track
-     * sat STOPPED, and BLib draws the player's skin arms only while a track is playing. Restart the idle whenever the
-     * track has stopped. It never interrupts a shot or a reload (those are playing, not stopped).
+     * Restarts the idle once a play-once clip has left the track stopped. Only shoot, reload and spin events are
+     * dispatched, and BLib draws the player's arms only while a track plays, so without this the arms vanish after a
+     * reload or zoom. Never interrupts a playing shot or reload.
      */
     private void restartIdleIfStopped(ItemStack itemStack, GunAnimationDispatcher dispatcher) {
         var minecraft = Minecraft.getInstance();
@@ -49,8 +47,8 @@ public abstract class GunItemAnimator extends AzItemAnimator {
 
         var now = minecraft.level.getGameTime();
 
-        // Oct 14 audit: this animator outlives a world, but game time is per world - a world whose clock is BEHIND the
-        // last kick (a newer world, opened after an older one) would wait until it caught up, possibly hours.
+        // This animator outlives a world but game time is per world: a world whose clock is behind the last kick would
+        // otherwise wait until it caught up.
         if (stopped && (now - lastIdleKick >= IDLE_KICK_INTERVAL_TICKS || now < lastIdleKick)) {
             lastIdleKick = now;
             dispatcher.idle(minecraft.player, itemStack);
@@ -90,7 +88,6 @@ public abstract class GunItemAnimator extends AzItemAnimator {
             case GunAnimationEvents.OLD_PAINLESS_SPIN_DOWN -> OldPainlessAnimationDispatcher.INSTANCE.spinDown(player, itemStack);
             case GunAnimationEvents.OLD_PAINLESS_SPIN_UP -> OldPainlessAnimationDispatcher.INSTANCE.spinUp(player, itemStack);
             default -> {
-                // No animation event to run.
             }
         }
     }

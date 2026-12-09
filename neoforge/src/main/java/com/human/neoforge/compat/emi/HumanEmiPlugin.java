@@ -34,16 +34,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * avp_human in EMI - its own plugin, so EMI shows our tabs even with no JEI installed.
- * <p>
- * [stated] Oct 24 - "will these jei fixes also work with emi?" EMI only reads JEI plugins when JEI itself is installed
- * beside it, and many packs run EMI alone. This gives EMI the same tabs as JEI and REI - the machines, Blueprint
- * Locations, the Blueprint Table and Drying - from the SAME shared lists (com.human.client.compat), so the three
- * viewers can never disagree. NeoForge only: that is where the build has EMI; Fabric players use REI, or EMI with JEI.
- * </p>
- * <p>
- * Fluid amounts are given in millibuckets, NeoForge's own unit, which is what EMI uses on NeoForge.
- * </p>
+ * avp_human in EMI, as its own plugin, since EMI reads JEI plugins only when JEI is installed too. The same tabs as JEI
+ * and REI, built from the same shared lists (com.human.client.compat), so the viewers never disagree. NeoForge only.
+ * Fluid amounts are in millibuckets, EMI's unit on NeoForge.
  */
 @EmiEntrypoint
 public final class HumanEmiPlugin implements EmiPlugin {
@@ -70,7 +63,7 @@ public final class HumanEmiPlugin implements EmiPlugin {
 
     @Override
     public void register(EmiRegistry registry) {
-        // [stated] Nov 24 - "industrial furnace is not showing the recipes". JEI and REI had this tab; EMI never did.
+        // The industrial furnace tab, as in JEI and REI.
         var industrial = category("industrial_furnace", HumanBlocks.INDUSTRIAL_FURNACE.get());
         var grinding = category("grinding", HumanBlocks.ELECTRIC_GRINDER.get());
         var pressing = category("pressing", HumanBlocks.ELECTRIC_PRESS.get());
@@ -87,7 +80,7 @@ public final class HumanEmiPlugin implements EmiPlugin {
         var table = category("blueprint_table", HumanBlocks.BLUEPRINT_BLOCK.get());
         var drying = category("drying", Blocks.HONEY_BLOCK, Component.literal("Drying"));
         var harvesting = category("harvesting", net.minecraft.world.item.Items.BUCKET, Component.literal("Harvesting"));
-        // [stated] Nov 12 - the Uranium Processor.
+        // The Uranium Processor.
         var uraniumProcessing = category(
             "uranium_processing",
             com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR.get()
@@ -154,9 +147,8 @@ public final class HumanEmiPlugin implements EmiPlugin {
         var recipes = registry.getRecipeManager();
         var level = Minecraft.getInstance().level;
 
-        // The industrial furnace: its own JSON recipes, plus every mod's raw ore block -> metal block
-        // (RawBlockSmelting),
-        // the same two lists the JEI and REI tabs show. The furnace cooks at twice the recipe speed.
+        // The industrial furnace: its own JSON recipes plus every mod's raw ore block -> metal block (RawBlockSmelting),
+        // as in the JEI and REI tabs. The furnace cooks at twice the recipe speed.
         try {
             var industrialRecipes =
                 new ArrayList<net.minecraft.world.item.crafting.RecipeHolder<com.human.common.gameplay.recipe.IndustrialFurnaceRecipe>>(
@@ -290,7 +282,7 @@ public final class HumanEmiPlugin implements EmiPlugin {
             com.human.Human.LOGGER.warn("avp_human EMI: skipped a section that failed to build", exception);
         }
 
-        // [stated] Oct 31 - the Cosmetic Crafter's catalogue, one page per design in each style.
+        // The Cosmetic Crafter's catalogue, one page per design in each style.
         try {
             var page = 0;
             for (var entry : com.human.common.gameplay.cosmetic.CosmeticCatalog.entries()) {
@@ -376,9 +368,8 @@ public final class HumanEmiPlugin implements EmiPlugin {
             for (var recipe : BlueprintTableRecipe.all()) {
                 var inputs = EmiIngredient.of(recipe.inputs().stream().map(EmiStack::of).toList());
                 var outputs = recipe.outputs().stream().map(EmiStack::of).toList();
-                // One output slot cycling every chip, on the same clock as the input slot, so the chip shown always
-                // matches
-                // the item shown; every chip is still an output, so looking any of them up finds this page.
+                // One output slot cycling every chip in step with the input slot, so the chip always matches the item;
+                // every chip is still an output, so looking any of them up finds this page.
                 var page = new Page(
                     table,
                     synthetic("blueprint_table", n++),

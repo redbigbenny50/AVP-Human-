@@ -19,15 +19,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * What a sentry will and will not shoot.
- * <p>
- * One selection - some categories, plus any number of individually named entity types - read either as a WHITELIST
- * ("only these") or a BLACKLIST ("anything but these"). Naming a type individually is how you carve an exception out of
- * a category: whitelist ANIMALS and add nothing, and a sentry guards a farm against nothing at all; blacklist ANIMALS
- * and name creepers, and it leaves the cows alone but still shoots creepers.
- * <p>
- * ⚠ The default is a whitelist of MONSTERS rather than an empty one. An empty whitelist is a sentry that shoots
- * nothing, which is a quiet way for someone to conclude the feature is broken.
+ * What a sentry will and will not shoot: some categories plus any named entity types, read as a whitelist or a
+ * blacklist. Naming a type carves an exception out of a category (blacklist ANIMALS and name creepers: cows are left
+ * alone, creepers are shot). The default is a whitelist of MONSTERS, since an empty whitelist shoots nothing.
  */
 public class SentryTargetFilter {
 
@@ -38,9 +32,8 @@ public class SentryTargetFilter {
     private static final String NBT_CUSTOM = "custom";
 
     /**
-     * ⚠ An anonymous class rather than {@code StreamCodec.of(lambda, lambda)}. Both halves of the interface declare
-     * their own {@code <T>} for the buffer type, and a lambda cannot implement a generic method - the compiler cannot
-     * infer what it never gets to name.
+     * An anonymous class rather than {@code StreamCodec.of(lambda, lambda)}: the interface's methods are generic in the
+     * buffer type, and a lambda cannot implement a generic method.
      */
     public static final StreamCodec<SentryTargetFilter> STREAM_CODEC = new StreamCodec<>() {
 
@@ -101,11 +94,8 @@ public class SentryTargetFilter {
     private final Set<ResourceLocation> customTypes = new LinkedHashSet<>();
 
     /**
-     * Whether a sentry should engage this entity.
-     * <p>
-     * ⚠ Answers only the "do I care about this kind of thing" question. Everything about allegiance - the leader being
-     * exempt, marines not shooting each other until their leaders fall out - is decided separately and earlier, so a
-     * player cannot whitelist their way into a squad that shoots its own employer.
+     * Whether a sentry should engage this kind of entity. Allegiance (the leader, other marines) is decided separately
+     * and earlier, so the filter cannot turn a squad on its own employer.
      */
     public boolean shouldEngage(Entity entity) {
         return isSelected(entity) == whitelist;

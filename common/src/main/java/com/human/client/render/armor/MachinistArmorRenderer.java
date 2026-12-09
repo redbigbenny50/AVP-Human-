@@ -6,11 +6,8 @@ import com.human.HumanResources;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * [stated] Nov 16 - the Machinist's welding mask, coveralls and coverall legs, on the colonist work-armour rig (same
- * bones as the electrician and the geneticist), built the same way they are: full armour layers over the colonist with
- * a few small 3D extras. The mask is its own bone, turned up about the hinges on its forehead strap so it lies flipped
- * open on top of his head, never over his face. A wrench and a hammer hang from belt loops at his hips, a pouch with a
- * screwdriver sits on the belt, and he has a collar, rolled cuffs, a chest pocket and knee pads.
+ * The Machinist's welding mask, coveralls and coverall legs on the colonist work-armour rig (same bones as the
+ * electrician and geneticist). The mask is its own bone, flipped up on top of the head; tools hang from the belt.
  */
 public class MachinistArmorRenderer extends AzArmorRenderer {
 

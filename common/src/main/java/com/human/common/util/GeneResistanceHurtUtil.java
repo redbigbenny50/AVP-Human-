@@ -24,12 +24,12 @@ public class GeneResistanceHurtUtil {
             || (AVPAlien.MOD.isLoaded() && damageSource.is(AlienDamageTypeKeys.ACID));
 
         if (isAcid) {
-            // Corrosive Damage: the ATTACKER's acid hits harder (+100% at the cap). Applied before the target's own
+            // Corrosive Damage: the attacker's acid hits harder (+100% at the cap). Applied before the target's own
             // acid resistance, so a resistant target still cuts the boosted hit.
             var corrosive = GeneValues.get(damageSource.getEntity(), Genes.CORROSIVE_DAMAGE);
             var boosted = corrosive > 0 ? (float) (damage * (1.0 + corrosive)) : damage;
 
-            // [stated] Oct 19 - the vapors are acid too: acidium and nether acidium vapor.
+            // The acidium and nether acidium vapors count as acid too.
             return applyGeneResistanceToDamage(geneContainer, Genes.ACID_RESISTANCE, boosted);
         }
 
@@ -41,9 +41,8 @@ public class GeneResistanceHurtUtil {
             return applyGeneResistanceToDamage(geneContainer, Genes.RADIATION_RESISTANCE, damage);
         }
 
-        // Toxin Resistance: wither, and the poison effect's tick (vanilla deals it as plain MAGIC with no attacker, so
-        // it
-        // is recognised by the victim actually being poisoned). 100% = immune.
+        // Toxin Resistance: wither, and the poison effect's tick (plain MAGIC with no attacker, so it is recognised by
+        // the victim being poisoned). 100% = immune.
         if (damageSource.is(DamageTypes.WITHER) || isPoisonTick(geneCarrier, damageSource)) {
             return applyGeneResistanceToDamage(geneContainer, Genes.TOXIN_RESISTANCE, damage);
         }
@@ -52,9 +51,8 @@ public class GeneResistanceHurtUtil {
             return applyGeneResistanceToDamage(geneContainer, Genes.FIRE_RESISTANCE, damage);
         }
 
-        // [stated] Oct 19 - "the fire resistance and ice resistance genes reduce the effects right": cold resistance
-        // only ever matched vanilla's own FREEZE damage, so cryofluid and cryo vapor (and every other mod's freezing,
-        // which is_freezing covers) went straight through it. Fire was already fine: infernium vapor is in is_fire.
+        // Cold resistance covers is_freezing (cryofluid, cryo vapor, other mods' freezing), not just vanilla FREEZE.
+        // Fire resistance already covers infernium vapor through is_fire.
         if (
             damageSource.is(DamageTypes.FREEZE)
                 || damageSource.is(DamageTypeTags.IS_FREEZING)

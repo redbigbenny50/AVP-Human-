@@ -33,18 +33,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * JEI tabs for every avp_human machine that has its own recipes.
- * <p>
- * [stated] Oct 24 - "Jei seems to not be showing all recipes. For example how to make cryofuel". The plugin only ever
- * registered the industrial furnace, so nothing made in the grinder, press, freezer, hydrator, fabricator or vaporizer
- * could be looked up at all - cryofluid (pressed from cryogel) among them.
- * </p>
- * <p>
- * Every tab: inputs on the left, an animated arrow timed to the machine, outputs on the right; fluids are drawn as
- * fluid slots, so pressing R or U on a fluid (or its bucket) finds the recipe. Amounts are given in the platform's own
- * fluid units (millibuckets on NeoForge, droplets on Fabric) through {@code bucketVolume}, from the recipes'
- * millibuckets.
- * </p>
+ * JEI tabs for every avp_human machine that has its own recipes. Inputs on the left, an arrow timed to the machine,
+ * outputs on the right. Fluids are real fluid slots, so R/U on a fluid or its bucket finds the recipe; amounts are
+ * converted from the recipes' millibuckets to the platform's units through {@code bucketVolume}.
  */
 public final class HumanMachineCategories {
 
@@ -62,7 +53,7 @@ public final class HumanMachineCategories {
         FabricatingRecipe.class
     );
 
-    /** [stated] Oct 31 - the Cosmetic Crafter's catalogue: one page per design in each style. */
+    /** The Cosmetic Crafter's catalogue: one page per design in each style. */
     public static final RecipeType<com.human.common.gameplay.cosmetic.CosmeticCatalog.Entry> COSMETIC_CRAFTING = RecipeType.create(
         "avp_human",
         "cosmetic_crafting",
@@ -75,7 +66,7 @@ public final class HumanMachineCategories {
         VaporizingRecipe.class
     );
 
-    /** [stated] Nov 12 - the Uranium Processor: its four chambers in, one output. */
+    /** The Uranium Processor: its four chambers in, one output. */
     public static final RecipeType<com.human.client.compat.UraniumProcessingDisplay> URANIUM_PROCESSING = RecipeType.create(
         "avp_human",
         "uranium_processing",
@@ -384,9 +375,8 @@ public final class HumanMachineCategories {
     }
 
     /**
-     * [stated] Nov 12 - Uranium Processor: the four chambers as a 2 x 2 grid, one item in each chamber the conversion
-     * uses (autunite fills all four for one ingot; another mod's 1:1 dust shows four in, four out), the arrow, the
-     * output.
+     * Uranium Processor: the four chambers as a 2 x 2 grid with the item each chamber takes (autunite fills all four
+     * for one ingot; another mod's 1:1 dust shows four in, four out), the arrow, the output.
      */
     public static final class UraniumProcessing extends Machine<com.human.client.compat.UraniumProcessingDisplay> {
 

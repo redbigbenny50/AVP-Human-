@@ -31,19 +31,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
 /**
- * The alternator: turns Create rotation into avp_human power.
- * <h2>Why a GearboxBlockEntity</h2> Create's speed logic gives gearboxes their own rule - the direction flips between
- * faces on different axes - and it checks for this exact class. Extending it is what makes the three gear sides (back,
- * left, right) share one rotation correctly, without copying any of Create's propagation code.
- * <h2>The numbers</h2> Out: {@code alternator_fe_per_rpm} (1.5) FE/t per RPM - 384 FE/t at 256 RPM - times the speed
- * cards' multiplier (1.5x per card, 4 = 6x). Load on Create: {@code stress_per_rpm} (64) SU per RPM, times the same
- * speed multiplier, times 0.75 per efficiency card. Output is whole FE; at Create's speeds it lands on multiples of 8.
- * <h2>Power</h2> A producer with a buffer: each tick's output goes into it, and the grid draws from it. Top and bottom
- * faces only.
+ * The alternator: turns Create rotation into avp_human power, out of the top and bottom faces through a buffer. It
+ * extends GearboxBlockEntity because Create's speed rules check for that class, so the three gear sides share one
+ * rotation. Output is {@code alternator_fe_per_rpm} FE/t per RPM times the speed-card multiplier; load is
+ * {@code stress_per_rpm} SU per RPM times the same multiplier and 0.75 per efficiency card.
  */
 public class AlternatorBlockEntity extends GearboxBlockEntity implements PowerNode.PowerProducer, PowerFaces, MenuProvider {
 
-    /** [stated] Oct 24 - the alternator's four upgrade slots: speed and efficiency cards. */
+    /** The alternator's four upgrade slots: speed and efficiency cards. */
     public static final int UPGRADE_SLOTS = 4;
 
     private static final String NBT_STORED = "Stored";
@@ -247,7 +242,7 @@ public class AlternatorBlockEntity extends GearboxBlockEntity implements PowerNo
             setChanged();
         }
 
-        // [stated] Oct 24 - the LED is lit while it generates. Only written when it changes.
+        // The LED is lit while it generates. Only written when it changes.
         var lit = output > 0;
         var state = getBlockState();
 
@@ -268,7 +263,7 @@ public class AlternatorBlockEntity extends GearboxBlockEntity implements PowerNo
         return taken;
     }
 
-    /** [stated] Oct 24 - power out of the top and bottom only. */
+    /** Power out of the top and bottom only. */
     @Override
     public boolean isFaceConnectable(Direction direction) {
         return direction != null && direction.getAxis() == Direction.Axis.Y;

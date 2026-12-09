@@ -29,20 +29,11 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Nov 2 - the Specimen Net: scoops up a sea creature so it can go into an aquarium. [stated] Nov 2: always part of
- * avp_human, it catches dolphins and turtles, and every Hybrid Aquatic creature small enough for a tank when that mod
- * is installed (whale sharks and giant squid are not). Which creatures it takes is the specimen_net_catchable tag.
+ * The Specimen Net: scoops up a creature so it can go into an aquarium or a specimen jar. See {@link #isCatchable} for
+ * which creatures it takes.
  * <p>
- * [stated] Nov 28: "let the specimen net capture other ocean mobs from the other mods we have on the server". So the
- * tag is no longer the only way in - see {@link #isCatchable}: any mod's water creature is caught without being listed,
- * the tag adds the ones that do not look like water creatures to the game (guardians, Abyssia's sea floor animals), and
- * {@code avp_human:specimen_net_uncatchable} takes any creature back out.
- * </p>
- * <p>
- * An empty net used on a creature it can catch does so: its whole saved state goes into the net, which becomes the full
- * net. A full net used on a block lets it go there as itself (with a fresh UUID, so it can never clash with anything),
- * and the net is empty again. A full net put into a tank gives the empty net back.
- * </p>
+ * An empty net used on a catchable creature stores its whole saved state and becomes the full net. A full net used on a
+ * block releases it there (with a fresh UUID); a full net put into a tank gives the empty net back.
  */
 public class SpecimenNetItem extends Item {
 
@@ -66,6 +57,11 @@ public class SpecimenNetItem extends Item {
     private static final String CREATURE = "avp_human_creature";
 
     private static final String CREATURE_DATA = "avp_human_creature_data";
+
+    /** "jar" for a small land mob caught for a specimen jar; absent for a sea creature (and older nets). */
+    private static final String CREATURE_KIND = "avp_human_creature_kind";
+
+    private static final String KIND_JAR = "jar";
 
     private final boolean full;
 
@@ -95,6 +91,54 @@ public class SpecimenNetItem extends Item {
         return key == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(key).orElse(null);
     }
 
+    /**
+     * True when a full net holds a sea creature (for a tank), false when it holds a small land mob for a specimen jar,
+     * which a tank must never take.
+     */
+    public static boolean holdsSeaCreature(ItemStack stack) {
+        var data = stack.get(DataComponents.CUSTOM_DATA);
+        return data == null || !KIND_JAR.equals(data.copyTag().getString(CREATURE_KIND));
+    }
+
+    /** The creature in a full net, as a specimen jar keeps it (type under "id"), or null. */
+    public static @Nullable CompoundTag jarCreature(ItemStack stack) {
+        var type = creature(stack);
+        var saved = creatureData(stack);
+
+        if (type == null || saved == null) {
+            return null;
+        }
+
+        var copy = saved.copy();
+        copy.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
+        return copy;
+    }
+
+    /** A full net holding a jar's mob (type under "id"), for taking it out of a specimen jar. */
+    public static ItemStack withJarCreature(CompoundTag mob) {
+        var saved = mob.copy();
+        var id = saved.getString("id");
+        saved.remove("id");
+        var data = new CompoundTag();
+        data.putString(CREATURE, id);
+        data.put(CREATURE_DATA, saved);
+        data.putString(CREATURE_KIND, KIND_JAR);
+        var caught = new ItemStack(com.human.common.registry.init.HumanAquarium.SPECIMEN_NET_FULL.get());
+        caught.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
+        return caught;
+    }
+
+    /** A creature that lives in water, by the net's own rules. A specimen jar never takes these. */
+    public static boolean livesInWater(LivingEntity target) {
+        var type = target.getType();
+
+        return type.is(CATCHABLE)
+            || AquariumCreatures.isSeaCreature(type)
+            || target instanceof net.minecraft.world.entity.animal.WaterAnimal
+            || target instanceof net.minecraft.world.entity.Mob mob
+                && mob.getNavigation() instanceof net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+    }
+
     /** The saved state of the creature in a full net, or null. */
     public static @Nullable CompoundTag creatureData(ItemStack stack) {
         var data = stack.get(DataComponents.CUSTOM_DATA);
@@ -102,13 +146,9 @@ public class SpecimenNetItem extends Item {
     }
 
     /**
-     * Whether the net takes this creature (its size is a separate question - see {@link AquariumSizes}).
-     * <ul>
-     * <li>Never: anything in the uncatchable tag, bosses, and players.</li>
-     * <li>Always: anything in the catchable tag.</li>
-     * <li>Otherwise any mod's water creature: one filed under the game's water categories (fish, squid, dolphins,
-     * axolotls), a {@code WaterAnimal}, or a mob that can only move through water.</li>
-     * </ul>
+     * Whether the net takes this creature (size is a separate question - see {@link AquariumSizes}). Never: the
+     * uncatchable tag, bosses and players. Always: the catchable tag. Otherwise any water creature: the game's water
+     * spawn categories, a {@code WaterAnimal}, or a mob that can only move through water.
      */
     public static boolean isCatchable(LivingEntity target) {
         var type = target.getType();
@@ -133,12 +173,16 @@ public class SpecimenNetItem extends Item {
         @NotNull LivingEntity target,
         @NotNull InteractionHand hand
     ) {
-        if (full || !target.isAlive() || !isCatchable(target)) {
+        // The net also catches the small land mobs a specimen jar takes.
+        var sea = isCatchable(target);
+        var forJar = !sea && com.human.common.gameplay.cosmetic.JarSpecimens.fits(target, player);
+
+        if (full || !target.isAlive() || !sea && !forJar) {
             return InteractionResult.PASS;
         }
 
-        // Too long for even the largest tank (20 blocks): left where it is, and the player is told why.
-        if (!AquariumSizes.fits(target.getType(), AquariumSizes.LONGEST_TANK)) {
+        // Too long for even the largest tank: left where it is, and the player is told why.
+        if (sea && !AquariumSizes.fits(target.getType(), AquariumSizes.LONGEST_TANK)) {
             if (!player.level().isClientSide) {
                 player.displayClientMessage(Component.translatable("message.avp_human.aquarium.too_big"), true);
             }
@@ -153,6 +197,10 @@ public class SpecimenNetItem extends Item {
             data.putString(CREATURE, BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString());
             data.put(CREATURE_DATA, saved);
 
+            if (forJar) {
+                data.putString(CREATURE_KIND, KIND_JAR);
+            }
+
             var caught = new ItemStack(com.human.common.registry.init.HumanAquarium.SPECIMEN_NET_FULL.get());
             caught.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
 
@@ -160,14 +208,11 @@ public class SpecimenNetItem extends Item {
                 caught.set(DataComponents.CUSTOM_NAME, target.getCustomName());
             }
 
-            // Dec 6 - [stated] "Specimen net is bugged; when you capture a mob with it, the net with captured mob just
-            // disappear". The game looks at the stack it handed us once we return: if that stack is EMPTY (and the
-            // player is not in creative) it empties the hand (Player.interactOn). The old code shrank the net to
-            // nothing and put the full net in the hand - which the game then wiped, taking the creature with it. In
-            // creative the game hands over a copy and skips that step, which is why it only showed in survival.
-            // So the last net in the hand is never shrunk: the full net simply takes its place.
+            // Never shrink the last net in the hand: if the returned stack is empty the game clears the hand
+            // (Player.interactOn) and would wipe the full net with the creature in it. The full net takes its place
+            // instead.
             if (player.getAbilities().instabuild) {
-                // creative keeps the empty net (the game does not use items up); the full one is added beside it
+                // Creative keeps the empty net (items are not used up); the full one is added beside it
                 if (!player.getInventory().add(caught)) {
                     player.drop(caught, false);
                 }
@@ -247,9 +292,12 @@ public class SpecimenNetItem extends Item {
             tooltip.add(
                 Component.translatable("tooltip.avp_human.specimen_net.holds", type.getDescription()).withStyle(ChatFormatting.GRAY)
             );
-            // Dec 6 - a full net said what it held and not how to let it go ([stated] "How do you release animals from
-            // the specimen net? Is it possible").
-            tooltip.add(Component.translatable("tooltip.avp_human.specimen_net.release").withStyle(ChatFormatting.DARK_GRAY));
+            // A full net also says how to release what it holds.
+            tooltip.add(
+                Component.translatable(
+                    holdsSeaCreature(stack) ? "tooltip.avp_human.specimen_net.release" : "tooltip.avp_human.specimen_net.release_jar"
+                ).withStyle(ChatFormatting.DARK_GRAY)
+            );
         } else if (!full) {
             tooltip.add(Component.translatable("tooltip.avp_human.specimen_net.empty").withStyle(ChatFormatting.GRAY));
         }

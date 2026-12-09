@@ -10,8 +10,7 @@ import java.util.List;
 
 /**
  * The harvest genes for JEI, REI and EMI (one shared list, like DryingRecipe): what each harvest gene gives, the
- * substance bucket emptying back into items in a crafting grid, and a slime bucket placing its block. [stated] Oct 24 -
- * every new item, drop and conversion gets its recipe-viewer page in the same build.
+ * substance bucket emptying back into items in a crafting grid, and a slime bucket placing its block.
  */
 public record HarvestRecipe(
     List<ItemStack> inputs,
@@ -26,8 +25,8 @@ public record HarvestRecipe(
     }
 
     /**
-     * [stated] Nov 13 - one row per mob product: its spawn egg and the tool in, what it gives out. Read from the
-     * harvest table the server sends with its recipes (HarvestTableRecipe), so data packs' products show up too.
+     * One row per mob product: its spawn egg and the tool in, what it gives out. Read from the harvest table the server
+     * sends with its recipes (HarvestTableRecipe), so data packs' products show up too.
      */
     private static List<HarvestRecipe> perMob() {
         var rows = new java.util.ArrayList<HarvestRecipe>();

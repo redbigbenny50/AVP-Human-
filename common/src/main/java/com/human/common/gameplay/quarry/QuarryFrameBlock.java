@@ -5,13 +5,9 @@ import net.minecraft.world.level.block.TransparentBlock;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A quarry frame block ([stated] Oct 14): a plain cube with a 2D wire texture - a thin border and an X corner to corner
- * on every side, see-through in between. Crafted 16 at a time from five steel ingots in an X.
- * <p>
- * Glass-like: a face touching another frame block is not drawn (vanilla's same-block rule in
- * {@code HalfTransparentBlock}), so a run of frames reads as one lattice instead of showing every X inside it. The
- * cutout render layer is registered in {@code HumanQuarryClient} (NeoForge also reads it from the model).
- * </p>
+ * A quarry frame block: a cube with a see-through wire texture (border and corner-to-corner X). Glass-like, so faces
+ * between frame blocks are not drawn and a run reads as one lattice. The cutout layer is registered in
+ * {@code HumanQuarryClient}.
  */
 public class QuarryFrameBlock extends TransparentBlock {
 

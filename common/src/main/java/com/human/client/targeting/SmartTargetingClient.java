@@ -20,33 +20,22 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Client-side acquisition: who is in the frame, who is being tracked, and how far through the lock we are.
+ * Client-side acquisition: who is in the frame, who is tracked, and how far through the lock we are.
  * <p>
- * ⚠⚠ THIS RUNS ON THE CLIENT AND DECIDES NOTHING THAT MATTERS. It picks what to DRAW. When the lock starts granting
- * accuracy and armour penetration in phase three, the chosen entity is sent to the server and the server RE-VALIDATES
- * it on every shot - still in frame, still visible, still in range. An unvalidated "I am locked onto X" packet is a
- * damage buff a modified client can claim against anything, anywhere.
- * </p>
- * <p>
- * ⚠ SCANNED ONCE PER TICK, DRAWN EVERY FRAME. The entity search and line-of-sight tests are the expensive part and
- * twenty times a second is plenty; the renderer re-projects the chosen target each frame so the box still moves
- * smoothly at any frame rate.
- * </p>
+ * This only decides what to draw. If a lock ever grants a combat bonus, the server must re-validate the target on every
+ * shot; a trusted client lock would be a free buff. Scanned once per tick, drawn every frame (the renderer re-projects
+ * the target so the box moves smoothly).
  */
 public final class SmartTargetingClient {
 
-    /**
-     * How long the button must be held before a press counts as HOLDING rather than a TAP. A quarter of a second is
-     * comfortably longer than any click and comfortably shorter than a deliberate hold.
-     */
+    /** Ticks the button must be held before a press counts as a hold rather than a tap (a quarter second). */
     private static final int HOLD_THRESHOLD_TICKS = 5;
 
     private static @Nullable LivingEntity target;
 
     /**
-     * ⭐⭐ THE PLAYER'S CHOICE, AND IT OUTRANKS THE AUTOMATIC PICK ENTIRELY. Once set it is held until the target dies,
-     * leaves range, or the player chooses again - it does NOT revert when the button is released, and the automatic
-     * "most central contact" rule is not consulted at all while it is set.
+     * The player's choice. It outranks the automatic pick and is held until the target dies, leaves range or the player
+     * chooses again; releasing the button does not revert it.
      */
     private static @Nullable LivingEntity manualTarget;
 
@@ -61,19 +50,10 @@ public final class SmartTargetingClient {
     private static final List<LivingEntity> contacts = new ArrayList<>();
 
     /**
-     * ⚠⚠ Nov 18 - [stated] "an issue controlling switching targets with the mod controllable and steam deck". The
-     * retarget button used to be read ONLY as {@code keyUse.isDown()}, and Controllable never presses that key: its use
-     * trigger calls {@code Minecraft.startUseItem()} on press, and while held it only changes the ANSWER to the
-     * {@code keyUse.isDown()} check inside {@code Minecraft.handleKeybinds} (read from Controllable 1.21.1's
-     * MinecraftMixin, ordinal 3) - our own call to the key still said "not down", so tap and hold did nothing. The same
-     * trap as the gun firing fix (see MixinMinecraft_GunControls.continueAttack).
-     * <p>
-     * So the button also counts as down on any tick the game ASKED to use the held smart weapon. That request passes
-     * through {@code startUseItem}, which the gun-controls mixin cancels while a tracker is held - and because the
-     * cancel happens before vanilla sets its 4-tick right-click delay, a held button asks every tick, from the
-     * keyboard, Controllable or any other input mod alike. {@code handleKeybinds} runs inside {@code Minecraft.tick},
-     * before this method (called at its RETURN), so a request is seen the same tick it is made.
-     * </p>
+     * The retarget button also counts as down on any tick the game asked to use the held smart weapon. Controllable
+     * (and other input mods) never press {@code keyUse}, they call {@code startUseItem}, which the gun-controls mixin
+     * cancels before vanilla's right-click delay, so a held button asks every tick. That runs in {@code Minecraft.tick}
+     * before this method, so a request is seen the same tick.
      */
     private static long tickCount;
 
@@ -93,7 +73,7 @@ public final class SmartTargetingClient {
         var player = minecraft.player;
         var level = minecraft.level;
 
-        // Dec 4 - nor for a spectator: it kept the smartgun's targeting frame, and went on locking and firing.
+        // Nor for a spectator, who would otherwise keep the targeting frame and go on locking and firing.
         if (player == null || level == null || !minecraft.options.getCameraType().isFirstPerson() || player.isSpectator()) {
             clear(minecraft, null);
             return;
@@ -120,7 +100,7 @@ public final class SmartTargetingClient {
         handleRetargetInput(minecraft);
         forgetManualTargetIfGone(player, profile);
 
-        // ⚠ MANUAL FIRST, ALWAYS. The automatic rule is only consulted when the player has not made a choice.
+        // Manual choice first; the automatic rule is only used when the player has not made one.
         target = manualTarget != null && contacts.contains(manualTarget) ? manualTarget : pickAutomatically();
 
         applyTargetChange(minecraft, profile, previous);
@@ -128,9 +108,8 @@ public final class SmartTargetingClient {
     }
 
     /**
-     * ⚠ LINE OF SIGHT IS PART OF ACQUISITION, NOT A NICETY. Without it the tracker sees every hostile in range through
-     * terrain, which is a wallhack wearing a HUD. Combined with the frame test it also gives exactly the stated rule:
-     * only what the player can actually see.
+     * Line of sight is part of acquisition: without it the tracker would see every hostile through terrain. With the
+     * frame test it limits contacts to what the player can actually see.
      */
     private static void refreshContacts(Minecraft minecraft, Player player, GunTargetingProfile profile, SmartHudLayout layout) {
         contacts.clear();
@@ -160,10 +139,8 @@ public final class SmartTargetingClient {
     }
 
     /**
-     * ⚠ TAG FIRST, HOSTILITY SECOND. The tag lets a xenomorph or a predator be targetable without avp_human taking a
-     * hard dependency on either mod - the same reason the music-disc fragments went through a tag. {@code Enemy} is the
-     * fallback so vanilla hostiles work with no data at all, and a player is never a contact for a weapon whose whole
-     * fiction is friend-or-foe identification.
+     * Tag first, hostility second. The tag lets xenomorphs or predators be targetable without a hard dependency on
+     * their mods; {@code Enemy} is the fallback so vanilla hostiles work with no data. Players are never contacts.
      */
     private static boolean isTargetable(Entity entity) {
         if (!(entity instanceof LivingEntity livingEntity) || !livingEntity.isAlive() || livingEntity.isSpectator()) {
@@ -174,15 +151,13 @@ public final class SmartTargetingClient {
             return false;
         }
 
-        // ⚠ THE EXCLUSION IS CHECKED BEFORE ANYTHING THAT WOULD INCLUDE IT, so it overrides both the targetable tag
-        // and the hostile-mob fallback below. A blacklist that only beat one of the two would let endermen back in
-        // through the other.
+        // The exclusion is checked first, so it overrides both the targetable tag and the hostile fallback below.
         if (livingEntity.getType().is(HumanEntityTypeTags.SMART_TARGETING_IGNORED)) {
             return false;
         }
 
-        // Oct 5 - the same generic hostile rule the marines use (any monster or boss, from any mod, minus neutrals that
-        // are not angry, tamed mobs and captives), so a smart gun locks onto whatever a marine would fight.
+        // The same generic hostile rule the marines use (any monster or boss minus calm neutrals, tamed mobs and
+        // captives), so a smart gun locks onto whatever a marine would fight.
         return livingEntity.getType().is(HumanEntityTypeTags.SMART_TARGETABLE)
             || com.human.common.gameplay.entity.living.human.marine.MarineHuntRules.isHostileForTargeting(livingEntity);
     }
@@ -198,19 +173,11 @@ public final class SmartTargetingClient {
     }
 
     /**
-     * ⭐⭐ THE AUTOMATIC PICK STICKS TOO. [stated] "once you select a target or it auto selects one for you usually
-     * closest have it keep that lock unless you lose line of sight" - so this only chooses when there is nothing being
-     * tracked. A target that is still a valid contact is simply kept, whether the player picked it or the weapon did.
+     * The automatic pick sticks too: this only chooses when nothing is tracked. A target still in contacts is kept,
+     * whoever picked it, so walking past a nearer xenomorph does not steal the lock.
      * <p>
-     * ⚠ THIS REPLACES THE OLD STICKINESS RATIO. That version re-ran the "most central" comparison every tick and kept
-     * the current target only while no rival was 25% closer - which meant walking past a nearer xenomorph silently
-     * stole the lock. Keeping the target outright is both simpler and what was actually asked for.
-     * </p>
-     * <p>
-     * ⚠ CONTACTS ALREADY ENCODES LINE OF SIGHT, RANGE AND THE FRAME TEST. So "still in contacts" is exactly the
-     * condition for keeping it, and dropping out of contacts - by ducking behind a wall, cloaking, or leaving the frame
-     * - is what releases it.
-     * </p>
+     * Contacts already encode line of sight, range and the frame test, so dropping out of them (behind a wall, cloaked,
+     * out of frame) is what releases the target.
      */
     private static @Nullable LivingEntity pickAutomatically() {
         if (target != null && contacts.contains(target)) {
@@ -221,21 +188,10 @@ public final class SmartTargetingClient {
     }
 
     /**
-     * ⭐ TWO GESTURES ON ONE BUTTON.
+     * Two gestures on one button. Tap steps to the next contact by how central it is; hold makes the target follow
+     * whatever is nearest the crosshair until release. Either way the result sticks.
      * <p>
-     * TAP steps to the next contact, ordered by how central it is. HOLD hands the choice to the reticle: while the
-     * button is down the target follows whatever is nearest the crosshair, so the player sweeps onto the one they want
-     * and releases. Either way the result STICKS - releasing does not hand control back to the automatic rule.
-     * </p>
-     * <p>
-     * ⚠ THE FIRST VERSION CYCLED WHILE HELD AND REVERTED ON RELEASE, which was wrong twice over: holding a button to
-     * watch targets flick past is not aiming, and losing the choice the instant the button came up made the whole
-     * gesture pointless.
-     * </p>
-     * <p>
-     * ⚠ TAP IS DETECTED ON RELEASE, NOT ON PRESS. A press alone cannot be told apart from the start of a hold, so
-     * acting immediately would fire the tap behaviour at the beginning of every hold as well.
-     * </p>
+     * A tap is detected on release, since a press alone cannot be told apart from the start of a hold.
      */
     private static void handleRetargetInput(Minecraft minecraft) {
         var down = isRetargetDown(minecraft);
@@ -264,8 +220,8 @@ public final class SmartTargetingClient {
     }
 
     /**
-     * ⚠ STEPS FROM WHATEVER IS CURRENTLY TRACKED, not from a stored index. An index goes stale the moment a contact
-     * dies or walks out of frame, and stepping from a stale index jumps somewhere the player did not expect.
+     * Steps from whatever is currently tracked, not a stored index, which goes stale as soon as a contact dies or
+     * leaves the frame.
      */
     private static void stepToNextContact() {
         if (contacts.isEmpty()) {
@@ -277,19 +233,17 @@ public final class SmartTargetingClient {
     }
 
     /**
-     * ⚠⚠ THE MANUAL CHOICE SURVIVES LOSS OF SIGHT, BUT THE LOCK DOES NOT. [stated] it "holds that target until its dead
-     * or you change to another" - so a xenomorph ducking behind a wall stays chosen. What it does NOT do is stay BOXED:
-     * it drops out of contacts, so nothing is drawn on it and the lock resets. Keeping the box would be a wallhack, and
-     * keeping the lock would hand out the phase-three accuracy and penetration bonuses against a target the player
-     * cannot see. When it steps back into view it is still the chosen one and the dwell simply restarts.
+     * The manual choice survives loss of sight, but the lock does not: a hidden target drops out of contacts, so
+     * nothing is drawn on it and the lock resets. When it comes back into view it is still chosen and the dwell
+     * restarts.
      */
     private static void forgetManualTargetIfGone(Player player, GunTargetingProfile profile) {
         if (manualTarget == null) {
             return;
         }
 
-        // ⚠ NOT IN CONTACTS MEANS NOT VISIBLE: out of line of sight, cloaked, out of frame or out of range. [stated]
-        // the lock holds "unless you lose line of sight", so this is the release condition rather than death alone.
+        // Not in contacts means not visible (out of sight, cloaked, out of frame or range), so this releases the lock,
+        // not death alone.
         if (!manualTarget.isAlive() || manualTarget.isRemoved() || !contacts.contains(manualTarget)) {
             manualTarget = null;
         }
@@ -299,7 +253,7 @@ public final class SmartTargetingClient {
         if (minecraft.screen != null) {
             return false;
         }
-        // The keyboard and mouse, as before - or a use request this tick, which is how a controller presses it.
+        // The keyboard and mouse, or a use request this tick, which is how a controller presses it.
         return (minecraft.mouseHandler.isMouseGrabbed() && minecraft.options.keyUse.isDown()) || useRequestedThisTick;
     }
 
@@ -308,8 +262,8 @@ public final class SmartTargetingClient {
             return;
         }
 
-        // ⚠ LOSING A LOCK IS AN EVENT, NOT AN ABSENCE. The falling two-tone only plays if a lock actually completed -
-        // a contact drifting out of frame before the circle closed never had one to lose.
+        // The falling tone only plays if a lock actually completed; a contact leaving before the circle closed had none
+        // to lose.
         if (locked && previous != null) {
             play(minecraft, profile.lockLostSound());
         }
@@ -362,8 +316,8 @@ public final class SmartTargetingClient {
     }
 
     /**
-     * ⚠ PLAYED AT THE PLAYER, NOT IN THE WORLD. This is the gunner's own optic feeding their eye. A positional sound
-     * would let every marine nearby hear the lock tone, and in multiplayer it would leak what someone is aiming at.
+     * Played at the player, not in the world: a positional sound would let others hear the lock tone and reveal what
+     * someone is aiming at.
      */
     private static void play(Minecraft minecraft, net.minecraft.resources.ResourceLocation soundId) {
         var player = minecraft.player;

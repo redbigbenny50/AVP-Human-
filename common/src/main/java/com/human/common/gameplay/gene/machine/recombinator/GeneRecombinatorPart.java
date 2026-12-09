@@ -6,9 +6,9 @@ import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The four blocks of a Gene Recombinator: 2 wide, 1 deep, 2 tall ([stated] Oct 27: 2x1x2). The CORE is the bottom block
- * the player clicked; the model reaches one block toward the facing's clockwise side (its block geo is shifted half a
- * block toward geo -X, which BLib's X mirror puts on the clockwise side, as for the Gene Storage).
+ * The four blocks of a Gene Recombinator: 2 wide, 1 deep, 2 tall. CORE is the bottom block the player clicked;
+ * the model reaches one block toward the facing's clockwise side (geo shifted toward -X, which BLib's X mirror
+ * puts on the clockwise side, as for the Gene Storage).
  */
 public enum GeneRecombinatorPart implements StringRepresentable {
 

@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:vex",
+    "minecraft:allay",
+    "minecraft:bee",
+    "minecraft:silverfish",
+    "minecraft:endermite",
+    "minecraft:frog",
+    "minecraft:blaze",
+    "minecraft:breeze",
+    { "id": "naturalist:butterfly", "required": false },
+    { "id": "naturalist:caterpillar", "required": false },
+    { "id": "naturalist:dragonfly", "required": false },
+    { "id": "naturalist:firefly", "required": false },
+    { "id": "naturalist:snail", "required": false },
+    { "id": "naturalist:lizard", "required": false },
+    { "id": "jurassicsaga:mosquito", "required": false },
+    { "id": "jurassicsaga:butterfly", "required": false },
+    { "id": "jurassicsaga:meganeura", "required": false },
+    { "id": "jurassicsaga:reed_frog", "required": false },
+    { "id": "jurassicsaga:tree_frog", "required": false },
+    { "id": "jurassicsaga:basilisk", "required": false },
+    { "id": "jurassicsaga:boa_imperator", "required": false },
+    { "id": "jurassicsaga:gracilisuchus", "required": false }
+  ]
+}

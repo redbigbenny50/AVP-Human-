@@ -8,9 +8,8 @@ import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Who may squeeze through pipes and cables instead of being blocked by them. [stated] Sep 30: players - and then
- * "leashed animals the player is pulling, hired npcs like marines, and pets should also be allowed through". Everyone
- * who passes is slowed while inside; every other mob collides as before.
+ * Who may squeeze through pipes and cables instead of being blocked: players, leashed mobs a player is pulling, hired
+ * marines and pets. Everyone who passes is slowed while inside; every other mob collides as before.
  */
 public final class PipePassage {
 

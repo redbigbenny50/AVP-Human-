@@ -3,25 +3,11 @@ package com.human.common.gameplay.item.gun;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Per-gun overheat tuning. A gun with no profile on its {@link GunConfig} has no heat at all, which is every weapon
- * except the two machine guns.
- * <p>
- * ⭐⭐ THE ONE NUMBER THAT DECIDES EVERYTHING IS {@code heatPerShot} MINUS {@code passiveCoolingPerTick}. Cooling runs
- * every tick from {@code inventoryTick} whether the gun is firing or not, so holding the trigger accrues that
- * difference per shot interval. Two consequences worth keeping in mind before touching any of these:
- * </p>
- * <ul>
- * <li>TIME TO OVERHEAT (continuous fire, one shot per tick) = {@code maxHeat / (heatPerShot - passiveCoolingPerTick)}
- * ticks.</li>
- * <li>THE SUSTAINABLE DUTY CYCLE is {@code passiveCoolingPerTick / heatPerShot}. Below it the gun NEVER overheats no
- * matter how long the engagement runs - which is how marines behave, since they fire in bursts with a flat 30-tick
- * pause between them.</li>
- * </ul>
- * <p>
- * ⚠ A GUN'S ROUNDS-PER-SHOT IS NOT ITS HEAT-PER-SHOT. Old Painless spends six rounds per trigger tick and the smartgun
- * spends one, so matching them on seconds and matching them on magazine fraction are very different settings. See
- * {@link GunData} for which of the two each gun was tuned against.
- * </p>
+ * Per-gun overheat tuning; a gun with no profile on its {@link GunConfig} has no heat at all. Cooling runs every tick
+ * from {@code inventoryTick}, so what matters is {@code heatPerShot} minus {@code passiveCoolingPerTick}: continuous fire
+ * overheats in {@code maxHeat / (heatPerShot - passiveCoolingPerTick)} ticks, and below a duty cycle of
+ * {@code passiveCoolingPerTick / heatPerShot} the gun never overheats. Rounds per shot are not heat per shot (Old
+ * Painless spends six a trigger tick); see {@link GunData} for what each gun was tuned against.
  */
 public record GunHeatProfile(
     String displayName,
@@ -34,11 +20,7 @@ public record GunHeatProfile(
     float warningThreshold
 ) {
 
-    /**
-     * ⚠ BUILT, NOT CONSTRUCTED POSITIONALLY, ON PURPOSE. Six of these eight fields are ints in the same rough range, so
-     * a positional constructor is exactly the shape that silently swapped two config values once before and compiled
-     * clean. Name every value at the call site.
-     */
+    /** Built, not constructed positionally: most fields are ints in the same range, so name every value at the call site. */
     public static Builder builder() {
         return new Builder();
     }

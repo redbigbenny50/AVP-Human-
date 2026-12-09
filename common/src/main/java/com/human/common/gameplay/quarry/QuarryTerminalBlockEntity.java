@@ -17,20 +17,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The quarry terminal's brain. It sits on the BACK_TOP block - the one whose top face is the POWER port ([stated] Oct
- * 13: power top middle), because the power grid only talks to a block entity on the block the cable touches. The
- * renderer still draws the model from the CORE block.
- * <h2>PHASE 2A</h2> Power, the ITEM port, the 128 internal slots, the 9 frame slots, the 4 upgrade slots, the settings
- * and the screen. The work area, frame building, the liquid port and tank, and mining follow in the next phases.
- * <h2>POWER</h2> [stated] Sep 22 / Sep 29: machines store no power and draw ONLY while in use - a terminal draws only
- * while someone has its screen open or while it runs. So the screen is dark when nobody is using it, the normal display
- * while it is in use and powered, and the moving columns while it works ([stated] Oct 13).
- * <h2>ITEMS</h2> [stated] Oct 15: mined items go to connected storage first; the 128 internal slots are only a buffer.
- * The item port GIVES from the internal slots, so a pipe on it carries them away at the pipe's rate; a pipe can also
- * feed FRAME BLOCKS in, which land in the frame slots. When connected and internal storage are both full the quarry
- * stops until room is made.
- * <h2>DATA SAFETY</h2> Every change calls setChanged(); unloading touches nothing; breaking the terminal drops every
- * stack it holds at its feet, so nothing is ever lost.
+ * The quarry terminal's brain. It sits on the BACK_TOP block, whose top face is the power port, because the grid only
+ * talks to a block entity on the block the cable touches; the renderer draws from the CORE block.
+ * <p>
+ * Draws power only while working or while its screen is open. Mined items go to connected storage first; the 128
+ * internal slots are a buffer the item port gives from, and a full buffer stops the dig. Broken, it drops as one item
+ * carrying its contents ({@link #dropAsItem}).
  */
 public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
 
@@ -40,13 +32,13 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
 
     public static final int UPGRADE_SLOTS = UpgradeCard.SLOTS;
 
-    /** Draw while only the screen is open - a terminal in use ([stated] Sep 22 terminal rule). */
+    /** Draw while only the screen is open. */
     public static final long SCREEN_POWER = 20L;
 
     /** How often the screen state is re-checked against the last grid delivery, in ticks. */
     private static final int SCREEN_CHECK_TICKS = 10;
 
-    /** [stated] Oct 13: blank with no power, the normal display when powered, the columns moving while it works. */
+    /** Blank with no power, the normal display when powered, the columns moving while it works. */
     public enum Screen {
 
         OFF("off"),
@@ -120,7 +112,6 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     public static final String[] PROBLEMS = { "ready", "nothing", "rectangle", "too_big", "front", "frame_claimed" };
 
     /** Draw while building or taking down the frame. */
-    /** Placing or taking down the frame ([stated] Oct 15: "make it 5 rf a tick"). */
     public static final long FRAME_POWER = 5L;
 
     /** One frame position every this many ticks. */
@@ -150,8 +141,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     private final SimpleContainer upgrades = new SimpleContainer(UPGRADE_SLOTS);
 
     /**
-     * ONE enchantment slot ([stated] Oct 15: "it should actually only have one enchantment slot for either fortune or
-     * silk touch since they aren't compatible"): an enchanted book with FORTUNE at any level, or SILK TOUCH.
+     * One enchantment slot, since Fortune and Silk Touch don't combine: an enchanted book with Fortune at any level, or
+     * Silk Touch.
      */
     public static final int ENCHANT_SLOTS = 1;
 
@@ -176,10 +167,10 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
 
     private final QuarrySettings settings = new QuarrySettings();
 
-    /** The dig itself (phase 4a). */
+    /** The dig itself. */
     private final QuarryMiner miner = new QuarryMiner(this);
 
-    /** REFILL HOLE (phase 4c). Never runs at the same time as the dig. */
+    /** REFILL HOLE. Never runs at the same time as the dig. */
     private final QuarryFiller filler = new QuarryFiller(this);
 
     /** The FILL WITH grid: 3 x 3, used in slot order. Plain placeable blocks only. */
@@ -224,7 +215,7 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
         return Math.clamp(wanted, worldFloor(), refillMax());
     }
 
-    /** Highest Y it fills to: never above the quarry's own level ([stated] Oct 15: max up to quarry level). */
+    /** Highest Y it fills to: never above the quarry's own level. */
     public int refillMax() {
         var wanted = refillMax == Integer.MIN_VALUE ? startY() : refillMax;
 
@@ -247,9 +238,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * The refill's own START / STOP ([stated] Oct 15: "mining and refilling can never run at the same time - starting
-     * one stops the other"). Only while REFILL HOLE is ON. Starting a finished refill fills the area again from the
-     * bottom.
+     * The refill's own START / STOP; mining and refilling never run together, so starting one stops the other. Only
+     * while REFILL HOLE is on. Starting a finished refill fills the area again from the bottom.
      */
     public void setRefilling(boolean start) {
         if (start && (!refillEnabled() || frameState == FrameState.RETRACTING)) {
@@ -327,12 +317,12 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
         return total;
     }
 
-    /** Liquid tank capacity: 128 buckets ([stated] Oct 15). */
+    /** Liquid tank capacity: 128 buckets. */
     public static final int TANK_CAPACITY = 128 * com.human.common.gameplay.fluid.FluidContent.BUCKET;
 
     /**
-     * The internal liquid tank (phase 4b). DRAIN LIQUIDS = COLLECT fills it; pipes empty it through the LIQUID port on
-     * top of the back-row counter-clockwise block ([stated] Oct 13: liquid port top right). Pipes cannot fill it.
+     * The internal liquid tank. DRAIN LIQUIDS = COLLECT fills it; pipes empty it (never fill it) through the liquid port
+     * on top of the back-row counter-clockwise block.
      */
     private final QuarryTank tank = new QuarryTank();
 
@@ -437,7 +427,7 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
 
     private boolean running;
 
-    /** The player who placed it - may mine their own claims and their factions' ([stated] Oct 5 claim rule). */
+    /** The player who placed it; may mine their own claims and their factions'. */
     private @Nullable java.util.UUID owner;
 
     /** Chosen chunks as a bit mask over the depth 1-3 x lateral -2..2 candidates; see {@link QuarryArea}. */
@@ -483,8 +473,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
         storage.addListener(container -> setChanged());
         frames.addListener(container -> setChanged());
         upgrades.addListener(container -> setChanged());
-        // ⚠ Final-pass DATA-LOSS fix: the FILL WITH grid had no listener, so blocks put in it (by hand or by pipe)
-        // never marked the terminal for saving - a chunk unload before anything else changed would lose them.
+        // Without this listener, blocks put in the FILL WITH grid never marked the terminal for saving and an unload
+        // could lose them.
         fills.addListener(container -> setChanged());
     }
 
@@ -496,7 +486,7 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
         return stack.is(HumanQuarry.QUARRY_FRAME_ITEM.get());
     }
 
-    /** [stated] Oct 13: power comes in on the TOP of this block (the top middle of the terminal) and nowhere else. */
+    /** Power comes in on the top of this block (the top middle of the terminal) and nowhere else. */
     @Override
     public boolean canConnectOn(net.minecraft.core.Direction direction) {
         return direction == net.minecraft.core.Direction.UP;
@@ -508,10 +498,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
 
     @Override
     public long getRequestedPower() {
-        // ⚠ Final pass - NO DRAW WHILE STUCK ([stated] Sep 22: machines draw power ONLY WHILE RUNNING). Storage or tank
-        // full, out of fill blocks, frame blocked, short of frames, a chunk unloaded: nothing is being done, so nothing
-        // is asked for - only the screen, while someone has it open. Those states re-check once a second unpowered
-        // (see unpoweredTick) and ask again the moment they clear.
+        // No draw while stuck (storage or tank full, out of fill blocks, frame blocked, a chunk unloaded): only the
+        // screen, while open. Stuck states re-check once a second unpowered (see unpoweredTick).
         if (waiting()) {
             return viewers > 0 ? SCREEN_POWER : 0L;
         }
@@ -546,12 +534,12 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
         return MINE_POWER + MINE_POWER * (20 - secondsPerLayer()) / 16L;
     }
 
-    /** Building or taking down the frame right now - the only work phase 2 does, and what it draws power for. */
+    /** Building or taking down the frame right now. */
     private boolean framing() {
         return frameState == FrameState.RETRACTING || (running || fillRunning) && confirmed && frameState != FrameState.BUILT;
     }
 
-    // ---- ENERGY: how much of the power the quarry asked for it actually got, over the last few seconds ----
+    // ---- ENERGY: how much of the requested power the quarry actually got, over the last few seconds ----
     // The grid is all-or-nothing per tick (no buffer), so the honest readout is the share of ticks it was fed.
 
     private static final int ENERGY_WINDOW_TICKS = 100;
@@ -705,10 +693,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
             return;
         }
 
-        // [stated] Oct 15: the panel shows it HAS power even when idle. An idle quarry asks for no power (no idle
-        // draw), so being fed recently is not enough: also ask the grid - from numbers its last tick already measured,
-        // never a fresh poll, the same check the electric machines use for their ON light. Through the fuse panel's
-        // grid if it is bound to one.
+        // Show power even when idle: an idle quarry asks for nothing, so also ask the grid, from numbers its last tick
+        // already measured (as the electric machines' ON light does), through the fuse panel's grid if bound to one.
         var powered = level.getGameTime() - lastPoweredTick <= SCREEN_CHECK_TICKS || gridHasSupply(level);
         var next = !powered ? Screen.OFF : status == Status.MINING || status == Status.REFILLING ? Screen.WORKING : Screen.ON;
 
@@ -910,9 +896,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * Where the drill head stands, in world coordinates of its axis (x, z) - over the chunk it is working, its bit
-     * centred in the chunk ([stated] Oct 5). Until mining (phase 4) moves it, it parks over the chunk in front of the
-     * terminal.
+     * Where the drill head stands (x, z of its axis): centred over the chunk being dug or filled, or over the chunk in
+     * front of the terminal when there is no area.
      */
     public net.minecraft.world.phys.Vec3 headPosition() {
         var chunks = areaChunks();
@@ -938,8 +923,7 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
             return 0.0D;
         }
 
-        // Oct 16 fix: the bit rides on TOP of the layer it is cutting (bottom at layerY + 1), one block higher than
-        // before - it sat inside the layer, so the layer's uncut blocks stuck up above the bit. Matches the refill.
+        // The bit rides on top of the layer it is cutting (bottom at layerY + 1), so uncut blocks don't poke through it.
         return Math.max(0.0D, startY() + 1.0D - miner.layerY());
     }
 
@@ -988,8 +972,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
             shownX = approach(shownX, target.x, step);
             shownZ = approach(shownZ, target.z, step);
         } else {
-            // While digging the cutter eases down through the layer instead of jumping a block at a time.
-            // ...but drops quickly through skipped empty layers, so it never trails far behind the dig.
+            // While digging the cutter eases down through the layer instead of jumping a block at a time, but drops
+            // quickly through skipped empty layers so it never trails far behind.
             var behind = depth - shownDepth;
             var rate = behind > 1.5D
                 ? QuarryMiner.RISE_PER_TICK
@@ -1062,8 +1046,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * A new layer or chunk. ⚠ Empty layers now pass in a tick, so several can go by at once - the update is only
-     * flagged here and sent at most once every {@link #MOVE_SYNC_TICKS} ticks, never once per layer.
+     * A new layer or chunk. Empty layers pass in a tick, so several can go by at once: the update is only flagged here
+     * and sent at most once every {@link #MOVE_SYNC_TICKS} ticks.
      */
     void miningMoved() {
         moveSyncPending = true;
@@ -1086,9 +1070,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * The area's chunks. ⚠ Final-pass cost fix: this was rebuilt from the selection on every call - every server tick,
-     * about ten times a tick from the GUI's readouts while it is open, and several times a frame from the renderer. It
-     * is now built once and reused until the selection (or the block's facing) changes.
+     * The area's chunks, built once and reused until the selection or facing changes; it is read every tick and many
+     * times a frame by the GUI and renderer.
      */
     private java.util.List<net.minecraft.world.level.ChunkPos> areaChunks() {
         var facing = facing();
@@ -1280,9 +1263,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
                 } else if ((selection & (1 << QuarryArea.bit(depth, lateral))) != 0) {
                     map[index] = CELL_SELECTED;
                 } else {
-                    // Oct 17 - only a chunk that can still be ADDED shows as available: one that would make the area
-                    // wider than 3 (or push the front chunk out of it) is drawn dim, like one out of reach, and a click
-                    // on it does nothing (toggleCell only takes AVAILABLE and SELECTED cells).
+                    // Only a chunk that can still be added shows as available; one that would make the area wider
+                    // than 3 (or drop the front chunk) is drawn dim and ignores clicks.
                     map[index] = QuarryArea.canAdd(selection, depth, lateral) ? CELL_AVAILABLE : CELL_OUT_OF_RANGE;
                 }
             }
@@ -1322,10 +1304,9 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * One step of the frame build. [stated] Oct 5 / Oct 15: frame blocks already in place are kept (reattaching a
-     * quarry places no doubles); with the ATOMIZER on, whatever stands where the frame goes is deleted, not dropped,
-     * except blocks that hold anything or carry anything (anything with a block entity - storage, machines, cables,
-     * pipes - and unbreakable blocks), which stop the build and are shown in red.
+     * One step of the frame build. Frame blocks already in place are kept; with the ATOMIZER on, whatever stands where
+     * the frame goes is deleted, not dropped, except anything with a block entity or unbreakable blocks, which stop the
+     * build and are shown in red.
      */
     private void stepBuild(Level level) {
         if (frameState == FrameState.NONE) {
@@ -1366,8 +1347,7 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
         }
 
         if (level.getGameTime() % FRAME_STEP_TICKS != 0) {
-            // ⚠ Oct 16 fix: only say BUILDING if it is not stuck. Setting it on every in-between tick made a stuck
-            // build flash NEED FRAMES / BUILDING FRAME every tick (it only re-checks on step ticks).
+            // Only say BUILDING if not stuck, or a stuck build flashes NEED FRAMES / BUILDING FRAME every tick.
             if (status != Status.NEED_FRAMES && status != Status.WAITING) {
                 status = Status.BUILDING_FRAME;
             }
@@ -1442,10 +1422,9 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     private static final int LASER_MAX_DOTS = 96;
 
     /**
-     * The atomizer sweep ([stated] Oct 5: "shown with a sweeping laser from the machine"; Oct 15: the lasers come out
-     * of the BACK, the blue emitter, which faces the chunk). A line of cyan dots from the emitter to the block, a burst
-     * of sparks where it lands and a short zap. Server-sent particles, so every nearby player sees the same sweep; one
-     * shot per atomized block, at most one every {@link #FRAME_STEP_TICKS} ticks, so its cost is bounded.
+     * The atomizer sweep: cyan dots from the emitter on the terminal's back to the block, sparks where it lands and a
+     * short zap. Server-sent particles so everyone nearby sees the same; at most one shot every
+     * {@link #FRAME_STEP_TICKS} ticks.
      */
     private void atomizerLaser(net.minecraft.server.level.ServerLevel server, BlockPos target) {
         var back = facing().getOpposite();
@@ -1472,8 +1451,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * Oct 17 - the canopy pass (QuarryMiner): one laser shot at {@code target}, with the emitter's pulse, exactly as
-     * the frame build's atomizer fires.
+     * The canopy pass (QuarryMiner): one laser shot at {@code target}, with the emitter's pulse, as the frame build's
+     * atomizer fires.
      */
     void fireLaser(net.minecraft.server.level.ServerLevel server, BlockPos target) {
         atomizerLaser(server, target);
@@ -1499,7 +1478,7 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
 
     private static final int MAX_BLOCKERS_SHOWN = 32;
 
-    /** Red dust over each blocker, so the player can find it ([stated] Oct 5: "a clear RED indicator"). */
+    /** Red dust over each blocker, so the player can find it. */
     private void showBlocked(Level level) {
         if (!(level instanceof net.minecraft.server.level.ServerLevel server)) {
             return;
@@ -1532,7 +1511,7 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
             return;
         }
 
-        // ⚠ Oct 16 fix, same flash as the build: a stuck retract keeps its FRAME SLOTS FULL / WAITING between steps.
+        // As in the build: a stuck retract keeps its FRAME SLOTS FULL / WAITING status between steps.
         if (status != Status.FRAME_SLOTS_FULL && status != Status.WAITING) {
             status = Status.RETRACTING;
         }
@@ -1631,8 +1610,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * A diamond pickaxe with the book's enchantment on it. Only ONE of the two is ever applied: a book carrying both
-     * (possible with commands or other mods) counts as silk touch, matching vanilla where silk touch wins.
+     * A diamond pickaxe with the book's enchantment. Only one is applied: a book carrying both counts as Silk Touch, as
+     * in vanilla.
      */
     ItemStack miningTool() {
         if (miningTool != null) {
@@ -1679,7 +1658,7 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
         return MachineUpgrades.mayPlace(upgrades, slot, stack);
     }
 
-    /** [stated] Oct 15: each speed card takes 4 s off the 20 s per chunk layer, down to 4 s. */
+    /** Each speed card takes 4 s off the 20 s per chunk layer, down to 4 s. */
     public int secondsPerLayer() {
         return Math.max(4, 20 - 4 * MachineUpgrades.count(upgrades, UpgradeCard.SPEED));
     }
@@ -1707,10 +1686,9 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * [stated] Nov 16 - the terminal no longer spills: it drops as ONE item carrying its five containers and its
-     * settings. Called when the brain goes, which happens however the terminal is removed - broken, blown up or
-     * destroyed by a part - so this is the terminal's only drop (its loot table is empty). A creative player breaking
-     * an EMPTY terminal gets nothing, as vanilla creative breaking does. The dig in progress is not kept.
+     * Drops the terminal as one item carrying its five containers and settings. Called whenever the brain goes (broken,
+     * blown up or via a part), so it is the only drop (the loot table is empty). A creative break of an empty terminal
+     * drops nothing. The dig in progress is not kept.
      */
     public void dropAsItem(Level level, BlockPos at) {
         if (creativeBreak && !com.human.common.gameplay.storage.KeptContents.any(storage, frames, upgrades, enchants, fills)) {
@@ -1798,10 +1776,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
 
         @Override
         public @Nullable PipeItemAccess.Offer peek(int max, java.util.function.Predicate<ItemStack> allowed) {
-            // ⚠ Oct 16 - offers take turns round the slots instead of always starting at slot 0. A pipe network offers
-            // ONE stack per pull; if the first stack is something no destination will take (a filtered crate end, a
-            // crate with no room for that item), always offering it first blocked every other item behind it while
-            // the quarry kept digging - and the 128 slots filled. Now a refused item only costs its own turn.
+            // Offers take turns round the slots instead of always starting at slot 0, so an item no destination will
+            // take doesn't block every other item behind it while the 128 slots fill.
             for (int step = 0; step < STORAGE_SLOTS; step++) {
                 var slot = (peekCursor + step) % STORAGE_SLOTS;
                 var held = storage.getItem(slot);
@@ -1844,10 +1820,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
         }
 
         /**
-         * Frame blocks to the frame slots; plain blocks to the FILL WITH grid, so a refill can be fed by pipe - but
-         * ONLY while REFILL HOLE is ON (final pass: otherwise a pipe network would quietly fill the grid with up to 576
-         * of any block it carries, for a refill nobody asked for). The pipe system never routes the quarry's own output
-         * back into it (it skips moving items into the same storage), so mined stone cannot loop into the grid.
+         * Frame blocks to the frame slots; plain blocks to the FILL WITH grid, but only while REFILL HOLE is on, so a
+         * pipe network can't quietly fill the grid. The pipe system never routes the quarry's own output back in.
          */
         @Override
         public int insert(ItemStack stack) {
@@ -1863,9 +1837,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
         }
 
         /**
-         * Undoes an insert (the pipe system's anti-duplication step). ⚠ Final-pass fix: this only knew the frame slots,
-         * so a pipe insert into the FILL WITH grid could never be taken back - the duplication the step exists to stop.
-         * Takes back from whichever grid {@link #insert} would have used, matching item AND components.
+         * Undoes an insert (the pipe system's anti-duplication step), taking back from whichever grid {@link #insert}
+         * would have used, matching item and components.
          */
         @Override
         public int retract(ItemStack like, int count) {
@@ -1914,11 +1887,9 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     };
 
     /**
-     * Nov 1 - this machine's ITEM PORT as a plain sided container, for other mods' item transport (NeoForge item
-     * handler, Fabric item storage). It gives exactly what our own pipes get through {@link #pipePort()} - the same
-     * slots, the same in/out rules - so Refined Storage, hoppers and other mods' pipes see this machine the way our
-     * pipes do. The loaders' own wrappers do the moving (and Fabric's its rollback); the face rules are checked where
-     * it is looked up ({@code PortViews}).
+     * This machine's item port as a plain sided container for other mods' item transport (NeoForge item handler,
+     * Fabric item storage): the same slots and in/out rules as {@link #pipePort()}. Face rules are checked in
+     * {@code PortViews}.
      */
     private final net.minecraft.world.WorldlyContainer portView = new net.minecraft.world.WorldlyContainer() {
 
@@ -2092,8 +2063,7 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
                 Math.clamp(tag.getInt("TankAmount"), 0, TANK_CAPACITY)
             );
 
-        // FluidContent counts only the amount as "empty", so an unknown id (read back as the EMPTY fluid) is caught
-        // here.
+        // FluidContent counts only the amount as "empty", so an unknown id (read back as the EMPTY fluid) is caught here.
         tank.setContentSilently(
             tankContent.isEmpty() || tankContent.fluid() == net.minecraft.world.level.material.Fluids.EMPTY
                 ? com.human.common.gameplay.fluid.FluidContent.EMPTY
@@ -2114,9 +2084,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * ⚠ Oct 15 - SLIM. The power node's default update tag is the WHOLE save, which here means all 128 storage slots in
-     * every update packet. Clients only need what the renderer draws: the power node's own state, the screen, the area,
-     * the frame and where the head is. The GUI gets everything else through the menu.
+     * A slim update tag: the default would send the whole save, all 128 slots included. Clients only need what the
+     * renderer draws (power state, screen, area, frame, head); the GUI gets the rest through the menu.
      */
     @Override
     public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
@@ -2148,7 +2117,7 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * Dec 7 - placed by a structure: the saved owner is whoever built the structure, so it is cleared.
+     * Placed by a structure: the saved owner is whoever built the structure, so it is cleared.
      */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {

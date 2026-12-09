@@ -18,9 +18,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * JEI's "Blueprint Locations" tab: one page per chest that can hold blueprints, with the chance per chest on each.
- * Every blueprint is an OUTPUT here, so looking up how to get one (R) lands on the places it is found. See
- * {@link BlueprintSources}.
+ * JEI's "Blueprint Locations" tab: one page per chest that can hold blueprints, with the chance per chest. Every
+ * blueprint is an output here, so looking one up (R) lands on where it is found. See {@link BlueprintSources}.
  */
 public final class BlueprintSourceCategory implements IRecipeCategory<BlueprintSources.Source> {
 

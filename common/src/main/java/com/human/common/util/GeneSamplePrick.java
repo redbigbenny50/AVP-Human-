@@ -5,18 +5,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * The "ouch" of a syringe or gene reader sample, with no damage behind it.
- * <p>
- * [stated] Oct 25 - using a syringe or the gene reader shows the red hurt flash and plays the hurt sound, but deals no
- * damage and does not count as a hurt.
- * </p>
- * <p>
- * ⚠ The old code called {@code hurt(generic, 0.01F)}. A real hurt call is a real hurt: it fires every damage hook, sets
- * the last attacker, angers neutral mobs - and a DOWNED QUEEN treats any damage with no attacker entity as the
- * finishing blow, so sampling her killed her. This sends only what the client needs to draw the flash
- * ({@code ClientboundDamageEventPacket}, the same packet vanilla sends after a real hit) and plays the hurt sound from
- * the server so everyone nearby hears it - vanilla's client-side damage event does not play it for other players.
- * </p>
+ * The "ouch" of a syringe or gene reader sample: the red hurt flash and the hurt sound, with no damage and no hurt
+ * counted. A real {@code hurt} call fires every damage hook, sets the attacker and angers mobs (a downed queen even took
+ * it as the finishing blow), so this sends only {@code ClientboundDamageEventPacket} and plays the sound from the server,
+ * since vanilla's client-side event does not play it for other players.
  */
 public final class GeneSamplePrick {
 

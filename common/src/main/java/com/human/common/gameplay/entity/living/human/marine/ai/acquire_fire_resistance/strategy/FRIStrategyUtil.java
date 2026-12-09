@@ -57,7 +57,7 @@ public class FRIStrategyUtil {
     }
 
     public static double timePenalty(int useTicks) {
-        // Normalize against 32-tick baseline.
+        // Zero up to 16 ticks, full penalty at 48.
         return clamp01((useTicks - 16) / 32.0);
     }
 

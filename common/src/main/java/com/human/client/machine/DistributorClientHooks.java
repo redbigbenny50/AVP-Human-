@@ -7,21 +7,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 
 /**
- * The distributor's fog on the client - [stated] Oct 17: "For now: simple fog particles in the vapor's colour." The
- * real fog visuals are a later job; they will read the same strength map.
- * <h2>WHAT IT DOES</h2> While the machine is WORKING (the block state the server already syncs) and the client knows
- * its vapor, this client scans the room itself ({@link com.human.common.gameplay.distributor.DistributorRoom} - the
- * same class the server uses, so no packet carries the room) and scatters dust in the vapor's colour over the blocks
- * the fog reaches. Each puff is kept with a chance equal to the fog's strength there, so the cloud is thick in the
- * middle, thins over the outer 6 blocks and rounds off at the corners - and stops dead at walls.
- * <h2>COST</h2>
- * <ul>
- * <li>Nothing at all beyond {@value #VIEW_DISTANCE} blocks, or while the machine is idle.</li>
- * <li>The scan is a budget of blocks per tick, repeated every {@value #RESCAN_TICKS} ticks so opened doors and new
- * walls show up.</li>
- * <li>At most {@value #MAX_PUFFS_PER_TICK} particles a tick per distributor, scaled to the room's size, and one shared
- * particle option per vapor - nothing allocated per particle beyond what vanilla does.</li>
- * </ul>
+ * The distributor's fog on the client: simple fog particles in the vapor's colour. While the machine is working and the
+ * client knows its vapor, it scans the room itself with the server's {@code DistributorRoom} (no packet carries the room)
+ * and keeps each puff with a chance equal to the fog's strength there, so the cloud thins at the edges and stops at walls.
+ * <p>
+ * Nothing runs beyond 64 blocks or while idle; the scan is budgeted per tick and repeats every 100 ticks, with at most 24
+ * particles a tick per distributor.
  */
 public final class DistributorClientHooks {
 
@@ -71,7 +62,7 @@ public final class DistributorClientHooks {
             return;
         }
 
-        // [stated] Oct 18 - the fog is the vapor's own cloud style: big, slow puffs.
+        // The vapor's own cloud style: big, slow puffs.
         var style = com.human.common.gameplay.vapor.VaporLook.of(kind).cloud();
         var random = level.random;
         var puffs = Math.max(2, Math.min(MAX_PUFFS_PER_TICK, size / BLOCKS_PER_PUFF));

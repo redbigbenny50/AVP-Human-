@@ -9,7 +9,7 @@ public interface FRIStrategy extends ItemStrategy {
     Action.Signal execute(Action.Context<? extends LivingEntity> context);
 
     /**
-     * @param urgency             Higher means “use something now”.
+     * @param urgency             Higher means "use something now".
      * @param duration            Reward longer duration.
      * @param sideBenefit         Reward side buffs (e.g., enchanted golden apple resistance/regen).
      * @param useTimePenalty      Penalize long use time (entity is vulnerable while using).

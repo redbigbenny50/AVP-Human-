@@ -7,25 +7,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 
 /**
- * Whether an entity is a captive being carried off by a xenomorph.
- * <p>
- * Oct 5 - found walking the host-capture path after marines were set to hunt xenos on sight. avp_alien carries a
- * captured host home on the captor's back ({@code HostCaptureTask.capture}: the host rides the xenomorph). Two things
- * in avp_human did not know that state exists:
- * </p>
- * <ul>
- * <li>A carried MARINE kept its brain on. avp_alien switches the captive's GOAP agent off ({@code removeFreedom}), but
- * {@code Marine.tick} re-asserts the agent's enabled state every tick from its own conditions and switched it straight
- * back on - the same trap the predator net hit. The captive's sensors then saw the xeno carrying it as a target and it
- * opened fire from the captor's back.</li>
- * <li>A marine shooting at a carrier could hit the CAPTIVE first - it rides on top of the target's box. Squadmates were
- * already safe (bullets pass through marine allies); a carried player or villager was not.</li>
- * </ul>
- * <p>
- * ⚠ DEPENDENCY-FREE: the captor is recognised by avp_alien's own {@code aliens} tag, named by string. A tag that does
- * not exist is empty, so without avp_alien this is always false. Riding a xenomorph is never voluntary, so the test
- * needs nothing else.
- * </p>
+ * Whether an entity is a captive being carried off by a xenomorph (avp_alien's host capture rides the host on the
+ * captor). Marines use it to keep a carried marine's AI off, which {@code Marine.tick} would otherwise switch back on,
+ * and to avoid shooting the captive. Recognises the captor by avp_alien's {@code aliens} tag by name, so without
+ * avp_alien it is always false.
  */
 public final class AlienCaptives {
 

@@ -4,20 +4,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * avp_predator's capture net, seen from avp_human, without avp_predator being required at runtime.
- * <p>
- * ⚠⚠ WHY A MARINE NEEDS TO ASK. The net holds a mob by cancelling {@code serverAiStep} and switching its GOAP agent OFF
- * ({@code PredatorNet.setGoapEnabled(mob, false)}). {@code Marine.tick} re-asserts {@code agent.setEnabled(...)} every
- * tick from the inventory-GUI open count - deliberately, so no dropped connection can strand a marine brainless - and
- * that re-assertion switched the agent straight back ON. A netted marine kept planning, walking and shooting through
- * the mesh. [stated] "the net rules we made have to apply to the marines as well." The GUI count and the net are now
- * AND-ed in the same place.
- * <p>
- * {@link #release} is the same call the player's sword or axe makes ({@code MixinMob_NetCutFree}); the marine rescue in
- * {@code ai/cut_free} uses it so a knife and a sword free a mob by exactly one code path.
- * <p>
- * THE GUARD IS THE INNER CLASS, NOT THE IF - same shape as {@code HumanAlienBlood}. Every avp_predator reference lives
- * in {@link Compatibility}, which is not loaded until the mod check has passed.
+ * avp_predator's capture net, seen from avp_human, without avp_predator required at runtime. The net disables a mob's
+ * GOAP agent, and {@code Marine.tick} re-enables it every tick, so the marine ANDs its GUI count with the net state.
+ * {@link #release} is the same call a sword or axe makes ({@code MixinMob_NetCutFree}), shared with the marine rescue.
+ * Every avp_predator reference lives in {@link Compatibility}, which loads only after the mod check.
  */
 public final class HumanPredatorNet {
 
@@ -30,8 +20,7 @@ public final class HumanPredatorNet {
     }
 
     /**
-     * Nov 29 - whether the mob is bound in avp_predator's Veritanium Shackles. They hold a mob the way the net does -
-     * the same GOAP agent switched off - so a marine has to ask for the same reason.
+     * Whether the mob is bound in avp_predator's Veritanium Shackles, which switch the GOAP agent off like the net does.
      */
     public static boolean isShackled(Entity entity) {
         if (!AVPPredator.MOD.isLoaded()) {
@@ -42,9 +31,8 @@ public final class HumanPredatorNet {
     }
 
     /**
-     * The CLIENT's view: whether avp_predator has told this game the entity is netted. ⚠ Client only - the class it
-     * reads is never loaded on a dedicated server. Used so a netted mob's net pose wins over the frozen-solid pose
-     * hold.
+     * The client's view: whether avp_predator has told this game the entity is netted. Client only. Lets a netted mob's
+     * net pose win over the frozen-solid pose.
      */
     public static boolean isNettedOnClient(Entity entity) {
         return AVPPredator.MOD.isLoaded() && ClientCompatibility.isNetted(entity);

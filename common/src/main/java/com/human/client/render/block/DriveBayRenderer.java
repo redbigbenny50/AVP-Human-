@@ -17,11 +17,9 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Draws a drive bay's SSDs and lights on its front face. [stated] Oct 13: the power LED and each SSD's read light are
- * GLOW LAYERS - drawn at full brightness so they read at night on both loaders, the same way the machines' LEDs are.
- * <p>
- * The SSDs are drawn here rather than in the block model so the model needs no state per slot. An empty, unpowered bay
- * returns before drawing anything.
+ * Draws a drive bay's SSDs and lights on its front face. The power LED and each SSD's read light are glow layers, drawn
+ * at full brightness like the machines' LEDs. The SSDs are drawn here rather than in the block model so the model needs
+ * no state per slot. An empty, unpowered bay draws nothing.
  */
 public class DriveBayRenderer implements BlockEntityRenderer<DriveBayBlockEntity> {
 

@@ -12,10 +12,9 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
- * Side buttons whose pop-ups are a list of choices - the battery and the fuse panel. [stated] Oct 2: one button per
- * field, clicking it opens a sub-menu to pick the setting; a field that needs a card only appears with that card
- * fitted. Same look and behaviour as the machines' {@link MachineSideControls}: the pop-up is modal, Esc closes it, and
- * every choice is a menu button press the server range-checks.
+ * Side buttons whose pop-ups are a list of choices (the battery and the fuse panel). One button per field; a field
+ * that needs a card only appears with that card fitted. Behaves like {@link MachineSideControls}: modal pop-up, Esc
+ * closes it, and every choice is a menu button press the server range-checks.
  */
 public final class OptionSideControls {
 

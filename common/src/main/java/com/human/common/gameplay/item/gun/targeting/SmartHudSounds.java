@@ -4,18 +4,9 @@ import com.human.HumanResources;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The shared sound set every smart tracker defaults to.
- * <p>
- * ⚠⚠ THESE ARE BUILT AS PLAIN IDS AND DELIBERATELY DO NOT TOUCH {@code HumanSoundEvents}. Calling {@code .get()} on a
- * registry holder here would run during CLASS INITIALISATION - {@code GunData} builds its targeting profiles as static
- * fields, which loads this class, which would then demand a registry entry that may not exist yet. Registry access
- * during static init is exactly the kind of ordering dependency that boots fine on one loader and dies on the other.
- * The id is enough: the overlay resolves the actual SoundEvent at play time, when the registry is certainly ready.
- * </p>
- * <p>
- * ⚠ ASSET PATH IS {@code item/smart_hud/}, NOT A WEAPON FOLDER. The tracker is shared machinery; a pistol wearing a
- * smart module should not be playing sounds out of the smartgun's folder.
- * </p>
+ * The shared sound set every smart tracker defaults to. Plain ids, not {@code HumanSoundEvents} holders: GunData loads
+ * this during static init, before the registry may be ready; the overlay resolves the SoundEvent at play time. Assets
+ * are under {@code item/smart_hud/}, since the tracker is shared by every gun with a smart module.
  */
 public final class SmartHudSounds {
 

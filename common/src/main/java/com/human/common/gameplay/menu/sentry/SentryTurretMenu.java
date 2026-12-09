@@ -17,12 +17,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The sentry turret's screen. [stated] Oct 2 layout: four upgrade-card slots down the left; skin, network card, sensor
- * lens and battery down the right; the turret's model and power in the middle; nine ammo slots along the bottom.
- * <p>
- * ⚠ No duplication through a screen left open: {@link #stillValid} turns false the moment the turret is picked up or
- * destroyed, and the server checks it before applying any click.
- * </p>
+ * The sentry turret's screen: four upgrade-card slots down the left; skin, network card, sensor lens and battery down
+ * the right; the model and power in the middle; nine ammo slots along the bottom. {@link #stillValid} turns false the
+ * moment the turret is picked up or destroyed, and the server checks it before any click, so nothing duplicates.
  */
 public class SentryTurretMenu extends AbstractContainerMenu {
 
@@ -67,12 +64,12 @@ public class SentryTurretMenu extends AbstractContainerMenu {
 
     private static final int DATA_COUNT = 8;
 
-    /** [stated] Oct 2: the Redstone side button - BUTTON_SET_REDSTONE + mode ordinal. Owner only. */
+    /** The Redstone side button: BUTTON_SET_REDSTONE + mode ordinal. Owner only. */
     public static final int BUTTON_SET_REDSTONE = 20;
 
     /**
-     * CLIENT ONLY: true while the Targeting page is shown. A slot's position is fixed, so the page switches every slot
-     * off rather than moving them out from under it.
+     * Client only: true while the Targeting page is shown. A slot's position is fixed, so the page switches every slot off
+     * rather than moving them.
      */
     private boolean slotsHidden;
 
@@ -152,9 +149,7 @@ public class SentryTurretMenu extends AbstractContainerMenu {
         addDataSlots(this.data);
     }
 
-    /**
-     * A loadout slot - its rules (what fits, one card each, one item in all but the ammo) are {@link SentryLoadout}.
-     */
+    /** A loadout slot; its rules (what fits, one card each, one item in all but the ammo) are {@link SentryLoadout}. */
     private static class LoadoutSlot extends Slot {
 
         private final java.util.function.BooleanSupplier hidden;
@@ -227,7 +222,7 @@ public class SentryTurretMenu extends AbstractContainerMenu {
         };
     }
 
-    /** ⚡ The status flags are re-read once a second, not every tick. */
+    /** The status flags are re-read once a second, not every tick. */
     @Override
     public void broadcastChanges() {
         if (turret != null && turret.tickCount % 20 == 0) {

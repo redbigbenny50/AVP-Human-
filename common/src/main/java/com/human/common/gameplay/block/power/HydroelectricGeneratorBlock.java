@@ -21,13 +21,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * One section of a hydroelectric wheel. [stated] Sep 24: "the place looking at the player water can flow from the front
- * or the back", sections "can space directly next to each other", and "only the middle block is solid".
- * <p>
- * ⭐ THE FINS ARE NOT SOLID AND THAT IS DELIBERATE. The model's blades reach roughly two blocks out; the collision and
- * occlusion shape is the CENTRE CUBE ONLY, so water flows through the blades instead of round them and a player can
- * crawl through, exactly as specified. The visual overhang is handled by the renderer's bounding box, not by the shape.
- * </p>
+ * One section of a hydroelectric wheel. Water can flow from the front or back, and sections can sit right next to each
+ * other. Only the centre cube is solid on purpose: water flows through the blades and players can pass; the renderer's
+ * bounding box covers the visual overhang.
  */
 public class HydroelectricGeneratorBlock extends PowerNodeEntityBlock<HydroelectricGeneratorBlockEntity> {
 

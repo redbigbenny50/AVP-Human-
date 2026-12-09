@@ -31,12 +31,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Gene Analyzer - 3 wide, 1 deep, 2 tall, in bare-metal, W-Y and USCM editions ([stated] Oct 29). One class for all
- * three; the edition decides only the texture.
- * <p>
- * It scans SYRINGES ([stated] Oct 29). Right-click opens the database screen; the syringe goes in the screen's tray
- * slot, like the gene reader ([stated] no off-hand use - drag it in). Breaking it drops the sample and print slots.
- * </p>
+ * The Gene Analyzer: 3 wide, 1 deep, 2 tall, in bare-metal, W-Y and USCM editions (the edition decides only the
+ * texture). It scans syringes: right-click opens the database screen, and the syringe goes in the tray slot. Breaking
+ * it drops the sample and print slots.
  */
 public class GeneAnalyzerBlock extends HorizontalDirectionalBlock implements EntityBlock, com.human.common.gameplay.power.PowerParts.PartBlock {
 
@@ -129,8 +126,7 @@ public class GeneAnalyzerBlock extends HorizontalDirectionalBlock implements Ent
                 level.setBlock(part.fromCore(pos, facing), state.setValue(PART, part), Block.UPDATE_ALL);
             }
         }
-        // Oct 31 - the core linked to the grid the moment it was placed, before these blocks existed; cables at their
-        // faces can only reach it now.
+        // The core joined the grid when it was placed, before these blocks existed; cables at their faces can only reach it now.
         if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             com.human.common.gameplay.power.PowerSystem.get(serverLevel).relink(serverLevel, pos);
         }
@@ -163,7 +159,7 @@ public class GeneAnalyzerBlock extends HorizontalDirectionalBlock implements Ent
         @NotNull BlockState state,
         @NotNull Player player
     ) {
-        // Creative skips the loot table; a machine holding anything still drops with it (Nov 16).
+        // Creative skips the loot table; a machine holding anything still drops with it.
         if (!level.isClientSide) {
             var corePos = state.getValue(PART) == GeneAnalyzerPart.CORE ? pos : corePos(pos, state);
             var entity = level.getBlockEntity(corePos);
@@ -190,7 +186,7 @@ public class GeneAnalyzerBlock extends HorizontalDirectionalBlock implements Ent
     }
 
     /** The tray's sample (and anything in the print slots) drops when the core goes. */
-    /** What a carried machine holds (Nov 16). */
+    /** What a carried machine holds. */
     @Override
     public void appendHoverText(
         @NotNull net.minecraft.world.item.ItemStack stack,
@@ -215,7 +211,7 @@ public class GeneAnalyzerBlock extends HorizontalDirectionalBlock implements Ent
                 pos
             ) instanceof GeneAnalyzerBlockEntity analyzer
         ) {
-            // [stated] Nov 16 - the contents ride on the dropped machine now; nothing spills.
+            // The contents ride on the dropped machine; nothing spills.
         }
         super.onRemove(state, level, pos, newState, moved);
     }
@@ -274,9 +270,8 @@ public class GeneAnalyzerBlock extends HorizontalDirectionalBlock implements Ent
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * [stated] Oct 31: the genetic machines take power from the BOTTOM ONLY - any of their bottom blocks. A back port
-     * would have sat over the models' counters. The core's own faces are its block entity's ({@code canConnectOn});
-     * this answers for the other blocks.
+     * The genetic machines take power from the bottom only, through any bottom block. The core's own faces are its block
+     * entity's ({@code canConnectOn}); this answers for the other blocks.
      */
     @Override
     public @Nullable BlockPos coreThrough(

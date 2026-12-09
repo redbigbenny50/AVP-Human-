@@ -19,13 +19,9 @@ import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Liquid honey. [stated] Sep 29: "honey lets do it the same way latex is with flow and viscosity".
- * <p>
- * Built exactly like {@link LatexFluid} - no infinite sources, a short spread, a slow tick - with its own numbers: it
- * spreads the same distance but moves a little faster than latex, as runny honey should. The press makes it from hive
- * blocks, the freezer turns it into a honey block, and a source left in the world hardens into one by itself (see the
- * liquid block).
- * </p>
+ * Liquid honey, built like {@link LatexFluid} (no infinite sources, short spread, slow tick) but a little faster. The
+ * press makes it, the freezer turns it into a honey block, and a source left alone hardens into one (see the liquid
+ * block).
  */
 public abstract class HoneyFluid extends FlowingFluid {
 
@@ -33,7 +29,7 @@ public abstract class HoneyFluid extends FlowingFluid {
 
     public static final int DROP_OFF = 2;
 
-    /** Latex is 30; water is 5, lava 30. Honey sits between - thick, but not as slow as latex. */
+    /** Latex is 30; water is 5, overworld lava 30. Honey is thick, but not as slow as latex. */
     public static final int TICK_DELAY = 20;
 
     private static final float EXPLOSION_RESISTANCE = 100.0F;

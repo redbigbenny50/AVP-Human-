@@ -10,9 +10,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * The HUB CHIP - the teal card. [stated] Sep 30: "a machine with that upgrade can be wired to the hub". In a machine's
- * hub slot it lets the wiring tool bind that machine to a fuse panel, which then powers it with NO WIRE - it only has
- * to be within the panel's range. Take it out and the machine drops off the panel.
+ * The hub chip. In a machine's hub slot it lets the wiring tool bind the machine to a fuse panel, which then powers it
+ * with no wire while it is within the panel's range. Take it out and the machine drops off the panel.
  */
 public class HubChipItem extends Item {
 

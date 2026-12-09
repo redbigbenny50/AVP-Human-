@@ -18,14 +18,9 @@ public sealed interface PowerNode {
         long receivePower(long maxAmount);
 
         /**
-         * Serving order when the grid cannot meet full demand: LOWER IS SERVED FIRST. Consumers sharing a priority
-         * split what is left proportionally, so identical machines brown out together instead of one running flat out
-         * and the next getting nothing by iteration order.
-         * <p>
-         * ⚠ Anything whose failure costs the player something that cannot be got back belongs ABOVE
-         * {@value #PRIORITY_DEFAULT} - a cryotube losing its occupant, for instance. Convenience machines stay at the
-         * default, and anything that can simply wait belongs below it.
-         * </p>
+         * Serving order when the grid cannot meet demand: lower is served first, and consumers sharing a priority split
+         * what is left proportionally. Anything whose failure is irreversible (a cryotube's occupant) belongs below
+         * {@value #PRIORITY_DEFAULT}; machines that can simply wait belong above it.
          */
         default int getPowerPriority() {
             return PRIORITY_DEFAULT;
@@ -69,15 +64,9 @@ public sealed interface PowerNode {
         }
 
         /**
-         * Discharge order when the grid is short: LOWER GOES FIRST, and {@link #STORE_NEVER_DISCHARGES} never gives
-         * power up at all.
-         * <p>
-         * ⭐ This is what makes a backup battery room work with NO detector block and NO new machine. A reserve store
-         * simply sits in a lower band, so it contributes nothing while any primary still has charge, and takes over the
-         * moment they run dry - or the moment a severed cable splits it onto its own grid where it is the only source.
-         * The DEFICIT is the trigger, resolved in the same tick, instead of a state machine that has to sense a
-         * condition and can be wrong about it.
-         * </p>
+         * Discharge order when the grid is short: lower goes first, and {@link #STORE_NEVER_DISCHARGES} never gives
+         * power up. A reserve store sits in a higher band, so it gives nothing while any primary has charge and takes
+         * over when they run dry or a cut cable leaves it alone on its grid - no detector block needed.
          */
         default int getStorePriority() {
             return STORE_PRIMARY;
@@ -99,6 +88,6 @@ public sealed interface PowerNode {
     /** Holds its charge until every primary is empty or gone. */
     int STORE_RESERVE = 100;
 
-    /** ⚠ A pure sink: charges, never discharges. Compared with == , so it must not collide with a real band. */
+    /** A pure sink: charges, never discharges. Compared with ==, so it must not collide with a real band. */
     int STORE_NEVER_DISCHARGES = Integer.MAX_VALUE;
 }

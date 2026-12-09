@@ -11,33 +11,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Wind. The old version multiplied the block's Y by a biome and a weather factor, which gave a continuous number with
- * no bands; the generator now reports one of the four power modes like every other tier-1 producer.
- * <ul>
- * <li>OFF - no sky above the rotor. A buried turbine makes nothing.</li>
- * <li>LOW (red) - low ground or sheltered air: {@value #LOW_OUTPUT}</li>
- * <li>MED (yellow) - high and open, or exposed terrain (mountains, hills, ocean, beach): {@value #MED_OUTPUT}</li>
- * <li>MAX (green) - very high altitude, or a thunderstorm anywhere above the low line: {@value #MAX_OUTPUT}</li>
- * </ul>
- * ⚠ The two heights are CONFIGURABLE-BY-EDIT constants rather than a magic pair buried in a formula, because the right
- * numbers are a matter of play: {@value #MED_HEIGHT} and {@value #MAX_HEIGHT}.
- * <p>
- * Sensed every {@value #SENSE_INTERVAL_TICKS} ticks and cached, so a field of turbines costs almost nothing per tick.
- * </p>
+ * Wind: one of the four power modes, sensed every {@value #SENSE_INTERVAL_TICKS} ticks and cached. OFF with no sky above
+ * the rotor; LOW on low or sheltered ground; MED from {@value #MED_HEIGHT} up or on exposed terrain (mountains, hills,
+ * ocean, beach); MAX from {@value #MAX_HEIGHT} up, or in a thunderstorm at any height.
  */
 public class AerokineticGeneratorBlockEntity extends PowerNodeBlockEntity implements PowerNode.PowerProducer {
 
     /**
-     * ⭐ [stated] Sep 25: the turbine "should put itself inbetween water wheel and solar".
-     * <p>
-     * Solar is 32/64/96 over 2 blocks; a hydro section is 64/128/256. The turbine sits between them at each band, for
-     * about the same footprint as solar.
-     * </p>
-     * <p>
-     * ⚠ MAX IS THE MOST GENEROUS RELATIVE STEP, and on purpose: solar reaches its peak every clear noon, and a
-     * waterwheel holds max as long as the river runs, but a turbine only reaches {@value #MAX_OUTPUT} at
-     * {@value #MAX_HEIGHT} blocks up or in a thunderstorm. A ceiling you rarely touch can afford to be higher.
-     * </p>
+     * Between solar (32/64/96 over 2 blocks) and a hydro section (64/128/256) at each band. MAX is the most generous step on
+     * purpose: the turbine only reaches it very high up or in a thunderstorm.
      */
     public static final long LOW_OUTPUT = 48;
 
@@ -101,15 +83,7 @@ public class AerokineticGeneratorBlockEntity extends PowerNodeBlockEntity implem
             || biome.is(BiomeTags.IS_OCEAN)
             || biome.is(BiomeTags.IS_BEACH);
 
-        // A storm is the one thing that can push a turbine to its ceiling without altitude - but it still has to be
-        // somewhere the wind reaches, so the low line applies.
-        // ⚠⚠ A THUNDERSTORM IS MAX AT ANY HEIGHT, PROVIDED THE TURBINE CAN SEE SKY.
-        //
-        // [stated] Sep 26: "set weather to thunder and aerokinetic generator is still low power should be max."
-        // This used to require height >= MED_HEIGHT as well, so a turbine at ordinary ground level - where almost
-        // every one of these actually gets built - ignored the storm completely and sat at LOW. The sky check at the
-        // top of this method is the only condition that should gate it: a sheltered turbine feels nothing, an
-        // exposed one is in the full force of the weather whatever its altitude.
+        // A thunderstorm is MAX at any height, as long as the turbine can see sky (checked at the top of this method).
         if (level.isThundering()) {
             return PowerMode.MAX;
         }
@@ -131,10 +105,7 @@ public class AerokineticGeneratorBlockEntity extends PowerNodeBlockEntity implem
         return maxAmount;
     }
 
-    /**
-     * [stated] Oct 5: cables connect bottom only - it took a cable on any side. Cables, the grid walk and the wiring
-     * tool all read this one rule.
-     */
+    /** Cables connect on the bottom only. Cables, the grid walk and the wiring tool all read this one rule. */
     @Override
     public boolean canConnectOn(Direction direction) {
         return direction == Direction.DOWN;

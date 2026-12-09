@@ -14,13 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Cosmetic Crafter's prebuilt catalogue - [stated] Oct 31: "raw materials, no pattern ... think of it as a prebuilt
- * catalog", with faction licenses unlocking the faction additions.
- * <h2>COSTS</h2> Each design has a base (Industrial) list of raw materials. A faction edition is the same list plus
- * that faction's materials - the same rule the fabricator's faction recipes follow: W-Y adds white plastic and yellow
- * dye, USCM adds composite and green dye.
- * <h2>ORDER</h2> Designs in {@link CosmeticDesign} order, each in {@link CosmeticStyle} order. The order is the same on
- * both sides, so the screen and the server agree on an entry by its index alone.
+ * The Cosmetic Crafter's prebuilt catalogue of raw-material costs, with faction licenses unlocking the faction
+ * editions. A faction edition costs the Industrial list plus the faction's materials (W-Y: white plastic and
+ * yellow dye; USCM: composite and green dye). Ordered by {@link CosmeticDesign} then {@link CosmeticStyle}, the
+ * same on both sides, so an index identifies an entry.
  */
 public final class CosmeticCatalog {
 
@@ -78,7 +75,7 @@ public final class CosmeticCatalog {
         return out;
     }
 
-    /** GENERATED from the design master table: each design's Industrial raw materials. */
+    /** Generated from the design master table: each design's Industrial raw materials. */
     private static String[][] base(CosmeticDesign design) {
         return switch (design) {
             case LAB_BENCH -> new String[][] {
@@ -1094,9 +1091,8 @@ public final class CosmeticCatalog {
     }
 
     /**
-     * Nov 30 - designs added after the last released build (Working Steve, then the broken robot chairs). They sit in
-     * the middle of the list, so every entry after them moved: a crafter saved by the old build with only a numbered
-     * target would otherwise wake up making a different design.
+     * Designs added after the last released build (Working Steve, the broken robot chairs). Entries after them
+     * shifted, so old crafters saved with only an index are remapped.
      */
     private static final java.util.Set<CosmeticDesign> ADDED_SINCE_RELEASE = java.util.EnumSet.of(
         CosmeticDesign.ROBOT_ASSEMBLY_BAY_DRESSED,
@@ -1118,7 +1114,7 @@ public final class CosmeticCatalog {
         CosmeticDesign.BROKEN_ROBOT_CHAIR_TORSO_DRESSED
     );
 
-    /** Nov 30 - the entry that makes this item, or null. How a crafter's target is saved from now on. */
+    /** The entry that makes this item, or null. How a crafter's target is saved. */
     public static @Nullable Entry byResult(ResourceLocation itemId) {
         for (var entry : entries()) {
             if (BuiltInRegistries.ITEM.getKey(entry.result()).equals(itemId)) {
@@ -1130,8 +1126,8 @@ public final class CosmeticCatalog {
     }
 
     /**
-     * Nov 30 - the index today of what was entry {@code legacyIndex} in the last released build, for crafters saved
-     * before targets were saved by item. -1 when there was no such entry.
+     * The index today of what was entry {@code legacyIndex} in the last released build, for crafters saved before
+     * targets were saved by item. -1 when there was no such entry.
      */
     public static int fromLegacyIndex(int legacyIndex) {
         if (legacyIndex < 0) {

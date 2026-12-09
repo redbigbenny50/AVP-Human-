@@ -26,9 +26,8 @@ public class MarineSquadLeadershipDecorator implements MarineSquadDecorator {
                 continue;
             }
 
-            // ⚠⚠ setSquadLeader, NOT setLeader. Writing a MARINE into the employer slot is what made every patrol
-            // member permanently unhireable and un-openable - hasLeader() was already true so the diamond was
-            // refused, and the inventory gate compares the leader to the clicking PLAYER so it never matched.
+            // setSquadLeader, not setLeader: the leader slot is the hiring player, so a marine there makes the patrol member
+            // unhireable and its inventory unopenable.
             marine.setSquadLeader(leader);
         }
     }

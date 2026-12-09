@@ -23,9 +23,8 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 
 /**
- * Everything the harvest genes need, in one place (genetics phase 2, harvest pass): the substance bucket item and the
- * component naming what it holds, the crafting recipe that empties it, the synced flag that tells clients which tools a
- * mob answers to, and the selection-wheel packets.
+ * Everything the harvest genes need: the substance bucket item and the component naming what it holds, the recipe that
+ * empties it, the synced flag telling clients which tools a mob answers to, and the selection-wheel packets.
  */
 public final class HumanHarvest {
 
@@ -53,9 +52,8 @@ public final class HumanHarvest {
     );
 
     /**
-     * [stated] Oct 25 - a substance with no fluid of its own comes out as a bucket of that item. It places the item's
-     * block if the item packs 9-into-a-block (slime), otherwise it can't be placed; in a crafting grid it gives the 9
-     * items back plus the bucket.
+     * A substance with no fluid of its own comes out as a bucket of that item. It places the item's block if the item
+     * packs 9-into-a-block (slime), otherwise it cannot be placed; crafting gives the 9 items back plus the bucket.
      */
     public static final BLibHolder<Item> SUBSTANCE_BUCKET = ITEMS.createHolder(
         "substance_bucket",

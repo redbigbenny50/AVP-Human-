@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * [stated] Oct 30: the Intelligence gene lowers the levels a player pays to enchant (see PlayerIntelligence). The
- * table's level REQUIREMENT is unchanged; only what is taken off is lowered.
+ * The Intelligence gene lowers the levels a player pays to enchant (see PlayerIntelligence). The table's level
+ * requirement is unchanged; only what is taken off is lowered.
  */
 @Mixin(Player.class)
 public abstract class MixinPlayer_IntelligenceEnchantCost {

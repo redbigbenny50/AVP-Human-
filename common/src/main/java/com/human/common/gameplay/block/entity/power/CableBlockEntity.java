@@ -13,13 +13,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A cable that meets a block. It carries no power itself - the grid does that - it only remembers each face's flange
- * colour so {@link com.human.client.render.block.CableFlangeRenderer} can draw it: [stated] green = power into our
- * system, red = out of it, yellow = both. Plain cable-to-cable runs have no block entity at all.
+ * A cable that meets a block. It carries no power itself (the grid does); it only remembers each face's flange colour
+ * for {@link com.human.client.render.block.CableFlangeRenderer}: green = power into our system, red = out of it, yellow
+ * = both. Plain cable-to-cable runs have no block entity at all.
  */
 public class CableBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware, com.blib.api.common.block.v1.facade.FacadeCoverHolder, com.blib.api.common.block.v1.StructurePlacedBlockEntity {
 
-    /** Nov 4 - the facade cover this cable carries, if any (BLib facade covers). */
+    /** The facade cover this cable carries, if any (BLib facade covers). */
     private final com.blib.api.common.block.v1.facade.FacadeCover facadeCover = new com.blib.api.common.block.v1.facade.FacadeCover();
 
     @Override
@@ -39,7 +39,7 @@ public class CableBlockEntity extends BlockEntity implements com.human.common.ga
         super(HumanBlockEntityTypes.CABLE.get(), pos, state);
     }
 
-    /** [stated] Oct 21 - landed from a ship rotated: each flange's mode turns to the face it now points at. */
+    /** Landed from a ship rotated: each flange's mode turns to the face it now points at. */
     @Override
     public void onShipMove(com.human.common.gameplay.ship.ShipMove move) {
         if (!move.rotated()) {
@@ -47,7 +47,7 @@ public class CableBlockEntity extends BlockEntity implements com.human.common.ga
         }
 
         move.rotateFaces(modes);
-        // Nov 4 - the facade cover turns with the cable.
+        // The facade cover turns with the cable.
         facadeCover.rotate(move.rotation());
         setChanged();
 
@@ -57,8 +57,8 @@ public class CableBlockEntity extends BlockEntity implements com.human.common.ga
     }
 
     /**
-     * Dec 7 - placed by a structure turned or mirrored: each flange's mode turns to the face it now points at (the
-     * facade cover is turned by BLib as it loads).
+     * Placed by a structure turned or mirrored: each flange's mode turns to the face it now points at (BLib turns the
+     * facade cover as it loads).
      */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
@@ -99,7 +99,7 @@ public class CableBlockEntity extends BlockEntity implements com.human.common.ga
         var saved = tag.getByteArray("modes");
 
         System.arraycopy(saved, 0, modes, 0, Math.min(saved.length, modes.length));
-        // Nov 4 - the facade cover (and, on a client, a re-mesh when its look changed).
+        // The facade cover (and, on a client, a re-mesh when its look changed).
         facadeCover.load(tag, registries, this);
     }
 

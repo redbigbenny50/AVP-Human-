@@ -14,36 +14,24 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 
 /**
- * Applies the nuke's terrain transformation and particles to one sampled block.
- * <p>
- * This runs a million times per detonation, so everything here is written for that scale. None of it changes what the
- * blast looks like — the crater, the block palette and the particle density are all as before. What changed is the
- * amount of work spent producing them:
- * <ul>
- * <li>The explosion's geometry is fixed for its whole lifetime but was being re-derived from the config on every block,
- * including two linear scans through {@code Direction.values()}. It is now resolved once, on the first block.</li>
- * <li>Interior blocks no longer trigger neighbour shape updates. Blocks in the outermost band still do — see
- * {@link #blockFlagsFor}.</li>
- * <li>Particles are batched per cycle instead of two packets per block, and skipped entirely where no player is close
- * enough to receive them — see {@link #queueParticles}.</li>
- * <li>The fallout biome is no longer this class's job. It was a by-product of which chunks happened to contain a
- * destroyed block; it is now its own deliberate region — see {@link NuclearFalloutSpreader}.</li>
- * </ul>
+ * Applies the nuke's terrain transformation and particles to one sampled block. Runs about a million times per
+ * detonation: the geometry is resolved once, interior blocks skip neighbour shape updates ({@link #blockFlagsFor}),
+ * and particles are batched per cell and culled away from players ({@link #queueParticles}). The fallout biome is
+ * handled by {@link NuclearFalloutSpreader}.
  */
 public class NuclearExplosionEffects {
 
     /**
-     * Everything at or beyond this normalised distance is the transformed outer band — the visible rim of the crater,
-     * and the only place where a surviving neighbour can be left needing a shape update.
+     * At or beyond this normalised distance is the transformed outer band: the crater's visible rim, and the only
+     * place a surviving neighbour can need a shape update.
      */
     private static final double TRANSFORM_BAND_DISTANCE = 0.98;
 
     private static final double SCORCH_BAND_DISTANCE = 0.75;
 
     /**
-     * Particles are grouped into cubes this many blocks on a side, one packet per cube per cycle. Small enough that the
-     * cloud still follows the shape of the blast front, large enough that a cycle produces packets in the hundreds
-     * rather than the tens of thousands.
+     * Particles are grouped into cubes this many blocks on a side, one packet per cube per cycle: small enough to
+     * follow the blast front, large enough to keep packets in the hundreds.
      */
     private static final int PARTICLE_CELL_SIZE = 8;
 
@@ -52,19 +40,14 @@ public class NuclearExplosionEffects {
     private static final double PARTICLE_SPREAD = PARTICLE_CELL_SIZE / 2.0;
 
     /**
-     * A player must be within this distance of a particle cell for that cell to be worth building a packet for. The
-     * game itself discards level-particle packets beyond 32 blocks, and this is that limit plus enough slack to cover a
-     * cell's half-diagonal and the spread applied when it is emitted, so nothing the player would have seen is ever
-     * culled here.
+     * A player must be within this distance of a particle cell for it to be sent: the game's 32-block particle limit
+     * plus slack for the cell's half-diagonal and emission spread.
      */
     private static final double PARTICLE_CULL_DISTANCE = 48.0;
 
     private static final double PARTICLE_CULL_DISTANCE_SQUARED = PARTICLE_CULL_DISTANCE * PARTICLE_CULL_DISTANCE;
 
-    /**
-     * Safety valve: if a cycle somehow runs long enough to touch this many distinct cells, flush early rather than
-     * letting the batch grow without bound.
-     */
+    /** Safety valve: flush early if a cycle touches this many distinct cells. */
     private static final int MAX_PENDING_PARTICLE_CELLS = 4096;
 
     /** Particle cell key to the number of blocks that landed in it this cycle. */
@@ -91,8 +74,8 @@ public class NuclearExplosionEffects {
     private double yScaleFactor;
 
     /**
-     * Called at the start of every explosion cycle. Flushes whatever the previous cycle accumulated and re-reads the
-     * player positions, which is what keeps the particle culling honest as players move.
+     * Called at the start of every explosion cycle: flushes the previous cycle's batch and re-reads player positions
+     * for culling.
      */
     public void beginCycle(ServerLevel level) {
         flushParticles(level);
@@ -151,8 +134,8 @@ public class NuclearExplosionEffects {
             if (rand > horizontalDistance) {
                 transformedBlock = Blocks.BLACKSTONE;
             } else {
-                // [stated] Oct 2: the rim conversions live in data-pack JSON (data/<ns>/avp_human/nuke_conversions/),
-                // so other mods' blocks can be added. Anything unlisted still becomes basalt.
+                // The rim conversions live in data-pack JSON (data/<ns>/avp_human/nuke_conversions/), so other mods'
+                // blocks can be added. Anything unlisted becomes basalt.
                 transformedBlock = NukeConversions.convert(blockState, level.random);
             }
 
@@ -178,12 +161,9 @@ public class NuclearExplosionEffects {
     }
 
     /**
-     * Neighbour shape updates are what let a torch drop off a wall that is no longer there. Inside the blast nothing
-     * survives to need one, so the interior sets blocks with {@code UPDATE_KNOWN_SHAPE} and skips the update entirely —
-     * for a full-size nuke that is millions of recursive update passes over terrain that is being annihilated anyway.
-     * <p>
-     * The outermost transformed band keeps the original flags, because that is the boundary where blocks the blast did
-     * not reach sit against blocks it did, and it is the only place the difference could ever be seen.
+     * Inside the blast nothing survives to need a neighbour shape update, so the interior uses
+     * {@code UPDATE_KNOWN_SHAPE}, saving millions of update passes. The outermost band keeps the normal flags, since
+     * that is where untouched blocks meet transformed ones.
      */
     private int blockFlagsFor(double distance) {
         var flags = Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS;
@@ -192,12 +172,8 @@ public class NuclearExplosionEffects {
     }
 
     /**
-     * Records this block's contribution to its particle cell instead of sending two packets for it.
-     * <p>
-     * A level-particle packet is built before the game checks whether any player is near enough to receive it, so at
-     * the old rate almost all of that construction was thrown away. The cell is checked against the players first, and
-     * everything that survives is emitted once per cell at the end of the cycle with the block count as the particle
-     * count, so the same number of particles reaches the client.
+     * Adds this block to its particle cell instead of sending packets for it. Cells away from players are dropped
+     * before any packet is built; the rest are sent once per cycle with the block count as the particle count.
      */
     private void queueParticles(ServerLevel level, BlockPos pos) {
         if (!isAnyPlayerNear(level, pos)) {

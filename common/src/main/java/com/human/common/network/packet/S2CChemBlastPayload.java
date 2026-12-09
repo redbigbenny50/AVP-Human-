@@ -23,7 +23,7 @@ public record S2CChemBlastPayload(
     float reach,
     float farHalf,
     int vapor,
-    // [stated] Oct 19 - the shooter's entity id, so each client can run that shooter's start / loop / stop sound.
+    // The shooter's entity id, so each client can run that shooter's start / loop / stop sound.
     int shooter
 ) implements CustomPacketPayload {
 

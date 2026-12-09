@@ -34,8 +34,7 @@ public class GeneReaderItem extends Item {
 
     public GeneReaderItem() {
         super(
-            // [stated] Nov 13 - charge replaces durability: 200 samples a charge, recharged on a charging hub, and it
-            // never breaks. (A saved reader's old damage value is simply ignored: with no max damage it shows no bar.)
+            // Charge replaces durability: recharged on a charging hub, it never breaks. A saved reader's old damage is ignored.
             new Properties().stacksTo(1)
                 .component(HumanDataComponents.GENE_READER_MODE.get(), DEFAULT_MODE)
         );
@@ -49,7 +48,7 @@ public class GeneReaderItem extends Item {
     ) {
         var stack = player.getItemInHand(hand);
 
-        // [stated] Oct 27 approved screen footer: RIGHT-CLICK MOB: SAMPLE / SHIFT-CLICK: SELF / RIGHT-CLICK AIR: OPEN.
+        // The screen's footer: RIGHT-CLICK MOB: SAMPLE / SHIFT-CLICK: SELF / RIGHT-CLICK AIR: OPEN.
         if (!level.isClientSide) {
             if (player.isShiftKeyDown()) {
                 interact(stack, player, player, hand);
@@ -81,14 +80,12 @@ public class GeneReaderItem extends Item {
         @NotNull LivingEntity interactionTarget,
         @NotNull InteractionHand usedHand
     ) {
-        // [stated] Nov 13 - one sample is one use of charge (free in creative). Server only: see the caller.
+        // One sample is one use of charge (free in creative). Server only: see the caller.
         if (!com.human.common.gameplay.item.power.ToolCharge.tryUse(player, stack)) {
             return;
         }
 
-        // ⚠ Used to stop here for any creature without a species gene file, so the reader did nothing at all on it.
-        // Every living thing is read now: its active and dormant genes are real either way, and the species list is
-        // simply empty ("No gene data found." in the tooltip).
+        // Every living thing is read: its genes are real either way, and a species with no gene file has an empty list.
         var geneBonusMapData = GeneBonusDataRegistry.getOrDefault(interactionTarget.getType());
 
         var geneContainer = ((GeneCarrier) interactionTarget).getOrCreateGeneManager().getGeneContainer();
@@ -103,8 +100,8 @@ public class GeneReaderItem extends Item {
         // Everything the reader SCREEN shows (genes, advanced states, integrity, timers), captured now.
         var snapshot = com.human.common.gameplay.gene.reader.GeneReaderSnapshot.capture(interactionTarget);
         snapshot.writeTo(stack);
-        // [stated] Nov 1: reading a living creature PROFILES its species (and records the species as met). It no longer
-        // discovers genes - only the Gene Analyzer teaches genes, and fully only for species profiled here.
+        // Reading a living creature profiles its species (and records it as met). It does not discover genes; only the Gene
+        // Analyzer does, and fully only for species profiled here.
         if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
             com.human.common.gameplay.gene.discovery.GeneDiscoveries.profile(serverPlayer, interactionTarget.getType());
             com.human.common.gameplay.gene.discovery.GeneDiscoveries.discover(
@@ -126,7 +123,7 @@ public class GeneReaderItem extends Item {
         );
     }
 
-    // [stated] Nov 13 - the charge bar, as a battery's.
+    // The charge bar, as a battery's.
     @Override
     public boolean isBarVisible(@NotNull ItemStack stack) {
         return true;
@@ -151,9 +148,7 @@ public class GeneReaderItem extends Item {
     ) {
         super.appendHoverText(itemStack, tooltipContext, list, tooltipFlag);
         com.human.common.gameplay.item.power.ToolCharge.appendTooltip(itemStack, list);
-        // Dec 6 - the reader has had no modes since its screen was built (Oct 27): sneaking samples yourself. The
-        // tooltip still said "Shift + Right Click to change mode." and showed a "Current Mode", which sent a player
-        // looking for a switch that is not there. These are the three things it does (the screen's own footer).
+        // The reader has no modes: these are the three things it does (the screen's own footer).
         // TODO: Use translatable here.
         list.add(Component.literal("Right-click a creature: read its genes").withStyle(ChatFormatting.GRAY));
         list.add(Component.literal("Shift + right-click: read yourself").withStyle(ChatFormatting.GRAY));

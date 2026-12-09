@@ -10,22 +10,16 @@ import net.minecraft.world.item.trading.MerchantOffers;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Trades every colonist profession shares.
- * <p>
- * [stated] Nov 17 - "all of the colonists sell the wy license chip btw as one of their last trades". Each profession
- * calls {@link #addWyLicense} as the very last line of its offers, so the license is always at the bottom of the list.
- * The price is the electrician's from Oct 13: the W-Y faction license (every W-Y fabricator print) for 32 diamonds.
- * </p>
- * Colonists already in the world keep their saved order; {@code ColonistEntity.addMissingOffers} appends the license to
- * the end of their list the first time they are traded with, because a saved trade is matched by what it sells and what
- * it costs - so moving or adding this trade never duplicates it.
+ * Trades every colonist profession shares. Each profession calls {@link #addWyLicense} last, so the W-Y faction license
+ * is always the final trade. Colonists already in the world get it appended by {@code ColonistEntity.addMissingOffers};
+ * saved trades are matched by what they sell and cost, so it never duplicates.
  */
 public final class ColonistTrades {
 
     /** Trades before a restock - a vanilla villager's usual. */
     private static final int MAX_USES = 16;
 
-    /** [stated] Oct 13 - 32 diamonds. */
+    /** Price of the W-Y license. */
     private static final int LICENSE_DIAMONDS = 32;
 
     private ColonistTrades() {}
@@ -44,10 +38,8 @@ public final class ColonistTrades {
     }
 
     /**
-     * [stated] Dec 3 - "anything traded in a bucket returns the bucket". Called once per trade from
-     * {@code ColonistEntity.notifyTrade}: every cost paid in a filled container (a bucket of anything, by its crafting
-     * remainder or by being a bucket item) hands the empty container back to the player - into the inventory, or at
-     * their feet when it is full.
+     * Called once per trade from {@code ColonistEntity.notifyTrade}: every cost paid in a filled container (a bucket of
+     * anything) hands the empty container back - into the inventory, or at the player's feet when it is full.
      */
     public static void returnContainers(net.minecraft.world.entity.player.Player player, MerchantOffer offer) {
         giveBack(player, offer.getItemCostA());
@@ -73,11 +65,9 @@ public final class ColonistTrades {
             return remainder;
         }
 
-        if (
-            item != Items.BUCKET && (item instanceof net.minecraft.world.item.BucketItem
-                || item instanceof net.minecraft.world.item.SolidBucketItem
-                || item instanceof net.minecraft.world.item.MilkBucketItem)
-        ) {
+        if (item != Items.BUCKET && (item instanceof net.minecraft.world.item.BucketItem
+            || item instanceof net.minecraft.world.item.SolidBucketItem
+            || item instanceof net.minecraft.world.item.MilkBucketItem)) {
             return Items.BUCKET;
         }
 

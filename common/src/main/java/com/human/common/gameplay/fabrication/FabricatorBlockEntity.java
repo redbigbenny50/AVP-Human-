@@ -36,32 +36,20 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The fabricator's core. [stated] Sep 22 / Oct 13: it prints anything it has a blueprint for - its own 16 blueprint
- * slots (LOCAL) or the drive bays on its power grid (NETWORK) - from its own storage plus every inventory touching it
- * or on a pipe network touching it, using finished parts as shortcuts. Faction items need that faction's license.
- * <h2>WHEN THINGS ARE USED</h2> Nothing is taken when a print starts. When it finishes, the blueprint, license, output
- * space and materials are all checked again; connected storage is pulled first, and if any pull comes up short
- * everything already pulled goes back. Only then is internal storage committed. Taking something away mid-print stops
- * the print and costs nothing.
- * <h2>MACHINE STANDARD</h2> Four upgrade slots (speed, efficiency, redstone - the machines' own rules in
- * {@link MachineUpgrades}), a priority, and a redstone mode used only while a redstone card is fitted.
- * <h2>COST</h2> Power only while printing with room for the result. Idle, nothing but the power base's boolean.
- * Planning and connected-storage reads happen at the start and the end of a print, and twice a second while a screen is
- * open - never per tick.
- * <h2>DATA SAFETY</h2> Every change calls {@link #setChanged()}; unloading touches nothing; breaking keeps everything
- * on the one dropped item; nothing pulled from storage is ever deleted - if it cannot go back it stays in the
- * fabricator, and failing that drops at its feet.
+ * The fabricator's core: prints anything it has a blueprint for - its 16 blueprint slots (LOCAL) or drive bays on its
+ * grid (NETWORK) - from its own storage plus connected inventories. Faction items need that faction's license.
+ * Nothing is taken until a print finishes; then everything is re-checked, connected storage is pulled (all returned if
+ * any pull comes up short) and internal storage committed. Power is drawn only while printing; planning runs at the
+ * start and end of a print and twice a second with a screen open. Nothing pulled is ever deleted.
  */
 public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
 
-    /** [stated] Oct 16: 48 internal slots (was 18) - 6 rows of 8 on the new STORAGE view, 4 showing at a time. */
+    /** 48 internal slots - 6 rows of 8 on the storage view, 4 showing at a time. */
     public static final int STORAGE_SLOTS = 48;
 
     /**
-     * ⚠ SLOT NUMBERS ARE KEPT WHERE THEY WERE. The first 18 storage slots stay 0-17 and the blueprints, output and
-     * upgrades keep 18-38; the 30 new storage slots go AFTER them, from {@link #FIRST_EXTRA_STORAGE}. A fabricator
-     * picked up before this change carries its contents in that numbering (the item's container data), and would
-     * otherwise put its blueprint chips and upgrade cards into storage slots when placed again.
+     * Slot numbers keep their old layout: storage 0-17, then blueprints, output and upgrades, then the extra storage
+     * from {@link #FIRST_EXTRA_STORAGE}. Picked-up fabricators carry their contents in this numbering.
      */
     public static final int FIRST_BLUEPRINT = 18;
 
@@ -395,16 +383,9 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * Whether the print is actually MOVING - a job queued AND power arriving. {@link #isPrinting} only says a job is
-     * queued.
-     * <p>
-     * 🚨 Oct 23 - [stated] "The fabricator appears to be printing items when you press print even though it has no
-     * power ... when it has no power it just plays the loop for printing." The client drew everything from
-     * isPrinting(): the printing loop, the head's sparks, and its own tick-by-tick build of the bed - while the server,
-     * with no power, never advanced a tick of it. So an unpowered fabricator looked busy and printed nothing. The
-     * server now reports whether power is actually reaching the print, and every visual follows that instead. Read on
-     * the client from the last update; on the server it is current.
-     * </p>
+     * Whether the print is actually moving - a job queued and power arriving. {@link #isPrinting} only says a job is
+     * queued. The client's printing visuals follow this, so an unpowered fabricator does not look busy. Client side it
+     * is the last synced value.
      */
     public boolean isRunning() {
         return running;
@@ -467,7 +448,7 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
             return false;
         }
 
-        // ⚠ Oct 21 - room for a whole print's batch (see FabricatorPlanner.batchSize), not just one more item.
+        // Room for a whole print's batch (see FabricatorPlanner.batchSize), not just one more item.
         var batch = level == null ? 1 : FabricatorPlanner.batchSize(level, target);
 
         return output.isEmpty() || (output.is(target) && output.getCount() + batch <= output.getMaxStackSize() && !ContentsRules
@@ -486,7 +467,7 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
         return priority.band();
     }
 
-    /** [stated] Sep 29: machines take power at the BACK - the core block's back face. */
+    /** Machines take power at the back - the core block's back face. */
     @Override
     public boolean canConnectOn(Direction direction) {
         var state = getBlockState();
@@ -623,8 +604,8 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
                 }
 
                 var count = Math.min(amount - got, offer.stack().getCount());
-                // Oct 13 hardening: count what REALLY came out. Recording the request instead meant a short take,
-                // followed by a put-back, returned more than was taken - duplicating the difference.
+                // Count what really came out: recording the request instead would let a short take plus a put-back
+                // duplicate items.
                 var took = offer.take(count);
 
                 if (took <= 0) {
@@ -645,8 +626,8 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * Shift-click into internal storage: into ALL 48 slots, filling matching stacks first, then empty slots. Returns
-     * what did not fit.
+     * Shift-click into internal storage: all 48 slots, matching stacks first, then empty slots. Returns what did not
+     * fit.
      */
     public ItemStack insertIntoStorage(ItemStack stack) {
         for (int pass = 0; pass < 2 && !stack.isEmpty(); pass++) {
@@ -738,7 +719,7 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
             return true;
         }
 
-        /** Only the OUTPUT comes out - pipes never take materials or blueprints. */
+        /** Only the output comes out - pipes never take materials or blueprints. */
         @Override
         public @Nullable PipeItemAccess.Offer peek(int max, java.util.function.Predicate<ItemStack> allowed) {
             if (output.isEmpty() || !allowed.test(output)) {
@@ -772,8 +753,8 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
         }
 
         /**
-         * Oct 13 hardening - takes back items a pipe just put into STORAGE (the only place pipe inserts go), when their
-         * source then gave less than it promised.
+         * Takes back items a pipe just put into storage (the only place pipe inserts go), when their source then gave
+         * less than it promised.
          */
         @Override
         public int retract(ItemStack like, int count) {
@@ -848,10 +829,8 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
     };
 
     /**
-     * Nov 1 - this machine's ITEM PORT as a plain sided container, for other mods' item transport (NeoForge item
-     * handler, Fabric item storage). It gives exactly what our own pipes get through {@link #pipePort()} - the same
-     * slots, the same in/out rules - so Refined Storage, hoppers and other mods' pipes see this machine the way our
-     * pipes do. The loaders' own wrappers do the moving (and Fabric's its rollback); the face rules are checked where
+     * This machine's item port as a plain sided container for other mods' item transport (NeoForge item handler,
+     * Fabric item storage), with the same slots and in/out rules as {@link #pipePort()}. Face rules are checked where
      * it is looked up ({@code PortViews}).
      */
     private final net.minecraft.world.WorldlyContainer portView = new net.minecraft.world.WorldlyContainer() {
@@ -965,7 +944,7 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
         }
 
         // The queue count too: each finished item restarts the bed, and the client's progress must restart with it.
-        // ⚠ Oct 23 - and whether power is reaching it, which the client's printing visuals now follow (see isRunning).
+        // And whether power is reaching it, which the client's printing visuals follow (see isRunning).
         if (syncedPrinting != isPrinting() || syncedTarget != target || syncedQueued != queued || syncedRunning != running) {
             syncedRunning = running;
             syncedPrinting = isPrinting();
@@ -1077,8 +1056,7 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
 
         contents.copyInto(all);
 
-        // Same numbering as getSlot / setSlot, so a fabricator picked up before the storage grew loads exactly as it
-        // was.
+        // Same numbering as getSlot / setSlot, so a picked-up fabricator loads exactly as it was.
         for (int slot = 0; slot < ALL_SLOTS; slot++) {
             var stack = all.get(slot);
 
@@ -1207,7 +1185,7 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
     }
 
     public void clientTick() {
-        // ⚠ Oct 23 - RUNNING, not merely queued: an unpowered fabricator holds its bed where it stopped and plays idle.
+        // Running, not merely queued: an unpowered fabricator holds its bed where it stopped and plays idle.
         var printing = isRunning();
 
         if (printing && progress < required) {

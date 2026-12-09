@@ -19,24 +19,9 @@ import java.util.function.Consumer;
 /**
  * Keeps a marine's guns fed: reloads empty guns from the pack, and restocks a marine that has shot itself dry.
  * <p>
- * Resupply is the offscreen fiction of a squad drawing from its own stores, so it only runs when the marine is
- * genuinely empty and only after a wait. The timer starts when the marine runs dry rather than running continuously, so
- * minutes of fighting do not bank a resupply that lands the instant the last round is spent.
- * </p>
- * <p>
- * [stated] Oct 5, after a camp of marines was found standing among zombies holding empty guns: "marines at their camp
- * or any structure they spawn in will get ammo back faster", "maybe 5 mins is too long then for them maybe set it to 3
- * mins and give them 1 more stack of ammo too", "dry marine always has something to fight with knife", and "if they
- * have no knife for some reason which should be impossible they would fall back to their camp".
- * </p>
- * <p>
- * 🚨 Oct 5 - THE STALL THIS CLASS NOW BREAKS. A marine only reloaded the gun IN USE, and only once it fell below 10% -
- * because an EMPTY gun is not a valid weapon (GunStrategy), so it is put away and never reloaded. For a small magazine
- * (the shotgun) 10% is less than one shell, so the reload could only start at zero, which is exactly when the gun stops
- * counting; a reload cut short by a plan change did the same to any gun. The marine in the report held three empty guns
- * and carried TWELVE shotgun shells - and because it carried ammunition it was not "out", so the resupply never came
- * either. Empty guns are now reloaded from the pack on their own ({@link #tickStowedReload}).
- * </p>
+ * The restock only comes once the marine is genuinely empty, after a wait that starts when it runs dry (shorter at its
+ * home camp). Empty guns are reloaded from the pack on their own ({@link #tickStowedReload}): an empty gun is not a
+ * valid weapon to GunStrategy, so it would otherwise be put away and never reloaded.
  */
 public class MarineResupply {
 
@@ -49,34 +34,27 @@ public class MarineResupply {
     /** How close to its home a marine must be to draw from the camp's stores, in blocks. */
     public static final double CAMP_RESUPPLY_RADIUS = 24.0;
 
-    /**
-     * Spare ammunition, at spawn and on every resupply: at least this many reloads' worth...
-     */
+    /** Spare ammunition at spawn and on every resupply: at least this many reloads' worth... */
     private static final int SPARE_RELOADS = 3;
 
     /**
-     * ...and at least this many FULL STACKS of the ammunition item, whichever is more. [stated] Oct 5: "give them 2
-     * full stacks of ammo they wouldnt need a 3rd stack then". ⚠ The reloads floor is why it is "whichever is more":
-     * two stacks of caseless rounds (128) is less than one pulse-rifle reload's worth beyond the first (99 a magazine),
-     * and a drum stacks to one - two stacks alone would have cut those guns below what they carried before.
+     * ...and at least this many full stacks, whichever is more. The reloads floor matters for guns where two stacks are
+     * less than a few reloads (pulse rifle magazines, drums that stack to one).
      */
     private static final int SPARE_STACKS = 2;
 
-    /**
-     * [stated] Oct 5: "make rockets and sniper rounds only 1 stack so 64". Rockets are a blast stronger than TNT and
-     * sniper rounds are one-shot heavy rounds; two stacks of either was far more than any other gun carries.
-     */
+    /** Rockets and sniper rounds: one stack only, since they are far heavier hitters than any other gun's ammunition. */
     private static final int HEAVY_ORDNANCE_STACKS = 1;
 
-    /** Oct 5 audit - quiet time before a tactical reload, in ticks: three seconds without a target. */
+    /** Quiet time before a tactical reload, in ticks: three seconds without a target. */
     private static final int TACTICAL_RELOAD_QUIET_TICKS = 60;
 
-    /** Oct 5 audit - a round-fed gun below this fraction is topped up once things are quiet. */
+    /** A round-fed gun below this fraction is topped up once things are quiet. */
     private static final float TACTICAL_RELOAD_FRACTION = 0.5F;
 
     /**
-     * How often the checks run. Ammunition state cannot change without the marine firing, so sampling every second is
-     * ample and keeps a scan of the pack off the per-tick path - it is 108 slots now that marines carry a full pack.
+     * How often the checks run, in ticks. Ammunition cannot change without firing, so once a second is plenty and keeps
+     * the pack scan off the per-tick path.
      */
     private static final int CHECK_INTERVAL_IN_TICKS = 20;
 
@@ -118,8 +96,8 @@ public class MarineResupply {
         usableAmmunition = collectUsableAmmunition(marine);
 
         if (!outOfAmmunition) {
-            // Picked something up, was handed a drum, or is carrying a gun that was never empty. Any of those cancels
-            // a pending resupply: the timer is for a marine that has nothing, not one that is merely low.
+            // Picked something up, was handed ammunition, or carries a gun that was never empty: cancel any pending
+            // resupply, which is only for a marine that has nothing.
             resupplyTick = NO_RESUPPLY_PENDING;
 
             return;
@@ -127,8 +105,8 @@ public class MarineResupply {
 
         var delay = marine.isNearCampHome(CAMP_RESUPPLY_RADIUS) ? CAMP_RESUPPLY_DELAY_IN_TICKS : RESUPPLY_DELAY_IN_TICKS;
 
-        // Start the wait - or SHORTEN it: a marine that walks back into camp mid-wait gets the camp's minute from
-        // there, and a wait saved under the old five-minute rule is cut to the current one on load.
+        // Start the wait, or shorten it: a marine walking back into camp mid-wait gets the camp's delay from there, and
+        // a longer wait from an older save is cut to the current one.
         if (resupplyTick == NO_RESUPPLY_PENDING || resupplyTick - marine.tickCount > delay) {
             resupplyTick = marine.tickCount + delay;
 
@@ -255,12 +233,8 @@ public class MarineResupply {
     }
 
     /**
-     * Reloads EMPTY guns from the pack, taking the gun's own reload time.
-     * <p>
-     * ⚠ Empty only. A gun with rounds left is still a valid weapon and the combat strategy reloads it in use at its
-     * threshold; this is for the gun the strategy can no longer see. The gun being fired right now is skipped so a
-     * reload never lands mid-use.
-     * </p>
+     * Reloads empty guns from the pack, taking the gun's own reload time. Empty only: a gun with rounds left is still a
+     * valid weapon and the combat strategy reloads it in use. The gun being fired right now is skipped.
      */
     private void tickStowedReload(Marine marine) {
         var gunStack = findEmptyReloadableGun(marine);
@@ -304,10 +278,9 @@ public class MarineResupply {
     }
 
     /**
-     * Whether this gun should be loaded from the pack now: it is EMPTY, or - ⚠ Oct 5 audit, the tactical reload - it is
-     * a round-fed gun under half full and the marine has had no target for three seconds. A trained soldier reloads
-     * between fights instead of walking into the next one with one shell in a six-shell shotgun. Drum and magazine guns
-     * are only reloaded empty: their reload swaps a whole drum, so topping up would waste one.
+     * Whether this gun should be loaded from the pack now: it is empty, or it is a round-fed gun below {@value
+     * #TACTICAL_RELOAD_FRACTION} full and the marine has had no target for {@value #TACTICAL_RELOAD_QUIET_TICKS} ticks.
+     * Drum and magazine guns only reload empty, since topping up would waste a whole drum.
      */
     private static boolean isEmptyAndReloadable(Marine marine, ItemStack itemStack) {
         if (!(itemStack.getItem() instanceof GunItem gunItem)) {
@@ -337,12 +310,8 @@ public class MarineResupply {
     }
 
     /**
-     * Whether every gun the marine carries is empty and there is nothing left to reload from.
-     * <p>
-     * Both halves matter. A marine holding an empty rifle and a full drum is not out - it is one reload away, and the
-     * reload will happen on its own. Only when neither the guns nor the pack hold anything is the marine actually
-     * reduced to its knife. ⚠ Oct 5 - the hands count too; a gun in hand is not in the pack.
-     * </p>
+     * Whether every gun the marine carries (hands included) is empty and the pack holds nothing to reload from. An
+     * empty rifle plus a full drum is not out: the reload happens on its own.
      *
      * @param marine the marine to check
      * @return true when no gun it carries can fire or be reloaded
@@ -404,9 +373,7 @@ public class MarineResupply {
         }
     }
 
-    /**
-     * Delivers spare ammunition for every gun the marine carries.
-     */
+    /** Delivers spare ammunition for every gun the marine carries. */
     private static void resupply(Marine marine) {
         forEachCarriedStack(marine, itemStack -> {
             if (!(itemStack.getItem() instanceof GunItem gunItem)) {
@@ -428,8 +395,8 @@ public class MarineResupply {
 
             var resupplyStack = new ItemStack(ammunitionItemSupplier.get(), resupplyItems);
 
-            // Marine-owned, matching the issued spares - so a resupplied marine is not a renewable source of drums for
-            // a player who parks one somewhere safe and comes back every few minutes.
+            // Marine-owned, like the issued spares, so a parked marine is not a renewable source of ammunition for a
+            // player.
             resupplyStack.set(HumanDataComponents.MARINE_OWNED.get(), true);
 
             marine.getInventory().addItemStack(resupplyStack);

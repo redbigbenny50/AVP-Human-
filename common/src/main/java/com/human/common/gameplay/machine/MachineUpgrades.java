@@ -9,9 +9,8 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * What a machine's four upgrade slots accept, and what they add up to. [stated] Oct 2: one card per slot; a stackable
- * card (speed, efficiency) adds up across slots, a module (the hub chip, the redstone card) counts once and a second
- * copy is refused.
+ * What a machine's four upgrade slots accept and what they add up to. One card per slot; stackable cards (speed,
+ * efficiency) add up across slots, modules (hub chip, redstone card) count once and a second copy is refused.
  */
 public final class MachineUpgrades {
 
@@ -115,10 +114,7 @@ public final class MachineUpgrades {
         return "";
     }
 
-    /**
-     * [stated] Oct 2: with a redstone card fitted, the machine can follow a redstone signal. Without the card it
-     * ignores redstone whatever this is set to.
-     */
+    /** With a redstone card fitted the machine follows this mode; without one it ignores redstone. */
     public enum RedstoneMode {
 
         /** Runs whatever the signal. */

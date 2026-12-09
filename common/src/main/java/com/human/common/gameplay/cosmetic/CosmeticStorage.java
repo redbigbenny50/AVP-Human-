@@ -16,14 +16,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 
 /**
- * Storage in cosmetic cabinets, lockers, fridges, freezers and crates ([stated] Oct 31): vanilla's own chest screen, so
- * there is nothing new to learn.
- * <ul>
- * <li>Sized to the piece: a one-block piece holds 9, a two-block piece 27, anything bigger 54.</li>
- * <li>Like a chest, its doors (or lid) open while anyone has it open and close when the last viewer does.</li>
- * <li>The screen closes when the player walks away (vanilla's block-entity range check).</li>
- * <li>Everything inside drops when the piece is broken.</li>
- * </ul>
+ * Storage in cosmetic cabinets, lockers, fridges, freezers and crates, using vanilla's chest screen. Sizes are 9, 27 or
+ * 54 slots per design ({@link #SLOTS}). Doors open while anyone looks inside, the screen closes out of reach, and the
+ * contents drop when the piece is broken.
  */
 public final class CosmeticStorage {
 
@@ -43,7 +38,7 @@ public final class CosmeticStorage {
         Map.entry(CosmeticDesign.CARGO_CRATE, 9),
         Map.entry(CosmeticDesign.TISSUE_STORAGE, 9),
         Map.entry(CosmeticDesign.GEAR_CAGE, 54),
-        // Nov 20 - the cabinet under the counter, and the three bins (emptied for good on closing, see stopOpen)
+        // The cabinet under the counter, and the three bins (emptied for good on closing, see stopOpen)
         Map.entry(CosmeticDesign.COUNTER_UNIT, 9),
         Map.entry(CosmeticDesign.TRASH_BIN, 9),
         Map.entry(CosmeticDesign.RECYCLING_BIN, 9),
@@ -98,8 +93,7 @@ public final class CosmeticStorage {
         }
 
         /**
-         * Nov 20 - a trash, recycling or biohazard bin destroys what was put in it once the last person closes it. Only
-         * on the server, and only when nobody else is still looking in.
+         * A trash, recycling or biohazard bin destroys its contents once the last viewer closes it. Server only.
          */
         private void empty() {
             Level level = owner.getLevel();

@@ -19,16 +19,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The charging hub - a 500k store with a plate that charges the item resting on it.
+ * The charging hub: a 500k store with a plate that charges the item resting on it. Formerly the ESU ({@code
+ * avp_human:battery}); that id now belongs to the full-block battery.
  * <p>
- * ⭐ [stated] Sep 29: this block was the ESU, registered as {@code avp_human:battery}. It is now
- * {@code avp_human:charging_hub}, keeping the ESU's model, art and charging plate, and the {@code battery} id belongs
- * to the new full-block battery. No jar had shipped with the ESU, so the rename needs no world migration.
- * </p>
- * <p>
- * ⚠ RenderShape.ENTITYBLOCK_ANIMATED - the geometry is a geo model drawn by the block entity renderer, so there is no
- * baked block model. Leave it on the default and the block draws as a missing-texture cube.
- * </p>
+ * Uses RenderShape.ENTITYBLOCK_ANIMATED because the geometry is a geo model drawn by the block entity renderer; with
+ * the default shape it draws as a missing-texture cube.
  */
 public class ChargingHubBlock extends PowerNodeEntityBlock<ChargingHubBlockEntity> {
 
@@ -62,15 +57,8 @@ public class ChargingHubBlock extends PowerNodeEntityBlock<ChargingHubBlockEntit
     }
 
     /**
-     * Put a chargeable item on the pad, or take back whatever is there.
-     * <p>
-     * ⚠ SNEAK IS NOT HANDLED HERE. Sneak + click is the breaker toggle on {@code PowerNodeEntityBlock}, and this method
-     * is only reached when the player is not sneaking - so the two interactions cannot collide.
-     * </p>
-     * <p>
-     * ⚠ An item that cannot take charge is REFUSED rather than accepted and ignored. A pad that silently swallows a
-     * pickaxe looks broken; one that declines it tells the player something immediately.
-     * </p>
+     * Puts a chargeable item on the pad, or takes back whatever is there. Not reached while sneaking (that is the
+     * breaker toggle on {@code PowerNodeEntityBlock}). An item that cannot take charge is refused, not swallowed.
      */
     @Override
     protected @NotNull net.minecraft.world.ItemInteractionResult useItemOn(
@@ -82,7 +70,7 @@ public class ChargingHubBlock extends PowerNodeEntityBlock<ChargingHubBlockEntit
         @NotNull net.minecraft.world.InteractionHand hand,
         @NotNull net.minecraft.world.phys.BlockHitResult hitResult
     ) {
-        // Oct 10 - the wiring tool always reaches its own logic (readout, fuse binding, toggles) - see
+        // The wiring tool always reaches its own logic (readout, fuse binding, toggles) - see
         // PowerNodeEntityBlock#useItemOn.
         if (isWiringTool(stack)) {
             return net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;

@@ -6,10 +6,7 @@ import com.blib.api.common.settings.v1.SettingsSection;
 
 import java.util.List;
 
-/**
- * Nov 30 - the player's own avp_human options ({@code config/avp_human-client.json}) on the settings screen's MY
- * SETTINGS tab.
- */
+/** The player's own avp_human options ({@code config/avp_human-client.json}) on the settings screen's My Settings tab. */
 public final class HumanClientSettings {
 
     private static final JsonFileSettings FILE = new JsonFileSettings(

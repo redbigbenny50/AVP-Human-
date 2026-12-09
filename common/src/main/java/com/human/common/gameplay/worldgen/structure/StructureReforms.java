@@ -10,19 +10,10 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Dec 7 - multiblocks a structure placed turned, re-formed once every block of them is in the world. [stated] "fix that
- * tank rotation issue because cryotanks and such can be larger fluid tanks aquariums basically any multiblock".
- * <p>
- * A turned multiblock has its master or controller on a corner the layout does not expect, and its blocks' shape states
- * stamped for the old direction. The fix is the same re-form a ship landing turned gets - but a structure is placed
- * during world generation, a piece at a time and chunk by chunk, so the re-form waits until the multiblock's block
- * entity is in a live world AND every chunk it can reach is loaded.
- * </p>
- * <p>
- * The block entity carries a saved "re-form pending" flag, so nothing is lost to a restart or an unload: it queues
- * itself here each time it joins a live world ({@code setLevel}) and clears the flag when re-formed. The queue holds
- * positions only and is looked at once a second, and only when it is not empty - no cost at all otherwise.
- * </p>
+ * Re-forms multiblocks a structure placed rotated, once every block is in the world: the master sits on an unexpected
+ * corner and shape states face the old way. Structures place chunk by chunk, so the re-form waits until the block
+ * entity is in a live world and every chunk it can reach is loaded. A saved "re-form pending" flag survives restarts;
+ * the queue is checked once a second, only when not empty.
  */
 public final class StructureReforms {
 
@@ -35,9 +26,8 @@ public final class StructureReforms {
         boolean structureReformPending();
 
         /**
-         * Whether this block checks, once it joins a live world, that its multiblock is still formed right. Only a
-         * block whose multiblock could be wrong (a master of more than one block, a link from an older save) - so a
-         * base full of tanks costs one look each at load and nothing after.
+         * Whether this block checks, once in a live world, that its multiblock is still formed right. Only blocks whose
+         * multiblock could be wrong, so a base full of tanks costs one look each at load.
          */
         default boolean checkOnJoin() {
             return false;
@@ -86,7 +76,7 @@ public final class StructureReforms {
             return;
         }
 
-        for (var iterator = pending.iterator(); iterator.hasNext();) {
+        for (var iterator = pending.iterator(); iterator.hasNext(); ) {
             var pos = BlockPos.of(iterator.next());
 
             // Unloaded: forgotten here, queued again by the block entity when its chunk is back.

@@ -8,11 +8,7 @@ import net.minecraft.core.HolderLookup;
 
 import java.util.concurrent.CompletableFuture;
 
-/**
- * Our fluids in the shared {@code c:} tags. ⚠ Before this provider existed, {@code data/c/tags/fluid/latex.json} sat in
- * the generated folder with nothing generating it - left over from an earlier provider. This owns it again, with the
- * same contents, and adds honey.
- */
+/** Our fluids in the shared {@code c:} tags: latex and honey. */
 public class HumanFluidTagProvider extends FabricTagProvider.FluidTagProvider {
 
     public HumanFluidTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {

@@ -14,8 +14,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * The desk terminal. [stated] Oct 2: a simple screen styled like the cryotube controller's Cryolink - the turrets on
- * the network, one per row; clicking one with a camera lens looks through it. MUTHUR's defence menu grows out of this.
+ * The desk terminal, styled like the cryotube controller's Cryolink: the turrets on the network, one per row; clicking
+ * one with a camera lens looks through it.
  */
 public class DeskTerminalScreen extends AbstractContainerScreen<DeskTerminalMenu> {
 
@@ -40,7 +40,7 @@ public class DeskTerminalScreen extends AbstractContainerScreen<DeskTerminalMenu
     /** Where the coordinates column starts; the name column is cut to fit in front of it. */
     private static final int COORDS_X = LIST_X + 92;
 
-    /** The space left of each column, less a 4 px gap - [stated] Oct 18 "no overlapping text". */
+    /** The space left of each column, less a 4 px gap, so no text overlaps. */
     private static final int NAME_WIDTH = COORDS_X - LIST_X - 4;
 
     /** Room for the "CAM" tag at the right of a row. */
@@ -86,9 +86,8 @@ public class DeskTerminalScreen extends AbstractContainerScreen<DeskTerminalMenu
 
     @Override
     protected void renderLabels(@NotNull GuiGraphics graphics, int mouseX, int mouseY) {
-        // ⚠ Oct 23 - [stated] the empty-network line "goes off screen": it is 302 px in a 220 px panel. Every line here
-        // is now held inside the frame - the sentence WRAPS (same font, same size), the title and the player-named
-        // turret names are cut at the frame.
+        // Everything stays inside the frame: the empty-network sentence wraps (same font and size), and the title and turret
+        // names are cut at the frame.
         var inner = imageWidth - 2 * LIST_X;
         graphics.drawString(font, com.human.client.screen.widget.GuiText.fit(font, title, inner), 8, 6, MINT, false);
 

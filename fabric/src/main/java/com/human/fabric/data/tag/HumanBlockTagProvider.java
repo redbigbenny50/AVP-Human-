@@ -78,22 +78,11 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
     }
 
     /**
-     * [stated] Nov 14 - "any of our multiblocks should not be able to get picked up" by Carry On. Carry On reads its
-     * own {@code carryon:block_blacklist} tag (the block twin of the {@code carryon:entity_blacklist} avp_alien fills),
-     * so this is plain data: nothing here depends on Carry On, and without it the tag is never read.
+     * Carry On's {@code carryon:block_blacklist}: our multiblocks must not be picked up, since lifting one block breaks
+     * the rest (a joined tank loses its formation, a machine loses its core). Found by type over every registered
+     * block, so new editions are covered automatically. Plain data; without Carry On it is never read.
      * <p>
-     * Picking up one block of these leaves the rest broken: a joined cryotank, fluid tank or aquarium loses its
-     * formation (a frozen specimen would thaw), and a machine spread over several spaces loses its core. Found by TYPE
-     * over every registered block, so new editions are covered by the next datagen with no list to keep up:
-     * </p>
-     * <ul>
-     * <li>joining tanks - cryotank, fluid tank (every material), aquarium;</li>
-     * <li>the cryotube controller, which runs its tanks over conduit;</li>
-     * <li>machines over several spaces - fabricator, quarry terminal and its frame and containment, the gene machines
-     * (anything marked as a machine part), and every cosmetic piece or crafter covering more than one cell.</li>
-     * </ul>
-     * ⚠ NOT {@code c:relocation_not_supported}: ship mods (Sable / Create) read that too, and these blocks are meant to
-     * travel on ships - fuse panels already follow their ship.
+     * Not {@code c:relocation_not_supported}: ship mods read that too, and these blocks are meant to travel on ships.
      */
     private void addCarryOnBlacklist() {
         var builder = getOrCreateTagBuilder(foreignBlockTag("carryon", "block_blacklist"));
@@ -123,15 +112,14 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
     private void addRazorWireBlocks() {
         getOrCreateTagBuilder(HumanBlockTags.RAZOR_WIRE).add(HumanBlocks.RAZOR_WIRE.get());
-        // [stated] Sep 30: what a fuse panel powers as-is. Machines need a hub chip instead; lights, doors and access
-        // panels join this tag when they exist.
+        // What a fuse panel powers as-is. Machines need a hub chip instead; lights, doors and access panels join this
+        // tag when they exist.
         getOrCreateTagBuilder(HumanBlockTags.FUSE_DEVICES).add(HumanBlocks.DESK_TERMINAL_BLOCK.get(), HumanBlocks.RESONATOR_BLOCK.get());
     }
 
     /**
-     * Placed radiation sources: blocks that irradiate anything standing NEAR them, not merely walked on. Other mods
-     * contribute to these tags as well - avp_alien injects the irradiated hive materials, which is what makes an
-     * irradiated hive somewhere you cannot linger without a suit.
+     * Placed radiation sources: blocks that irradiate anything standing near them, not merely on top. avp_alien adds
+     * its irradiated hive materials to these too.
      */
     private void addRadioactiveBlocks() {
         getOrCreateTagBuilder(HumanBlockTags.RADIOACTIVE_BLOCKS)
@@ -171,12 +159,9 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
         var trapdoorTagProvider = getOrCreateTagBuilder(BlockTags.TRAPDOORS);
         var wallTagBuilder = getOrCreateTagBuilder(BlockTags.WALLS);
 
-        // Soundproof glass. Wool sits in both of these and they do DIFFERENT jobs: OCCLUDES_VIBRATION_SIGNALS stops a
-        // vibration escaping a space enclosed by the block, DAMPENS_VIBRATIONS stops the block itself emitting one when
-        // walked on or broken. Wool has both, so glass needs both to behave the way people expect wool to.
-        //
-        // Added as the whole family tag rather than block by block, so anything added to industrial glass later is
-        // soundproof for free.
+        // Soundproof glass. OCCLUDES_VIBRATION_SIGNALS stops a vibration escaping an enclosed space, DAMPENS_VIBRATIONS
+        // stops the block itself emitting one; wool has both, so glass needs both. Added as the family tag so new
+        // industrial glass is soundproof for free.
         getOrCreateTagBuilder(BlockTags.OCCLUDES_VIBRATION_SIGNALS).addTag(HumanBlockTags.INDUSTRIAL_GLASS);
         getOrCreateTagBuilder(BlockTags.DAMPENS_VIBRATIONS).addTag(HumanBlockTags.INDUSTRIAL_GLASS);
 
@@ -238,20 +223,20 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 HumanBlocks.ELECTRIC_PRESS.get(),
                 HumanBlocks.ELECTRIC_HYDRATOR.get(),
                 HumanBlocks.ELECTRIC_FREEZER.get(),
-                // [stated] Oct 17 - the distributor, the same family as the freezer.
+                // The distributor, the same family as the freezer.
                 com.human.common.registry.init.HumanDistributor.DISTRIBUTOR.get(),
                 com.human.common.registry.init.HumanDistributor.WY_DISTRIBUTOR.get(),
                 com.human.common.registry.init.HumanDistributor.USCM_DISTRIBUTOR.get(),
-                // [stated] Nov 12 - the Uranium Processor, the same family.
+                // The Uranium Processor, the same family.
                 com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR.get(),
                 com.human.common.registry.init.HumanUraniumProcessor.WY_URANIUM_PROCESSOR.get(),
                 com.human.common.registry.init.HumanUraniumProcessor.USCM_URANIUM_PROCESSOR.get(),
                 HumanBlocks.ELECTRONICS_WORKSTATION.get(),
-                // [stated] Nov 16 - the Machinist's Workbench, like the workstation.
+                // The Machinist's Workbench, like the workstation.
                 com.human.common.registry.init.HumanMachinist.WORKBENCH.get(),
-                // [stated] Nov 17 - the Geology Table, the same steel cabinet.
+                // The Geology Table, the same steel cabinet.
                 com.human.common.registry.init.HumanGeologist.TABLE.get(),
-                // [stated] Dec 2 - the Cryo Station, the same steel cabinet.
+                // The Cryo Station, the same steel cabinet.
                 com.human.common.registry.init.HumanCryotech.STATION.get(),
                 // Faster with a pickaxe; deliberately NOT in needs_*_tool - see CanisterBlock.
                 CoreBlocks.DEEPSLATE_TITANIUM_ORE.get(),
@@ -298,12 +283,9 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
     }
 
     private void addMineableWithPickaxeBlocks() {
-        // Oct 13 quality check: drive bays and every storage crate mine at pickaxe speed. Neither needs a tool to drop
-        // -
-        // this only stops a pickaxe being as slow as a bare hand on them.
-        // Oct 24 - the Create converters: OPTIONAL entries - the blocks exist only on NeoForge with Create installed,
-        // and
-        // a required entry for a missing block would fail the whole tag.
+        // Drive bays and every storage crate mine at pickaxe speed; neither needs a tool to drop. The Create converters
+        // are optional entries: they only exist on NeoForge with Create, and a required missing entry would fail the
+        // whole tag.
         var pickaxe = getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_PICKAXE);
         pickaxe.addOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("avp_human", "steel_alternator"));
         pickaxe.addOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("avp_human", "steel_electric_gearbox"));
@@ -320,7 +302,7 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
         storagePickaxe.add(com.human.common.registry.init.HumanFabrication.FABRICATOR.get());
         storagePickaxe.add(com.human.common.registry.init.HumanFabrication.WY_FABRICATOR.get());
         storagePickaxe.add(com.human.common.registry.init.HumanFabrication.USCM_FABRICATOR.get());
-        // [stated] Oct 17 - the vaporizer, both of its blocks (breaking the top breaks the machine).
+        // The vaporizer, both of its blocks (breaking the top breaks the machine).
         storagePickaxe.add(com.human.common.registry.init.HumanVaporizer.VAPORIZER.get());
         storagePickaxe.add(com.human.common.registry.init.HumanVaporizer.WY_VAPORIZER.get());
         storagePickaxe.add(com.human.common.registry.init.HumanVaporizer.USCM_VAPORIZER.get());
@@ -331,12 +313,12 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
         storagePickaxe.add(com.human.common.registry.init.HumanQuarry.USCM_QUARRY_TERMINAL.get());
         storagePickaxe.add(com.human.common.registry.init.HumanQuarry.QUARRY_FRAME.get());
         com.human.common.registry.init.HumanCrates.BLOCK_BY_TYPE.values().forEach(crate -> storagePickaxe.add(crate.get()));
-        // [stated] Sep 28 - the USCM base set mines with a pickaxe.
+        // The USCM base set mines with a pickaxe.
         com.human.common.registry.init.block.HumanUscmBlocks.ALL.forEach(block -> storagePickaxe.add(block.get()));
-        // [stated] Oct 20 - the W-Y building set mines with a pickaxe.
+        // The W-Y building set mines with a pickaxe.
         com.human.common.registry.init.block.HumanWyBlocks.ALL.forEach(block -> storagePickaxe.add(block.get()));
-        // [stated] Oct 30 - the W-Y and USCM slabs, stairs and walls: pickaxe, and the vanilla shape tags (a wall only
-        // connects to blocks in #minecraft:walls).
+        // The W-Y and USCM slabs, stairs and walls: pickaxe, plus the vanilla shape tags (a wall only connects to
+        // blocks in #minecraft:walls).
         java.util.stream.Stream.concat(
             com.human.common.registry.init.block.HumanWyBlocks.SHAPES.stream(),
             com.human.common.registry.init.block.HumanUscmBlocks.SHAPES.stream()
@@ -349,7 +331,7 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
             }).add(shape.block().get());
         });
 
-        // Nov 2 - the aquarium tank.
+        // The aquarium tank.
         getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_PICKAXE).add(com.human.common.registry.init.HumanAquarium.AQUARIUM_TANK.get());
 
         getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_PICKAXE)
@@ -404,20 +386,20 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 HumanBlocks.ELECTRIC_PRESS.get(),
                 HumanBlocks.ELECTRIC_HYDRATOR.get(),
                 HumanBlocks.ELECTRIC_FREEZER.get(),
-                // [stated] Oct 17 - the distributor, the same family as the freezer.
+                // The distributor, the same family as the freezer.
                 com.human.common.registry.init.HumanDistributor.DISTRIBUTOR.get(),
                 com.human.common.registry.init.HumanDistributor.WY_DISTRIBUTOR.get(),
                 com.human.common.registry.init.HumanDistributor.USCM_DISTRIBUTOR.get(),
-                // [stated] Nov 12 - the Uranium Processor, the same family.
+                // The Uranium Processor, the same family.
                 com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR.get(),
                 com.human.common.registry.init.HumanUraniumProcessor.WY_URANIUM_PROCESSOR.get(),
                 com.human.common.registry.init.HumanUraniumProcessor.USCM_URANIUM_PROCESSOR.get(),
                 HumanBlocks.ELECTRONICS_WORKSTATION.get(),
-                // [stated] Nov 16 - the Machinist's Workbench, like the workstation.
+                // The Machinist's Workbench, like the workstation.
                 com.human.common.registry.init.HumanMachinist.WORKBENCH.get(),
-                // [stated] Nov 17 - the Geology Table, the same steel cabinet.
+                // The Geology Table, the same steel cabinet.
                 com.human.common.registry.init.HumanGeologist.TABLE.get(),
-                // [stated] Dec 2 - the Cryo Station, the same steel cabinet.
+                // The Cryo Station, the same steel cabinet.
                 com.human.common.registry.init.HumanCryotech.STATION.get(),
                 HumanBlocks.HYDROELECTRIC_GENERATOR.get(),
                 HumanBlocks.SOLAR_PANEL.get(),
@@ -455,15 +437,15 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
             );
     }
 
-    /** Oct 1: the kelp block breaks like the hay bale it copies. */
+    /** The kelp block breaks like the hay bale it copies. */
     private void addMineableWithHoeBlocks() {
         getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_HOE)
             .add(CoreBlocks.KELP_BLOCK.get());
     }
 
     /**
-     * [stated] Oct 23 - the metal signs join vanilla's four sign tags (which roll up into all_signs and
-     * all_hanging_signs, read by vanilla's own sign handling and by other mods) and are mined with a pickaxe.
+     * The metal signs join vanilla's four sign tags (which roll up into all_signs and all_hanging_signs) and are mined
+     * with a pickaxe.
      */
     private void addSignBlocks() {
         var standing = getOrCreateTagBuilder(BlockTags.STANDING_SIGNS);
@@ -482,8 +464,8 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
     }
 
     private void addClimbableBlocks() {
-        // Oct 21 - the metal ladders climb like any ladder. They are also mined with a pickaxe, like the rest of the
-        // metal bars and chains; chains also join the shared chain tag other mods read.
+        // The metal ladders climb like any ladder and mine with a pickaxe, like the metal bars and chains; chains also
+        // join the shared chain tag.
         getOrCreateTagBuilder(BlockTags.CLIMBABLE)
             .add(
                 com.human.common.registry.init.HumanMetalFixtures.STEEL_LADDER.get(),
@@ -664,8 +646,8 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
         TagProviderUtil.getPlasticBlockStream()
             .forEach(plasticTagBuilder::add);
 
-        // Nov 4 - facades are plastic: acid-proof and xeno-proof (avp_alien acid_immune / xenomorph_immune include this
-        // tag), Gigeresque acid-resistant, and mined like plastic (pickaxe, stone tier).
+        // Facades are plastic: acid-proof and xeno-proof (avp_alien acid_immune / xenomorph_immune include this tag),
+        // Gigeresque acid-resistant, and mined like plastic (pickaxe, stone tier).
         com.human.common.registry.init.HumanFacades.blockList().forEach(block -> plasticTagBuilder.add(block.get()));
     }
 
@@ -691,7 +673,7 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
             .map(Supplier::get)
             .forEach(paddingTagBuilder::add);
 
-        // Nov 4 - Panel Padding Murals are padding: same mining rules (pickaxe, stone tier).
+        // Panel Padding Murals are padding: same mining rules (pickaxe, stone tier).
         com.human.common.registry.init.block.HumanMuralBlocks.blocks().values().forEach(block -> paddingTagBuilder.add(block.get()));
     }
 
@@ -941,12 +923,11 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
             .addTag(HumanBlockTags.INDUSTRIAL_GLASS)
             .addTag(HumanBlockTags.PLASTIC);
 
-        // [stated] Oct 3: composite stands up to xenomorph acid three times longer than steel.
+        // Composite resists xenomorph acid three times longer than steel.
         var acidResistant3x = getOrCreateTagBuilder(HumanBlockTags.ACID_RESISTANT_3X)
             .addTag(HumanBlockTags.COMPOSITE);
 
-        // [stated] Sep 28: the USCM base set is built of composite, so it resists acid exactly like the composite
-        // blocks.
+        // The USCM base set is built of composite, so it resists acid like the composite blocks.
         com.human.common.registry.init.block.HumanUscmBlocks.ALL.forEach(block -> {
             acidResistant3x.add(block.get());
             gigeresqueAcidResistant.add(block.get());
@@ -954,13 +935,8 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
     }
 
     /**
-     * Builds a TagKey owned by ANOTHER mod from its raw id, instead of importing that mod's tag class.
-     * <p>
-     * Datagen only ever needs the tag's IDENTITY to write a JSON file, never the foreign class - and importing it made
-     * this provider fail with NoClassDefFoundError whenever the sibling mod was absent from the DATAGEN runtime
-     * classpath (it is compile-only here). Raw ids keep these compatibility tags working no matter which siblings are
-     * present, and an unused tag file for an absent mod is simply inert data.
-     * </p>
+     * Builds a TagKey owned by another mod from its raw id rather than importing that mod's tag class: the sibling is
+     * compile-only here, so importing it fails datagen with NoClassDefFoundError when it is absent.
      */
     private static TagKey<Block> foreignBlockTag(String namespace, String path) {
         return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(namespace, path));

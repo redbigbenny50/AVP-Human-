@@ -13,13 +13,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The charging hub: a smaller store that also charges an item resting on its angled plate.
- * <p>
- * ⭐ [stated] Sep 29: "the battery thats built in the mdk currently is being changed to the charging_hub its kind of
- * like a battery but it also charges items too it would store about 500k power." This is that block - the old ESU's
- * model, art and plate, moved under a new name, at a third of its old capacity. The full-size store is now
- * {@link BatteryBlockEntity}.
- * </p>
+ * The charging hub: a smaller power store that also charges an item resting on its angled plate. The full-size store
+ * is {@link BatteryBlockEntity}.
  */
 public class ChargingHubBlockEntity extends PowerStorageBlockEntity {
 
@@ -68,7 +63,7 @@ public class ChargingHubBlockEntity extends PowerStorageBlockEntity {
             return;
         }
 
-        // ⚠ Drained through the base so the charge change is recorded exactly once, however the item took it.
+        // Drained through the base so the charge change is recorded exactly once.
         drainStored(accepted);
     }
 

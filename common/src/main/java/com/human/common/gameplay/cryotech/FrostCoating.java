@@ -32,34 +32,18 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * [stated] Dec 2 - the Cryo Station's Frost Coating: "Frost coating for melee weapons not ammo. The frost effect lasts
- * for a good number of its say 100 and it does 1.5x additional damage to mobs weak to cold and other effects you think
- * might be good". On any melee weapon, vanilla or another mod's, for one Cryogel.
- * <ul>
- * <li>Lasts {@link #HITS} landed hits, counted down by the tooltip ("Frost Coating: 84/100"); coating again tops it
- * back up, never stacks. The weapon shimmers while coated.</li>
- * <li>{@link #DAMAGE_MULTIPLIER}x damage to mobs weak to cold: the {@code avp_human:weak_to_cold} tag - the blaze,
- * magma cube and strider, avp_alien's nether strain, and the yautja ([stated] "Most yautja are weak to cold as well").
- * A mob carrying the {@link #COLD_RESISTANT} entity tag is left out - [stated] "A cold weather clan later" gets
- * it.</li>
- * <li>Every hit chills: a short Slowness and a little frost on the frost meter (never enough to freeze-damage), and it
- * puts out a mob on fire.</li>
- * <li>A mob at {@link #FREEZE_HEALTH} health or less has a {@link #FREEZE_CHANCE} chance a hit to be frozen solid - the
- * chem thrower's freeze ({@link FrozenSolid#forceFreeze}), so every freeze rule still holds (never a player, the nether
- * strain's freeze-or-burst, bosses that never freeze).</li>
- * <li>Cold-immune mobs - vanilla's freeze-immune ones, irradiated xenos, anyone in a full cryo suit or with a full cold
- * resistance gene - take none of it.</li>
- * </ul>
- * A hit is a melee blow by a player or a mob, with the coated weapon in its main hand. Applied in
- * {@code MixinLivingEntity_FrostCoating} (the damage, before armour, like the marine's bonus) and
- * {@code MixinLivingEntity_FrozenAttacker} (the chill, the freeze and the wear, after the hit lands).
+ * The Cryo Station's Frost Coating for any melee weapon, for one Cryogel. It lasts {@link #HITS} landed hits (shown in
+ * the tooltip; recoating tops it up), deals {@link #DAMAGE_MULTIPLIER}x damage to mobs in {@code avp_human:weak_to_cold}
+ * unless tagged {@link #COLD_RESISTANT}, and every hit chills, puts out fire and may freeze a mob at or below
+ * {@link #FREEZE_HEALTH} health ({@link #FREEZE_CHANCE} chance, via {@link FrozenSolid#forceFreeze}). Cold-immune mobs
+ * take none of it. Applied in {@code MixinLivingEntity_FrostCoating} (damage) and {@code MixinLivingEntity_FrozenAttacker}.
  */
 public final class FrostCoating {
 
-    /** [stated] "say 100". */
+    /** Landed hits per coating. */
     public static final int HITS = 100;
 
-    /** [stated] "1.5x additional damage to mobs weak to cold". */
+    /** Damage multiplier against mobs weak to cold. */
     public static final float DAMAGE_MULTIPLIER = 1.5F;
 
     /** A hit at this share of health or less may freeze the mob solid. */
@@ -74,8 +58,7 @@ public final class FrostCoating {
 
     /**
      * The entity tag (scoreboard tag, {@code /tag}) that takes a mob off the cold-weak list even though its type is on
-     * it. [stated] Dec 2 - the yautja are one entity type whatever their clan; the cold-weather clan to come will carry
-     * this.
+     * it, e.g. for a cold-weather yautja clan sharing the yautja entity type.
      */
     public static final String COLD_RESISTANT = "avp_cold_resistant";
 
@@ -83,10 +66,7 @@ public final class FrostCoating {
      * What a weapon carries: the hits left, and whether the coating turned on its shimmer (so it only takes off a
      * shimmer it put there).
      */
-    public record Coat(
-        int hits,
-        boolean shimmer
-    ) {
+    public record Coat(int hits, boolean shimmer) {
 
         public static final Codec<Coat> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
@@ -132,9 +112,7 @@ public final class FrostCoating {
         var modifiers = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
 
         for (var entry : modifiers.modifiers()) {
-            if (
-                entry.attribute().is(Attributes.ATTACK_DAMAGE) && entry.slot().test(EquipmentSlot.MAINHAND) && entry.modifier().amount() > 0
-            ) {
+            if (entry.attribute().is(Attributes.ATTACK_DAMAGE) && entry.slot().test(EquipmentSlot.MAINHAND) && entry.modifier().amount() > 0) {
                 return true;
             }
         }
@@ -170,9 +148,7 @@ public final class FrostCoating {
     private static @Nullable ItemStack weaponOf(DamageSource source) {
         if (
             !(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker
-                || !(source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK) || source.is(
-                    DamageTypes.MOB_ATTACK_NO_AGGRO
-                ))
+                || !(source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO))
         ) {
             return null;
         }

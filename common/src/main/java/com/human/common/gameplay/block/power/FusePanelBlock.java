@@ -23,9 +23,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The fuse panel block. [stated] Sep 30: a plain block, no animations; his four face textures. The front faces the
- * player who placed it; the main cable goes into the BACK. Right-click opens its screen; sneak-right-clicking the back
- * toggles its breaker, as on every power block. See {@link FusePanelBlockEntity}.
+ * The fuse panel block. The front faces the placer and the main cable goes into the back. Right-click opens its screen;
+ * sneak-right-clicking the back toggles its breaker, as on every power block. See {@link FusePanelBlockEntity}.
  */
 public class FusePanelBlock extends PowerNodeEntityBlock<FusePanelBlockEntity> {
 
@@ -128,13 +127,13 @@ public class FusePanelBlock extends PowerNodeEntityBlock<FusePanelBlockEntity> {
         @NotNull BlockState newState,
         boolean movedByPiston
     ) {
-        // ⚠ Only when the BLOCK goes - turning it keeps the bindings.
+        // Only when the block goes; turning it keeps the bindings.
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof FusePanelBlockEntity panel) {
             if (!level.isClientSide) {
                 panel.releaseAll();
             }
 
-            // [stated] Nov 16 - the cards no longer spill: they ride on the dropped panel (its loot table copies them).
+            // The cards ride on the dropped panel (its loot table copies them).
         }
 
         super.onRemove(state, level, pos, newState, movedByPiston);

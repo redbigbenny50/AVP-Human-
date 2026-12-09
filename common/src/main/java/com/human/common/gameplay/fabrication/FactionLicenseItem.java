@@ -10,9 +10,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * [stated] Oct 13: a faction's whole blueprint collection on one gold chip - it unlocks that faction's versions of
- * blocks and its own blocks in a fabricator. The commissary sells the USCM license and the electrician the W-Y one, for
- * 32 diamonds each. The blueprint table refuses to scan a license, so one can never be copied.
+ * A faction's whole blueprint collection on one chip: unlocks that faction's blocks in a fabricator. The
+ * commissary sells the USCM license and every colonist the W-Y one, 32 diamonds each. The blueprint table
+ * refuses to scan a license, so it can never be copied.
  */
 public class FactionLicenseItem extends Item {
 

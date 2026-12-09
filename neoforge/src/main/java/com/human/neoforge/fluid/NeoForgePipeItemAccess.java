@@ -10,13 +10,13 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Other mods' inventories that are not vanilla-style containers, for our item pipes, on NeoForge: the item-handler
- * capability. Mods do not say which way a face works, so the storage default applies ([stated] top and sides in, bottom
- * out) and the player can change any end with the flange click.
+ * Other mods' non-vanilla inventories for our item pipes on NeoForge, through the item-handler capability. Mods do not
+ * say which way a face works, so the storage default applies (top and sides in, bottom out) and the player can change
+ * any end with the flange click.
  */
 public final class NeoForgePipeItemAccess implements PipeItemAccess {
 
-    /** Oct 13 hardening - most slots one look reads of a huge modded inventory. */
+    /** Most slots one look reads of a huge modded inventory. */
     private static final int MAX_SCAN = 256;
 
     /** Where the next look at a big inventory starts, per position and face. Bounded, so it never grows. */
@@ -46,7 +46,7 @@ public final class NeoForgePipeItemAccess implements PipeItemAccess {
 
         return new Port() {
 
-            /** Oct 13 - every slot, for the fabricator's storage view. Reading moves nothing. */
+            /** Every slot, for the fabricator's storage view. Reading moves nothing. */
             @Override
             public void listContents(java.util.function.ObjIntConsumer<ItemStack> sink) {
                 for (int slot = 0; slot < handler.getSlots(); slot++) {
@@ -75,12 +75,11 @@ public final class NeoForgePipeItemAccess implements PipeItemAccess {
 
             @Override
             public @Nullable Offer peek(int max, java.util.function.Predicate<ItemStack> allowed) {
-                // [stated] Oct 7 MOST WORN FIRST: a damageable item gives the most damaged copy of that item.
+                // Most worn first: a damageable item gives the most damaged copy of that item.
                 var found = -1;
                 ItemStack best = ItemStack.EMPTY;
-                // Oct 13 hardening: an empty slot is skipped with a cheap read, before any simulated extract; and an
-                // inventory bigger than MAX_SCAN is looked at one window at a time, carrying on where the last look
-                // stopped, so every slot is still reached and no single look reads thousands.
+                // Empty slots are skipped with a cheap read before any simulated extract, and an inventory bigger than
+                // MAX_SCAN is read one window at a time, carrying on where the last look stopped.
                 var slots = handler.getSlots();
                 var window = Math.min(slots, MAX_SCAN);
                 var key = pos.asLong() * 6 + side.ordinal();
@@ -142,7 +141,7 @@ public final class NeoForgePipeItemAccess implements PipeItemAccess {
                 return stack.getCount() - ItemHandlerHelper.insertItemStacked(handler, stack.copy(), false).getCount();
             }
 
-            /** Oct 13 hardening - takes back what the pipe just put in, when its source gave less than promised. */
+            /** Takes back what the pipe just put in, when its source gave less than promised. */
             @Override
             public int retract(ItemStack like, int count) {
                 var removed = 0;

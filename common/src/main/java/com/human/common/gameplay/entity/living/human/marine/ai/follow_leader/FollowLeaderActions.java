@@ -13,11 +13,11 @@ public class FollowLeaderActions {
 
     public static final Action<Marine> MOVE_CLOSER_TO_LEADER_ACTION = BLibAction.<Marine>builder("MoveCloserToLeaderAction")
         .addMasks(ActionMasks.MOVE)
-        // A RUNTIME precondition, so a follow already in progress is dropped the instant the marine starts giving
+        // A runtime precondition, so a follow already in progress is dropped the instant the marine starts giving
         // ground. The goal precondition above only governs whether a new one gets planned.
         .addPrecondition(FallBackSensors.IS_FALLING_BACK.key(), Expressions.Boolean.isFalse())
-        // ⚠ Same reason as the line above: holding fighting distance also claims MOVE, and two plans trading
-        // that mask tick by tick is exactly what made marines run side to side instead of anywhere.
+        // Same reason: holding fighting distance also claims MOVE, and two plans trading that mask each tick made
+        // marines run side to side.
         .addPrecondition(StandoffSensors.SHOULD_MAINTAIN_STANDOFF.key(), Expressions.Boolean.isFalse())
         .addPrecondition(FollowLeaderSensors.CAN_FOLLOW_LEADER.key(), Expressions.Boolean.isTrue())
         .addPrecondition(FollowLeaderSensors.IS_CLOSE_TO_LEADER.key(), Expressions.Boolean.isFalse())

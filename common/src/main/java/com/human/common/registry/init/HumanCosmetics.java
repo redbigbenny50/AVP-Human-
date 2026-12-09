@@ -28,9 +28,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * [stated] Oct 31 - the cosmetic furniture programme: the Cosmetic Crafter (standard, W-Y, USCM) and every cosmetic
- * design in every registered {@link CosmeticStyle}. Names: {@code <design>}, {@code wy_<design>},
- * {@code uscm_<design>}.
+ * The cosmetic furniture: the Cosmetic Crafter (standard, W-Y, USCM) and every design in every registered
+ * {@link CosmeticStyle}. Names: {@code <design>}, {@code wy_<design>}, {@code uscm_<design>}.
  */
 public final class HumanCosmetics {
 
@@ -111,22 +110,24 @@ public final class HumanCosmetics {
                 );
 
                 DECOR_BLOCKS.put(name, block);
-                DECOR_ITEMS.put(name, ITEMS.createHolder(name, () -> new BlockItem(block.get(), new Item.Properties())));
+                // The specimen jar catches small mobs and carries them (see JarSpecimens).
+                DECOR_ITEMS.put(
+                    name,
+                    ITEMS.createHolder(
+                        name,
+                        () -> design == CosmeticDesign.SPECIMEN_JAR
+                            ? new com.human.common.gameplay.cosmetic.SpecimenJarItem(block.get(), new Item.Properties())
+                            : new BlockItem(block.get(), new Item.Properties())
+                    )
+                );
             }
         }
     }
 
     /**
-     * One block entity type for every cosmetic piece that keeps one: animated designs (glowing screens), storage, and
-     * the armor stand (the armor on it).
-     * <p>
-     * ⚠ Nov 5 - CRASH FIX. The allowed-block list used to hold only animated and storage designs, but
-     * CosmeticBlock.newBlockEntity also gives the armor stand one (Nov 2). Minecraft 1.21.1 checks this list every time
-     * a block entity is made, so placing or using a W-Y armor stand crashed with "Invalid block entity
-     * avp_human:cosmetic_decor ... got Block{avp_human:wy_armor_stand}". The list now holds EVERY cosmetic decor block,
-     * so no piece that gains a block entity later can hit this again. The list only says where this block entity may
-     * exist; CosmeticBlock.newBlockEntity still decides which pieces actually get one.
-     * </p>
+     * One block entity type for every cosmetic piece that keeps one (animated designs, storage, the armor stand).
+     * The allowed-block list holds every cosmetic block: 1.21.1 checks it whenever a block entity is made, and a
+     * missing block crashes. CosmeticBlock.newBlockEntity still decides which pieces get one.
      */
     public static final BLibHolder<BlockEntityType<CosmeticBlockEntity>> DECOR_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.createHolder(
         "cosmetic_decor",
@@ -175,7 +176,7 @@ public final class HumanCosmetics {
             .strength(2.5F, 6.0F)
             .sound(SoundType.METAL)
             .noOcclusion()
-            // Nov 20 - lamps light the room while switched on (only the lamps carry the LIT property)
+            // Lamps light the room while switched on (only lamps carry the LIT property).
             .lightLevel(com.human.common.gameplay.cosmetic.CosmeticFunctions::lightLevel)
             .pushReaction(PushReaction.BLOCK);
     }

@@ -10,12 +10,8 @@ public class HumanBiomeKeys {
     public static final ResourceKey<Biome> NUKED_BIOME = create("nuked_biome");
 
     /**
-     * The fallout biome's foliage colour override, #904141.
-     * <p>
-     * Lives here because two places need to agree on it: the biome definition that SETS it, and the leaf tint that
-     * IDENTIFIES the biome by it. A colour resolver is handed a raw Biome rather than a holder, so it cannot match on
-     * {@link #NUKED_BIOME} and has to recognise the override instead.
-     * </p>
+     * The fallout biome's foliage colour override, #904141. Shared by the biome definition and the leaf tint, which
+     * gets a raw Biome rather than a holder and so recognises the biome by this colour.
      */
     public static final int NUKED_FOLIAGE_COLOR = 9453889;
 

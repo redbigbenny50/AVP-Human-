@@ -31,18 +31,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Gene Separator's core: a centrifuge that splits a filled syringe into one filled tube per gene ([stated] Oct 27).
- * <h2>SLOTS</h2> The sample (a filled syringe), the TUBE BAY (9 stacks of empty tubes, 576 - fed by the item port too)
- * and its own 27-slot OUTPUT storage ([stated] ~27 slots, with a toggle to send finished tubes to Gene Storage).
- * <h2>RUN</h2> Needs one empty tube per gene and room in its own output for every tube, else it waits and says why
- * ([stated] refuses to run with a warning if there aren't enough tubes). A run takes {@code 8 + genes} seconds at
- * {@link #RUN_POWER} FE/t, only advancing on ticks that were paid for. At the end each gene goes into its own tube with
- * the syringe's donor, the syringe comes back EMPTY in the sample slot, and separating costs no integrity. AUTO START
- * (on by default) starts a run by itself as soon as everything is ready; START / STOP run it by hand.
- * <h2>NETWORK</h2> With OUTPUT TO NETWORK on, finished tubes go to Gene Storage on the same power grid, nearest first
- * ([stated] Oct 29); whatever doesn't fit stays in the output and is pushed again once a second, and the screen says
- * the network is full.
- * <h2>POWER</h2> No idle draw; grid supply read once a second like the other genetic machines.
+ * The Gene Separator's core: a centrifuge that splits a filled syringe into one filled tube per gene. Slots: the
+ * sample, a 9-stack tube bay (also fed by the item port) and 27 output slots.
+ * <p>
+ * A run takes {@code 8 + genes} seconds at {@link #RUN_POWER} FE/t, advancing only on paid ticks. Short of tubes or
+ * output room it separates what fits and leaves the rest in the syringe. AUTO START is on by default. With OUTPUT TO
+ * NETWORK on, finished tubes go to Gene Storage on the same grid, nearest first; leftovers are retried each second.
  */
 public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
 
@@ -75,7 +69,7 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
 
     private static final String NBT_RUN_TICKS = "RunTicks";
 
-    /** Dec 2 - how many genes the run under way separates (it can be fewer than the syringe holds). */
+    /** How many genes the run under way separates (it can be fewer than the syringe holds). */
     private static final String NBT_RUN_GENES = "RunGenes";
 
     private static final String NBT_TO_NETWORK = "ToNetwork";
@@ -166,7 +160,7 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
         return OUTPUT_SLOTS - freeOutputSlots();
     }
 
-    /** Dec 2 - {@return how many genes a run started now would separate} See GeneSeparation.batch. */
+    /** {@return how many genes a run started now would separate} See GeneSeparation.batch. */
     public int batchNow() {
         return com.human.common.gameplay.gene.machine.GeneSeparation.batch(genesInSample(), emptyTubes(), freeOutputSlots());
     }
@@ -225,7 +219,7 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
         if (genes == 0) {
             return Blocker.NO_SAMPLE;
         }
-        // Dec 2 - short of tubes or output slots it still runs, on the genes it has room for; it only waits with none.
+        // Short of tubes or output slots it still runs on the genes it has room for; it only waits with none.
         if (emptyTubes() == 0) {
             return Blocker.TUBES;
         }
@@ -276,12 +270,12 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
     // Ticking
     // ------------------------------------------------------------------------------------------------------------
 
-    /** [stated] Oct 31: power from underneath only. */
+    /** Power from underneath only. */
     @Override
     public boolean canConnectOn(Direction direction) {
         var state = getBlockState();
-        // [stated] Oct 31: genetic machines take power from the BOTTOM ONLY - a back port would sit over the models'
-        // counters. Every bottom block of the machine takes a cable for this core (see the block's coreThrough).
+        // Genetic machines take power from the bottom only. Every bottom block of the machine takes a cable for this
+        // core (see the block's coreThrough).
         return direction == Direction.DOWN;
     }
 
@@ -295,7 +289,7 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
         everySecond(level);
         if (running) {
             // A run whose sample or tubes were pulled out mid-spin stops cleanly instead of finishing on nothing.
-            // A run saved before Dec 2 has no gene count: it takes what fits now.
+            // An older save with no gene count takes what fits now.
             if (runGenes <= 0) {
                 runGenes = batchNow();
             }
@@ -369,8 +363,8 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
             takeEmptyTube();
             place(tube);
         }
-        // [stated] the syringe comes back empty once every gene is out; separating costs no integrity. Dec 2 - a run
-        // short of tubes leaves the genes it had no tube for in the syringe, and the next run carries on from there.
+        // The syringe comes back empty once every gene is out; separating costs no integrity. A run short of tubes
+        // leaves the remaining genes in the syringe for the next run.
         com.human.common.gameplay.gene.machine.GeneSeparation.removeSeparated(sample, runGenes);
         runGenes = 0;
         items.setItem(SAMPLE_SLOT, sample);
@@ -439,22 +433,21 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
     private static final int[] BAY = java.util.stream.IntStream.range(BAY_START, BAY_START + BAY_SLOTS).toArray();
 
     /**
-     * The item port, through {@code portFace} only: empty tubes into the tube bay, and Dec 2 - [stated] "people want to
-     * be able to automate feeding syringes into the seperator" - a filled syringe into the empty SAMPLE slot, with the
-     * emptied syringe coming back out the same port so the next one can go in.
+     * The item port, through {@code portFace} only: empty tubes into the tube bay and a filled syringe into the empty
+     * sample slot; the emptied syringe comes back out the same port.
      */
     public WorldlyContainer port(@Nullable Direction portFace) {
         return new SeparatorPort(this, portFace);
     }
 
-    /** Dec 2 - {@return whether pipes may put this syringe in the sample slot} Only into an empty slot. */
+    /** {@return whether pipes may put this syringe in the sample slot} Only into an empty slot. */
     boolean portAcceptsSample(ItemStack stack) {
         return acceptsSample(stack)
             && com.human.common.gameplay.gene.machine.GeneSeparation.tubesNeeded(stack) > 0
             && items.getItem(SAMPLE_SLOT).isEmpty();
     }
 
-    /** Dec 2 - {@return whether pipes may take the syringe out} Only once it has nothing left to separate. */
+    /** {@return whether pipes may take the syringe out} Only once it has nothing left to separate. */
     boolean portGivesSample(ItemStack stack) {
         return !running
             && stack.getItem() instanceof SyringeItem
@@ -530,7 +523,7 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
         if (rotor != shownRotor) {
             switch (rotor) {
                 case 1 -> {
-                    // a new run: any spin_down still waiting for the old loop is dropped
+                    // A new run: any spin_down still waiting for the old loop is dropped.
                     spinDownPending = false;
                     spinLoopTicks = -1;
                     SPIN_UP.dispatchForBlockEntity(this);
@@ -636,8 +629,8 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
         return tag;
     }
 
-    // [stated] Nov 16 - "machines keep storage liquids etc when broken": this machine's slots ride on its dropped item
-    // (minecraft:container, copied by its loot table) instead of spilling. Work in progress is not kept.
+    // The slots ride on the dropped item (minecraft:container, copied by its loot table) instead of spilling. Work in
+    // progress is not kept.
     @Override
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);

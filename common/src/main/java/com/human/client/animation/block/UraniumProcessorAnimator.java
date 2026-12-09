@@ -10,8 +10,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The Uranium Processor's clips ([stated] Nov 12), on three tracks whose bones never overlap - the same split as the
- * gene separator: the glass lid, the rotor with its four lead chambers, and the screen's three readout bars.
+ * The Uranium Processor's clips on three tracks whose bones never overlap, like the gene separator: the glass lid, the
+ * rotor with its four lead chambers, and the screen's three readout bars.
  */
 public class UraniumProcessorAnimator extends AzBlockAnimator<ElectricMachineBlockEntity> {
 

@@ -13,13 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One vaporizer conversion, for the recipe viewers: one bucket of a liquid plus one empty aluminum tank makes one
- * filled tank.
- * <p>
- * The vaporizer has no recipe files - its liquids are fixed in {@link VaporizerMachineLogic#tankFor}. This builds the
- * viewer's list from that SAME method, so JEI and REI can never show a conversion the machine does not do, or miss one
- * it does. The three acids are only listed when avp_alien is installed, the same rule that hides them elsewhere.
- * </p>
+ * One vaporizer conversion for the recipe viewers: one bucket of a liquid plus one empty aluminum tank makes one
+ * filled tank. Built from {@link VaporizerMachineLogic#tankFor}, the same method the machine uses, so the viewers
+ * always match it. The three acids are listed only when avp_alien is installed.
  */
 public record VaporizingRecipe(
     Fluid liquid,

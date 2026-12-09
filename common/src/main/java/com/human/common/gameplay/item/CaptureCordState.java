@@ -4,8 +4,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 
 /**
- * Whether an entity is on a titanium capture cord - kept as the one question the rest of the mod asks. [stated] Oct 3:
- * since the clean route the answer comes from {@link CaptureCordTether}'s synced holder, on both sides.
+ * Whether an entity is on a titanium capture cord, answered from {@link CaptureCordTether}'s synced holder on both
+ * sides.
  */
 public final class CaptureCordState {
 

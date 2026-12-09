@@ -6,13 +6,9 @@ import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The eight blocks of a Gene Storage: it is 2 wide, 2 deep and 2 tall. The CORE (front-left, bottom) holds the rack and
- * the power port; the others only fill the model's footprint.
- * <p>
- * The model is centred on the 2x2. Its block geo is shifted half a block toward geo -X and +Z; BLib mirrors geo X on
- * load (the fabricator's Oct 14 finding), so in the world the model covers the core and the blocks on the facing's
- * CLOCKWISE side and BEHIND it, on every facing.
- * </p>
+ * The eight blocks of a Gene Storage (2 x 2 x 2). The core (front-left, bottom) holds the rack and the power port; the
+ * others only fill the footprint. BLib mirrors geo X on load, so the model covers the core and the blocks on the
+ * facing's clockwise side and behind it, on every facing.
  */
 public enum GeneStoragePart implements StringRepresentable {
 

@@ -10,29 +10,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Fallout ash, layered like snow.
- * <p>
- * The only behavioural difference from {@link SnowLayerBlock} is what happens when the ground under a layer goes away:
- * ash CRUMBLES AWAY SILENTLY instead of popping into an item.
- * </p>
- * <p>
- * WHY THIS OVERRIDE EXISTS. Vanilla's {@code updateShape} answers "I cannot survive here" by returning air, and
- * {@code Block.updateOrDestroy} turns an air result into {@code destroyBlock(pos, dropBlock)} - which drops the block
- * unless the update that triggered it happened to carry {@code UPDATE_SUPPRESS_DROPS}. That is fine for snow, which is
- * rarely undermined en masse. It is badly wrong for ash, because undermining everything is precisely what a nuke does:
- * ash lands on the crater rim and on treetops, then fire eats the supports and the carve removes the ground, and every
- * orphaned layer becomes a loose item. The result was drifts of pick-up-able ash across the fallout zone, plus the
- * server cost of the item entities that come with them.
- * </p>
- * <p>
- * The fix defers the decision rather than suppressing it. An unsupported layer keeps its state for one tick and
- * schedules itself; the scheduled tick re-checks and calls {@code removeBlock}, which clears the block WITHOUT the drop
- * that {@code destroyBlock} would have produced. Ash still cannot float - it goes on the very next tick - it just stops
- * littering.
- * </p>
- * <p>
- * Mining ash by hand is untouched and still yields the block: that path runs through the loot table, not through here.
- * </p>
+ * Fallout ash, layered like snow, but an unsupported layer crumbles away silently instead of dropping an item. A nuke
+ * undermines ash everywhere, and vanilla's air-from-updateShape path would litter the zone with item entities. So an
+ * unsupported layer schedules itself and is cleared next tick with {@code removeBlock}, which drops nothing. Mining ash
+ * by hand still yields the block through the loot table.
  */
 public class AshBlock extends SnowLayerBlock {
 

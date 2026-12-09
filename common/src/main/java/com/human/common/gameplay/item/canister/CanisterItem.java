@@ -49,14 +49,9 @@ public class CanisterItem extends Item implements DispensibleContainerItem {
     }
 
     /**
-     * ⭐ LEGACY. The water, lava and latex canisters are one-item-per-fluid, from before the universal canister
-     * ({@link UniversalCanisterItem}). They stay registered - so any sitting in a chest still load instead of vanishing
-     * - but the moment one is in a player's inventory it turns itself into a universal canister holding the same fluid
-     * and the same number of buckets. [stated] Sep 29: yes to universal canisters, with existing ones converted.
-     * <p>
-     * ⚠ Replaced by IDENTITY in the player's inventory lists, not by {@code slotId}: vanilla ticks the main inventory,
-     * the armour and the off-hand with their own separate indexes, so slot 0 could mean the hotbar or the off-hand.
-     * </p>
+     * Legacy one-fluid canisters (water, lava, latex) stay registered so stored ones still load, but in a player's
+     * inventory they turn into a universal canister ({@link UniversalCanisterItem}) with the same contents. Replaced by
+     * identity, not {@code slotId}, because vanilla ticks main, armour and off-hand with separate indexes.
      */
     @Override
     public void inventoryTick(
@@ -253,17 +248,9 @@ public class CanisterItem extends Item implements DispensibleContainerItem {
     }
 
     /**
-     * Takes the source into this canister, or returns {@link ItemStack#EMPTY} - and removes NOTHING - when it cannot.
-     * <h2>⚠⚠ DECIDE FIRST, THEN TAKE</h2> This used to call {@code pickupBlock} FIRST and only then work out which
-     * canister to return. Two bugs came from that order, both now closed:
-     * <ul>
-     * <li>An EMPTY canister on a fluid it had no canister for - latex, anything modded - removed the source and handed
-     * back the same empty canister. The source was simply destroyed.</li>
-     * <li>A FILLED canister topped itself up from ANY source: a latex canister clicked on water drank the water and
-     * counted it as latex.</li>
-     * </ul>
-     * Now the result is chosen from what is actually there, and the world is only touched once there is an answer. An
-     * empty return makes the caller fail the click, so nothing is lost.
+     * Takes the source into this canister, or returns {@link ItemStack#EMPTY} and removes nothing when it cannot.
+     * Decides first and only then touches the world, so an unsupported fluid is never destroyed and a filled canister
+     * only tops up from the same fluid.
      */
     private ItemStack pickupBlock(
         Player player,

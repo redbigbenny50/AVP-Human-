@@ -18,13 +18,9 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 /**
- * The quarry: the terminal in its three editions and the frame block. The drill head, shaft and gantry are not blocks -
- * the terminal's renderer draws them - so nothing else registers here yet.
- * <p>
- * [stated] Oct 15: the bare terminal is crafted (diamond, desk terminal, diamond / three machine blocks / piston,
- * canister, piston); the W-Y and USCM terminals come from the fabricator, like the other faction editions. The frame is
- * five steel ingots in an X, making 16.
- * </p>
+ * The quarry: the terminal in its three editions, the frame block and the containment field. The drill head, shaft
+ * and gantry are drawn by the terminal's renderer, not registered. The bare terminal is crafted; W-Y and USCM come from
+ * the fabricator.
  */
 public final class HumanQuarry {
 
@@ -55,7 +51,7 @@ public final class HumanQuarry {
 
     public static final BLibHolder<Block> QUARRY_FRAME = BLOCKS.createHolder("quarry_frame", () -> new QuarryFrameBlock(frameProperties()));
 
-    /** Phase 4b - the containment field that holds liquid back from the dig. No item: only the quarry places it. */
+    /** The containment field that holds liquid back from the dig. No item: only the quarry places it. */
     public static final BLibHolder<Block> QUARRY_CONTAINMENT_FIELD = BLOCKS.createHolder(
         "quarry_containment_field",
         () -> new com.human.common.gameplay.quarry.QuarryContainmentBlock(fieldProperties())
@@ -131,8 +127,8 @@ public final class HumanQuarry {
     }
 
     /**
-     * Glowing, see-through and easy to break by hand (nobody gets trapped); drops nothing; nothing spawns on it; it
-     * blocks no view and smothers nobody. Solid and NOT replaceable - what stops liquid flowing into it.
+     * Glowing, see-through and easy to break by hand; drops nothing, spawns nothing, suffocates nobody. Solid and not
+     * replaceable, which is what stops liquid flowing into it.
      */
     private static BlockBehaviour.Properties fieldProperties() {
         return BlockBehaviour.Properties.of()

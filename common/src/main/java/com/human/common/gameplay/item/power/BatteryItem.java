@@ -13,16 +13,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * A portable power cell. [stated] Sep 29/30:
- * <ul>
- * <li>BATTERY PACK (lithium) - {@value #PACK_CAPACITY} FE, RECHARGEABLE (the charging hub's plate, or any mod's
- * charger), stays as an empty pack when drained. Starts empty. Tools built with a pack hold its capacity.</li>
- * <li>NUCLEAR BATTERY - ten times the pack, {@value #NUCLEAR_CAPACITY} FE. NOT rechargeable, and CONSUMED - the item is
- * gone - the moment it is drained. It therefore starts FULL: nothing could ever fill it.</li>
- * </ul>
- * The charge is stored on the item ({@link HumanDataComponents#STORED_POWER}, the same component a broken battery
- * block's item carries), so a half-used cell can be moved between machines or traded. Each loader exposes these as a
- * standard energy item, so other mods' chargers and machines see them too.
+ * A portable power cell. The battery pack ({@value #PACK_CAPACITY} FE) is rechargeable, starts empty and stays as an
+ * empty pack when drained. The nuclear battery ({@value #NUCLEAR_CAPACITY} FE) is not rechargeable, starts full and is
+ * consumed when drained. The charge is stored on the item ({@link HumanDataComponents#STORED_POWER}), and each loader
+ * exposes these as standard energy items.
  */
 public class BatteryItem extends Item {
 
@@ -83,11 +77,8 @@ public class BatteryItem extends Item {
     }
 
     /**
-     * Draws power from the cell.
-     * <p>
-     * ⚠ A NUCLEAR cell drained to zero is CONSUMED: the stack is shrunk here, in place, so whatever holds it (a slot, a
-     * machine, another mod's container) sees it gone at once.
-     * </p>
+     * Draws power from the cell. A nuclear cell drained to zero is consumed: the stack is shrunk in place, so whatever holds
+     * it sees it gone at once.
      *
      * @return how much came (or would come) out
      */

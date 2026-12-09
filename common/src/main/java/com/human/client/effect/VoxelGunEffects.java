@@ -75,9 +75,7 @@ public final class VoxelGunEffects {
     }
 
     public static void clientTick(Minecraft minecraft) {
-        // [stated] Oct 5: crash when exiting the game. Effects still animating when the world closed went on tracing
-        // their paths with the local player as the collision entity - and once you leave, there is no player, so the
-        // trace threw. Every effect here belongs to the world being shown; with no world or no player, drop them all.
+        // Effects still animating when the world closes would trace with no player and crash on exit, so drop them all.
         if (minecraft.level == null || minecraft.player == null) {
             clearAll();
             return;

@@ -20,13 +20,9 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * [stated] Oct 21 - bars, chains and ladders for the five metals (steel, titanium, ferroaluminum, aluminum, composite),
- * plus the composite nugget the chain recipe needs ("all those metals should have nuggets").
- * <ul>
- * <li>Bars - like iron bars. Steel bars already existed (HumanSteelBlocks) and are not repeated here.</li>
- * <li>Chains - like vanilla chains, upright or on their side.</li>
- * <li>Ladders - {@link MetalLadderBlock}: hang like vines, break like vines, build downwards on a right-click.</li>
- * </ul>
+ * Bars, chains and ladders for the five metals (steel, titanium, ferroaluminum, aluminum, composite), plus the
+ * composite nugget the chain recipe needs. Steel bars already exist in HumanSteelBlocks. Ladders are {@link
+ * MetalLadderBlock}: they hang and break like vines and build downwards on a right-click.
  */
 public final class HumanMetalFixtures {
 

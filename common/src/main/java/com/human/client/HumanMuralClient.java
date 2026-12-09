@@ -12,9 +12,8 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 /**
- * The Panel Padding Mural page in JEI, REI and EMI ([stated] Oct 24: every new block ships with its recipe-viewer
- * support). The stonecutter recipes show in each viewer's own stonecutter tab. Murals are solid blocks drawn with plain
- * vanilla models, so they need no render layer.
+ * The Panel Padding Mural page in JEI, REI and EMI. The stonecutter recipes show in each viewer's own stonecutter tab.
+ * Murals are solid blocks with plain vanilla models, so they need no render layer.
  */
 public final class HumanMuralClient {
 

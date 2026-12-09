@@ -26,9 +26,8 @@ final class QuarryPartRenderer extends AzBlockEntityRenderer<QuarryTerminalBlock
     }
 
     /**
-     * @param bones sets this part's moving bones for the terminal about to be drawn. ⚠ Every part model is ONE baked
-     *              model shared by every quarry, so the hook must set every bone it touches on every draw - a value
-     *              left over from another quarry would otherwise show here.
+     * @param bones sets this part's moving bones for the terminal about to be drawn. Part models are shared by every
+     *              quarry, so it must set every bone it touches on every draw.
      */
     QuarryPartRenderer(
         String model,

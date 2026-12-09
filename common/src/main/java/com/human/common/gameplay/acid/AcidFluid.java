@@ -17,9 +17,8 @@ import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A xeno acid as a fluid. [stated] Oct 17: it flows as far and as fast as WATER - water's own numbers below - but it is
- * never renewable: two sources never make a third, so a poured bucket stays one source. That source fades after 20
- * seconds, like a bleed's blood (see {@link AcidLiquidBlock}), and everything that flowed from it drains away after it.
+ * A xeno acid as a fluid. Flows like water but is never renewable, so a poured bucket stays one source. That source
+ * fades after 20 seconds (see {@link AcidLiquidBlock}) and its flow drains away after it.
  */
 public abstract class AcidFluid extends FlowingFluid {
 
@@ -100,7 +99,7 @@ public abstract class AcidFluid extends FlowingFluid {
         return !isSame(fluid);
     }
 
-    /** [stated] Never infinite: a poured bucket stays one source. */
+    /** Never infinite: a poured bucket stays one source. */
     @Override
     protected boolean canConvertToSource(@NotNull Level level) {
         return false;

@@ -6,11 +6,8 @@ import com.human.HumanResources;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * [stated] Dec 2 - the Cryotech's goggles, coat and coat tails, on the colonist work-armour rig like the Electrician,
- * Geneticist, Machinist and Geologist: [stated] "the look of the job I think would need a lab coat think black gloves
- * maybe red google". Red-lensed goggles worn over the eyes on a black strap; a white insulated lab coat with an
- * ice-blue collar and cuffs, a cryo badge, a belt, black gloves and a frosted canister clipped at the hip; the coat's
- * tails down the legs. Told apart from the Geneticist's coat at a glance by the red goggles and the black gloves.
+ * The Cryotech's red-lensed goggles, white lab coat and coat tails, on the colonist work-armour rig like the other
+ * professions. The red goggles and black gloves tell it apart from the Geneticist's coat.
  */
 public class CryotechArmorRenderer extends AzArmorRenderer {
 

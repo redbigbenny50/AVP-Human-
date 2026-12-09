@@ -26,14 +26,10 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The fabricator terminal. [stated] Oct 16 layout: FOUR views picked from one row of buttons at the top - PRINT
- * (catalogue, materials and printing together), BLUEPRINTS, STORAGE, SYSTEM. Slots exist only on the view that shows
- * them ({@link #tab}); internal storage is 48 slots shown 32 at a time through a scrolling window.
- * <p>
- * Every choice goes through vanilla's menu-button packet and the server range-checks it, so the client decides nothing.
- * Twice a second the server reads connected storage ONCE and uses that read for the materials and the storage list, and
- * sends only what changed.
- * </p>
+ * The fabricator terminal: four views (PRINT, BLUEPRINTS, STORAGE, SYSTEM) picked from buttons at the top. Slots exist
+ * only on the view that shows them ({@link #tab}); internal storage is 48 slots shown 32 at a time. Every choice goes
+ * through vanilla's menu-button packet, range-checked by the server. Twice a second the server reads connected storage
+ * once and sends only what changed.
  */
 public class FabricatorMenu extends AbstractContainerMenu {
 
@@ -60,7 +56,7 @@ public class FabricatorMenu extends AbstractContainerMenu {
 
     public static final int STOP = 15;
 
-    /** Quantity +16 (the old -10 / +10 ids stay valid). */
+    /** Quantity +16. */
     public static final int COUNT_UP_SIXTEEN = 16;
 
     /** + the first row of internal storage to show (0 to {@link #MAX_STORAGE_SCROLL}). */
@@ -163,9 +159,7 @@ public class FabricatorMenu extends AbstractContainerMenu {
 
     private int sentHash;
 
-    // Oct 14 FIX - was Long.MIN_VALUE: "now - Long.MIN_VALUE" OVERFLOWS to a huge negative number, so the time check
-    // never passed. Half of it leaves room to subtract any real game time.
-    // Here "now - lastRefresh < REFRESH_TICKS" was always TRUE, so the screen's lists were never refreshed.
+    // Half of Long.MIN_VALUE: "now - Long.MIN_VALUE" overflows, so the refresh check would never pass.
     private long lastRefresh = Long.MIN_VALUE / 2;
 
     public FabricatorMenu(int containerId, Inventory inventory) {
@@ -206,8 +200,7 @@ public class FabricatorMenu extends AbstractContainerMenu {
             ? new SimpleContainer(FabricatorBlockEntity.ALL_SLOTS)
             : new FabricatorContainer(fabricator);
 
-        // STORAGE: 18 materials.
-        // Internal storage: 32 slots on screen, each reading the storage slot the scroll puts under it.
+        // STORAGE: 32 slots on screen, each reading the internal storage slot the scroll puts under it.
         for (int view = 0; view < STORAGE_SHOWN; view++) {
             var index = view;
 
@@ -436,7 +429,7 @@ public class FabricatorMenu extends AbstractContainerMenu {
             return false;
         }
 
-        // Forces the next broadcast to refresh (see the field - never the bare MIN_VALUE).
+        // Forces the next broadcast to refresh (see the field for why not MIN_VALUE).
         lastRefresh = Long.MIN_VALUE / 2;
 
         return true;
@@ -469,7 +462,7 @@ public class FabricatorMenu extends AbstractContainerMenu {
         printables.forEach((item, printable) -> {
             if (items.size() < MAX_CATALOGUE_LINES) {
                 items.add(item);
-                // Oct 21 - the stack shown is one print's batch, so a recipe that makes 4 shows "4".
+                // The stack shown is one print's batch, so a recipe that makes 4 shows "4".
                 catalogue.add(
                     new S2CFabricatorPayload.Entry(
                         new ItemStack(item, FabricatorPlanner.batchSize(level, item)),
@@ -597,7 +590,7 @@ public class FabricatorMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else if (fabricator != null) {
-            // Into ALL 48 internal slots, not just the 32 in view - nothing should depend on where it is scrolled.
+            // Into all internal storage slots, not just those in view, so nothing depends on the scroll position.
             var before = stack.getCount();
             var left = fabricator.insertIntoStorage(stack.copy());
 

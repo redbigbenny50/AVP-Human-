@@ -13,13 +13,9 @@ import java.util.ArrayList;
 import java.util.Comparator;
 
 /**
- * One Gene Storage's rack ([stated] Oct 27/28): 90 slots - 10 rows of 9 - holding FILLED gene tubes only.
- * <p>
- * Sorting ([stated] Oct 28 screen): A-Z and Z-A by gene name, DOSE groups the same gene and puts the strongest first;
- * AUTO SORT re-sorts on every insert and remove so the rack (and the carousel, which shows the first 32 slots) always
- * stays in order. Filled tubes stack to 16 when gene, value and donor match - the item handles that, so inserting fills
- * matching stacks first, then empty slots.
- * </p>
+ * One Gene Storage rack: 90 slots (10 rows of 9) of filled gene tubes only. Sorts A-Z, Z-A, or DOSE (same gene
+ * together, strongest first); AUTO SORT re-sorts on every change so the carousel (first 32 slots) stays in order.
+ * Insert fills matching stacks first (tubes stack to 16), then empty slots.
  */
 public class GeneStorageInventory extends SimpleContainer {
 
@@ -29,7 +25,7 @@ public class GeneStorageInventory extends SimpleContainer {
 
     public static final int SIZE = ROWS * COLUMNS;
 
-    /** How many rack slots the carousel shows ([stated] Oct 29: its 32 holders show only what fits). */
+    /** How many rack slots the carousel shows. */
     public static final int CAROUSEL = 32;
 
     public enum SortMode {
@@ -58,8 +54,8 @@ public class GeneStorageInventory extends SimpleContainer {
     }
 
     /**
-     * Puts as much of {@code stack} in as fits - matching stacks first, then empty slots - and returns what did not
-     * fit. The argument is not modified.
+     * Puts as much of {@code stack} in as fits (matching stacks first) and returns the rest. The argument is not
+     * modified.
      */
     public ItemStack insert(ItemStack stack) {
         if (!accepts(stack)) {

@@ -13,14 +13,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Nov 29 - one 64x64 skin per head look, painted from the same layers the living human is drawn with, in player-skin
- * layout: skin (tinted), the base (eye whites), eyes (tinted), hair (tinted) and the beard (in the hair colour, as on
- * the human). The human's head cubes use the player head's UVs (head at 0,0, hat layer at 32,0, checked in the marine,
- * colonist and W-Y geo), so the painted skin goes straight onto vanilla's player head model.
+ * One 64x64 skin per head look, painted from the layers the living human is drawn with, in player-skin layout: skin,
+ * base (eye whites), eyes, hair and beard, each tinted. The human's head cubes use the player head's UVs, so the skin
+ * goes straight onto vanilla's player head model.
  * <p>
- * Painted once and kept: at most {@link #MAX_TEXTURES} looks at a time, the least recently drawn released first. Client
- * and render thread only.
- * </p>
+ * Painted once and kept: at most {@link #MAX_TEXTURES} looks, least recently drawn released first. Render thread only.
  */
 public final class HumanHeadTextures {
 

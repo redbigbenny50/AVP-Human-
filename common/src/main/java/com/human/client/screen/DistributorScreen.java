@@ -19,23 +19,14 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The distributor's screen - [stated] Oct 17, his approved mockup ({@code textures/gui/container/distributor.png}):
- * green-screen like the vaporizer, the liquid tank on the LEFT (8 buckets), the vapor chamber in the CENTRE (1,000),
- * the tank slot on the RIGHT, pipes from both sides into the chamber. Everything the shared machine screen draws - the
- * frame, the upgrade panel, the side buttons (priority, filter, redstone card, ports), the liquid gauge and its
- * tooltip, the slot - comes from {@link ElectricMachineScreen}. This adds:
- * <ul>
- * <li>THE CHAMBER: filled from the bottom in the vapor's colour, his tick marks redrawn over it; its tooltip carries
- * the vapor, the amount, the machine's status and draw, the MUTHUR command and whether the sensor sees something.</li>
- * <li>THE MODE BUTTONS: ALWAYS / REDSTONE / SENSOR stacked at the top right of the screen, above the tank slot - his
- * art has no place drawn for them, and that is the one free spot that fits all three at the GUI's own font size
- * ([stated] Oct 16: same font and size, reworded rather than shrunk). The lit one is the current mode.</li>
- * </ul>
- * The palette is the MUTHUR screen palette the other machine screens use (approved Oct 2).
+ * The distributor's screen: liquid tank on the left (8 buckets), vapor chamber in the centre (1,000), tank slot on the
+ * right. The frame, upgrade panel, side buttons, liquid gauge and slot come from {@link ElectricMachineScreen}; this
+ * adds the chamber (fill, tick marks, tooltip) and the ALWAYS / REDSTONE / SENSOR mode buttons at the top right, the
+ * one free spot that fits all three at normal font size. The lit button is the current mode.
  */
 public class DistributorScreen extends ElectricMachineScreen {
 
-    // Measured from his art.
+    // Measured from the texture.
     private static final int CHAMBER_X = 62;
 
     private static final int CHAMBER_Y = 20;
@@ -44,7 +35,7 @@ public class DistributorScreen extends ElectricMachineScreen {
 
     private static final int CHAMBER_H = 53;
 
-    /** His tick marks inside the chamber's right edge, redrawn over the fill. */
+    /** Tick marks inside the chamber's right edge, redrawn over the fill. */
     private static final int TICK_X = 102;
 
     private static final int TICK_W = 4;
@@ -64,7 +55,7 @@ public class DistributorScreen extends ElectricMachineScreen {
 
     private static final int SLOT_Y = 38;
 
-    // The MUTHUR palette (approved Oct 2).
+    // The MUTHUR palette the other machine screens use.
     private static final int PANEL = 0xFF09180F;
 
     private static final int MINT = 0xFF6EF68D;
@@ -80,9 +71,8 @@ public class DistributorScreen extends ElectricMachineScreen {
     }
 
     /**
-     * QUALITY CHECK (Oct 18): the title is the block's name, and the Weyland-Yutani edition's ("Weyland-Yutani
-     * Distributor") is ~140 px wide - centred, it ran into the mode buttons at the top right. [stated] Oct 16 GUI rule:
-     * same font and size, reword rather than shrink - so every edition's screen says "Distributor".
+     * The title always says "Distributor": the Weyland-Yutani edition's full name is about 140 px and ran into the mode
+     * buttons. GUI text keeps one font and size, so it is reworded rather than shrunk.
      */
     private static final Component SCREEN_TITLE = Component.translatable("block.avp_human.electric_distributor");
 

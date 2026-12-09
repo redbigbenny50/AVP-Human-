@@ -23,11 +23,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The inventory behind a USCM or W-Y locker: 27 slots, opened and closed exactly like a barrel (the same opener
- * counting, so the door shuts on its own when the last viewer leaves).
- * <p>
- * Each set has its own block entity type, and a type only accepts its own blocks, so the constructor picks the type
- * from the block it is built for.
+ * The inventory behind a USCM or W-Y locker: 27 slots, opened and closed like a barrel, so the door shuts when the last
+ * viewer leaves. Each set has its own block entity type, picked from the block it is built for.
  */
 public class LockerBlockEntity extends RandomizableContainerBlockEntity {
 

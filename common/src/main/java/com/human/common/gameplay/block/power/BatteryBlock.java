@@ -20,12 +20,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The battery: a plain full block, front gauge, power ports on the other five faces.
- * <p>
- * ⚠ A BAKED MODEL, NOT A GEO MODEL. Unlike the charging hub it renders as an ordinary block model, so it keeps the
- * default {@link RenderShape#MODEL}, culls against neighbours like any cube, and costs nothing per frame. The gauge
- * bars are an overlay face selected by {@link #CHARGE}.
- * </p>
+ * The battery: a plain full block with a front gauge and power ports on the other five faces. A baked model, not geo,
+ * so it culls like any cube; the gauge bars are an overlay face selected by {@link #CHARGE}.
  */
 public class BatteryBlock extends PowerNodeEntityBlock<BatteryBlockEntity> {
 
@@ -67,10 +63,7 @@ public class BatteryBlock extends PowerNodeEntityBlock<BatteryBlockEntity> {
         return CODEC;
     }
 
-    /**
-     * ⚠ BaseEntityBlock defaults this to INVISIBLE. Every block entity block has to say MODEL explicitly or its baked
-     * model is never drawn.
-     */
+    /** BaseEntityBlock defaults to INVISIBLE, so the baked model needs MODEL here. */
     @Override
     protected @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
         return RenderShape.MODEL;
@@ -120,10 +113,9 @@ public class BatteryBlock extends PowerNodeEntityBlock<BatteryBlockEntity> {
     }
 
     /**
-     * [stated] Sep 29: the armoured upgrade gives OBSIDIAN hardness. Mining progress is inversely proportional to
-     * hardness (vanilla {@code BlockBehaviour.getDestroyProgress} divides by it), so scaling it by base / obsidian is
-     * exactly as slow as a block of hardness {@value #ARMORED_HARDNESS} - with every tool, enchantment and effect still
-     * counted by vanilla. Blast resistance is {@code MixinExplosionDamageCalculator_ArmoredBattery}.
+     * The armoured upgrade mines as slowly as obsidian ({@value #ARMORED_HARDNESS} hardness), scaling vanilla's progress
+     * so tools, enchantments and effects still count. Blast resistance is in
+     * {@code MixinExplosionDamageCalculator_ArmoredBattery}.
      */
     @Override
     protected float getDestroyProgress(

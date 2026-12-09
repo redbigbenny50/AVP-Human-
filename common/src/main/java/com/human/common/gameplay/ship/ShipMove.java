@@ -10,17 +10,10 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * [stated] Oct 21 - one batch of blocks moved together as a whole: Sable building a Create Aeronautics ship out of the
- * world, or landing one back into it. Every block in the batch moved by the same mapping, and the batch may have been
- * turned by a quarter-turn {@link Rotation} (Simulated lands a ship rotated to the nearest 90 degrees; building one
- * never rotates).
- * <p>
- * Our block entities arrive at their new positions carrying their saved data unchanged - and some of that data names
- * OTHER positions (a fuse panel's devices, a consumer's panel, a cryotank's master) or is kept per FACE by compass
- * direction (breakers, flanges, port modes). Both go stale after a move. A {@link ShipMoveAware} block entity is handed
- * this object to put them right.
- * </p>
- * Sable-free on purpose: the Sable hook (neoforge module) builds one of these; nothing in common touches Sable.
+ * One batch of blocks moved together: Sable building a Create Aeronautics ship out of the world, or landing one
+ * (possibly turned by a quarter-turn {@link Rotation}). Block entities arrive with their saved data unchanged, so
+ * {@link ShipMoveAware} ones use this to fix positions they name and per-face data. Sable-free: the neoforge Sable
+ * hook builds these.
  */
 public final class ShipMove {
 
@@ -55,9 +48,9 @@ public final class ShipMove {
     }
 
     /**
-     * Dec 7 - a link saved as an OFFSET from its block and read back at the block's new spot ({@code self}) - so it
-     * points at {@code loaded}, which is the old target shifted but not turned. Where that target is now, or null if it
-     * did not move with this batch (the link is broken).
+     * A link saved as an offset and read back at the block's new spot ({@code self}), so it points at {@code loaded}:
+     * the old target shifted but not turned. Returns where that target is now, or null if it didn't move with this
+     * batch (the link is broken).
      */
     public @Nullable BlockPos remapLoaded(BlockPos self, @Nullable BlockPos loaded) {
         var before = original(self);

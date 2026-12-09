@@ -1,15 +1,10 @@
 package com.human.common.gameplay.cosmetic;
 
 /**
- * One cosmetic design from the concept sheets. GENERATED from the design master table (master.py) together with the
- * models, so a design's cells, set, mount and glow always match its assets - edit the table, not this file.
- * <h2>CELLS</h2> The blocks it covers as {cx, cy, cz} from its CORE, in model space: +x is the facing's CLOCKWISE side,
- * +y up, +z BACK (away from the front). The core is always first. 3-wide pieces are anchored on their middle block.
- * <h2>BAKED or ANIMATED</h2> [stated] Oct 31: anything with a screen or LEDs has a glow layer, so it draws through an
- * AzureLib model with a block entity. Everything else is a plain baked block model - meshed into the chunk, no
- * per-frame cost.
- * <h2>MOUNT</h2> FLOOR pieces stand on the block below. WALL pieces are modelled flush against the wall behind them and
- * are placed by clicking a wall. CEILING pieces hang from the block above.
+ * One cosmetic design from the concept sheets, generated from the design master table (master.py) with the models;
+ * edit the table, not this file. Cells are {cx, cy, cz} from the core (first), in model space: +x the facing's
+ * clockwise side, +y up, +z back. Designs with screens or LEDs are animated AzureLib models with a block entity; the
+ * rest are baked block models. FLOOR pieces stand on the block below, WALL pieces against a wall, CEILING pieces hang.
  */
 public enum CosmeticDesign {
 
@@ -57,7 +52,16 @@ public enum CosmeticDesign {
             { 1, 1, 0 } }
     ),
     OFFICE_CHAIR("office_chair", CosmeticSet.HABITAT, false, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
-    SHELVING_UNIT("shelving_unit", CosmeticSet.HABITAT, true, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 } }),
+    // The model is 28 px tall, so it claims the block above too, or the top shelf can't be clicked.
+    SHELVING_UNIT(
+        "shelving_unit",
+        CosmeticSet.HABITAT,
+        true,
+        false,
+        false,
+        Mount.FLOOR,
+        new int[][] { { 0, 0, 0 }, { 1, 0, 0 }, { 0, 1, 0 }, { 1, 1, 0 } }
+    ),
     VENDING_MACHINE("vending_machine", CosmeticSet.HABITAT, true, true, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 0, 1, 0 } }),
     SMALL_TABLE("small_table", CosmeticSet.HABITAT, false, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
     LONG_TABLE("long_table", CosmeticSet.HABITAT, false, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 1, 0, 0 } }),
@@ -688,10 +692,8 @@ public enum CosmeticDesign {
             { 0, 1, 0 },
             { 1, 1, 0 } }
     ),
-    // Nov 30 - [stated] the Working Steve pieces: the bay's dressed twin and the dentist-chair bay ("for the work table
-    // make it more like a doctor or dentist chair"), and the benches with parts of a synth on them - "the upper torso
-    // only", "one with a few heads on it", "a body missing an arm and a leg", "the storage rack is meant to have them
-    // standing". [stated] "both yes": every piece in a bare and a dressed version.
+    // The Working Steve pieces: the bay's dressed twin, the dentist-chair bay and benches with synth parts, each in a
+    // bare and a dressed version.
     ROBOT_ASSEMBLY_BAY_DRESSED(
         "robot_assembly_bay_dressed", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
             { 0, 0, 0 },
@@ -793,7 +795,7 @@ public enum CosmeticDesign {
             { 0, 2, 0 },
             { 1, 2, 0 } }
     ),
-    // Nov 30 - broken robots in the assembly chair, bare and dressed
+    // Broken robots in the assembly chair, bare and dressed
     BROKEN_ROBOT_CHAIR_HEADLESS(
         "broken_robot_chair_headless", CosmeticSet.ENGINEERING, true, false, false, Mount.FLOOR, new int[][] {
             { 0, 0, 0 },

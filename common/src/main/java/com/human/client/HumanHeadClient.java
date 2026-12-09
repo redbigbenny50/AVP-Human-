@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
-/** Nov 29 - the human head: its block and item renderers, and its recipe viewer page. */
+/** The human head: its block and item renderers, and its recipe viewer page. */
 public final class HumanHeadClient {
 
     private HumanHeadClient() {}

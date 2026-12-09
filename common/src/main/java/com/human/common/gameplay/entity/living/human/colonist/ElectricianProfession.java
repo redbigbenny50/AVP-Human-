@@ -20,13 +20,9 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * avp_human's own colonist job, worked at the ELECTRONICS WORKSTATION.
- * <p>
- * [stated] Sep 30: "sells bulk electronics, buys further tree crafted electronics or raw materials like redstone, gold,
- * silicon". Normal clothes, plus an electrician's jacket and hard hat.
- * </p>
- * <h2>PRICES</h2> Emeralds, as vanilla's villagers use. Every item he both sells and buys back is bought for LESS than
- * he sells it, so no loop between the two ever makes emeralds.
+ * avp_human's own colonist job, worked at the electronics workstation: sells bulk electronics, buys raw materials and
+ * higher-tier electronics. Wears an electrician's jacket and hard hat. Everything bought back is bought for less than it
+ * sells, so no trade loop makes emeralds.
  */
 public final class ElectricianProfession implements ColonistProfession {
 
@@ -68,12 +64,8 @@ public final class ElectricianProfession implements ColonistProfession {
     public MerchantOffers createOffers(ColonistEntity colonist) {
         var offers = new MerchantOffers();
 
-        // SELLS - components in bulk.
-        // [stated] Nov 26 - "update ... colonist sales to reflect the new recipes and costs": the electronics now craft
-        // in bigger batches (transistors, regulators and LEDs 4, capacitors, chips and RAM 2) and the SSD takes one
-        // RAM,
-        // so each price falls with what the part now costs to make. Colonists already in a world pick these up too
-        // (ColonistEntity reconciles saved offers).
+        // Sells components in bulk, priced from what each part costs to make at its batch size. Colonists already in a world
+        // pick up price changes (ColonistEntity reconciles saved offers).
         sell(offers, 2, HumanItems.RESISTOR, 16);
         sell(offers, 2, HumanItems.DIODE, 16);
         sell(offers, 3, HumanItems.TRANSISTOR, 16);
@@ -84,13 +76,13 @@ public final class ElectricianProfession implements ColonistProfession {
         sell(offers, 8, HumanItems.SERVO, 4);
         sell(offers, 8, HumanItems.LED_DISPLAY, 1);
         sell(offers, 10, HumanItems.CPU, 1);
-        // [stated] Oct 2: the computer parts - priced by what goes into them.
+        // The computer parts, priced by what goes into them.
         sell(offers, 7, HumanItems.RAM, 1);
         sell(offers, 14, HumanItems.MOTHERBOARD, 1);
         sell(offers, 14, HumanItems.SSD, 1);
-        // [stated] Nov 13: he always stocks the company's electronics manual.
+        // Always stocks the company's electronics manual.
         sell(offers, 8, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_2, 1);
-        // [stated] Nov 1: the W-Y sentry turret skin kit comes from a colonist trade.
+        // The W-Y sentry turret skin kit comes from a colonist trade.
         offers.add(
             new MerchantOffer(
                 new ItemCost(Items.EMERALD, 12),
@@ -110,7 +102,7 @@ public final class ElectricianProfession implements ColonistProfession {
         buy(offers, () -> Items.COPPER_INGOT, 12, 1);
         buy(offers, HumanItems.SILICON::get, 16, 1);
 
-        // ...and components further up the tree, for less than he sells them (Nov 26: rescaled with the sale prices).
+        // ...and components further up the tree, for less than they sell for.
         buy(offers, HumanItems.INTEGRATED_CIRCUIT::get, 2, 2);
         buy(offers, HumanItems.LED_DISPLAY::get, 1, 3);
         buy(offers, HumanItems.CPU::get, 1, 4);
@@ -119,7 +111,7 @@ public final class ElectricianProfession implements ColonistProfession {
         buy(offers, HumanItems.SSD::get, 1, 6);
         buy(offers, HumanItems.SMART_RECEIVER::get, 1, 9);
 
-        // [stated] Oct 13: the W-Y faction license, 32 diamonds. [stated] Nov 17: every colonist sells it, last.
+        // The W-Y faction license; every colonist sells it, last.
         ColonistTrades.addWyLicense(offers);
 
         return offers;

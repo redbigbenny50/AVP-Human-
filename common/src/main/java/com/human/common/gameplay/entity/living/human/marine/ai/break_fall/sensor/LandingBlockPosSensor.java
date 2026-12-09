@@ -26,7 +26,6 @@ public class LandingBlockPosSensor {
 
             // If we hit a solid block directly, the landing spot is above it.
             if (!blockState.canBeReplaced() && !blockState.isAir()) {
-                // The landing position is above this solid block.
                 var abovePos = checkPos.above();
                 var aboveState = level.getBlockState(abovePos);
 

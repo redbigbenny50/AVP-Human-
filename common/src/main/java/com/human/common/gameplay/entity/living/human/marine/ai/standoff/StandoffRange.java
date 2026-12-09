@@ -6,16 +6,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * How far a marine wants to stay from what it is fighting, for the weapon it is holding.
- * <p>
- * ⚠ THE POINT IS NOT TO RETREAT. It is to stop standing inside something's swing while shooting it. A marine holding a
- * shotgun should be close and a marine holding a rifle should not, but neither should be letting a zombie walk into
- * contact and stay there.
- * <p>
- * Two forces set the distance. The FLOOR is the enemy's own reach plus a margin, so whatever is attacking cannot
- * actually land a hit. The CEILING is the weapon's OPTIMAL range - full damage, before falloff starts - so backing off
- * can never cost the marine the shot it is backing off to take. A shotgun's optimal range is short, so a shotgun marine
- * stays close, exactly as it should.
+ * How far a marine wants to stay from what it is fighting, for the weapon it holds. Not a retreat: it stops the marine
+ * standing inside something's swing. The floor is the enemy's reach plus a margin; the ceiling is the weapon's optimal
+ * range (full damage, before falloff), so a shotgun marine stays close.
  */
 public class StandoffRange {
 
@@ -30,11 +23,7 @@ public class StandoffRange {
      */
     private static final double MINIMUM_STANDOFF_IN_BLOCKS = 2.0;
 
-    /**
-     * ⚠ AND NEVER BACKS FURTHER THAN THIS, whatever the weapon says. A sniper's optimal range is seventy blocks; a
-     * marine reversing seventy blocks out of a firefight has left the squad, not held its ground. Long-range weapons
-     * get a preference for distance, not permission to leave.
-     */
+    /** Never backs further than this, whatever the weapon says: long range is a preference, not permission to leave. */
     private static final double MAXIMUM_STANDOFF_IN_BLOCKS = 6.0;
 
     /**

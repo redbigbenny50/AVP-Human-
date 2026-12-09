@@ -8,18 +8,9 @@ import com.human.common.gameplay.block.entity.power.impl.ChargingHubBlockEntity;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The charging hub (formerly the ESU), drawn in three passes over one model.
- * <h2>⚠⚠ THREE PASSES, ONE MODEL, AND THAT IS FORCED</h2> A render layer cannot swap the baked model -
- * {@code AzRendererPipelineContext} exposes {@code bakedModel()} as a getter only. So every pass redraws the SAME
- * geometry with the SAME UVs, and only the texture changes. That is why the animated plate sheet had to be rebuilt into
- * this model's 64-wide UV space: each overlay is transparent everywhere except the part it is meant to paint.
- * <ol>
- * <li>base - {@code charging_hub.png}, the whole block</li>
- * <li>plate - the animated screen on the angled face, translucent elsewhere</li>
- * <li>plate glow - the same screen, emissive, so it reads at night</li>
- * </ol>
- * ⚠ The body's own glow mask goes through {@code AzAutoGlowingLayer} as usual; only the animated plate needs the
- * overlay layer, because its texture is a separate animated file rather than a {@code _glowmask} sibling.
+ * The charging hub, drawn in three passes over one model: base texture, the animated plate, and the plate's emissive
+ * glow. A layer can't swap the baked model, so each overlay uses the same UVs and is transparent everywhere except
+ * the part it paints. The body's own glow mask goes through {@code AzAutoGlowingLayer} as usual.
  */
 public class ChargingHubRenderer extends AzBlockEntityRenderer<ChargingHubBlockEntity> {
 
@@ -30,11 +21,9 @@ public class ChargingHubRenderer extends AzBlockEntityRenderer<ChargingHubBlockE
     private static final ResourceLocation TEXTURE = HumanResources.blockTextureLocation(NAME);
 
     /**
-     * ⚠ Oct 16 - the animated plate is SIX SEPARATE FRAME TEXTURES ({@code _plate_0} to {@code _plate_5}, and the same
-     * for the glow), stepped here by game time, 3 ticks a frame - not one strip with a {@code .mcmeta}. A strip is only
-     * cropped and advanced when BLib's own animated-texture wrapper owns it and the renderer calls it each frame; this
-     * overlay layer never did, and with another animated-texture mod installed (GeckoLib wraps the same lookup) the
-     * strip could be drawn whole, squashed onto the plate. The quarry terminal's working screen showed exactly that.
+     * The animated plate is six separate frame textures ({@code _plate_0} to {@code _plate_5}, same for the glow),
+     * stepped by game time. Not one strip with a {@code .mcmeta}: this overlay layer would draw a strip whole, squashed
+     * onto the plate.
      */
     private static final int PLATE_FRAMES = 6;
 
@@ -62,13 +51,8 @@ public class ChargingHubRenderer extends AzBlockEntityRenderer<ChargingHubBlockE
     }
 
     /**
-     * Where the pad item sits, taken from the {@code item_mount} bone in charging_hub.geo.json: pivot [0, 12.5, -4.5]
-     * with a -45 degree tilt, converted to block space (bedrock units / 16, Z negated back out of the mirror).
-     * <p>
-     * ⚠ READ FROM THE MODEL FILE, NOT FROM THE POSED BONE AT RUNTIME. The renderer has no public accessor for its baked
-     * model, and the bone is static anyway - it carries no animation - so resolving it per frame would buy nothing and
-     * depend on internals. If the artist moves that bone, these three numbers move with it.
-     * </p>
+     * Where the pad item sits, from the {@code item_mount} bone in charging_hub.geo.json (pivot [0, 12.5, -4.5]) in
+     * block space. Hard-coded because the bone is static; update these if the model's bone moves.
      */
     private static final float MOUNT_X = 0.0F;
 
@@ -76,26 +60,15 @@ public class ChargingHubRenderer extends AzBlockEntityRenderer<ChargingHubBlockE
 
     private static final float MOUNT_Z = 4.5F / 16.0F;
 
-    /**
-     * ⚠ MUST MATCH the plate/item_mount rotation in charging_hub.geo.json. [stated] Sep 25 the authored -45 leaned the
-     * ramp the wrong way and both were flipped to +45; a pad item posed at the old sign would sit through the plate.
-     */
+    /** Must match the plate/item_mount rotation in charging_hub.geo.json, or the pad item sits through the plate. */
     private static final float MOUNT_TILT_DEGREES = 45.0F;
 
     /** Shrunk to sit on the plate rather than dominate it. */
     private static final float PAD_ITEM_SCALE = 0.4F;
 
     /**
-     * Draws whatever is on the charging pad, at the {@code item_mount} bone.
-     * <p>
-     * ⚠ AFTER super.render, not before: the bone matrices are only meaningful once the model has been posed for this
-     * frame. Reading them earlier gives the previous frame's pose, which shows up as the item lagging a tick behind the
-     * block whenever anything animates.
-     * </p>
-     * <p>
-     * ⚠ The item is drawn in its own pushPose/popPose. Leaving the matrix stack dirty here would corrupt every block
-     * entity drawn after this one, which is the kind of fault that looks like an unrelated mod misbehaving.
-     * </p>
+     * Draws whatever is on the charging pad, at the {@code item_mount} bone. Runs after super.render so the model is
+     * already posed for this frame, and in its own pushPose/popPose so later block entities aren't affected.
      */
     @Override
     public void render(
@@ -146,8 +119,8 @@ public class ChargingHubRenderer extends AzBlockEntityRenderer<ChargingHubBlockE
         super(
             AzBlockEntityRendererConfig.<ChargingHubBlockEntity>builder($ -> MODEL_LOCATION, $ -> TEXTURE)
                 .addRenderLayer(new com.blib.api.client.render.v1.layer.AzAutoGlowingLayer<>())
-                // ⚠ Restored after the layer was fixed: the holes came from the layer using a TRANSLUCENT render type
-                // (which writes depth for transparent pixels), not from the passes themselves.
+                // The overlay layer must not use a translucent render type: it writes depth for transparent pixels
+                // and punches holes in the model.
                 .addRenderLayer(new AzOverlayTextureLayer<>($ -> PLATE[plateFrame()], false))
                 .addRenderLayer(new AzOverlayTextureLayer<>($ -> PLATE_GLOW[plateFrame()], true))
                 .build()

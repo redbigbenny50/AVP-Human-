@@ -8,11 +8,9 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The Weyland-Yutani soldiers ([stated] Oct 13): the marine's rendering and animations on the weyland_yutani_employee
- * body - the colonist's model, "a better match than the marine". The employee model is the marine's skeleton without
- * the canteen and two pouch bones, which no code or animation uses (checked), so every marine pose, aim and swim
- * animation works on it. Skin, hair, beard, eyes and jumpsuit come from the soldier's
- * WeylandYutaniEmployeeFeatureManager.
+ * The Weyland-Yutani soldiers: the marine's rendering and animations on the weyland_yutani_employee body. That model is
+ * the marine's skeleton minus the canteen and two pouch bones nothing uses, so every marine animation works on it.
+ * Skin, hair, beard, eyes and jumpsuit come from WeylandYutaniEmployeeFeatureManager.
  */
 public class WeylandYutaniSoldierRenderer extends AbstractHumanRenderer<Marine> {
 

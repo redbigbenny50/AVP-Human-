@@ -14,9 +14,8 @@ import java.util.List;
 public class CommissaryTradeLevels {
 
     public static List<VillagerTrades.ItemListing> LEVEL_1 = List.of(
-        // Rations, cheap and plentiful - the commissary's most ordinary stock, and the reliable way to get the
-        // cornbread a marine dog is tamed with. Priced at one emerald because it is bread, and stocked deep (12 uses)
-        // so taming a dog never comes down to waiting for a restock.
+        // Rations: one emerald, 12 uses, and the reliable source of the cornbread a marine dog is tamed with, so taming never
+        // waits on a restock.
         (entity, randomSource) -> new MerchantOffer(
             new ItemCost(Items.EMERALD, 1),
             new ItemStack(HumanItems.CORNBREAD.get(), 6),
@@ -141,8 +140,7 @@ public class CommissaryTradeLevels {
             12,
             0.09f
         ),
-        // [stated] Nov 1: the USCM sentry turret skin kit is sold by the commissary (it also turns a reskinned turret
-        // back).
+        // USCM sentry turret skin kit (it also turns a reskinned turret back).
         (entity, randomSource) -> new MerchantOffer(
             new ItemCost(Items.EMERALD, 12),
             com.human.common.gameplay.item.SkinKitItem.of(
@@ -153,7 +151,7 @@ public class CommissaryTradeLevels {
             7,
             0.05f
         ),
-        // [stated] Oct 13: the USCM faction license - every USCM fabricator print - for 32 diamonds.
+        // USCM faction license (every USCM fabricator print) for 32 diamonds.
         (entity, randomSource) -> new MerchantOffer(
             new ItemCost(Items.DIAMOND, 32),
             new ItemStack(com.human.common.registry.init.HumanFabrication.USCM_FACTION_LICENSE.get(), 1),

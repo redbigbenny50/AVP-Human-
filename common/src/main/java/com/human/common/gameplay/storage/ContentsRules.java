@@ -5,12 +5,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Oct 13 - whether an item is holding something: a full crate, drive bay or fabricator, a filled shulker box or bundle,
- * a tank or controller carrying fluid or batteries. Anything that USES UP items (the fabricator's planner, the grinder)
- * must never take one of these unless it carries the contents on - the contents would vanish with it.
- * <p>
- * Wider than {@link StoredContents#isProtected}, which only decides which DROPPED items are indestructible and is kept
- * to our own blocks so vanilla shulker boxes behave as vanilla on the ground.
+ * Whether an item holds something: a full crate, drive bay or fabricator, a filled shulker box or bundle, a tank or
+ * controller with fluid or batteries. Anything that uses up items must refuse these unless it carries the contents on.
+ * Wider than {@link StoredContents#isProtected}, which only covers our own dropped items.
  */
 public final class ContentsRules {
 

@@ -12,9 +12,8 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A substance bucket alone in a crafting grid gives back 9 of its item; the empty bucket stays in the grid as the
- * item's crafting remainder. A custom recipe because a JSON one cannot read the bucket's component (same reason as
- * GunUnloadRecipe).
+ * A substance bucket alone in a crafting grid gives back 9 of its item; the empty bucket stays as the crafting
+ * remainder. Custom because a JSON recipe cannot read the bucket's component.
  */
 public class SubstanceBucketUnpackRecipe extends CustomRecipe {
 

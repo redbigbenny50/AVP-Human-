@@ -9,21 +9,21 @@ import java.util.function.Consumer;
 public class ToolsAndUtilitiesCreativeModeTabInitializer {
 
     public static final Consumer<CreativeModeTab.Output> OUTPUT_CONSUMER = output -> {
-        // [stated] Nov 12 - the Building Better Worlds manuals lead the tab.
+        // The Building Better Worlds manuals lead the tab.
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_1);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_2);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_3);
-        // [stated] Nov 20 - the Furnishing Better Worlds furniture catalogues.
+        // The Furnishing Better Worlds furniture catalogues.
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_1);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_2);
-        // [stated] Nov 20 - the genetics manual.
+        // The genetics manual.
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_LIFE_1);
-        // [stated] Dec 3 - the Cryotech's book.
+        // The Cryotech's book.
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanManuals.THE_COLD_SHOULDER);
-        // [stated] Nov 17 - the Geology Table and the geode it cracks.
+        // The Geology Table and the geode it cracks.
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeologist.TABLE_ITEM);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeologist.GEODE);
-        // [stated] Dec 2 - the Cryo Station.
+        // The Cryo Station.
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanCryotech.STATION_ITEM);
         CreativeModeTabUtil.accept(output, HumanItems.DOG_TAG);
         CreativeModeTabUtil.accept(output, HumanItems.WY_MUSIC_DISC_1);
@@ -34,7 +34,7 @@ public class ToolsAndUtilitiesCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeneTubes.EMPTY_GENE_TUBE);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeneticist.GENETICIST_STATION_ITEM);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeneticist.CLEANSER);
-        // [stated] Nov 16 - the Machinist's Workbench.
+        // The Machinist's Workbench.
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanMachinist.WORKBENCH_ITEM);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeneStorage.GENE_STORAGE_ITEM);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeneStorage.WY_GENE_STORAGE_ITEM);
@@ -53,9 +53,8 @@ public class ToolsAndUtilitiesCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeneSplicer.USCM_GENE_SPLICER_ITEM);
         CreativeModeTabUtil.accept(output, HumanItems.CANISTER);
 
-        // One full canister for EVERY fluid that can go in one - vanilla's, ours and any other mod's - found in the
-        // fluid registry when the tab is built, so a new mod's fluids appear here with no code change. The old water,
-        // lava and latex canisters are legacy and deliberately not listed.
+        // One full canister for every fluid that fits one, any mod's included, read from the fluid registry when the tab is
+        // built. The legacy water, lava and latex canisters are left out on purpose.
         for (var fluid : UniversalCanisterItem.canisterFluids()) {
             CreativeModeTabUtil.accept(output, UniversalCanisterItem.filled(fluid, UniversalCanisterItem.CAPACITY));
         }
@@ -63,7 +62,7 @@ public class ToolsAndUtilitiesCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, HumanItems.HONEY_BUCKET);
         CreativeModeTabUtil.accept(output, HumanItems.CRYOFLUID_BUCKET);
 
-        // [stated] Oct 17: the xeno acids come from avp_alien's chitin - without avp_alien they are hidden.
+        // The xeno acids come from avp_alien's chitin; without avp_alien they are hidden.
         if (com.human.common.gameplay.acid.AcidAvailability.available()) {
             CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanChemicals.XENO_ACID_BUCKET);
             CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanChemicals.NETHER_XENO_ACID_BUCKET);

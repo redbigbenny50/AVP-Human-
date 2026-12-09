@@ -15,9 +15,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * [stated] Oct 30: the Intelligence gene lowers an anvil job's level cost (see PlayerIntelligence). Applied after
- * vanilla works the cost out - so "Too Expensive!" is still vanilla's call - and on the cost the menu shows and
- * charges, so what the player sees is what they pay. Never below 1 (vanilla offers no result at 0).
+ * The Intelligence gene lowers an anvil job's level cost (see PlayerIntelligence). Applied after vanilla works the cost
+ * out, so "Too Expensive!" is still vanilla's call, and on the cost the menu shows and charges. Never below 1.
  */
 @Mixin(AnvilMenu.class)
 public abstract class MixinAnvilMenu_IntelligenceCost extends ItemCombinerMenu {

@@ -16,24 +16,10 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * The fluid pipe networks of one level. [stated] Sep 29/30: pipes are DUMB - they hold nothing; a network moves fluid
- * straight from the blocks feeding it into the blocks accepting it.
- * <h2>THE RULES</h2>
- * <ul>
- * <li>RATE: {@value #FLOW_PER_TICK} mB a tick per network - 20 buckets a second, Mekanism's advanced pipe ([stated]
- * "match the other mods").</li>
- * <li>Faces: GREEN (in) only takes, RED (out) only gives, YELLOW (both) does both - as the block's face allows, or as
- * the player set that end with the flange click (Pull, Push, Both, Off).</li>
- * <li>[stated] "prevent back and forth feeding": yellow GIVES only to green and TAKES only from red. Two yellow blocks
- * never pour into each other, so fluid can never slosh between them forever.</li>
- * <li>A storage is never piped into itself - two faces of one multiblock tank count as one.</li>
- * <li>Sources and destinations take turns from tick to tick, so no tank is starved by its neighbour.</li>
- * </ul>
- * <h2>FINDING THE NETWORKS</h2> Plain pipes have no block entity, so they cannot announce themselves when a world
- * loads. Pipes that touch a PORT do ({@link FluidPipeBlockEntity}); every network worth running has at least one, and
- * is walked from them. Any change - a pipe placed or broken, a neighbour changed - marks the networks stale, and they
- * are rebuilt at most every {@value #REBUILD_INTERVAL} ticks, so a flickering neighbour cannot make them re-walk every
- * tick.
+ * The fluid pipe networks of one level. Pipes hold nothing; a network moves fluid straight from feeding blocks into
+ * accepting ones, {@value #FLOW_PER_TICK} mB a tick per network. Green ends only take, red only give, yellow both, but
+ * yellow gives only to green and takes only from red, so fluid never sloshes back and forth. Networks are walked from
+ * port pipes ({@link FluidPipeBlockEntity}) and rebuilt at most every {@value #REBUILD_INTERVAL} ticks after a change.
  */
 public final class FluidPipeSystem {
 
@@ -49,29 +35,25 @@ public final class FluidPipeSystem {
     private final Set<BlockPos> portPipes = new HashSet<>();
 
     /**
-     * Oct 8 - INCREMENTAL REBUILDS. Every pipe placed or broken, and every port pipe's chunk loading or unloading, used
-     * to rebuild EVERY network in the level - on a big base, thousands of pipes re-walked because one chest was placed,
-     * and again each time a player walked a chunk border. Now only the networks next to a change are re-walked: the
-     * positions that changed are collected here, and each pipe knows its network through {@link #pipeIndex}.
+     * Positions changed since the last rebuild. Only networks next to a change are re-walked; each pipe knows its
+     * network through {@link #pipeIndex}.
      */
     private final Set<BlockPos> dirtyPositions = new HashSet<>();
 
-    /** Oct 8 - each pipe of a live network, to its network. Rebuilt piece by piece with the networks. */
+    /** Each pipe of a live network, to its network. Rebuilt piece by piece with the networks. */
     private final java.util.Map<BlockPos, Network> pipeIndex = new java.util.HashMap<>();
 
-    /** Oct 8 - the first build (and a flood of changes) walks everything; after that only what changed. */
+    /** The first build (and a flood of changes) walks everything; after that only what changed. */
     private boolean fullRebuild = true;
 
-    /** Oct 8 - more changes than this in one rebuild and a full walk is cheaper than the bookkeeping. */
+    /** More changes than this in one rebuild and a full walk is cheaper than the bookkeeping. */
     private static final int MAX_INCREMENTAL_CHANGES = 2048;
 
     private final List<Network> networks = new ArrayList<>();
 
     private boolean dirty = true;
 
-    // Oct 14 FIX - was Long.MIN_VALUE: "now - Long.MIN_VALUE" OVERFLOWS to a huge negative number, so the time check
-    // never passed. Half of it leaves room to subtract any real game time.
-    // This one meant NO fluid network ever formed: no flanges, nothing moved, anywhere.
+    // Half of Long.MIN_VALUE: "now - Long.MIN_VALUE" overflows, so the rebuild check would never pass.
     private long lastRebuild = Long.MIN_VALUE / 2;
 
     private FluidPipeSystem() {}
@@ -114,8 +96,8 @@ public final class FluidPipeSystem {
 
     public void tick(ServerLevel level) {
         var time = level.getGameTime();
-        // Oct 8 - /blib perf: pipe networks appear in its BLOCK ENTITIES table ("count" = networks). One boolean read
-        // when no session runs.
+        // /blib perf lists pipe networks in its block entities table ("count" = networks). One boolean read when no
+        // session runs.
         var profiling = com.blib.internal.common.perf.BLibPerfProfiler.isActive();
 
         if (dirty && time - lastRebuild >= REBUILD_INTERVAL) {
@@ -134,7 +116,7 @@ public final class FluidPipeSystem {
         }
 
         for (var network : networks) {
-            // Oct 8 - the flange refresh is spread over ticks by each network's phase (fluid moves every tick anyway).
+            // The flange refresh is spread over ticks by each network's phase (fluid moves every tick anyway).
             var refreshModes = (time + network.phase) % MODE_REFRESH_INTERVAL == 0;
             var start = profiling ? System.nanoTime() : 0L;
             network.transfer(level);
@@ -197,7 +179,7 @@ public final class FluidPipeSystem {
         }
     }
 
-    /** Oct 8 - removes the live network a pipe belongs to (if any) and queues its pipes to be walked again. */
+    /** Removes the live network a pipe belongs to (if any) and queues its pipes to be walked again. */
     private void discardNetworkAt(BlockPos pos, ArrayDeque<BlockPos> seeds) {
         var network = pipeIndex.get(pos);
 
@@ -279,7 +261,7 @@ public final class FluidPipeSystem {
 
             var port = PipeFluidAccess.open(level, target, face.getOpposite());
 
-            // Oct 7 - no container there: an open pipe end facing fluid in the world is an intake (FluidIntakePort).
+            // No container there: an open pipe end facing fluid in the world is an intake (FluidIntakePort).
             if (!port.present()) {
                 var intake = FluidIntakePort.open(level, pipe, face, target);
 
@@ -291,10 +273,7 @@ public final class FluidPipeSystem {
             return port;
         }
 
-        /**
-         * What the block allows on this face, narrowed by the player's setting for this end ([stated] the flange
-         * click).
-         */
+        /** What the block allows on this face, narrowed by the player's flange setting for this end. */
         byte mode(ServerLevel level, PipeFluidAccess.Port port) {
             // The pipe unloaded since the network was last built: this end does nothing until it is back.
             if (!level.isLoaded(pipe)) {
@@ -309,8 +288,7 @@ public final class FluidPipeSystem {
                 ? entity.getOverride(face)
                 : FluidPipeBlockEntity.AUTO;
 
-            // Oct 7 - [stated] an intake works only once it is SET to intake: Pull. On Auto (or anything else) an end
-            // dipped in a lake does nothing.
+            // An intake works only when the end is set to Pull; on Auto an end dipped in a lake does nothing.
             if (port instanceof FluidIntakePort) {
                 return setting == FluidPipeBlockEntity.PULL ? FluidPipeBlockEntity.OUT : 0;
             }
@@ -318,7 +296,7 @@ public final class FluidPipeSystem {
             return FluidPipeBlockEntity.effective(setting, port.canFill(), port.canDrain());
         }
 
-        /** [stated] Sep 30: this end's filter - with no entries, every fluid passes. */
+        /** This end's filter; with no entries, every fluid passes. */
         boolean allows(ServerLevel level, net.minecraft.world.level.material.Fluid fluid) {
             return !level.isLoaded(pipe) || !(level.getBlockEntity(pipe) instanceof FluidPipeBlockEntity entity)
                 || entity.allowsFluid(face, fluid);
@@ -330,9 +308,8 @@ public final class FluidPipeSystem {
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * [stated] Oct 14: "build in that pipe detection with the wiring tool so it tells us whats not working or being
-     * seen". Read-only: every end is worked out with the network's OWN port() and mode(), so the readout cannot
-     * disagree with what the network does, and fluid is only ever peeked at or test-filled (simulate), never moved.
+     * The wiring tool's pipe readout. Read-only: every end goes through the network's own port() and mode(), so the
+     * readout can't disagree with the network, and fluid is only peeked at or test-filled, never moved.
      *
      * @param level the level
      * @param pipe  the clicked pipe
@@ -529,13 +506,12 @@ public final class FluidPipeSystem {
 
         private int turn;
 
-        /** Oct 8 - every pipe of this network, for incremental rebuilds. */
+        /** Every pipe of this network, for incremental rebuilds. */
         private final List<BlockPos> pipes;
 
         /**
-         * Oct 8 - per end: ticks left to skip it as a source, and how long it slept last time (doubles while it has
-         * nothing to give or nowhere to give it, up to a second). Fluid networks run every tick, so an empty tank or a
-         * full destination on a big network used to be asked again twenty times a second.
+         * Per end: ticks left to skip it as a source, and how long it slept last time. The sleep doubles while it has
+         * nothing to give or nowhere to give it, so idle ends aren't asked every tick.
          */
         private final int[] sleepTicks;
 
@@ -543,9 +519,7 @@ public final class FluidPipeSystem {
 
         private static final int MAX_SLEEP_TICKS = 20;
 
-        /**
-         * Oct 8 - which tick of the refresh interval this network uses; from its first pipe, so it survives rebuilds.
-         */
+        /** Which tick of the refresh interval this network uses; from its first pipe, so it survives rebuilds. */
         private final int phase;
 
         private final PipeFluidAccess.Port[] portsBuffer;
@@ -570,8 +544,7 @@ public final class FluidPipeSystem {
             this.phase = pipes.isEmpty() ? 0 : Math.floorMod(pipes.get(0).hashCode(), MODE_REFRESH_INTERVAL);
             this.sleepTicks = new int[ends.size()];
             this.sleepLength = new int[ends.size()];
-            // Oct 13 hardening - one set of working arrays per network, reused every round (its ends are fixed until
-            // it is rebuilt), instead of six new ones per network per round.
+            // One set of working arrays per network, reused every round (its ends are fixed until it is rebuilt).
             this.portsBuffer = new PipeFluidAccess.Port[ends.size()];
             this.modesBuffer = new byte[ends.size()];
             this.filtersBuffer = new com.human.common.gameplay.block.pipe.PipeFilter[ends.size()];
@@ -580,7 +553,7 @@ public final class FluidPipeSystem {
             this.sinkBuffer = new int[ends.size()];
         }
 
-        /** Oct 8 - {@return one pipe of this network, as BlockPos.asLong - names it in /blib perf} */
+        /** {@return one pipe of this network, as BlockPos.asLong - names it in /blib perf} */
         long anchor() {
             return ends.isEmpty() ? 0L : ends.get(0).pipe().asLong();
         }
@@ -593,7 +566,7 @@ public final class FluidPipeSystem {
             var count = ends.size();
             var ports = portsBuffer;
             var modes = modesBuffer;
-            // Oct 8: each end's filter, kind and priority, read once per round (see the item network for the rules).
+            // Each end's filter, kind and priority, read once per round (see the item network for the rules).
             var filters = filtersBuffer;
             var machines = machinesBuffer;
             var priorities = prioritiesBuffer;
@@ -647,7 +620,7 @@ public final class FluidPipeSystem {
                         continue;
                     }
 
-                    // Oct 8: best sinks first - priority, then machines before storage, then the round's turn.
+                    // Best sinks first: priority, then machines before storage, then the round's turn.
                     for (var sinkIndex = 0; sinkIndex < sinkCount && budget > 0 && !offer.isEmpty(); sinkIndex++) {
                         var d = sinks[sinkIndex];
 
@@ -673,12 +646,12 @@ public final class FluidPipeSystem {
                             continue;
                         }
 
-                        // [stated] no back and forth: yellow gives only to green, and takes only from red.
+                        // No back and forth: yellow gives only to green, and takes only from red.
                         if (sourceYellow && sinkYellow) {
                             continue;
                         }
 
-                        // [stated] Oct 7 uphill: Both-set storage only climbs to higher-priority storage.
+                        // Uphill: Both-set storage only climbs to higher-priority storage.
                         if (sourceYellow && !machines[s] && !machines[d] && priorities[d] <= priorities[s]) {
                             continue;
                         }
@@ -692,8 +665,8 @@ public final class FluidPipeSystem {
                         var taken = source.drain(offer.fluid(), wanted, false);
 
                         if (taken <= 0) {
-                            // Oct 7 - an intake only gives WHOLE buckets: a sink with room for less refuses it, and
-                            // the next sink may still take the bucket. Any other source that gives nothing is spent.
+                            // An intake only gives whole buckets: a sink with room for less refuses it and the next
+                            // may still take it. Any other source that gives nothing is spent.
                             if (source instanceof FluidIntakePort) {
                                 continue;
                             }
@@ -707,10 +680,8 @@ public final class FluidPipeSystem {
                         if (put < taken) {
                             var leftover = taken - put - source.fill(offer.fluid(), taken - put, false);
 
-                            // Oct 8 - NOTHING IS DELETED. A source that cannot take fluid back (an intake has already
-                            // lifted the world block; an output-only port refuses fills) used to lose the remainder.
-                            // Offer it to the remaining sinks in order; only fluid nobody will hold at all is lost,
-                            // and that needs a sink that lied in its own simulation.
+                            // Nothing is deleted: fluid the source can't take back (an intake already lifted the
+                            // block) is offered to the remaining sinks; only fluid no sink will hold is lost.
                             for (var later = sinkIndex + 1; later < sinkCount && leftover > 0; later++) {
                                 var other = sinks[later];
 
@@ -739,7 +710,7 @@ public final class FluidPipeSystem {
             }
         }
 
-        /** Oct 8 - an end with nothing moved sleeps, doubling up to a second. */
+        /** An end with nothing moved sleeps, doubling up to {@code MAX_SLEEP_TICKS}. */
         private void sleep(int s, PipeFluidAccess.Port source) {
             // An intake has its own one-bucket-per-interval clock; sleeping on top would slow it down.
             if (source instanceof FluidIntakePort) {
@@ -751,9 +722,8 @@ public final class FluidPipeSystem {
         }
 
         /**
-         * Oct 13 hardening - the accepting ends, best first, written into this network's own buffer (no list, no
-         * boxing, every round): priority, then machines before storage, then the round's turn. An insertion sort keeps
-         * ends of the same priority and kind in turn order, exactly as the stable list sort did.
+         * Writes the accepting ends into this network's buffer, best first: priority, then machines before storage,
+         * then the round's turn. An insertion sort keeps equal ends in turn order.
          *
          * @return how many sinks were written
          */

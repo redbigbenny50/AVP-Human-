@@ -15,31 +15,21 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The screen behind right-clicking a hired marine.
- * <p>
- * Backed by the marine's real inventory on the server and by a throwaway {@link SimpleContainer} on the client, which
- * is all the client needs: the menu system streams slot contents to it, and the {@code MARINE_OWNED} component rides
- * along on those stacks so the client can tell locked slots from free ones without ever holding a reference to the
- * marine.
- * <p>
- * The command row at the top is deliberately open-ended. Follow and hold are the two commands that exist today; the
- * button ids and the synced mode value are structured so more can be added without touching the wire format.
+ * The screen behind right-clicking a hired marine. Backed by the marine's inventory on the server and a throwaway
+ * {@link SimpleContainer} on the client; the {@code MARINE_OWNED} component on synced stacks marks locked slots. The
+ * command row uses button ids and a synced mode value so more commands can be added without changing the wire format.
  */
 public class MarineInventoryMenu extends AbstractContainerMenu {
 
     /**
-     * Rows in the marine's pack. Twelve is two double chests; a hired marine is meant to be worth guarding.
-     * <p>
-     * Independent of the panel size now that the window scrolls, so this is the one number to change if the pack should
-     * be bigger. ⚠ Only ever raise it: {@code readAdditionalSaveData} re-adds saved stacks into a fresh inventory and
-     * does not check the result, so lowering it would silently eat anything past the new end.
+     * Rows in the marine's pack (two double chests). Only ever raise it: {@code readAdditionalSaveData} re-adds saved
+     * stacks without checking, so lowering it would silently drop items past the new end.
      */
     public static final int MARINE_ROW_COUNT = 12;
 
     /**
-     * Rows visible at once. This IS bounded by the panel: five rows plus the command strip and the player's own
-     * inventory comes to 228 of the 240 GUI pixels Minecraft guarantees. Trading a row here buys eighteen more pixels
-     * of command strip without costing a single slot of storage.
+     * Rows visible at once: five rows plus the command strip and player inventory fill 228 of the 240 GUI pixels
+     * Minecraft guarantees.
      */
     public static final int VISIBLE_MARINE_ROW_COUNT = 5;
 
@@ -49,13 +39,7 @@ public class MarineInventoryMenu extends AbstractContainerMenu {
 
     public static final int SLOT_SIZE = 18;
 
-    /**
-     * Height of the command strip spliced into the panel above the marine's slots.
-     * <p>
-     * Minecraft only ever guarantees 240 effective GUI pixels of height - it steps the automatic scale down until the
-     * window is at least 320x240 - so the whole panel has to fit inside that. At five visible rows this leaves room to
-     * spare, and any of it can be spent here.
-     */
+    /** Height of the command strip above the marine's slots; the whole panel must fit in 240 GUI pixels. */
     public static final int COMMAND_STRIP_HEIGHT = 24;
 
     public static final int BUTTON_TOGGLE_MODE = 0;
@@ -80,9 +64,7 @@ public class MarineInventoryMenu extends AbstractContainerMenu {
 
     private final Container container;
 
-    /**
-     * Server side only. The client half of a menu never has an entity reference and does not need one.
-     */
+    /** Server side only; the client half of a menu never has an entity. */
     private final @Nullable Marine marine;
 
     /**
@@ -137,24 +119,17 @@ public class MarineInventoryMenu extends AbstractContainerMenu {
             : MODE_FOLLOW;
     }
 
-    /**
-     * The mode as the client currently understands it, for labelling the command button.
-     */
-    /**
-     * The marine this menu is for, or null on the client - which never has one.
-     */
+    /** The marine this menu is for, or null on the client. */
     public @Nullable Marine getMarine() {
         return marine;
     }
 
+    /** The mode as the client currently understands it, for labelling the command button. */
     public int getModeIndex() {
         return modeDataSlot.get();
     }
 
-    /**
-     * Whether ending the contract is currently allowed. Mirrors the server's own check so the button can be greyed out
-     * rather than silently doing nothing when pressed.
-     */
+    /** Whether ending the contract is allowed; mirrors the server's check so the button can be greyed out. */
     public boolean canEndContract() {
         for (var slotIndex = 0; slotIndex < MARINE_SLOT_COUNT; slotIndex++) {
             var itemStack = slots.get(slotIndex).getItem();
@@ -168,11 +143,8 @@ public class MarineInventoryMenu extends AbstractContainerMenu {
     }
 
     /**
-     * Handles a press in the command row.
-     * <p>
-     * Routed through vanilla's own container-button packet rather than a bespoke one. That packet already carries the
-     * container id, is already validated against the menu the player actually has open, and costs no new registration -
-     * which also means a future command is one more case in this switch and nothing else.
+     * Handles a press in the command row, through vanilla's container-button packet (already validated against the
+     * open menu), so a new command is just another case here.
      */
     @Override
     public boolean clickMenuButton(@NotNull Player player, int buttonId) {
@@ -199,8 +171,8 @@ public class MarineInventoryMenu extends AbstractContainerMenu {
         }
 
         if (buttonId == BUTTON_END_CONTRACT) {
-            // Refused while the pack holds anything the player put there, which would otherwise walk away with the
-            // marine. Re-checked here rather than trusting the client's greyed-out button.
+            // Refused while the pack holds anything the player put there. Re-checked here rather than trusting the
+            // client's greyed-out button.
             if (marine.carriesPlayerItems()) {
                 return false;
             }
@@ -217,8 +189,7 @@ public class MarineInventoryMenu extends AbstractContainerMenu {
     public @NotNull ItemStack quickMoveStack(@NotNull Player player, int slotIndex) {
         var slot = slots.get(slotIndex);
 
-        // mayPickup is what makes shift-click respect the lock. Without this check the transfer would happily empty a
-        // slot the player is not allowed to touch, because moveItemStackTo only consults the DESTINATION slots.
+        // mayPickup makes shift-click respect the lock; moveItemStackTo only checks the destination slots.
         if (!slot.hasItem() || !slot.mayPickup(player)) {
             return ItemStack.EMPTY;
         }
@@ -260,10 +231,8 @@ public class MarineInventoryMenu extends AbstractContainerMenu {
     }
 
     /**
-     * Registers EVERY pack slot, including the rows that start out scrolled off the window.
-     * <p>
-     * That is the whole point of the design: a menu slot index is bound to one inventory index for the life of the
-     * screen, so a click can never be resolved against a scroll position the server has not caught up with.
+     * Registers every pack slot, including rows scrolled off the window, so a slot index maps to one inventory index
+     * for the life of the screen and never depends on scroll position.
      */
     private void addMarineSlots(Container container) {
         for (var row = 0; row < MARINE_ROW_COUNT; row++) {

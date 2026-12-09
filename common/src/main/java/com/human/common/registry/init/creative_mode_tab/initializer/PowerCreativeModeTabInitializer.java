@@ -8,15 +8,8 @@ import net.minecraft.world.item.CreativeModeTab;
 import java.util.function.Consumer;
 
 /**
- * Everything that generates, carries, stores or is built into a power machine.
- * <p>
- * ⚠ These entries are MOVED here, not copied - a stack that appears in two tabs looks like a bug to the player and
- * makes the search tab list it twice. Latex and rubber BLOCKS deliberately stay in the Blocks tab: they are building
- * blocks that happen to be craftable from the latex chain, not machine parts.
- * </p>
- * <p>
- * Ordered the way a player builds: make power, move it, store it, then the parts the machines are made of.
- * </p>
+ * Everything that generates, carries, stores or is built into a power machine, in build order. Entries are moved
+ * here, not copied (a stack in two tabs shows twice in search). Latex and rubber blocks stay in the Blocks tab.
  */
 public class PowerCreativeModeTabInitializer {
 
@@ -26,7 +19,7 @@ public class PowerCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, HumanBlocks.AEROKINETIC_GENERATOR);
         CreativeModeTabUtil.accept(output, HumanBlocks.HYDROELECTRIC_GENERATOR);
         CreativeModeTabUtil.accept(output, HumanBlocks.THERMOELECTRIC_GENERATOR);
-        // [stated] Oct 20 - creative blocks at the end of their own sections.
+        // Creative blocks at the end of their own sections.
         CreativeModeTabUtil.accept(output, HumanBlocks.INFINITE_POWER_GENERATOR);
 
         // Distribution and storage
@@ -54,7 +47,7 @@ public class PowerCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, HumanItems.WIDE_CONE_UPGRADE);
         CreativeModeTabUtil.accept(output, HumanItems.COOLING_UPGRADE);
         CreativeModeTabUtil.accept(output, HumanItems.DEFENSE_UPGRADE);
-        // [stated] Oct 2: the built-in skins, as kits.
+        // The built-in skins, as kits.
         for (var skin : new String[] { "uscm", "weyland_yutani", "gold", "xeno" }) {
             output.accept(
                 com.human.common.gameplay.item.SkinKitItem.of(HumanItems.SKIN_KIT.get(), com.human.HumanResources.location(skin))
@@ -85,8 +78,7 @@ public class PowerCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanFabrication.DRIVE_BAY);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanFabrication.FABRICATOR);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanCosmetics.COSMETIC_CRAFTER);
-        // [stated] Oct 17 - the vaporizer. Its W-Y and USCM editions (and every other faction machine) live in their
-        // faction tabs since Sep 28.
+        // The vaporizer. Its W-Y and USCM editions (and every other faction machine) live in their faction tabs.
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanVaporizer.VAPORIZER);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanDistributor.DISTRIBUTOR);
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanUraniumProcessor.URANIUM_PROCESSOR);

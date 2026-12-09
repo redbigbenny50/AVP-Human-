@@ -7,7 +7,7 @@ import java.util.Map;
 
 public class PowerGridDSU {
 
-    // Maps each block position to the root of its grid (used for DSU)
+    // Maps each block position to the root of its grid (used for DSU).
     private final Map<BlockPos, BlockPos> parentMap;
 
     public PowerGridDSU() {
@@ -15,20 +15,16 @@ public class PowerGridDSU {
     }
 
     /**
-     * True when this position has already been linked into a grid. ⭐ The whole point of the fast path: a node whose
-     * network was already discovered by an earlier node does no work at all.
+     * True when this position has already been linked into a grid: the fast path, so a node whose network an earlier
+     * node already discovered does no work.
      */
     public boolean isKnown(BlockPos pos) {
         return parentMap.containsKey(pos);
     }
 
     /**
-     * Finds the root BlockPos for the grid that contains the given position.
-     * <p>
-     * ⚠ ITERATIVE ON PURPOSE. This was recursive, and the recursion depth is the length of the parent chain - a long
-     * cable run built one block at a time makes a long chain, and a deep one overflows the stack on the server thread.
-     * The loop below cannot.
-     * </p>
+     * Finds the root BlockPos for the grid that contains the given position. Iterative on purpose: a long cable run
+     * makes a long parent chain, and recursion would overflow the server thread's stack.
      */
     public BlockPos find(BlockPos pos) {
         var parent = parentMap.get(pos);

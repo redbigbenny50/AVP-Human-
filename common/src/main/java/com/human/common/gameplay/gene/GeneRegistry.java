@@ -23,7 +23,7 @@ public class GeneRegistry {
             gene = LootGenes.resolve(resourceLocation);
         }
 
-        // [stated] Nov 13 - a harvest product gene not seen yet this session (see HarvestProductGenes).
+        // A harvest product gene not seen yet this session (see HarvestProductGenes).
         if (gene == null) {
             gene = com.human.common.gameplay.harvest.HarvestProductGenes.resolve(resourceLocation);
         }

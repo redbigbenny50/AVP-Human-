@@ -22,21 +22,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A grinder recipe: one input, up to nine outputs, each with its own chance. [stated] Sep 29: ores give TWO dusts, coal
- * gives double what the crafting table does, gravel sometimes gives flint.
- * <h2>DATA, NOT CODE</h2> Every recipe is a JSON file under {@code data/<namespace>/recipe/}:
- *
- * <pre>
- * { "type": "avp_human:grinding",
- *   "ingredient": { "tag": "c:raw_materials/iron" },
- *   "results": [ { "id": "avp_human:iron_dust", "count": 2 }, { "id": "minecraft:flint", "chance": 0.1 } ],
- *   "time": 200 }
- * </pre>
- *
- * {@code count} on the ingredient (how many are used) and {@code time} (ticks) are optional; a result's {@code chance}
- * is optional and 1 by default. Pack makers can add their own the same way.
- * <h2>⚠ NO AUTOMATIC DECRAFTING</h2> Only listed recipes exist. Reverse-crafting whatever the crafting table knows is a
- * classic duplication exploit the moment another mod adds a cheaper recipe for the same item.
+ * A grinder recipe: one input, up to nine outputs, each with its own chance. Data-driven: JSON files of type
+ * {@code avp_human:grinding} with {@code ingredient}, {@code results} (optional {@code chance}, default 1) and optional
+ * {@code time} (ticks). Only listed recipes exist: automatic reverse-crafting would be a duplication exploit as soon as
+ * another mod adds a cheaper recipe.
  */
 public class GrinderRecipe implements Recipe<SingleRecipeInput> {
 
@@ -110,7 +99,7 @@ public class GrinderRecipe implements Recipe<SingleRecipeInput> {
         return rolled;
     }
 
-    /** Every output that COULD come out - what the machine checks for room before it starts. */
+    /** Every output that could come out - what the machine checks for room before it starts. */
     public List<ItemStack> allPossibleResults() {
         var all = new ArrayList<ItemStack>(results.size());
 
@@ -141,7 +130,7 @@ public class GrinderRecipe implements Recipe<SingleRecipeInput> {
         return results.isEmpty() ? ItemStack.EMPTY : results.get(0).stack();
     }
 
-    /** ⚠ Keeps vanilla's recipe book out of it - otherwise the client logs "unknown recipe category" for each. */
+    /** Keeps vanilla's recipe book out of it; otherwise the client logs "unknown recipe category" for each. */
     @Override
     public boolean isSpecial() {
         return true;

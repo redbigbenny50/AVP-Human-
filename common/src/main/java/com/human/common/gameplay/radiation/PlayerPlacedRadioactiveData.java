@@ -11,16 +11,10 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Nov 4 - WHERE PLAYERS HAVE PLACED AUTUNITE ORE OR TRINITITE, so the radioactiveItems game rule can silence those and
- * leave the natural ones alone. [stated] "make placed radioactive blocks also not give off radiation with the rule ...
- * only player-placed blocks stop (natural ore and nuke trinitite still radiate)."
- * <p>
- * Only these two need remembering: they also occur naturally (ore in geodes, trinitite from a nuke). Uranium and
- * autunite BLOCKS never generate and no nuke makes them, so every one is player-placed by definition and is never
- * recorded here (see RadiatedBlock) - which also covers ones placed before this existed.
- * </p>
- * Same pattern as avp_alien's PlayerPlacedResinData: per dimension, recorded on placement, forgotten the moment the
- * block is removed, saved with the level, capped so it cannot grow without bound.
+ * Where players have placed autunite ore or trinitite, so the radioactiveItems game rule can silence those and leave
+ * natural ones alone. Uranium and autunite blocks never generate, so they are always player-placed and never recorded
+ * (see RadiatedBlock). Like avp_alien's PlayerPlacedResinData: per dimension, recorded on placement, forgotten on
+ * removal, saved with the level and capped.
  */
 public class PlayerPlacedRadioactiveData extends SavedData {
 

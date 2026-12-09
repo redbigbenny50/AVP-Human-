@@ -29,8 +29,8 @@ public class CosmeticCrafterAnimationDispatcher {
         .build();
 
     private static boolean ready(CosmeticCrafterBlockEntity crafter) {
-        // BLib drops a command silently when the block entity has no animator yet (made on first render) - the
-        // fabricator's Oct 17 fix: the caller retries until this says yes.
+        // BLib silently drops a command when the block entity has no animator yet (made on first render), so the
+        // caller retries until this says yes.
         return crafter.getLevel() != null && crafter.getLevel().isClientSide() && com.blib.internal.client.animation.AzAnimatorAccessor
             .getOrNull(crafter) != null;
     }

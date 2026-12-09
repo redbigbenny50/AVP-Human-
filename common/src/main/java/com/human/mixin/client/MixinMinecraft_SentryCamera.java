@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * [stated] Oct 2 - looking through a turret's camera. The controls are read at the START of the tick, before vanilla
- * handles the key bindings; while looking, attack fires the turret instead of swinging, and use does nothing.
+ * Looking through a turret's camera. Controls are read at the start of the tick, before vanilla handles key bindings;
+ * while looking, attack fires the turret instead of swinging, and use does nothing.
  */
 @Mixin(Minecraft.class)
 public class MixinMinecraft_SentryCamera {
@@ -30,7 +30,7 @@ public class MixinMinecraft_SentryCamera {
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void avp_human$noMiningWhileViewing(boolean attack, CallbackInfo callbackInfo) {
         if (SentryCameraClient.isActive()) {
-            // [stated] Nov 18 - controllers: the resolved attack signal is where Controllable's trigger arrives.
+            // The resolved attack signal is where controller triggers (Controllable) arrive.
             SentryCameraClient.noteAttack(attack);
             callbackInfo.cancel();
         }

@@ -17,11 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A placed universal canister: the same up-to-8-buckets of any fluid, sitting in the world.
- * <p>
- * The fluid is synced to clients with every change so the renderer can show the fill level through the windows; it is
- * the only thing this block entity holds, so the sync is a few bytes.
- * </p>
+ * A placed universal canister: up to 8 buckets of any fluid. The fluid is synced to clients on every change so the
+ * renderer can show the fill level through the windows.
  */
 public class CanisterBlockEntity extends BlockEntity implements com.human.common.gameplay.fluid.FluidEndpoint {
 
@@ -45,13 +42,13 @@ public class CanisterBlockEntity extends BlockEntity implements com.human.common
         return UniversalCanisterItem.CAPACITY;
     }
 
-    /** [stated] Sep 29: pipes feed the TOP. */
+    /** Pipes feed the top. */
     @Override
     public boolean canFill(@org.jetbrains.annotations.Nullable net.minecraft.core.Direction side) {
         return side == null || side == net.minecraft.core.Direction.UP;
     }
 
-    /** [stated] Sep 29: pipes drain the BOTTOM. */
+    /** Pipes drain the bottom. */
     @Override
     public boolean canDrain(@org.jetbrains.annotations.Nullable net.minecraft.core.Direction side) {
         return side == null || side == net.minecraft.core.Direction.DOWN;
@@ -77,9 +74,8 @@ public class CanisterBlockEntity extends BlockEntity implements com.human.common
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Pipes. [stated] Sep 29: "the input port for pipes is the top the export pipe is the bottom". The loader adapters
-    // (NeoForge fluid capability, Fabric Transfer API) expose ONLY these two faces: fill through the top, drain through
-    // the bottom. The canister never pushes - a pipe on the bottom pulls.
+    // Pipes. The loader adapters (NeoForge fluid capability, Fabric Transfer API) expose only two faces: fill through
+    // the top, drain through the bottom. The canister never pushes; a pipe on the bottom pulls.
     // ------------------------------------------------------------------------------------------------------------
 
     /** How much of this fluid would fit / was put in, in millibuckets. */
@@ -123,9 +119,8 @@ public class CanisterBlockEntity extends BlockEntity implements com.human.common
     }
 
     /**
-     * ⚠ FOR TRANSACTIONAL CALLERS ONLY (Fabric's Transfer API): changes the content WITHOUT saving or syncing, because
-     * a transaction may still be rolled back. The caller must call {@link #notifyContentChanged()} once the change is
-     * final.
+     * For transactional callers only (Fabric's Transfer API): changes the content without saving or syncing, since the
+     * transaction may be rolled back. The caller must call {@link #notifyContentChanged()} once it is final.
      */
     @Override
     public void setContentSilently(FluidContent newContent) {
@@ -168,7 +163,7 @@ public class CanisterBlockEntity extends BlockEntity implements com.human.common
 
         var id = ResourceLocation.tryParse(tag.getString(NBT_FLUID));
 
-        // ⚠ An unknown fluid - its mod removed since the canister was filled - loads as empty rather than failing.
+        // An unknown fluid (its mod removed since the canister was filled) loads as empty rather than failing.
         content = id == null
             ? FluidContent.EMPTY
             : FluidContent.of(BuiltInRegistries.FLUID.get(id), Math.min(tag.getInt(NBT_AMOUNT), UniversalCanisterItem.CAPACITY));

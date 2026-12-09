@@ -38,16 +38,11 @@ import java.util.Map;
 import java.util.TreeSet;
 
 /**
- * One pipe end's screen, in two pages of the same screen (so the container never closes between them).
- * <h2>MAIN PAGE</h2> The mode (Auto, Pull, Push, Both, Off), a preview of the filter's first lines, Allow / Block,
- * Priority, the Filter button, and Copy / Paste / Clear.
- * <h2>FILTER PAGE</h2> [stated] Oct 7: "a separate full-size filter screen opened by a Filter button", with a search
- * bar and hot buttons, TAGS, and as many lines as needed ([stated] Oct 8: unlimited). The search takes plain text for
- * items (or fluids), {@code #} for tags and {@code @} for whole mods; with nothing typed it lists the player's own
- * items first. Each line has a "Not enchanted" toggle (items) and a remove button.
+ * One pipe end's screen, in two pages of the same screen so the container never closes between them. The main page has
+ * the mode, a filter preview, Allow / Block, Priority, Filter and Copy / Paste / Clear. The filter page has a search
+ * (plain text, {@code #} tags, {@code @} mods), hot buttons and unlimited lines.
  * <p>
- * Every edit is sent whole as a {@link C2SPipeFilterPayload}; the server applies it to this screen's end and the pipe
- * sends itself back, so every open screen agrees.
+ * Every edit is sent whole as a {@link C2SPipeFilterPayload}; the server applies it and the pipe sends itself back.
  */
 public class PipeEndScreen extends AbstractContainerScreen<PipeEndMenu> {
 
@@ -71,7 +66,7 @@ public class PipeEndScreen extends AbstractContainerScreen<PipeEndMenu> {
 
     private static final String[] PRIORITIES = { "auto", "low", "normal", "high" };
 
-    /** [stated] Oct 7 hot buttons, plus FOOD. Each adds one tag line. */
+    /** Hot buttons. Each adds one tag line. */
     private static final String[][] HOT_BUTTONS = {
         { "ores", "c:ores" },
         { "ingots", "c:ingots" },
@@ -154,12 +149,9 @@ public class PipeEndScreen extends AbstractContainerScreen<PipeEndMenu> {
     }
 
     /**
-     * Oct 14 FIX - the cryofluid report: "still unable to get the cryofluid into his cryochamber". Whether this is a
-     * FLUID pipe is read from the block at the pipe's position, and that position reaches the client in the menu's data
-     * slots - which arrive in the packets AFTER the screen opens (vanilla handles the open-screen packet, running init,
-     * first). So init always saw (0, 0, 0), decided "item pipe", and listed ITEMS: on a fluid pipe the only "cryofluid"
-     * to pick was the bucket ITEM, a line no fluid ever matches - and an Allow filter of it blocked all flow.
-     * Re-checked every tick until the real position is in; the list is rebuilt the moment the answer changes.
+     * Whether this is a fluid pipe comes from the block at the pipe's position, which reaches the client in data slots
+     * after init runs. So it is re-checked every tick until the real position is in, and the list rebuilt when it changes;
+     * otherwise a fluid pipe listed bucket items that no fluid ever matches.
      */
     @Override
     protected void containerTick() {
@@ -203,9 +195,7 @@ public class PipeEndScreen extends AbstractContainerScreen<PipeEndMenu> {
                 var key = BuiltInRegistries.FLUID.getKey(fluid);
                 var name = UniversalCanisterItem.fluidName(fluid);
                 var bucket = fluid.getBucket();
-                // [stated] Oct 14 - "it should treat the bucket and or the fluid the same": the bucket's own name and
-                // id
-                // find the fluid too, so searching "cryofluid bucket" lands on cryofluid.
+                // The bucket's own name and id find the fluid too, so searching "cryofluid bucket" lands on cryofluid.
                 var bucketWords = bucket == Items.AIR
                     ? ""
                     : " " + new ItemStack(bucket).getHoverName().getString() + " " + BuiltInRegistries.ITEM.getKey(bucket);
@@ -292,8 +282,7 @@ public class PipeEndScreen extends AbstractContainerScreen<PipeEndMenu> {
         textResults = false;
 
         if (query.isEmpty() && fluidPipe && minecraft != null && minecraft.player != null) {
-            // [stated] Oct 14 - nothing typed on a FLUID pipe: the fluids of the buckets the player carries first, the
-            // way an item pipe lists the player's own items first. Hold a cryofluid bucket and cryofluid is first.
+            // Nothing typed on a fluid pipe: the fluids of the player's buckets first, as an item pipe lists the player's items.
             var own = new LinkedHashSet<ResourceLocation>();
 
             for (var stack : minecraft.player.getInventory().items) {
@@ -476,10 +465,8 @@ public class PipeEndScreen extends AbstractContainerScreen<PipeEndMenu> {
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (page == Page.FILTER) {
-            // Oct 14 FIX - [stated] "the text from the previous screen overlaps it". AbstractContainerScreen's
-            // renderBackground is "dim the world, THEN renderBg" (read in the 1.21.1 bytecode), and renderBg draws the
-            // whole main page - mode buttons, filter preview, Copy/Paste/Clear, "No lines" - under the filter page.
-            // Only the dimming is wanted here.
+            // Only the dimming is wanted: AbstractContainerScreen.renderBackground also calls renderBg, which draws the whole main
+            // page under the filter page.
             renderTransparentBackground(graphics);
             renderFilterPage(graphics, mouseX, mouseY, partialTick);
             return;
@@ -517,11 +504,8 @@ public class PipeEndScreen extends AbstractContainerScreen<PipeEndMenu> {
             var chosen = mode == setting;
             var hovered = inArea(mouseX, mouseY, x, y, MODE_W, 14);
             graphics.fill(x, y, x + MODE_W, y + 14, chosen ? 0xFF2F6F2F : hovered ? 0xFF6A6A6A : 0xFF4A4A4A);
-            // ⚠ Oct 23 - [stated] the mode is called "Output" again ("Extract" was 38 px on this 31 px button).
-            // "Output"
-            // is 31 px of ink - exactly the button - so it is centred on its INK, not on its advance: vanilla's
-            // centring
-            // counts the blank column after the last letter and would push the "O" one pixel past the left edge.
+            // "Output" is 31 px of ink, exactly the button, so it is centred on its ink: vanilla's centring counts the blank column
+            // after the last letter and would push it a pixel over the edge.
             var label = Component.translatable("message.avp_human.pipe_end." + MODES[mode]);
             var ink = Math.max(0, font.width(label) - 1);
             graphics.drawString(font, label, x + (MODE_W - ink) / 2, y + 3, 0xFFFFFF, true);

@@ -11,7 +11,7 @@ public class TameWolfGoals {
      */
     public static final Goal TAME_WOLF_GOAL = Goal.builder("TameWolfGoal")
         .addPrecondition(TameWolfSensors.HAS_UNTAMED_WOLF_NEARBY.key(), Expressions.Boolean.isTrue())
-        // Oct 5 audit - never mid-fight: it swapped the gun for a bone and walked off.
+        // Never mid-fight, or it swaps the gun for a bone and walks off.
         .addPrecondition(com.blib.api.common.goap.v1.GOAPSensors.HAS_ATTACK_TARGET.key(), Expressions.Boolean.isFalse())
         .addDesiredCondition(TameWolfSensors.HAS_UNTAMED_WOLF_NEARBY.key().asDerived(), Expressions.Boolean.isFalse())
         .build();

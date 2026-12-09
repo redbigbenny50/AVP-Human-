@@ -35,23 +35,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Harvest genes (team-reviewed design, Oct 25/26; products and brushing [stated] Nov 13). Any mob can carry them, xenos
- * included ([stated] "yes because its hilarious") - but never undead, constructs, spirits or bosses, which carry no
- * genes at all.
- * <ul>
- * <li><b>Action genes</b> say HOW: Milkable (bucket), Bowl-feeding (bowl), Shearable (shears), Brushable (brush),
- * Egg-laying (on its own).</li>
- * <li><b>What comes out</b>: a bucket draws the carrier's substance genes (Milk, Slime, Honey, Ink) and any bucket
- * product genes; shears, brush and bowl give the carrier's PRODUCT genes for that tool (an armadillo's scutes injected
- * into a pig), and with none, what the carrier's own species gives (its harvest_products file, else the defaults - see
- * HarvestProducts).</li>
- * <li>More than one thing for a tool: using it opens a selection wheel to pick one - any tool, not only the
- * bucket.</li>
- * <li><b>Cooldown:</b> each action gene has its own: 2 minutes at the lowest dose, shrinking to 30 seconds at the cap.
- * Egg-laying uses the same timer as its laying interval.</li>
- * <li>Where vanilla already does exactly the same thing (milking a cow or goat, shearing a sheep, a bowl on a
- * mooshroom, brushing an armadillo, a chicken laying) vanilla is left alone.</li>
- * </ul>
+ * Harvest genes. Any mob can carry them except undead, constructs, spirits and bosses. Action genes say how (bucket,
+ * bowl, shears, brush, or laying eggs); a bucket draws substance genes (Milk, Slime, Honey, Ink), and other tools give
+ * the carrier's product genes for that tool, else its species' products (see HarvestProducts). Several options open a
+ * selection wheel. Each action gene's cooldown runs from 2 minutes at the lowest dose to 30 seconds at the cap. Where
+ * vanilla already does the same thing (milking a cow, shearing a sheep), vanilla is left alone.
  */
 public final class HarvestGenes {
 
@@ -62,7 +50,7 @@ public final class HarvestGenes {
     /** How far the player may be from the mob when the wheel's pick arrives. */
     private static final double PICK_RANGE_SQR = 8.0 * 8.0;
 
-    /** ⚠ New tools go at the END: cooldowns are saved by ordinal. */
+    /** New tools go at the end: cooldowns are saved by ordinal. */
     public enum Tool {
 
         BUCKET(1, Genes.MILKABLE),
@@ -374,8 +362,8 @@ public final class HarvestGenes {
     }
 
     /**
-     * The wheel's pick. ⚠ Re-checks everything: the player, the tool in hand, the mob, the option (worked out again, so
-     * a stale or forged index can only ever pick something the mob really gives) and the cooldown.
+     * The wheel's pick. Re-checks the player, the tool in hand, the mob, the option (recomputed, so a stale or forged
+     * index can only pick something the mob really gives) and the cooldown.
      */
     public static void handlePick(C2SHarvestPickPayload payload, Player player) {
         var tool = Tool.byOrdinal(payload.tool());

@@ -21,9 +21,8 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 /**
- * The vaporizer. [stated] Oct 17: Industrial (crafted), Weyland-Yutani and USCM editions - one machine, three skins -
- * plus the one invisible top block they all share. It runs on the shared machine code as
- * {@link ElectricMachineKind#VAPORIZER}.
+ * The vaporizer: Industrial (crafted), Weyland-Yutani and USCM editions plus one shared invisible top block.
+ * Runs on the shared machine code as {@link ElectricMachineKind#VAPORIZER}.
  */
 public final class HumanVaporizer {
 
@@ -80,7 +79,7 @@ public final class HumanVaporizer {
 
     private HumanVaporizer() {}
 
-    /** The fabricator's: steel-strong, see-through for the model, and never pushed by a piston (it is two blocks). */
+    /** Steel-strong, see-through for the model, and never pushed by a piston (it is two blocks). */
     private static BlockBehaviour.Properties properties() {
         return BlockBehaviour.Properties.of()
             .mapColor(MapColor.METAL)

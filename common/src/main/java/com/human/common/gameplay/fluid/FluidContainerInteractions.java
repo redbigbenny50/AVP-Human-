@@ -24,13 +24,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Buckets and canisters used on any {@link FluidEndpoint} - the placed canister and the fluid tank share this.
- * <ul>
- * <li>Empty bucket: takes one bucket out and gives a bucket of that fluid. [stated] Sep 29.</li>
- * <li>Full bucket (any mod's): pours one bucket in and gives the empty bucket back.</li>
- * <li>Universal canister: pours one bucket in if it holds fluid the endpoint can take, otherwise draws one out.</li>
- * </ul>
- * One bucket per click, both ways - one fill level on a placed canister.
+ * Buckets and canisters used on any {@link FluidEndpoint} (the placed canister and the fluid tank). An empty bucket
+ * draws one bucket out; a full bucket (any mod's) pours one in; a universal canister pours in if the endpoint can take
+ * its fluid, otherwise draws out. One bucket per click.
  */
 public final class FluidContainerInteractions {
 

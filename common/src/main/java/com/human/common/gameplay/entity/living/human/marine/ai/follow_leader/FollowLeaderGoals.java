@@ -8,19 +8,12 @@ import com.just.ai.goap.goal.Goal;
 public class FollowLeaderGoals {
 
     /**
-     * ⚠ The fall-back exclusion is load-bearing, not tidiness.
-     * <p>
-     * Following claims the MOVE mask, and so does a withdrawal, so BLib's resolver lets only one of them run and
-     * rejects whichever asked second. "Close to the leader" is under three blocks, which a marine in a firefight is
-     * almost never inside - so the follow plan finishes and re-plans constantly, and the two behaviours end up trading
-     * the mask tick by tick. The marine is pulled toward its leader and pushed away from its attacker in alternating
-     * bursts: fast movement, no ground gained. Making them mutually exclusive by condition rather than by race is the
-     * fix.
+     * Excludes falling back on purpose: following and withdrawing both claim the MOVE mask, and a marine in a fight is
+     * rarely within three blocks of its leader, so the two would trade the mask tick by tick and gain no ground.
      */
     public static final Goal STAY_CLOSE_TO_LEADER_GOAL = Goal.builder("StayCloseToLeaderGoal")
         .addPrecondition(FallBackSensors.IS_FALLING_BACK.key(), Expressions.Boolean.isFalse())
-        // ⚠ Same reason as the line above: holding fighting distance also claims MOVE, and two plans trading
-        // that mask tick by tick is exactly what made marines run side to side instead of anywhere.
+        // Same reason: holding fighting distance also claims MOVE.
         .addPrecondition(StandoffSensors.SHOULD_MAINTAIN_STANDOFF.key(), Expressions.Boolean.isFalse())
         .addPrecondition(FollowLeaderSensors.IS_CLOSE_TO_LEADER.key(), Expressions.Boolean.isFalse())
         .addDesiredCondition(FollowLeaderSensors.IS_CLOSE_TO_LEADER.key().asDerived(), Expressions.Boolean.isTrue())

@@ -12,18 +12,12 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Forms cryotanks. [stated] Oct 1-2: a tank is a SOLID box of cryotank blocks like the fluid tanks - a 4x4x4 needs 64
- * blocks - up to 15x15x15, and one block on its own is a 1x1x1 tank.
- * <h2>When it runs</h2> On every place and break, and never from a tick. [stated] Oct 1: placing or breaking re-forms
- * the structure and loads the few chunks it needs - and it must never skip, leaving blocks pointing at a master that is
- * gone (the fluid tank's fluid-loss bug). So the walk reads the blocks it needs even where that loads their chunk; a
- * 15x15x15 box spans at most 4 chunks.
- * <h2>Shapes that are not a square-based box</h2> A cluster that is not a complete box on a SQUARE base - an L, a box
- * with a hole, a 1x3 or 2x4 footprint - is not one tank: every block in it becomes its own 1x1x1 tank until the player
- * finishes the shape.
- * <h2>Specimens survive a re-form</h2> Every specimen in the cluster is lifted out first and put back into whichever
- * new tank now covers its old master - if that tank is free and still big enough. Only a specimen with nowhere to go is
- * released, and then at its old tank, awake.
+ * Forms cryotanks: a solid box of cryotank blocks on a square base, up to 15x15x15; a single block is a 1x1x1 tank.
+ * Any other cluster shape (an L, a hole, a 1x3 footprint) leaves every block its own 1x1x1 tank.
+ * <p>
+ * Runs on every place and break, never from a tick, and never skips: it loads the chunks it needs (at most 4). Specimens
+ * are lifted out and put back into whichever new tank covers their old master if it is free and big enough; only a
+ * specimen with nowhere to go is released, awake, at its old tank.
  */
 public final class CryotankFormation {
 
@@ -89,8 +83,7 @@ public final class CryotankFormation {
         }
 
         int sx = maxX - minX + 1, sy = maxY - minY + 1, sz = maxZ - minZ + 1;
-        // [stated] Oct 2: the base must be SQUARE - 1x1, 2x2, 3x3 ... up to 15x15 - at any height up to 15. A 1x3 or
-        // 2x4 footprint does not form.
+        // The base must be square (1x1 up to 15x15) at any height up to 15; a 1x3 or 2x4 footprint does not form.
         var isBox = cluster.size() < MAX_WALK && sx == sz && sx <= MAX_SIZE && sy <= MAX_SIZE
             && (long) sx * sy * sz == cluster.size();
 
@@ -100,8 +93,8 @@ public final class CryotankFormation {
             var state = level.getBlockState(pos);
 
             if (state.getBlock() instanceof CryotankBlock block) {
-                // ⚠ The SAME block in a new state: onRemove/onPlace see their own block and do nothing, the block
-                // entity survives, and UPDATE_CLIENTS without neighbour updates keeps this from cascading.
+                // The same block in a new state: onRemove/onPlace see their own block and do nothing, the block entity
+                // survives, and UPDATE_CLIENTS without neighbour updates keeps this from cascading.
                 var look = isBox
                     ? block.shapeState(true, pos.getX() - minX, pos.getY() - minY, pos.getZ() - minZ, sx, sy, sz)
                     : block.shapeState(false, 0, 0, 0, 1, 1, 1);
@@ -125,7 +118,7 @@ public final class CryotankFormation {
             var placed = false;
 
             if (level.getBlockEntity(targetPos) instanceof CryotankBlockEntity target && !target.hasSpecimen()) {
-                // Oct 24 - measured by the frozen body and pose, like a fresh freeze, not by the stored hitbox.
+                // Measured by the frozen body and pose, like a fresh freeze, not by the stored hitbox.
                 var frozen = CryoSpecimens.frozenSize(specimen.tag(), specimen.width(), specimen.height());
                 var specimenId = net.minecraft.resources.ResourceLocation.tryParse(specimen.tag().getString("id"));
                 var scale = specimenId == null
@@ -156,10 +149,8 @@ public final class CryotankFormation {
                     true
                 )
             ) {
-                // ⚠ A release can fail (a UUID clash, a damaged save). The specimen must never be dropped on the floor
-                // of
-                // the code: it goes into any free tank in the cluster, fit or not, and only if there is none is it
-                // lost.
+                // A release can fail (a UUID clash, a damaged save). The specimen then goes into any free tank in the
+                // cluster, fit or not, and is lost only if there is none.
                 stash(level, cluster, specimen.tag(), specimen.width(), specimen.height());
             }
         }
@@ -182,14 +173,10 @@ public final class CryotankFormation {
         return false;
     }
 
-    /** Re-forms every distinct cluster touching {@code pos} - used after a block is broken out of a tank. */
     /**
-     * [stated] Nov 19 - repairs a tank whose saved positions belong to another place: one placed by a structure (the
-     * saved master and owner are the absolute positions of the world it was built in), or turned with that structure.
-     * Every block in the cluster that holds a specimen but no longer counts as its own master is made its own master
-     * again - otherwise {@link #reform} would not collect the specimen and it would be lost - and then the cluster is
-     * re-formed from the blocks as they now stand: shape, master corner, edge states. The owner is dropped by the
-     * re-form; the controller reached by the conduits claims the tank again on its next scan.
+     * Repairs a tank whose saved positions belong to another place, e.g. one placed or rotated by a structure. Each block
+     * holding a specimen but no longer its own master becomes its own master again, so {@link #reform} collects the
+     * specimen, then the cluster is re-formed. The controller on the conduits reclaims the tank on its next scan.
      */
     public static void repairStale(ServerLevel level, BlockPos start) {
         if (!(level.getBlockState(start).getBlock() instanceof CryotankBlock)) {
@@ -207,6 +194,7 @@ public final class CryotankFormation {
         reform(level, start);
     }
 
+    /** Re-forms every distinct cluster touching {@code pos} - used after a block is broken out of a tank. */
     public static void reformAround(ServerLevel level, BlockPos pos) {
         Set<BlockPos> done = new HashSet<>();
 

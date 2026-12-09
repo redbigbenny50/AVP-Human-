@@ -21,14 +21,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * {@code avp_human:fabricating} - an ingredient LIST for things only a fabricator makes: the W-Y and USCM editions,
- * which have no crafting-table recipe at all. Only the fabricator reads these; no grid ever matches one.
- *
- * <pre>
- * { "type": "avp_human:fabricating",
- *   "ingredients": [ { "ingredient": { "item": "minecraft:chest" }, "count": 1 }, ... ],
- *   "result": { "id": "avp_human:uscm_pallet_load_1x1", "count": 1 } }
- * </pre>
+ * {@code avp_human:fabricating}: an ingredient list for things only a fabricator makes (the W-Y and USCM editions).
+ * No crafting grid ever matches one. Format: {@code {"type", "ingredients": [{"ingredient", "count"}, ...], "result"}}.
  */
 public class FabricatingRecipe implements Recipe<RecipeInput> {
 

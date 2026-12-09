@@ -16,19 +16,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.inventory.InventoryMenu;
 
 /**
- * Paints the liquid inside a placed canister with the fluid's OWN texture - water ripples, lava crawls and glows, any
- * mod's fluid looks like itself. [stated] Sep 29: option B.
- * <h2>HOW IT USES HIS MODEL</h2> The model has eight groups, {@code gFill_1} to {@code gFill_8}, each the whole liquid
- * shape at one fill level. The renderer's bone filter hides all eight, so his own (empty) fill texture never draws;
- * this layer then takes the group for the current level and draws ITS cubes with the fluid's texture. Only the geometry
- * comes from his model, so the liquid is exactly his shape.
- * <h2>⚠ WHY IT DRAWS FROM {@code gLiquidLevel}</h2> BLib calls a layer's {@code renderForBone} after that bone's
- * transform is applied, and only for bones it actually renders (read from {@code AzModelRenderer.renderRecursively}).
- * The fill groups are filtered out, so they never get that call - but their parent {@code gLiquidLevel} does, and every
- * fill group has a zero pivot and no rotation, so its cubes are in exactly the parent's space. Cube vertices are stored
- * in block units (BLib divides by 16 when baking).
- * <h2>TEXTURE SCALE</h2> One fluid pixel per model pixel: a face 10 pixels wide shows 10/16 of the fluid sprite, never
- * a squashed whole one.
+ * Paints the liquid in a placed canister with the fluid's own texture. The model has fill groups {@code gFill_1} to
+ * {@code gFill_8}, one per level; the renderer hides them all and this layer redraws the current one's cubes with the
+ * fluid sprite, one texel per model pixel. It draws from the parent {@code gLiquidLevel}, because BLib only calls
+ * {@code renderForBone} for rendered bones and the fill groups share its space (zero pivot, no rotation).
  */
 public class CanisterFluidLayer implements AzRenderLayer<Long, CanisterBlockEntity> {
 

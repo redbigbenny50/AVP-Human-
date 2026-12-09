@@ -23,31 +23,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The quarry's digging ([stated] Oct 5: "mines an entire chunk layer by layer, then moves to the next ... a whole chunk
- * before coming back up and moving to the next chunk").
- * <h2>COST - [stated] Oct 15: "we want to keep things low cost"</h2>
- * <ul>
- * <li><b>A fixed budget per tick.</b> A layer is 256 positions spread evenly over its {@code secondsPerLayer}: 0.64 a
- * tick at the base 20 s, 3.2 at the fastest 4 s. Nothing ever scans a layer or a chunk in one go.</li>
- * <li><b>Breaks blocks like a player.</b> Nov 5 - [stated] "when the quarry breaks a block anything using that block
- * would behave as if the player broke the block so anything with gravity falls anything mounted to it pops". Mined
- * blocks are removed with the normal updates ({@code UPDATE_ALL}): torches, signs and rails on them pop, sand and
- * gravel fall, portals collapse. Entities mounted on a mined block (item frames, paintings, leash knots, other mods'
- * block-attached entities) pop at once, their drops into storage. Liquids still cannot pour into the chunk being dug:
- * QuarryDigSeal holds them, whatever the updates. (It used to skip neighbour updates to keep sand and water still - my
- * choice, now replaced by his ruling.)</li>
- * <li><b>Air costs one state read.</b> The claim check (a break event) and the loot roll run only for real blocks.</li>
- * <li><b>Structures are looked up once per chunk</b>, from the chunk's own structure references, never per block.</li>
- * <li><b>Clients hear about it once per layer</b> (every 4-20 s), not per block; the renderer glides between.</li>
- * <li><b>Never loads a chunk.</b> An unloaded work chunk just waits.</li>
- * </ul>
+ * The quarry's digging: a whole chunk layer by layer, top to bottom, then the next chunk.
+ * <p>
+ * Kept cheap: a fixed budget per tick (a layer's 256 positions spread over {@code secondsPerLayer}); blocks removed
+ * with normal updates so attached blocks pop and gravel falls, while QuarryDigSeal keeps liquids out; air costs one
+ * read; structures looked up once per chunk; clients updated once per layer; and it never loads a chunk.
  */
 final class QuarryMiner {
 
     /** Positions in one chunk layer. */
     static final int LAYER = 16 * 16;
 
-    /** Blocks a second the cutter rises at, and the head travels at, between chunks - the renderer uses the same. */
+    /** Blocks per tick the cutter rises and (below) the head travels between chunks; the renderer uses the same. */
     static final double RISE_PER_TICK = 0.5D;
 
     static final double TRAVEL_PER_TICK = 0.25D;
@@ -90,7 +77,7 @@ final class QuarryMiner {
     /** The liquid that last did not fit in the tank. Null = not stuck. */
     private net.minecraft.world.level.material.@org.jetbrains.annotations.Nullable Fluid stuckFluid;
 
-    /** Drops that did not fit; mining waits until they do ([stated] Oct 15: "stops until space is made"). */
+    /** Drops that did not fit; mining waits until they do. */
     private final List<ItemStack> overflow = new ArrayList<>();
 
     /** Highest Y of any structure piece in the current chunk, or MIN_VALUE for none. Looked up once per chunk. */
@@ -179,10 +166,8 @@ final class QuarryMiner {
             return QuarryTerminalBlockEntity.Status.STORAGE_FULL;
         }
 
-        // ⚠ Oct 16 fix - stay FULL until there is really room. Before, on ticks where the dig budget had not yet built
-        // up to a whole block the scan stopped early and reported MINING, then the next tick hit the same block and
-        // reported FULL again - so the status, and the terminal's screen with it, flipped every tick. While stuck, only
-        // the drops that did not fit are checked (no block is read or rolled) until they would.
+        // Stay FULL until there is really room, or the status (and the terminal screen) flips every tick between MINING
+        // and FULL. While stuck only the waiting drops are checked; no block is read or rolled.
         if (stuckDrops != null) {
             if (!fits(stuckDrops)) {
                 return QuarryTerminalBlockEntity.Status.STORAGE_FULL;
@@ -210,7 +195,7 @@ final class QuarryMiner {
             return QuarryTerminalBlockEntity.Status.READY;
         }
 
-        // Oct 17 - the whole area inside the frame is cleared by the lasers once, before the first cut.
+        // The whole area inside the frame is cleared by the lasers once, before the first cut.
         if (!areaCleared) {
             return clearArea(level, chunks);
         }
@@ -227,7 +212,7 @@ final class QuarryMiner {
             terminal.miningMoved();
         }
 
-        // Oct 17 - the bottom was reached: the chunk is checked before the drill may leave it.
+        // The bottom was reached: the chunk is checked before the drill may leave it.
         if (verifying) {
             return verify(level, target, chunks);
         }
@@ -241,18 +226,16 @@ final class QuarryMiner {
 
         var drain = terminal.settings().get(QuarrySettings.Option.DRAIN_LIQUIDS);
 
-        // Oct 18: keep liquid out of this chunk while it is dug, however it arrives (QuarryDigSeal) - except an ocean
-        // or
-        // river chunk with DRAIN OFF, where the sea is meant to carry on down the hole.
+        // Keep liquid out of this chunk while it is dug (QuarryDigSeal), except an ocean or river chunk with DRAIN off,
+        // where the sea is meant to carry on down the hole.
         if (waterChunk && drain == DRAIN_OFF) {
             QuarryDigSeal.clear(this);
         } else {
             QuarryDigSeal.set(this, level, target, terminal.bottomY(), terminal.startY());
         }
 
-        // [stated] Oct 15: "if a layer is all air it should skip to the next layer". Empty positions cost no time -
-        // only real digging spends the budget - so an empty layer goes by in one tick, and a whole empty chunk
-        // SECTION (16 layers of nothing: sky, a big cave) is skipped in one step from the section's own air flag.
+        // Empty positions cost no time, so an empty layer passes in one tick, and an all-air chunk section (16 layers)
+        // is skipped in one step from the section's own air flag.
         for (int scanned = 0; scanned < MAX_SCAN_PER_TICK; scanned++) {
             if (cursor == 0 && skipEmptySection(level, target)) {
                 sectionSkips++;
@@ -265,20 +248,20 @@ final class QuarryMiner {
                 continue;
             }
 
-            // One reused position for the scan (up to a layer's 256 reads a tick through empty space); a fresh, fixed
-            // one is made only for a spot that is actually worked.
+            // One reused position for the scan (up to 256 reads a tick through empty space); a fresh one only for a
+            // spot that is actually worked.
             probe.set(target.getMinBlockX() + (cursor & 15), layerY, target.getMinBlockZ() + (cursor >> 4));
 
             var state = level.getBlockState(probe);
 
-            // [stated] Nov 28: "whenever the layer has bedrock the drill cant go any lower" - see bedrockFloorY.
+            // A layer with bedrock is the last one the drill digs - see bedrockFloorY.
             if (state.is(net.minecraft.world.level.block.Blocks.BEDROCK) && layerY > bedrockFloorY) {
                 bedrockFloorY = layerY;
                 terminal.setChanged();
             }
 
-            // [stated] Oct 18: PRESERVE STRUCTURES on = anything inside a structure's box is left alone, and the drill
-            // carries on past it to the bottom. Skipped like air: no time spent, nothing removed.
+            // PRESERVE STRUCTURES: anything inside a structure's box is left alone and the drill carries on past it.
+            // Skipped like air: no time spent, nothing removed.
             if (!isEmpty(state, drain) && !preserved(level, probe, target, state)) {
                 if (carry < 1.0D) {
                     break;
@@ -320,26 +303,14 @@ final class QuarryMiner {
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Clearing the frame - Oct 17 FIX: [stated] "the laser is supposed to clear out any blocks along the frame or the
-    // internal area" ... "everything in the frame"
+    // Clearing the frame: the lasers clear everything inside the frame before the first cut
     // ------------------------------------------------------------------------------------------------------------
 
     /*
-     * The dig starts at the terminal's own level and works DOWN, and the frame build only atomized the blocks standing
-     * where a frame block went (the Oct 15 ruling, now reversed) - so nothing inside the frame above the dig was ever
-     * touched: trees stood in the middle of the area, and grass was left floating once the ground under it was cut (the
-     * drill removes blocks without neighbour updates - a full update per block would cost far too much - so a plant is
-     * never told its ground went). Now, before the first cut, the lasers sweep every column of the whole selected area:
-     * - INSIDE THE FRAME - from the terminal's level up to the top of the frame and the 2 air blocks above it (the 7
-     * blocks the gantry and the head travel through) - EVERYTHING is atomized, whatever it is. - ABOVE THE FRAME, up to
-     * the top of what is there - only plants and trees, so a tall tree goes whole while a hill or a build higher than
-     * the frame is left alone. Atomized like the frame build's: gone, nothing dropped. Never touched, anywhere:
-     * anything with a block entity, unbreakable blocks, the quarry itself, liquids, and anything a claim or protection
-     * mod refuses the owner. It is done ONCE per job (a new area, or a finished one started again), across every chunk,
-     * before any digging - so the gantry never travels through anything. A quarry already running when this lands
-     * sweeps its area once when it next loads, then carries on where it was. COST: a few columns a tick, each a handful
-     * of reads (7 inside the frame, and down from the top of what is there above it); at most ZAPS_PER_TICK blocks go a
-     * tick and one laser is drawn a tick.
+     * Before the first cut of a job, the lasers sweep every column of the area: inside the frame (terminal level to 2
+     * above the frame) everything is atomized; above that only plants and trees, so tall trees go but hills stay. Never
+     * touched: block entities, unbreakable blocks, the quarry, liquids, and anything a claim mod refuses the owner.
+     * Nothing drops. Bounded to CLEAR_COLUMNS_PER_TICK columns and ZAPS_PER_TICK blocks a tick.
      */
 
     /** The frame's inside: the 4-block gap, the frame's own level and the 2 air blocks above it. */
@@ -473,9 +444,8 @@ final class QuarryMiner {
     }
 
     /**
-     * DRAIN LIQUIDS on: a liquid in the dig is taken out. A SOURCE goes into the tank as a bucket (COLLECT) or is
-     * deleted (VOID); flowing liquid is just cleared. With COLLECT and no room in the tank - full, or holding a
-     * different liquid - it waits, like a full storage.
+     * DRAIN LIQUIDS on: a source block goes into the tank as a bucket (COLLECT) or is deleted (VOID); flowing liquid is
+     * just cleared. With COLLECT and no room in the tank it waits, like a full storage.
      */
     private Result drainLiquid(ServerLevel level, BlockPos at, BlockState state, int drain) {
         var fluid = state.getFluidState();
@@ -524,23 +494,19 @@ final class QuarryMiner {
     private static final int CLEAR_PER_TICK = 16;
 
     /**
-     * Empties a dug spot. If liquid touches it ([stated] Oct 15: "edge fluids held back by a CONTAINMENT FIELD that
-     * clears when the drill moves on"), a field block takes its place instead of air, so the sea, a river or the lake
-     * beside the hole cannot pour in while the drill works. Five fluid reads per dug block - nothing per tick.
+     * Empties a dug spot. If liquid touches it, a containment field block takes its place instead of air, so nearby
+     * water cannot pour in while the drill works; the field clears when the drill moves on. Five fluid reads per dug
+     * block.
      */
     private void clear(ServerLevel level, BlockPos at) {
-        // Oct 31 - read before it is replaced: a portal frame block must tell its portal it is gone, whatever replaces
-        // it.
+        // Read before it is replaced: a portal frame block must tell its portal it is gone.
         var removed = level.getBlockState(at);
 
-        // Nov 5 - [stated] broken like a player: whatever is mounted on this block pops now (drops into storage).
+        // Broken like a player: whatever is mounted on this block pops now (drops into storage).
         popAttached(level, at);
 
-        // [stated] Oct 15: "Ocean or river chunks should just pass through the water without draining it. Basically
-        // treating it like air. Unless the player selects drain or void." So there, with DRAIN OFF, a dug spot that
-        // water touches simply becomes water - the sea carries on down the hole as the drill goes, as if it were air
-        // the drill was passing through. No field, nothing to take down later, and no flowing: a still water block
-        // is set straight in, one write like the air it replaces.
+        // Ocean or river chunk with DRAIN off: a dug spot that water touches simply becomes still water, so the sea
+        // carries on down the hole as if the drill were passing through air. No field, nothing to take down later.
         if (waterChunk && terminal.settings().get(QuarrySettings.Option.DRAIN_LIQUIDS) == DRAIN_OFF) {
             for (var side : POUR_SIDES) {
                 if (level.getFluidState(at.relative(side)).is(net.minecraft.tags.FluidTags.WATER)) {
@@ -553,8 +519,8 @@ final class QuarryMiner {
 
         for (var side : POUR_SIDES) {
             if (!level.getFluidState(at.relative(side)).isEmpty()) {
-                // Nov 5 - broken like a player first (torches and signs on it pop, as for any mined block), then the
-                // field goes in, in the same tick: liquid only moves on its own later tick, so it never gets through.
+                // Broken like a player first (attached blocks pop), then the field goes in the same tick: liquid only
+                // moves on its own later tick, so it never gets through.
                 level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 level.setBlock(
                     at,
@@ -577,11 +543,9 @@ final class QuarryMiner {
     }
 
     /**
-     * Nov 5 - [stated] "anything mounted to it pops": the block-attached entities on {@code at} - item frames, glow
-     * item frames, paintings, leash knots and any other mod's block-attached entity - come off now, the way vanilla
-     * pops them (discard, then drop), instead of waiting for vanilla's own check every 5 s, which a solid containment
-     * field would also fool. [stated] Their drops go "into the quarry's storage, like mined blocks". A map-art frame
-     * set as fixed stays, as in vanilla. A leash knot's leashed animals let go and their leads go to storage.
+     * Pops the block-attached entities on {@code at} (item frames, paintings, leash knots, other mods') now, the way
+     * vanilla does, instead of waiting for vanilla's 5 s check, which a solid field block would also fool. Drops go
+     * into the quarry's storage. Fixed frames stay; a leash knot's animals let go and the leads go to storage.
      */
     private void popAttached(ServerLevel level, BlockPos at) {
         var block = new net.minecraft.world.phys.AABB(at);
@@ -654,16 +618,8 @@ final class QuarryMiner {
     }
 
     /**
-     * Oct 31 - player report: the quarry mined a nether portal's obsidian frame and the portal stayed, floating.
-     * <p>
-     * Nov 5: mined blocks now get the normal updates, so a portal collapses on its own; this stays as a harmless second
-     * nudge. Originally: the quarry removed blocks WITHOUT telling their neighbours (UPDATE_KNOWN_SHAPE): told, sand
-     * and gravel above the dig would start falling in and water would start flowing in. But a portal is unbreakable, so
-     * the quarry never mines it, and it only collapses when told its frame changed. So just portals are told: for each
-     * portal block next to the one removed, the normal "neighbour changed" update runs, the portal sees its frame is
-     * broken and collapses - the whole portal, as when a player breaks the obsidian. Only obsidian (the only block a
-     * portal frame is made of) is checked, so ordinary mining costs nothing extra.
-     * </p>
+     * Tells portal blocks next to a removed obsidian block that their frame changed, so the portal collapses as when a
+     * player breaks it. Normal block updates already do this; this is a cheap second nudge (obsidian only).
      */
     static void collapsePortalsAround(ServerLevel level, BlockPos removed, BlockState removedState) {
         if (!removedState.is(Blocks.OBSIDIAN)) {
@@ -766,8 +722,8 @@ final class QuarryMiner {
     }
 
     /**
-     * At the start of a layer: if the whole 16-high chunk section it is in holds only air, drop straight to the layer
-     * under that section - one flag read instead of thousands of block reads. True if it skipped.
+     * At the start of a layer: if its whole 16-high chunk section is air, drop straight below that section - one flag
+     * read instead of thousands. True if it skipped.
      */
     private boolean skipEmptySection(ServerLevel level, ChunkPos target) {
         var chunk = level.getChunk(target.x, target.z);
@@ -786,9 +742,9 @@ final class QuarryMiner {
     }
 
     /**
-     * Mines one position. Returns false only when its drops would not fit - the block then stays exactly as it was.
-     * Skipped (returns true): air, liquids (phase 4b), unbreakable blocks, the quarry's own frame and terminal, and
-     * anything a claim or protection mod refuses to the quarry's owner.
+     * Mines one position. Returns false only when its drops would not fit, leaving the block untouched. Skipped
+     * (returns true): air, liquids (handled by DRAIN LIQUIDS), unbreakable blocks, the quarry's own blocks, and
+     * anything a claim or protection mod refuses the owner.
      */
     private Result mine(ServerLevel level, BlockPos at, BlockState state) {
         if (state.isAir() || state.getDestroySpeed(level, at) < 0.0F) {
@@ -803,7 +759,7 @@ final class QuarryMiner {
         }
 
         if (!QuarryProtection.check(level, at, terminal.ownerId())) {
-            // Oct 18 diagnostic: counted, so the chunk's log line shows if a claim or protection mod refused blocks.
+            // Counted, so the chunk's log line shows if a claim or protection mod refused blocks.
             refusedBlocks++;
             return Result.DONE;
         }
@@ -827,9 +783,8 @@ final class QuarryMiner {
                 }
             }
 
-            // ⚠ Final-pass DUPLICATION fix: some containers drop WITH their contents inside (a shulker box's loot
-            // copies them into the item). The drops above were rolled while it was still full, so storing them as
-            // well as the emptied contents gave everything twice. Rolled again now it is empty.
+            // Some containers drop with their contents inside (a shulker box), so drops rolled while full would
+            // duplicate the emptied contents. Rolled again now it is empty.
             drops = drops(level, at, state);
         }
 
@@ -846,15 +801,15 @@ final class QuarryMiner {
     private List<ItemStack> drops(ServerLevel level, BlockPos at, BlockState state) {
         var blockEntity = level.getBlockEntity(at);
 
-        // [stated] Oct 15: "spawners collected keeping their type".
+        // Spawners are collected keeping their type.
         if (state.is(Blocks.SPAWNER) && terminal.settings().get(QuarrySettings.Option.PRESERVE_SPAWNERS) == 0 && blockEntity != null) {
             var spawner = new ItemStack(Items.SPAWNER);
 
             BlockItem.setBlockEntityData(spawner, BlockEntityType.MOB_SPAWNER, blockEntity.saveWithoutMetadata(level.registryAccess()));
 
-            // Marked as the quarry's, so it can be placed back WITH its mob in survival
-            // (MixinBlockItem_QuarriedSpawner;
-            // vanilla only allows that for operators). Other spawners with data still need an operator.
+            // Marked as the quarry's, so it can be placed back with its mob in survival
+            // (MixinBlockItem_QuarriedSpawner); vanilla only allows that for operators. Other spawners with data still
+            // need an operator.
             var marker = new CompoundTag();
 
             marker.putBoolean("avp_human_quarried", true);
@@ -929,21 +884,14 @@ final class QuarryMiner {
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // The completion check - Oct 17: [stated] "quarries when having all speed cards installed start a chunk even when
-    // the first isnt finished" ... yes to the check and the log
+    // The completion check
     // ------------------------------------------------------------------------------------------------------------
 
     /*
-     * Reaching the bottom no longer moves the drill on by itself. It first re-reads the chunk, from the top of the dig
-     * down to the bottom, and if anything it should have dug is still there - for ANY reason: a section skip that leapt
-     * over blocks, sand or gravel that fell in, something placed into the pit - it goes back up to the highest such
-     * layer and digs on from there. Only a chunk that passes moves the drill on. What counts as left over is exactly
-     * what the drill digs: not air, not a liquid it was told to leave (DRAIN OFF), not unbreakable, not the quarry's
-     * own blocks, not claimed or protected from the owner. Liquids it WAS told to drain count only as source blocks -
-     * flowing liquid that keeps arriving from outside could send it back forever. For the same reason it is sent back
-     * at most MAX_RECHECKS times per chunk; after that it moves on and says so. COST: nothing is removed during the
-     * check - it only reads, VERIFY_READS_PER_TICK positions a tick, so a deep chunk (256 x ~130 layers, about 33,000
-     * reads) is checked in a handful of ticks.
+     * Reaching the bottom does not move the drill on by itself. The chunk is re-read top to bottom; if anything it
+     * should have dug is still there (skipped, fallen in, placed), it goes back up to the highest such layer. Drainable
+     * liquids count only as sources, so inflow cannot loop it, and it goes back at most MAX_RECHECKS times per chunk.
+     * Read-only, VERIFY_READS_PER_TICK positions a tick.
      */
 
     private static final int VERIFY_READS_PER_TICK = 8192;
@@ -968,16 +916,8 @@ final class QuarryMiner {
     private int sectionSkips;
 
     /**
-     * [stated] Nov 28: "the server has abyssia which seems to make the world lower than bedrock so the drill needs to
-     * stop mining once it hits bedrock even if it thinks theres more blocks under it. whenever the layer has bedrock
-     * the drill cant go any lower."
-     * <p>
-     * The highest layer of THIS chunk in which the drill has met bedrock, or MIN_VALUE if it has met none. That layer
-     * is finished (everything in it that can be dug is dug), and then the chunk is done: the drill never starts a layer
-     * under it, and the completion check stops there too, so blocks under the bedrock never send it back down. Kept per
-     * chunk, cleared when the drill moves to the next one, and saved, so a restart in the middle of the layer does not
-     * forget it.
-     * </p>
+     * The highest layer of this chunk where the drill met bedrock, or MIN_VALUE. Nothing below it is dug or rechecked
+     * (some world generators put blocks under bedrock). Per chunk, saved, cleared when the drill moves on.
      */
     private int bedrockFloorY = Integer.MIN_VALUE;
 
@@ -1070,7 +1010,7 @@ final class QuarryMiner {
         return QuarryProtection.check(level, at, terminal.ownerId());
     }
 
-    /** [stated] Oct 17: one log line every time the drill leaves a chunk, saying why. */
+    /** One log line every time the drill leaves a chunk, saying why. */
     private void logMove(ChunkPos target, String reason) {
         com.human.Human.LOGGER.info(
             "[Quarry {}] chunk {},{} ({} of {}): {} - dig at y {}, {} empty section(s) skipped, {} re-check(s), {} block(s) refused by protection",
@@ -1134,19 +1074,9 @@ final class QuarryMiner {
      * references - looked up once when a chunk starts, never per block.
      */
     /**
-     * [stated] Oct 18 - PRESERVE STRUCTURES: whether {@code at} is inside the box of any structure piece in its chunk.
-     * Off, nothing is preserved. The boxes are looked up once per chunk and kept, so the per-block test is a check
-     * against the few boxes of that chunk (most chunks have none, and the test is then free).
-     * <p>
-     * The boxes are rectangular: some plain stone inside a box but outside the build itself is left as well - a
-     * mineshaft corridor stays as a tunnel of stone standing in the pit.
-     * </p>
-     * <p>
-     * Nov 5 - [stated] "for preserve structures if drain or destroy liquid is selected you are allowed to remove liquid
-     * from the structure box for example sea temples". With DRAIN LIQUIDS on (collect or void), a plain liquid block
-     * inside a structure's box is NOT preserved: it is drained like any other. The structure's own blocks - waterlogged
-     * ones included - stay. With DRAIN LIQUIDS off nothing changes: the box keeps its water too.
-     * </p>
+     * PRESERVE STRUCTURES: whether {@code at} is inside the box of any structure piece in its chunk (boxes looked up
+     * once per chunk). Boxes are rectangular, so plain stone inside a box is kept too. With DRAIN LIQUIDS on, a plain
+     * liquid block inside a box is still drained; the structure's own blocks stay.
      */
     private boolean preserved(ServerLevel level, BlockPos at, ChunkPos target, BlockState state) {
         if (terminal.settings().get(QuarrySettings.Option.PRESERVE_STRUCTURES) != 0) {
@@ -1245,7 +1175,7 @@ final class QuarryMiner {
         chunk = tag.getInt("Chunk");
         layerY = tag.contains("LayerY") ? tag.getInt("LayerY") : Integer.MIN_VALUE;
         cursor = Math.clamp(tag.getInt("Cursor"), 0, LAYER - 1);
-        // A save from before this fix has no flag: its area is swept once, then the dig carries on.
+        // A save without this flag has its area swept once, then the dig carries on.
         areaCleared = tag.getBoolean("AreaCleared");
         verifying = tag.getBoolean("Verifying");
         verifyY = tag.getInt("VerifyY");

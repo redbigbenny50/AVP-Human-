@@ -5,12 +5,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Hands every player one copy of each join-granted volume ([stated] Nov 11: "when they spawn in the first time since
- * its added all players should get one after adding this update").
- * <p>
- * Tracked by a player tag per volume, not by "first join": a player who was already in the world before this update has
- * no tag, so they get the book on their next login, and the tag then stops a relog producing another. A full inventory
- * drops the book at their feet rather than losing it, the same as avp_alien's field manual.
+ * Hands every player one copy of each join-granted volume. Tracked by a player tag per volume rather than "first join",
+ * so players who joined before a volume existed get it on their next login and relogs don't duplicate it. A full
+ * inventory drops the book at their feet.
  */
 public final class ManualGrant {
 

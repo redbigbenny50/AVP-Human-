@@ -11,16 +11,11 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The grinder: one input, up to nine outputs ({@link GrinderRecipe}). [stated] Sep 29 - ores to two dusts, coal to
- * carbon, the sediment chain.
+ * The grinder: one input, up to nine outputs ({@link GrinderRecipe}) - ores to two dusts, coal to carbon, the sediment
+ * chain. Anything with no grinding recipe is decrafted to its ingredients, scaled by durability ({@link
+ * GrinderDecrafting}); grinding recipes always win.
  * <p>
- * [stated] Sep 30: it is also a DECRAFTING table - anything with no grinding recipe of its own goes back to its
- * crafting ingredients, scaled by durability ({@link GrinderDecrafting}). Grinding recipes always win.
- * </p>
- * <p>
- * ⚠ A job only starts when EVERY output it could make fits, chance outputs included - otherwise a lucky flint roll with
- * the slots nearly full would have nowhere to go and be lost.
- * </p>
+ * A job only starts when every output it could make fits, chance outputs included, so a lucky roll is never lost.
  */
 public final class GrinderMachineLogic implements MachineLogic {
 

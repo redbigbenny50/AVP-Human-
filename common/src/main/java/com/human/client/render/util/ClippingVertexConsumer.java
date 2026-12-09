@@ -9,19 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Draws only the part of each quad BELOW a horizontal plane - how the fabricator builds an item up layer by layer
- * ([stated] Oct 13). The plane rises with the print, so the bottom appears first and the top last.
- * <p>
- * Works on whatever is drawn through it - block models, flat items, a gun's own 3D renderer - because it sits on the
- * vertex stream itself. Positions arrive already transformed (camera-relative, world-aligned), so "below the plane" is
- * simply a smaller y. Each quad is collected, clipped (Sutherland-Hodgman against one plane), and re-emitted as quads:
- * a clipped quad has 3 to 5 corners, sent as one quad (a triangle repeats its last corner) or two. Colour, texture,
- * overlay, light and normal are interpolated along the cut edge.
- * </p>
- * <p>
- * {@link #flush()} must be called after drawing, so the last quad - whose attributes arrive after its position - goes
- * out too.
- * </p>
+ * Draws only the part of each quad below a horizontal plane, so the fabricator's print builds up from the bottom. Works
+ * on any vertex stream; positions arrive camera-relative and world-aligned, so "below" is just a smaller y. Each quad is
+ * clipped (Sutherland-Hodgman) and re-emitted as one or two quads with attributes interpolated along the cut. Call
+ * {@link #flush()} after drawing so the last quad goes out.
  */
 public final class ClippingVertexConsumer implements VertexConsumer {
 
@@ -69,12 +60,9 @@ public final class ClippingVertexConsumer implements VertexConsumer {
     }
 
     /**
-     * A buffer source whose every buffer is clipped at {@code clipY}. Flush the returned list after drawing.
-     * <p>
-     * ⚠ Vanilla's buffer source ENDS the previous buffer when a different render type is asked for, so every pending
-     * quad is flushed before any buffer is handed out - a quad written late would go into a closed buffer and crash.
-     * One clipper per render type, reused.
-     * </p>
+     * A buffer source whose every buffer is clipped at {@code clipY}; flush the returned list after drawing. Vanilla ends
+     * the previous buffer when another render type is asked for, so pending quads are flushed before any buffer is handed
+     * out. One clipper per render type, reused.
      */
     public static MultiBufferSource wrap(MultiBufferSource buffers, float clipY, List<ClippingVertexConsumer> opened) {
         var byType = new java.util.HashMap<RenderType, ClippingVertexConsumer>();
@@ -84,8 +72,7 @@ public final class ClippingVertexConsumer implements VertexConsumer {
 
             var underlying = buffers.getBuffer(type);
 
-            // Only quad buffers are clipped - lines or triangles would be regrouped wrongly, so they pass through
-            // whole.
+            // Only quad buffers are clipped; lines or triangles would be regrouped wrongly, so they pass through whole.
             if (type.mode() != com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS) {
                 return underlying;
             }

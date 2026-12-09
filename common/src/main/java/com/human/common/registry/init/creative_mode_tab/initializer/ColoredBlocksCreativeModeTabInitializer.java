@@ -49,7 +49,7 @@ public class ColoredBlocksCreativeModeTabInitializer {
             output.accept(HumanPaddingBlocks.DYE_COLOR_TO_PANEL_PADDING.get(dyeColor).get());
             output.accept(HumanPaddingBlocks.DYE_COLOR_TO_PANEL_PADDING_STAIRS.get(dyeColor).get());
             output.accept(HumanPaddingBlocks.DYE_COLOR_TO_PANEL_PADDING_SLAB.get(dyeColor).get());
-            // Nov 4 - the mural, right after its Panel Padding.
+            // The mural, right after its Panel Padding.
             output.accept(com.human.common.registry.init.block.HumanMuralBlocks.items().get(dyeColor).get());
         });
 
@@ -133,7 +133,7 @@ public class ColoredBlocksCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, HumanPlasticBlocks.TRAFFIC_HAZARD_PLASTIC_SLAB);
         CreativeModeTabUtil.accept(output, HumanPlasticBlocks.TRAFFIC_HAZARD_PLASTIC_WALL);
 
-        // Nov 4 - plastic facades, in shape order, after the plastic blocks they are cut from.
+        // Plastic facades, in shape order, after the plastic blocks they are cut from.
         com.human.common.registry.init.HumanFacades.items().values().forEach(item -> output.accept(item.get()));
     };
 }

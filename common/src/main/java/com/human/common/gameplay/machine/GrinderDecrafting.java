@@ -24,27 +24,11 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The grinder as a decrafting table. [stated] Sep 30: "the grinder acts as a decrafting table but gives less items when
- * durability goes down" - back to the ORIGINAL INGREDIENTS (ingots, not dust), netherite included.
- * <h2>WHAT IT TAKES</h2> Anything with a crafting-table recipe that has no grinding recipe of its own (grinding recipes
- * win: ores still give two dusts), and netherite gear through its smithing upgrade. Anything else - raw materials,
- * loot-only items - is not accepted.
- * <h2>LIMITING EXPLOITS</h2> [stated] "default to the cheaper recipe if there's multiple ... to try and limit it":
- * <ul>
- * <li>Of every recipe that makes the item, the one with the FEWEST ingredients per item made - so another mod's cheap
- * recipe can never be reversed into something dearer. Ties go to the lowest recipe id, so the choice never varies.</li>
- * <li>A recipe that makes several is decrafted only as that whole batch: four planks back to one log.</li>
- * <li>Where an ingredient slot accepts several items (any plank, any wool) the first the game lists comes back.</li>
- * <li>Recipes that leave something behind (empty buckets from cake) are skipped - the classic duplication.</li>
- * <li>{@code #avp_human:no_decraft} excludes anything a pack maker wants out.</li>
- * <li>A netherite item gives its netherite ingot and what its diamond base decrafts into; the smithing template is NOT
- * returned - that would make templates reusable forever.</li>
- * </ul>
- * <h2>DURABILITY</h2> Every output is scaled by the durability left; the fraction is rolled as a chance, so on average
- * it is exact. [stated] "At least one material returns": the MAIN material - the ingredient the recipe uses most of -
- * never drops below one. Enchantments are lost.
- * <h2>COST</h2> Plans are worked out once per item and cached until the recipes reload, so a working grinder pays a map
- * lookup.
+ * The grinder as a decrafting table: back to the original ingredients, for anything with a crafting recipe and no
+ * grinding recipe of its own, plus netherite gear (its ingot and the diamond base's decraft; the template is not
+ * returned). To limit exploits the cheapest recipe wins (ties to the lowest id), batches decraft whole, recipes that
+ * leave something behind are skipped, and {@code #avp_human:no_decraft} excludes items. Outputs scale with durability
+ * left (rolled as a chance), never below one of the main material; enchantments are lost. Plans are cached per item.
  */
 public final class GrinderDecrafting {
 
@@ -69,9 +53,8 @@ public final class GrinderDecrafting {
             return null;
         }
 
-        // Anything still holding something - a full crate, bay or fabricator, a filled shulker box or bundle, a tank
-        // with fluid - would lose its contents if decrafted, so the grinder never takes one. Empty ones decraft as
-        // normal.
+        // Anything still holding something (a full crate, shulker box, tank with fluid) would lose its contents, so the grinder
+        // never takes one. Empty ones decraft as normal.
         if (com.human.common.gameplay.storage.ContentsRules.holdsContents(stack)) {
             return null;
         }
@@ -125,7 +108,7 @@ public final class GrinderDecrafting {
 
                 var first = options[0].getItem();
 
-                // ⚠ A recipe that hands something back (a bucket) would give it again here - the cake duplication.
+                // A recipe that hands something back (a bucket) would give it again here: the cake duplication.
                 if (first.hasCraftingRemainingItem()) {
                     usable = false;
                     break;
@@ -174,8 +157,8 @@ public final class GrinderDecrafting {
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * [stated] "As for netherite allow it": the smithing upgrade that makes this item gives back its addition (the
-     * netherite ingot) plus what its base (the diamond item) decrafts into. The template stays consumed.
+     * The smithing upgrade that makes this item gives back its addition (the netherite ingot) plus what its base (the
+     * diamond item) decrafts into. The template stays consumed.
      */
     private static @Nullable Plan smithing(Level level, Item item, Set<Item> visiting) {
         for (var holder : level.getRecipeManager().getAllRecipesFor(RecipeType.SMITHING)) {
@@ -258,7 +241,7 @@ public final class GrinderDecrafting {
                 count++;
             }
 
-            // [stated] "At least one material returns."
+            // At least one of the main material returns.
             if (output.getItem() == plan.mainMaterial()) {
                 count = Math.max(1, count);
             }

@@ -11,24 +11,10 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
- * Cables into a machine that is bigger than one block.
- * <p>
- * [stated] Oct 31: the Gene Storage and Gene Separator took no cable on ANY face. Only the core block holds the power
- * block entity, and their core's back face sits INSIDE the 2x2 - against the machine's own back block - so the one face
- * that accepted a cable could never be reached. [stated] Oct 31: genetic machines take power from the BOTTOM ONLY (a
- * back port would sit over the models' counters), through ANY of their bottom blocks - which only the core's own bottom
- * could have done before.
- * </p>
- * <p>
- * The fix keeps the grid exactly as it was - only real power block entities are nodes - and adds one idea: a face of a
- * NON-core block can lead straight to the core. A cable touching such a face links to the core as if it touched the
- * core. The part blocks themselves never join a grid, hold nothing and tick nothing.
- * </p>
- * <p>
- * Every place that walks or draws cable connections asks this class: {@code PowerGridExploreUtil.discover} (both
- * directions: cable to core, and core out to its cables), {@code PowerGridManager} when a cable is cut, a frontier
- * loads, or a machine finishes placing its parts, and {@code CableBlock} for the arm, the flange colour and placement.
- * </p>
+ * Cables into a machine bigger than one block, such as the genetic machines, which take power through any bottom block.
+ * Only the core holds a power block entity, so a face of a non-core part can lead straight to the core: a cable there
+ * links to the core as if it touched it. Parts never join a grid themselves. Used by
+ * {@code PowerGridExploreUtil.discover}, {@code PowerGridManager} and {@code CableBlock}.
  */
 public final class PowerParts {
 

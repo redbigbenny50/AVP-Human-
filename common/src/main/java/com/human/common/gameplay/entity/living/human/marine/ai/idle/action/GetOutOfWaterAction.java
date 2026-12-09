@@ -12,15 +12,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * An idle marine in water heads for the nearest dry land and waits there. [stated] Oct 4: marines dropped in water (a
- * camp that generated in a lake) bobbed in place forever and spun in circles. The bobbing was the surface float with
- * nowhere to go; the spinning was the wander failing over and over in water - it only ever picks LAND spots, finds none
- * within reach, aborts, and the planner restarts it every second.
- * <p>
- * [stated] "If its an option [go back to camp] otherwise wait on shore" - camp marines keep no record of their camp, so
- * they wait on the shore. Only an idle marine does this: one following a player, or with something to fight, is left to
- * those behaviours (preconditions in {@code IdleActions}).
- * </p>
+ * An idle marine in water heads for the nearest dry land and waits there, instead of bobbing in place (the wander only
+ * picks land spots and keeps failing in water). Camp marines keep no record of their camp, so they wait on the shore.
+ * Marines following a player or fighting are left to those behaviours (preconditions in {@code IdleActions}).
  */
 public class GetOutOfWaterAction {
 

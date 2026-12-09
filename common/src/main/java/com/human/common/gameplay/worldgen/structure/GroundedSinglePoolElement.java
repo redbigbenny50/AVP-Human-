@@ -18,23 +18,10 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 
 /**
- * A single-piece pool element that says where its GROUND is.
- * <p>
- * [stated] Oct 23 - the mining camps must sit with their grass on the world's ground: "i dont want it placed 8 blocks
- * off the ground or buried and water flows over it."
- * </p>
- * <p>
- * ⚠⚠ WHY VANILLA'S ELEMENT CANNOT DO IT. Vanilla's single_pool_element always reports a ground level of ONE block above
- * the bottom of its file. The camps are not built like that: each carries nine layers of terrain and mine under its
- * grass, which sits at y 9 of the file. The terrain adaptation (the "beard" that blends the world into a structure)
- * reads that ground level, so with vanilla's element it shaped the land around each camp to a ground EIGHT BLOCKS BELOW
- * the grass - carving a pit round the camp that water would pour into.
- * </p>
- * <p>
- * This element is vanilla's in every other way and only reports its own {@code ground_level_delta} from the pool file:
- * 10 for the camps (grass at y 9, plus the one block vanilla measures from). Both the start placement and the terrain
- * blending then treat the grass as the ground.
- * </p>
+ * A single-piece pool element that reports its own {@code ground_level_delta} from the pool file. Vanilla's
+ * always reports one block above the file bottom, but the mining camps have nine layers under their grass (at
+ * y 9), so terrain blending carved a pit eight blocks deep round them. With 10 (y 9 plus vanilla's one) the grass
+ * is treated as ground.
  */
 public class GroundedSinglePoolElement extends SinglePoolElement {
 

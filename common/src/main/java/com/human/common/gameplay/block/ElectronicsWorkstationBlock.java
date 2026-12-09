@@ -19,12 +19,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The electronics workstation. [stated] Sep 29/30: an UNPOWERED station for electronic components - pick what to make
- * from a list, and it builds it from what its storage holds, crafting any missing components from raw materials. See
- * {@link com.human.common.gameplay.workstation.ElectronicsCrafting}. It is also the electrician colonist's job site.
- * <p>
- * No ticker: it does nothing until someone takes from its result slot.
- * </p>
+ * The electronics workstation: an unpowered station that builds a chosen electronic component from what its storage
+ * holds, crafting missing components from raw materials (see
+ * {@link com.human.common.gameplay.workstation.ElectronicsCrafting}). Also the electrician colonist's job site. No
+ * ticker: it does nothing until someone takes from its result slot.
  */
 public class ElectronicsWorkstationBlock extends HorizontalDirectionalBlock implements EntityBlock {
 
@@ -95,9 +93,9 @@ public class ElectronicsWorkstationBlock extends HorizontalDirectionalBlock impl
         @NotNull BlockState newState,
         boolean movedByPiston
     ) {
-        // ⚠ Only when the block goes - turning it with a wrench-style rotate keeps the stock.
+        // Only when the block goes - a rotate keeps the stock.
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ElectronicsWorkstationBlockEntity workstation) {
-            // [stated] Nov 16 - the stock rides on the dropped workstation now (its loot table copies it).
+            // The stock rides on the dropped workstation (its loot table copies it).
             level.updateNeighbourForOutputSignal(pos, this);
         }
 

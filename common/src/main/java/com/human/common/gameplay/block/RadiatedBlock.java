@@ -18,12 +18,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A block that irradiates whatever stands on it: autunite ore, autunite blocks, trinitite and uranium blocks. (All four
- * also irradiate players standing NEAR them, through the block scan in MixinLivingEntity_RadiationDamage.)
- * <p>
- * Nov 4 - [stated] with the radioactiveItems game rule off, PLAYER-PLACED radioactive blocks give no radiation, while
- * natural ore and nuke trinitite still do. {@link #isSilenced} is that one rule, used by both routes.
- * </p>
+ * A block that irradiates whatever stands on it: autunite ore, autunite blocks, trinitite and uranium blocks. All four
+ * also irradiate players nearby, through the block scan in MixinLivingEntity_RadiationDamage. With the
+ * radioactiveItems rule off, player-placed ones give no radiation ({@link #isSilenced}).
  */
 public class RadiatedBlock extends Block {
 
@@ -32,10 +29,9 @@ public class RadiatedBlock extends Block {
     }
 
     /**
-     * Nov 4 - true when this radioactive block gives no radiation: the radioactiveItems rule is off AND a player placed
-     * it. Uranium and autunite BLOCKS never generate and no nuke makes them, so every one is player-placed (including
-     * ones placed before this existed). Autunite ore and trinitite also occur naturally, so for those only positions a
-     * player placed them at count ({@link PlayerPlacedRadioactiveData}).
+     * True when this block gives no radiation: the radioactiveItems rule is off and a player placed it. Uranium and
+     * autunite blocks are always player-placed; for autunite ore and trinitite only recorded positions count
+     * ({@link PlayerPlacedRadioactiveData}).
      */
     public static boolean isSilenced(ServerLevel level, BlockPos pos, BlockState state) {
         if (level.getGameRules().getBoolean(HumanGameRules.RADIOACTIVE_ITEMS)) {
@@ -65,8 +61,8 @@ public class RadiatedBlock extends Block {
     }
 
     /**
-     * Nov 4 - remembers where a player put autunite ore or trinitite down (the storage blocks need no record).
-     * Vanilla's BlockItem.place calls this with the placing player (verified in the 1.21.1 bytecode).
+     * Remembers where a player put autunite ore or trinitite down (storage blocks need no record). Vanilla's
+     * BlockItem.place calls this with the placing player.
      */
     @Override
     public void setPlacedBy(
@@ -88,7 +84,7 @@ public class RadiatedBlock extends Block {
         }
     }
 
-    /** Nov 4 - forgets a placed position the moment its block is gone, so nothing natural can later inherit it. */
+    /** Forgets a placed position as soon as its block is gone, so nothing natural can later inherit it. */
     @Override
     protected void onRemove(
         @NotNull BlockState state,

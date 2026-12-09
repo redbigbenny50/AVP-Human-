@@ -23,15 +23,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The vaporizer's TOP block: it holds nothing and draws nothing (the bottom block draws the whole model). It is there
- * so the machine is solid two blocks tall, and so the item ports - which [stated] Oct 17 are on the top block - have a
- * block for pipes to touch. Everything it is asked goes to the machine below:
- * <ul>
- * <li>pipes and hoppers get the machine's item ports through {@link VaporizerPortContainer};</li>
- * <li>clicking it is clicking the machine (its screen, a bucket of liquid);</li>
- * <li>breaking it breaks the machine, which drops its item and contents.</li>
- * </ul>
- * One shared top block serves all three editions - it is never seen.
+ * The vaporizer's top block: holds and draws nothing, but makes the machine two blocks tall and carries the item ports.
+ * Everything goes to the machine below: pipes and hoppers reach its ports through {@link VaporizerPortContainer},
+ * clicks open it, and breaking it breaks the machine. One top block serves all three editions.
  */
 public class VaporizerTopBlock extends Block implements WorldlyContainerHolder {
 
@@ -82,7 +76,7 @@ public class VaporizerTopBlock extends Block implements WorldlyContainerHolder {
         @NotNull Player player
     ) {
         if (!level.isClientSide && level.getBlockState(pos.below()).getBlock() instanceof VaporizerBlock) {
-            // Creative skips the machine's loot table; a vaporizer holding anything still drops (Nov 16).
+            // Creative skips the machine's loot table; a vaporizer holding anything still drops.
             com.human.common.gameplay.block.power.machine.ElectricMachineBlock.dropCreativeContents(level, pos.below(), player);
             level.destroyBlock(pos.below(), !player.isCreative(), player);
         }

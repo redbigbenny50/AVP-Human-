@@ -17,17 +17,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 
 /**
- * What the acids do to anything standing in them - avp_alien's AcidEntityDamageUtil, rule for rule:
- * <ul>
- * <li>Every {@value #HIT_INTERVAL_TICKS} ticks, {@value #DAMAGE} acid damage (avp_alien's own {@code avp_alien:acid}
- * damage type, so its death message and every strain's immunity to it apply).</li>
- * <li>Boots soak the hit instead and take 3-5 durability. Boots in avp_alien's {@code acid_immune} item tag stop it
- * entirely, and mobs in its {@code acid_immune} entity tag are never touched.</li>
- * <li>NETHER acid also sets them alight for 5 seconds.</li>
- * <li>IRRADIATED acid never burns and never eats boots: it freezes, like powder snow, and - [stated] Oct 17 - it
- * irradiates, with avp_human's Radiation effect for 10 seconds, topped up while they stay in it.</li>
- * </ul>
- * Players in creative or spectator are left alone, as the blood leaves invulnerable players alone.
+ * What the acids do to anything standing in them, matching avp_alien's AcidEntityDamageUtil: every 10 ticks, 1
+ * {@code avp_alien:acid} damage; boots soak the hit for 3-5 durability, and avp_alien's {@code acid_immune} item and
+ * entity tags block it. Nether acid also burns for 5 seconds. Irradiated acid never burns or eats boots: it freezes like
+ * powder snow and gives 10 seconds of Radiation, topped up while they stay in. Creative and spectator players are left
+ * alone.
  */
 public final class AcidEffects {
 
@@ -63,12 +57,8 @@ public final class AcidEffects {
         }
 
         if (kind == AcidKind.IRRADIATED) {
-            // [stated] Oct 19 - "Acid immune should not protect from irradiated blood": it is not an acid, it is cold.
-            // It used to sit behind the acid immunities below, so every alien (all are acid_immune) and anyone in
-            // chitin or predator boots waded through it unfrozen. Now only what cold cannot touch is spared - the
-            // irradiated strain, cryo suits, cold-immune mobs and genes (FrozenSolid.isImmune); who the radiation
-            // reaches is still the effect's own decision.
-            // The cold and the radiation are separate: a cryo suit keeps out the freeze but not the radiation.
+            // Irradiated blood is cold, not acid, so acid immunity does not protect from it: only what cold cannot touch
+            // (FrozenSolid.isImmune) is spared. The radiation is separate: a cryo suit keeps out the freeze but not the radiation.
             var coldImmune = entity instanceof LivingEntity living && com.human.common.gameplay.freeze.FrozenSolid.isImmune(living);
 
             // Freezes exactly like powder snow, every tick it stands in it; never burns, never eats boots.
@@ -83,7 +73,7 @@ public final class AcidEffects {
             return;
         }
 
-        // [stated] Oct 19 - a 100% acid resistance gene is acid immunity.
+        // A 100% acid resistance gene is acid immunity.
         if (entity.getType().is(ACID_IMMUNE_ENTITIES) || com.human.common.util.GeneImmunity.acidImmune(entity)) {
             return;
         }

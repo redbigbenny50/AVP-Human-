@@ -17,35 +17,33 @@ public class PowerGridManager {
 
     private final PowerGridDSU dsu;
 
-    // Maps root BlockPos to the actual PowerGrid.
+    // Root BlockPos -> its PowerGrid.
     private final Map<BlockPos, PowerGrid> grids;
 
     /** Positions removed since the last tick, rebuilt in one pass. */
     private final Set<BlockPos> pendingSplits;
 
     /**
-     * Positions a discovery walk refused because their chunk was not loaded. Re-checked periodically; when one becomes
-     * loaded, the network is re-walked from there and the halves merge.
+     * Positions a discovery walk skipped because their chunk was unloaded. Re-checked periodically; once loaded, the
+     * network is re-walked from there and the halves merge.
      */
     private final Set<BlockPos> frontier;
 
     private int frontierTimer;
 
     /**
-     * [stated] Sep 30 - the FE adapter: the stand-in nodes for other mods' blocks on each cable's six faces (see
-     * ExternalPortNodes). Replaced whenever the cable is re-examined, so a grid merge or rebuild never leaves two.
+     * Stand-in nodes for other mods' blocks on each cable's six faces (see ExternalPortNodes). Replaced whenever the
+     * cable is re-examined, so a merge or rebuild never leaves two.
      */
     private final Map<BlockPos, PowerNode[]> externals = new HashMap<>();
 
     /**
-     * [stated] Oct 24 - the faces that OFFER energy to another mod's block our cable cannot reach into itself (flux
-     * plugs and points, energy pipes) - see ExposedCableFace. Kept beside {@link #externals} and cleared with it.
+     * Faces that offer energy to another mod's block our cable cannot push into (flux plugs and points, energy pipes),
+     * see ExposedCableFace. Kept beside {@link #externals} and cleared with it.
      */
     private final Map<BlockPos, com.human.common.gameplay.power.external.ExposedCableFace[]> exposed = new HashMap<>();
 
-    /**
-     * The face of {@code cable} that offers energy on {@code face}, or null - what the energy capabilities answer with.
-     */
+    /** The face of {@code cable} that offers energy on {@code face}, or null; what the energy capabilities answer. */
     public @org.jetbrains.annotations.Nullable com.human.common.gameplay.power.external.ExposedCableFace exposedFace(
         BlockPos cable,
         Direction face
@@ -55,16 +53,14 @@ public class PowerGridManager {
     }
 
     /**
-     * Cables whose arms and flange colours should be looked at again - every cable a discovery walk passes, so cables
-     * already in a world when this loads get their flanges. Handled after the walk, in {@link #tick}: changing a block
-     * inside a walk could merge grids while the walk is still going.
+     * Cables whose arms and flange colours need another look (every cable a discovery walk passes). Handled after the
+     * walk in {@link #tick}, since changing a block mid-walk could merge grids during it.
      */
     private final Set<BlockPos> pendingVisuals = new HashSet<>();
 
     /**
-     * Members whose node left the grid by UNLOADING - its block entity went with its chunk, but the position is still
-     * part of the network. A member that comes back on chunk load leaves this set ({@link #registerNode}); a block that
-     * is actually broken leaves it when its split is rebuilt. Read by {@link #isGridPartlyUnloaded}.
+     * Members whose node left by unloading; the position is still part of the network. Cleared on reload
+     * ({@link #registerNode}) or when a broken block's split is rebuilt. Read by {@link #isGridPartlyUnloaded}.
      */
     private final Set<BlockPos> unloadedMembers = new HashSet<>();
 
@@ -80,27 +76,20 @@ public class PowerGridManager {
         this.frontier = new HashSet<>();
     }
 
-    /**
-     * Called once per tick from the world or mod tick handler.
-     * <p>
-     * ⚠ Pending rebuilds are drained FIRST, so a tick never distributes power across a graph that is known to be stale.
-     * </p>
-     */
+    /** Called once per tick. Pending rebuilds drain first, so power never flows across a known-stale graph. */
     public void tick(Level level) {
         if (!pendingSplits.isEmpty()) {
             rebuildPending(level);
         }
 
-        // ⚠ Cheap by construction: the frontier holds only the handful of positions where a walk hit an unloaded
-        // chunk, it is checked once every {@value #FRONTIER_INTERVAL_TICKS} ticks, and it is usually empty. A base
-        // entirely inside loaded chunks never pays for this at all.
+        // Cheap: the frontier holds only the few positions where a walk hit an unloaded chunk, checked every
+        // {@value #FRONTIER_INTERVAL_TICKS} ticks, and is usually empty.
         if (!frontier.isEmpty() && ++frontierTimer >= FRONTIER_INTERVAL_TICKS) {
             frontierTimer = 0;
             retryFrontier(level);
         }
 
-        // ⚠ Empty grids are dropped here rather than left in the map. A split leaves behind roots that own nothing,
-        // and iterating them every tick forever is pure waste on a long-lived server.
+        // Drop empty grids: a split leaves behind roots that own nothing.
         grids.values().removeIf(PowerGrid::isEmpty);
 
         for (var grid : grids.values()) {
@@ -120,31 +109,11 @@ public class PowerGridManager {
         }
     }
 
-    /**
-     * ⭐ THE FAST PATH, AND THE FIX FOR THE O(N^2) LOAD SPIKE.
-     * <p>
-     * Every power block entity used to run a full BFS of its whole network on its first tick and then call
-     * {@link #union} once per discovered position - and union copies node sets between grids. On a base with N power
-     * blocks on a network of M positions that is N BFS walks and N*M unions, all firing in the few ticks after a chunk
-     * loads. A modest factory could stall the server on entry.
-     * </p>
-     * <p>
-     * Now the FIRST node to wake discovers the network once, links every position into one root and registers every
-     * power block entity it finds. Every later node on that network sees its position is already known and does nothing
-     * but register itself - O(1). A node whose block entity had not been created yet when the walk ran is covered by
-     * exactly that path when it wakes.
-     * </p>
-     */
     private static final int FRONTIER_INTERVAL_TICKS = 40;
 
     /**
-     * Re-links across chunk borders that have since loaded.
-     * <p>
-     * ⭐ THIS IS WHAT MAKES AN OFFSITE GENERATOR WORK. A long cable run from a remote solar farm to a base passes
-     * through chunks holding nothing but cable. Discovery stops at the first unloaded one, so the farm and the base
-     * become two grids. Nothing in a cable-only chunk ticks, so nothing ever notices when that chunk loads - without
-     * this, the two halves stay split for the rest of the world's life and the base simply never receives power.
-     * </p>
+     * Re-links across chunk borders that have since loaded. Nothing in a cable-only chunk ticks, so without this a long
+     * cable run to a remote generator would stay split in two for good.
      */
     private void retryFrontier(Level level) {
         var ready = new ArrayList<BlockPos>();
@@ -163,7 +132,7 @@ public class PowerGridManager {
 
         for (var pos : ready) {
             if (!PowerGridExploreUtil.isConnectable(level, pos)) {
-                // Oct 31 - a machine part that just loaded: its core may now reach cables it could not before.
+                // A machine part that just loaded: its core may now reach cables it could not before.
                 relinkThroughPart(level, pos);
                 continue;
             }
@@ -178,6 +147,10 @@ public class PowerGridManager {
         }
     }
 
+    /**
+     * The first node to wake discovers its network once and registers every power block entity found; later nodes on
+     * a known position only register themselves (O(1)), avoiding a full walk and union per block on chunk load.
+     */
     public void linkOnLoad(Level level, BlockPos pos, PowerNode node) {
         linkPositions(level, pos, node);
     }
@@ -196,14 +169,9 @@ public class PowerGridManager {
     }
 
     /**
-     * Oct 31 - walks again from a position that may ALREADY be on a grid and merges every grid the walk reaches, the
-     * way a first link does.
-     * <p>
-     * ⚠ For a multi-block machine ({@link com.human.common.gameplay.power.PowerParts}). Its core's block entity loads
-     * and links the moment the core block is placed - BEFORE the machine places its other blocks - so the cables at
-     * those blocks' faces were not reachable yet. A plain {@link #linkOnLoad} would see the core already known and
-     * stop. Merging folds grids into one root instead of overwriting, so nothing is fed twice.
-     * </p>
+     * Walks again from a position that may already be on a grid and merges every grid the walk reaches. For multiblock
+     * machines ({@link com.human.common.gameplay.power.PowerParts}): the core links before its other blocks exist, so
+     * {@link #linkOnLoad} would stop early. Merging folds grids into one root, so nothing is fed twice.
      */
     public void relink(Level level, BlockPos pos) {
         if (!level.isLoaded(pos) || !PowerGridExploreUtil.isConnectable(level, pos)) {
@@ -245,18 +213,9 @@ public class PowerGridManager {
         // Remember where this walk stopped, so a later chunk load can finish the job.
         frontier.addAll(PowerGridExploreUtil.frontierOf(level, component));
 
-        // ⚠⚠ THE CHUNK-BOUNDARY MERGE, AND IT IS NOT OPTIONAL.
-        //
-        // The BFS stops at unloaded chunks (it must - see PowerGridExploreUtil). So a cable run crossing a chunk
-        // border is discovered as TWO components at two different times, and without this step they would become two
-        // separate grids that never merge: one base, two half-powered networks, and no way for a player to tell why.
-        //
-        // Worse, blindly re-parenting every discovered position would STEAL positions from a grid that already owns
-        // them, leaving that grid in the map still holding its node references - the same block entity in two grids,
-        // fed twice per tick.
-        //
-        // So: find every root already present in this component, adopt the first one as THE root, and fold the others
-        // into it - nodes and all - instead of overwriting them.
+        // Chunk-boundary merge: the walk stops at unloaded chunks, so one network can be discovered as several
+        // components. Adopt the first existing root found and fold the others into it, nodes and all, rather than
+        // re-parenting positions (which would leave a block entity in two grids, fed twice).
         var root = pos;
         var absorbed = new HashSet<BlockPos>();
 
@@ -309,12 +268,8 @@ public class PowerGridManager {
     }
 
     /**
-     * Queues a removed position for rebuild instead of rebuilding immediately.
-     * <p>
-     * ⚠ An explosion removes many blocks in one tick, and the old code ran up to six BFS walks PER REMOVED BLOCK. A
-     * creeper in a cable room was a few hundred full network walks in a single tick. Batching them means one rebuild
-     * pass per tick no matter how many blocks went.
-     * </p>
+     * Queues a removed position for one batched rebuild per tick; an explosion removes many blocks at once and each
+     * rebuild walks the network.
      */
     public void queueSplit(BlockPos removedPos) {
         pendingSplits.add(removedPos.immutable());
@@ -337,8 +292,8 @@ public class PowerGridManager {
                 seeds.add(removed.relative(direction));
             }
 
-            // Oct 31 - a removed cable that fed a machine through one of its parts touched that machine's core, which
-            // is not one of its six neighbours. Without this the core keeps a grid that no longer exists.
+            // A removed cable that fed a machine through a part touched that machine's core, which isn't one of its six
+            // neighbours. Without this the core keeps a grid that no longer exists.
             PowerGridExploreUtil.coresThroughParts(level, removed, seeds::add);
         }
 
@@ -397,8 +352,8 @@ public class PowerGridManager {
     }
 
     /**
-     * Puts a stand-in node on {@code grid} for each face of this cable that touches ANOTHER MOD's energy block, as that
-     * face's mode says. Our own blocks are never external - they join the grid themselves.
+     * Puts a stand-in node on {@code grid} for each face of this cable touching another mod's energy block, as that
+     * face's mode says. Our own blocks join the grid themselves.
      */
     private void attachExternals(Level level, BlockPos pos, PowerGrid grid) {
         var old = externals.remove(pos);
@@ -435,8 +390,7 @@ public class PowerGridManager {
         var modes = com.human.common.gameplay.power.external.CablePortModes.get(serverLevel);
         PowerNode[] nodes = null;
 
-        // Only a cable that meets a block - or still shows a flange to clear - needs its look re-checked after the
-        // walk.
+        // Only a cable that meets a block (or still shows a flange to clear) needs its look re-checked after the walk.
         var touchesBlock = level.getBlockState(pos).getValue(com.human.common.gameplay.block.power.CableBlock.PORTED);
 
         for (var direction : VALUES) {
@@ -470,8 +424,8 @@ public class PowerGridManager {
                 nodes[direction.ordinal()] = node;
                 grid.add(node);
             } else {
-                // Oct 24 - a block our cable cannot reach into (it pushes or pulls by itself): offer this face to it
-                // instead, as its mode allows (ExposedCableFace). Never both on one face, so nothing can loop.
+                // A block our cable cannot push into (it pulls by itself): offer this face to it instead, as its mode
+                // allows (ExposedCableFace). Never both on one face, so nothing can loop.
                 var face = com.human.common.gameplay.power.external.ExposedCableFace.forMode(modes.get(pos, direction));
                 if (face != null) {
                     if (offered == null) {
@@ -564,11 +518,8 @@ public class PowerGridManager {
     }
 
     /**
-     * The grid that owns this position, or null when the position has never been linked into one.
-     * <p>
-     * ⚠ Answers from the union-find only. It never walks the network and never touches the world, so it is cheap enough
-     * for a machine to ask every second.
-     * </p>
+     * The grid that owns this position, or null if never linked. Answers from the union-find only, never touching the
+     * world, so it is cheap enough to ask every second.
      */
     public @org.jetbrains.annotations.Nullable PowerGrid gridAt(BlockPos pos) {
         if (!dsu.isKnown(pos)) {
@@ -592,8 +543,8 @@ public class PowerGridManager {
      * Removes a node from its grid (e.g., block broken).
      */
     public void unregisterNode(BlockPos pos, PowerNode node) {
-        // Called when a chunk unloads AND when a block is broken. Either way the position is noted; a broken block's
-        // chunk is still loaded, so the check below ignores it, and its split rebuild takes it out of the set.
+        // Called on chunk unload and on block break. A broken block's chunk is still loaded, so the check below ignores
+        // it, and its split rebuild takes it out of the set.
         unloadedMembers.add(pos.immutable());
 
         var root = dsu.find(pos);
@@ -605,22 +556,10 @@ public class PowerGridManager {
     }
 
     /**
-     * [stated] Oct 1 - agreed with the cryochamber work: whether the grid that owns {@code pos} is PARTLY UNLOADED, so
-     * a machine with no power can tell "a battery or generator is in an unloaded chunk" (pause) from "the power is
-     * really gone" (the grid ran dry, a breaker opened, a cable was cut).
-     * <p>
-     * True when the grid has a member whose chunk has unloaded, or touches its FRONTIER - where a discovery walk
-     * stopped at an unloaded chunk (after a restart, the far half of a network is never walked until it loads). False
-     * for a fully loaded grid, and for a position in no grid.
-     * </p>
-     * <p>
-     * ⚠ Errs toward "partly unloaded": a frontier records where a walk could not look, not what is there, so a grid at
-     * the edge of loaded ground can report true with nothing but stone beyond. For a cryochamber that is the safe side
-     * - it pauses rather than thaws.
-     * </p>
-     * <p>
-     * Never loads a chunk: it only asks whether chunks are loaded. Answers are cached per grid for the tick.
-     * </p>
+     * Whether the grid owning {@code pos} is partly unloaded, so a machine without power can tell "a source is in an
+     * unloaded chunk" (pause) from "the power is gone". True when a member's chunk unloaded or the grid touches its
+     * frontier; errs toward true, which for a cryochamber means pausing rather than thawing. Never loads a chunk;
+     * cached per grid for the tick.
      */
     public boolean isGridPartlyUnloaded(Level level, BlockPos pos) {
         if (!dsu.isKnown(pos)) {

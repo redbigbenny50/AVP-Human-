@@ -18,13 +18,11 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * The NeoForge half of the three xeno acids: the {@code FluidType} NeoForge demands for each, its client textures, and
- * the subclasses carrying {@code getFluidType()} - exactly the pattern of {@link NeoForgeLatexFluid}.
- * <h2>The properties</h2> [stated] Oct 17: they flow like WATER, so they take water's own density and viscosity, and
- * you swim in them like water. They do not put fires out - nether acid starts them.
+ * The NeoForge half of the three xeno acids: the {@code FluidType} for each, its client textures, and subclasses
+ * carrying {@code getFluidType()}, the same pattern as {@link NeoForgeLatexFluid}. They take water's density and
+ * viscosity and swim like water; they do not put fires out.
  * <p>
- * ⚠⚠ {@link #installFactory()} MUST be called before {@code Human.initialize()} - see {@link AcidFluidFactory}.
- * </p>
+ * {@link #installFactory()} must be called before {@code Human.initialize()} - see {@link AcidFluidFactory}.
  */
 public final class NeoForgeAcidFluid {
 

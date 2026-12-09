@@ -13,7 +13,7 @@ public class HumanSoundEvents {
 
     public static final BLibHolder<SoundEvent> ITEM_ARMOR_EQUIP_APE = create("item.armor.equip_ape");
 
-    /** [stated] Oct 23 - the Weyland-Yutani music disc: "Building Better Worlds" by Rotch Gwylt. */
+    /** The Weyland-Yutani music disc: "Building Better Worlds" by Rotch Gwylt. */
     public static final BLibHolder<SoundEvent> JUKEBOX_SOUNDS_BUILDING_BETTER_WORLDS = create("jukebox_sounds.building_better_worlds");
 
     public static final BLibHolder<SoundEvent> ITEM_ARMOR_EQUIP_MK50 = create("item.armor.equip_mk50");
@@ -91,9 +91,8 @@ public class HumanSoundEvents {
     public static final BLibHolder<SoundEvent> WEAPON_OLD_PAINLESS_SHOOT_START = create("item.weapon.old_painless.shoot_start");
 
     /**
-     * ⚠ NAMED FOR THE SYSTEM, NOT THE WEAPON. Every smart tracker shares these - the smartgun today, a second smart
-     * weapon and a bolt-on module later. A gun that wants its own voice names different events on its targeting profile
-     * rather than earning a branch in the playback code.
+     * Named for the system, not the weapon: every smart tracker shares these. A gun wanting its own voice names different
+     * events on its targeting profile.
      */
     public static final BLibHolder<SoundEvent> SMART_HUD_ACQUIRE = create("item.smart_hud.acquire");
 
@@ -105,11 +104,11 @@ public class HumanSoundEvents {
 
     public static final BLibHolder<SoundEvent> WEAPON_ZX_76_SHOTGUN_SHOOT = create("item.weapon.zx_76_shotgun.shoot");
 
-    // ---- Tier-1 machine working loops. [stated] Sep 29: his recordings, one per machine. ----
+    // ---- Tier-1 machine working loops, one per machine. ----
 
     public static final BLibHolder<SoundEvent> MACHINE_ELECTRIC_FURNACE = create("block.machine.electric_furnace");
 
-    // ---- Cryotube controller. [stated] Oct 2: carried over from his dropship mod's MU-TH-UR terminal. ----
+    // ---- Cryotube controller, carried over from the dropship mod's MU-TH-UR terminal. ----
 
     public static final BLibHolder<SoundEvent> TERMINAL_MENU_OPEN = create("gui.terminal.menu_open");
 
@@ -137,56 +136,46 @@ public class HumanSoundEvents {
 
     public static final BLibHolder<SoundEvent> MACHINE_ELECTRIC_GRINDER = create("block.machine.electric_grinder");
 
-    /** ⚠ A 4-second, TWO-stroke loop: the second stroke is pitched down with a duller ping. Keep it one sound. */
+    /** A 4-second two-stroke loop (the second stroke pitched down). Keep it one sound. */
     public static final BLibHolder<SoundEvent> MACHINE_ELECTRIC_PRESS = create("block.machine.electric_press");
 
     public static final BLibHolder<SoundEvent> MACHINE_ELECTRIC_HYDRATOR = create("block.machine.electric_hydrator");
 
     public static final BLibHolder<SoundEvent> MACHINE_ELECTRIC_FREEZER = create("block.machine.electric_freezer");
 
-    /**
-     * [stated] Oct 19 - "steam sound for the vaporizor while its working". One steam release, about four seconds from
-     * hiss to silence; looped as the working sound, it vents every few seconds while the vaporizer runs.
-     */
+    /** The vaporizer's working sound: one steam release, about four seconds, looped. */
     public static final BLibHolder<SoundEvent> MACHINE_VAPORIZER = create("block.machine.vaporizer");
 
-    /**
-     * [stated] Oct 19 - the distributor "working sending out the vapor". One full cycle of the recording's machine -
-     * the steam, the screech, the short lull - cut from one quiet point to the next, so it repeats like the machine
-     * itself.
-     */
+    /** The distributor's working sound: one full cycle of steam, screech and lull, so it repeats like the machine. */
     public static final BLibHolder<SoundEvent> MACHINE_DISTRIBUTOR = create("block.machine.distributor");
 
     /**
-     * [stated] Nov 12 - the Uranium Processor's working sound while the rotor spins. Until it has its own recording,
-     * sounds.json points this event at the electric grinder's motor; a new .ogg only needs that one line changed.
+     * The Uranium Processor's working sound. Until it has its own recording, sounds.json points it at the electric
+     * grinder's motor; a new .ogg only needs that line changed.
      */
     public static final BLibHolder<SoundEvent> MACHINE_URANIUM_PROCESSOR = create("block.machine.uranium_processor");
 
-    /**
-     * Oct 5 - squad callouts: a marine that is hit keys its radio, and squadmates answer. Eight scrambled radio clips,
-     * cut from the chatter loops he supplied and distorted past the point of being words.
-     */
+    /** Squad callouts: a marine that is hit keys its radio and squadmates answer. Eight scrambled radio clips. */
     public static final BLibHolder<SoundEvent> MARINE_RADIO_CHATTER = create("entity.marine.radio_chatter");
 
-    /** [stated] Oct 19 - "play this when enemies freeze solid". Played by FrozenSolid the moment a mob freezes. */
+    /** Played by FrozenSolid the moment a mob freezes solid. */
     public static final BLibHolder<SoundEvent> FREEZE_SOLID = create("entity.generic.freeze_solid");
 
-    /** [stated] Oct 19 - a frozen mob broken out of the ice by a real attack or a heavy fall. FrozenSolid.onHurt. */
+    /** A frozen mob broken out of the ice by a real attack or a heavy fall (FrozenSolid.onHurt). */
     public static final BLibHolder<SoundEvent> FROZEN_BREAK = create("entity.generic.frozen_break");
 
-    /** [stated] Oct 19 - the quarry drill bit: a seamless loop played at the bit (client QuarryDrillSound). */
+    /** The quarry drill bit: a seamless loop played at the bit (client QuarryDrillSound). */
     public static final BLibHolder<SoundEvent> QUARRY_DRILL = create("block.quarry.drill_bit");
 
-    /** [stated] Oct 19 - the quarry's drill head at the surface while it runs: a seamless loop at the head. */
+    /** The quarry's drill head at the surface while it runs: a seamless loop at the head. */
     public static final BLibHolder<SoundEvent> QUARRY_DRILL_HEAD = create("block.quarry.drill_head");
 
-    /** [stated] Oct 19 - the quarry's gantry arms moving the head between chunks: a servo loop. */
+    /** The quarry's gantry arms moving the head between chunks: a servo loop. */
     public static final BLibHolder<SoundEvent> QUARRY_ARMS = create("block.quarry.arms_move");
 
     /**
-     * [stated] Oct 19 - the chem thrower's spray, cut from one steam-leak recording into three: a fade-in when the
-     * trigger goes down, a seamless loop while it is held, a fade-out when it is let go. Client ChemThrowerSound.
+     * The chem thrower's spray: a fade-in when the trigger goes down, a seamless loop while held, a fade-out on release.
+     * Client ChemThrowerSound.
      */
     public static final BLibHolder<SoundEvent> WEAPON_CHEM_THROWER_START = create("item.weapon.chem_thrower.start");
 
@@ -194,9 +183,8 @@ public class HumanSoundEvents {
 
     public static final BLibHolder<SoundEvent> WEAPON_CHEM_THROWER_STOP = create("item.weapon.chem_thrower.stop");
 
-    // [stated] Oct 31 - cosmetic furniture sounds. Each points at a vanilla sound as a PLACEHOLDER in sounds.json; drop
-    // a
-    // real .ogg in and change that one entry, no code change needed.
+    // Cosmetic furniture sounds. Each points at a vanilla sound as a placeholder in sounds.json; a real .ogg only needs
+    // that entry changed.
     public static final BLibHolder<SoundEvent> BLOCK_COSMETIC_DOOR_OPEN = create("block.cosmetic.door_open");
 
     public static final BLibHolder<SoundEvent> BLOCK_COSMETIC_DOOR_CLOSE = create("block.cosmetic.door_close");

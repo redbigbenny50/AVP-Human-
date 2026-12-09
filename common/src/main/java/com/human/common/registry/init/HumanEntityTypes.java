@@ -71,8 +71,8 @@ public class HumanEntityTypes {
     public static final BLibHolder<EntityType<Marine>> MARINE = create("marine", soldier());
 
     /*
-     * [stated] Oct 13 - the soldiers split out of the marine, each with its own spawn egg (SoldierProfiles holds what
-     * each one is). Same class, same size, same looks roll as the marine.
+     * The soldiers split out of the marine, each with its own spawn egg (SoldierProfiles holds what each one is). Same
+     * class, size and looks roll as the marine.
      */
     public static final BLibHolder<EntityType<Marine>> TACTICAL_MARINE = create("tactical_marine", soldier());
 
@@ -109,8 +109,8 @@ public class HumanEntityTypes {
     }
 
     /**
-     * [stated] Sep 30: the colonist belongs to avp_human; jobs come from any mod (see ColonistProfessions). Its looks
-     * are rolled in finalizeSpawn, as the dropship's colonist did.
+     * The colonist belongs to avp_human; jobs come from any mod (see ColonistProfessions). Its looks are rolled in
+     * finalizeSpawn.
      */
     public static final BLibHolder<EntityType<com.human.common.gameplay.entity.living.human.colonist.ColonistEntity>> COLONIST = create(
         "colonist",
@@ -124,11 +124,8 @@ public class HumanEntityTypes {
         "mushroom_cloud",
         EntityType.Builder.<MushroomCloudEntity>of(MushroomCloudEntity::new, MobCategory.MISC)
             .sized(1.0F, 1.0F)
-            // ⚠ WITHOUT THIS THE MUSHROOM CLOUD IS INVISIBLE TO ALMOST EVERYONE.
-            // clientTrackingRange defaults to 5 CHUNKS (80 blocks), so the entity was only ever sent to players
-            // standing inside the crater. MushroomCloudRenderer expects to draw it out to max(1200, radius * 10)
-            // and the flash/shake reaches 900 blocks, so every player at a survivable distance got the flash and
-            // no cloud at all. 32 chunks = 512 blocks, matching the branch this visual came from.
+            // The default tracking range (5 chunks) would only send the cloud to players inside the crater; the
+            // renderer draws it out to max(1200, radius * 10). 32 chunks = 512 blocks.
             .clientTrackingRange(32)
             .updateInterval(1)
     );
@@ -156,8 +153,8 @@ public class HumanEntityTypes {
     );
 
     /**
-     * The invisible seat a player rides while sitting on cosmetic furniture ([stated] Oct 31). Never saved - it removes
-     * itself the moment nobody sits on it, so none can pile up.
+     * The invisible seat a player rides while sitting on cosmetic furniture. Never saved - it removes itself as soon as
+     * nobody sits on it.
      */
     public static final BLibHolder<EntityType<com.human.common.gameplay.cosmetic.CosmeticSeatEntity>> COSMETIC_SEAT = create(
         "cosmetic_seat",

@@ -21,32 +21,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The electronics workstation's menu: pick a component from the list, and the result slot offers it when the storage
- * can build it. [stated] Sep 29/30 - stonecutter-style, no input slot, with a material list.
- * <h2>SCROLLING STORAGE - TWO ROWS OF EIGHT ON SCREEN</h2> [stated] Sep 30: storage the size of a double chest, shown
- * two rows of eight at a time with its scrollbar in the ninth column. Vanilla fixes a slot's screen position for good,
- * so scrolling is done the way that stays in sync with no packet: every storage row gets a slot at EACH screen row it
- * can scroll to, all pointing at the same container slot, and only the one matching the current scroll is active
- * ({@link Slot#isActive()} - vanilla's screen neither draws nor clicks an inactive slot, checked in its bytecode).
- * Clicks name a menu slot id, so the server never needs to know the scroll position, and every container slot is always
- * synced - which the material list relies on.
- * <h2>SLOTS</h2> The storage's row slots first, then the result, then the player's inventory. The recipe list is picked
- * with menu buttons (the button id is the list index), as vanilla's stonecutter does, so no packet is needed.
- * <h2>THE RESULT SLOT</h2> Shows the component only when the plan is craftable. TAKING it commits the plan: storage
- * becomes what the plan said it would hold. The plan is made again at that moment, not trusted from earlier - a hopper
- * may have moved something since - and if it no longer works the taken stack is cancelled, so nothing is ever made from
- * nothing. Shift-click crafts repeatedly, up to a stack, while it still can.
- * <h2>TABS</h2> [stated] Nov 16: two tabs, Electronics and Generators, down the LEFT side of the frame. The tabs are
- * the screen's business - the list here is the whole list, and a tab only filters which part of it is shown - but the
- * menu owns the layout shift: every slot sits {@link #FRAME_X} to the right so the tab column is inside the screen's
- * own area (recipe viewers and vanilla's click-outside test both use that area). Switching tab clears the pick with
- * {@link #DESELECT_BUTTON}.
+ * The electronics workstation's menu: stonecutter-style, pick a component and the result slot offers it when storage
+ * can build it. Taking the result re-plans and commits it; shift-click crafts up to a stack.
+ * <p>
+ * Storage scrolls two rows of eight with no packet: each storage row has a slot at every screen row it can reach and
+ * only the matching one is active. Every slot sits {@link #FRAME_X} right to leave room for the tab column.
  */
 public class ElectronicsWorkstationMenu extends AbstractContainerMenu {
 
     /**
-     * [stated] Nov 16: the tab column down the left side. The frame - and every slot - starts this far right of the
-     * screen's left edge, so the tabs are inside the screen's own width.
+     * The tab column down the left side: the frame and every slot start this far right of the screen's left edge, so
+     * the tabs are inside the screen's own width.
      */
     public static final int FRAME_X = 26;
 
@@ -65,10 +50,10 @@ public class ElectronicsWorkstationMenu extends AbstractContainerMenu {
 
     public static final int HOTBAR_Y = 222;
 
-    /** [stated] Sep 30: eight wide, the storage's scrollbar where the ninth slot would be. */
+    /** Eight wide, with the storage's scrollbar where the ninth slot would be. */
     public static final int COLUMNS = 8;
 
-    /** [stated] Sep 30: two rows on screen. */
+    /** Two rows on screen. */
     public static final int VISIBLE_ROWS = 2;
 
     private static final int SIZE = ElectronicsWorkstationBlockEntity.SIZE;
@@ -97,7 +82,7 @@ public class ElectronicsWorkstationMenu extends AbstractContainerMenu {
 
     private final List<ElectronicsCrafting.Craftable> craftables;
 
-    /** [stated] Nov 16 - which bench's lists this menu works from (the Machinist's Workbench shares the menu). */
+    /** Which bench's lists this menu works from (the Machinist's Workbench shares the menu). */
     private final ElectronicsCrafting.Bench bench;
 
     /** Server: what the result was last computed from, so it is only redone when something changed. */
@@ -113,7 +98,7 @@ public class ElectronicsWorkstationMenu extends AbstractContainerMenu {
         this(HumanMenuTypes.ELECTRONICS_WORKSTATION.get(), ElectronicsCrafting.ELECTRONICS, containerId, inventory, storage);
     }
 
-    /** [stated] Nov 16 - another bench with the same layout and its own lists: the Machinist's Workbench. */
+    /** Another bench with the same layout and its own lists: the Machinist's Workbench. */
     protected ElectronicsWorkstationMenu(
         @Nullable net.minecraft.world.inventory.MenuType<?> type,
         ElectronicsCrafting.Bench bench,
@@ -443,7 +428,7 @@ public class ElectronicsWorkstationMenu extends AbstractContainerMenu {
             if (commit()) {
                 playCraftSound(player);
             } else {
-                // ⚠ The storage changed since the result was shown: cancel what was taken rather than make it free.
+                // The storage changed since the result was shown: cancel what was taken rather than make it free.
                 stack.setCount(0);
             }
 

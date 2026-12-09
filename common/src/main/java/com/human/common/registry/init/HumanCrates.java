@@ -38,9 +38,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Everything the storage crates register: 168 blocks and items (6 families x 3 sizes + containers, in every colour or
- * metal), one block entity type shared by all of them, the crate menu, the item component that marks a full crate, a
- * Storage creative tab, and the crate packets.
+ * Everything the storage crates register: a block and item per crate type, one shared block entity type, the crate
+ * menu, the full-crate item component, a Storage creative tab and the crate packets.
  */
 public final class HumanCrates {
 
@@ -118,7 +117,7 @@ public final class HumanCrates {
         () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
             .icon(() -> new ItemStack(ITEM_BY_TYPE.get(CrateType.ALL.get(4)).get()))
             .title(Component.translatable("creativeModeTab.avp_human.storage"))
-            // Sep 28 - USCM and W-Y crates live in their faction tabs.
+            // USCM and W-Y crates live in their faction tabs.
             .displayItems((parameters, output) -> ITEM_BY_TYPE.forEach((type, item) -> {
                 if (
                     type.family() != com.human.common.gameplay.storage.CrateFamily.USCM

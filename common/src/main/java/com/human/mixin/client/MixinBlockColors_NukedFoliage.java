@@ -11,25 +11,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Blends every leaf toward the fallout foliage colour inside the nuked biome.
- * <p>
- * POST-PROCESSING THE LOOKUP rather than re-registering handlers, deliberately. Re-registering would mean naming the
- * offending blocks, capturing whatever handler each already had so it could still be used outside the biome, and doing
- * all of it during {@code createDefault} - before datapack tags exist and at a point where mod block registration
- * ordering is not something to rely on. Wrapping the RESULT sidesteps every one of those: the original colour is simply
- * the value being returned, whoever produced it.
- * </p>
- * <p>
- * That is what makes this work for THIRD-PARTY TREES with no per-mod support. Any block extending {@link LeavesBlock}
- * is covered, whether it tints from the biome, hardcodes a colour, or has no handler at all. Leaves that already tint
- * correctly blend from their own colour toward the same colour, so they come out unchanged.
- * </p>
- * <p>
- * ⚠ A colour can only be applied where the model declares a {@code tintindex}. Vanilla's azalea leaves use
- * {@code block/cube_all} and have none, which is why this mod also ships model overrides for those two putting them on
- * {@code block/leaves}. A third-party leaf without a tint index will not be affected by this and would need the same
- * treatment.
- * </p>
+ * Blends every leaf toward the fallout foliage colour inside the nuked biome. Wraps the lookup's result rather than
+ * re-registering handlers, so any {@link LeavesBlock}, third-party trees included, is covered whatever its handler.
+ * Only models with a {@code tintindex} can be tinted; the mod ships overrides putting azalea leaves on
+ * {@code block/leaves} for that.
  */
 @Mixin(net.minecraft.client.color.block.BlockColors.class)
 public class MixinBlockColors_NukedFoliage {

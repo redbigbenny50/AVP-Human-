@@ -4,9 +4,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * A block a cryoconduit may attach to, other than another conduit: the cryotube controller (its left, right and bottom
- * ports) and the cryotanks (top and bottom). [stated] Oct 1: the flow is one way, controller to tanks, so a port has no
- * in/out setting and the flange has no colour.
+ * A block a cryoconduit may attach to, other than another conduit: the cryotube controller (left, right and bottom
+ * ports) and the cryotanks (top and bottom). Flow is one way, controller to tanks, so ports have no in/out setting and
+ * flanges no colour.
  */
 public interface CryoConduitEndpoint {
 

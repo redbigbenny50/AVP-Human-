@@ -10,9 +10,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * A dropped FULL crate can carry thousands of items, so it must never be lost: it never despawns and nothing can hurt
- * it - explosions, fire, lava, cactus, acid. (Fire and lava are also covered by the fire-resistant component the full
- * crate carries.) Only damage that bypasses invulnerability, such as /kill or the void, still applies.
+ * A dropped full crate can carry thousands of items, so it never despawns and nothing hurts it (explosions, fire, lava,
+ * cactus, acid). Only damage that bypasses invulnerability, such as /kill or the void, still applies.
  */
 @Mixin(ItemEntity.class)
 public abstract class MixinItemEntity_CrateProtection {

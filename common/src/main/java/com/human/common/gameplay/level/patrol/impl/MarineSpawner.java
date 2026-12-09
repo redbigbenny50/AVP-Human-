@@ -21,14 +21,14 @@ public class MarineSpawner {
         return spawn(level, player, startPos, HumanEntityTypes.MARINE.get());
     }
 
-    /** [stated] Oct 13 - a patrol of one soldier type (the W-Y units and the tactical marine have their own). */
+    /** A patrol of one soldier type (the W-Y units and the tactical marine have their own). */
     public static List<Marine> spawn(Level level, Player player, BlockPos.MutableBlockPos startPos, EntityType<Marine> type) {
         return spawn(level, player, startPos, type, 4);
     }
 
     /**
-     * [stated] Oct 27 - a regular patrol can carry one tactical marine mixed in, so the patrol is spawned in two parts
-     * of the same squad. {@code startPos} keeps walking between calls, so the second part lands beside the first.
+     * A regular patrol can carry one tactical marine, so the patrol is spawned in two parts of the same squad.
+     * {@code startPos} keeps walking between calls, so the second part lands beside the first.
      */
     public static List<Marine> spawn(
         Level level,

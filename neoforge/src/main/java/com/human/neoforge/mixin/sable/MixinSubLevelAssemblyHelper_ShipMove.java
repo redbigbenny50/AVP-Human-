@@ -14,19 +14,10 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * [stated] Oct 21 - Create Aeronautics ships: "I want to make sure it moving with power, fluid, or items systems wont
- * break them." Sable moves EVERY block of a ship - when it is built out of the world and when it lands back - through
- * {@code SubLevelAssemblyHelper.moveBlocks}: each block's data is saved, the block is placed at its new position
- * (turned by the move's rotation), the data is loaded back, and the old position is cleared. Verified from the Sable
- * 2.0.6 jar.
- * <p>
- * Around that one call: {@link ShipMoves#begin} before, {@link ShipMoves#finish} after, with the move's own mapping and
- * rotation - so a moved fuse panel still finds its devices, a cryotank its master, a pipe its flange settings on the
- * right faces, a cable its port modes. In flight nothing moves (only the ship's pose changes), so nothing else is
- * needed.
- * </p>
- * Applied only when Sable is installed ({@code SableMixinPlugin}); targeted by name so nothing here loads without it. A
- * stack, not a field, in case one move ever starts another.
+ * Create Aeronautics ships: Sable moves every block of a ship (building it and landing it) through
+ * {@code SubLevelAssemblyHelper.moveBlocks}. This wraps that call with {@link ShipMoves#begin} and
+ * {@link ShipMoves#finish}, so moved fuse panels, cryotanks, pipes and cables keep their links and face settings.
+ * Applied only with Sable installed ({@code SableMixinPlugin}); a stack, not a field, in case one move starts another.
  */
 @Mixin(targets = "dev.ryanhcode.sable.api.SubLevelAssemblyHelper", remap = false)
 public abstract class MixinSubLevelAssemblyHelper_ShipMove {

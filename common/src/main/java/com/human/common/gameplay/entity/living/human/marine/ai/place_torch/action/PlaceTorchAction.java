@@ -18,20 +18,19 @@ public class PlaceTorchAction {
         var worldState = context.getWorldState();
         var level = marine.level();
 
-        // Ensure marine has a torch equipped.
+        // Needs a torch in the off hand.
         var offHandItem = marine.getOffhandItem();
 
         if (!offHandItem.is(Items.TORCH)) {
             return Action.Signal.ABORT;
         }
 
-        // Try to place on wall, first.
+        // Prefer a wall spot.
         var wallPosOption = worldState.getOrDefault(TorchSensors.TORCH_WALL_PLACEMENT_POS.key(), Option.<BlockPos>none());
 
         if (wallPosOption.isSome()) {
             var torchPos = wallPosOption.unwrap();
 
-            // Determine which direction the wall is relative to the torch position.
             var wallDirection = findWallDirection(marine, torchPos);
 
             if (wallDirection != null) {
@@ -46,7 +45,7 @@ public class PlaceTorchAction {
             }
         }
 
-        // Try to place at feet if wall is not available.
+        // No wall spot: try the feet.
         var canPlaceAtFeet = worldState.getOrDefault(TorchSensors.CAN_PLACE_TORCH_AT_FEET.key(), false);
 
         if (canPlaceAtFeet) {
@@ -58,7 +57,6 @@ public class PlaceTorchAction {
             return Action.Signal.CONTINUE;
         }
 
-        // Couldn't place torch anywhere.
         return Action.Signal.ABORT;
     }
 

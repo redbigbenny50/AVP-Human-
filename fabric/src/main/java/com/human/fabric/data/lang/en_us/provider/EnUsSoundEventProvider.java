@@ -39,8 +39,8 @@ public class EnUsSoundEventProvider {
         addSound(builder, HumanSoundEvents.WEAPON_CHEM_THROWER_LOOP, "Chem thrower sprays");
         addSound(builder, HumanSoundEvents.WEAPON_CHEM_THROWER_STOP, "Chem thrower stops");
 
-        // ⚠ ALL FOUR SMART HUD CUES NEED SUBTITLES, NOT JUST FLAVOUR. The lock tone grants accuracy and armour
-        // penetration, so a player without sound loses a MECHANIC if it is unsubtitled, not just some atmosphere.
+        // All four smart HUD cues need subtitles: the lock tone grants accuracy and armour penetration, so a player
+        // without sound would lose a mechanic.
         addSound(builder, HumanSoundEvents.SMART_HUD_ACQUIRE, "Targeting system detects contact");
         addSound(builder, HumanSoundEvents.SMART_HUD_BOOT, "Targeting system powers on");
         addSound(builder, HumanSoundEvents.SMART_HUD_LOCK, "Targeting system locks on");

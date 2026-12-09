@@ -25,14 +25,11 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Locale;
 
 /**
- * The Gene Separator screen - built to the approved mockup (gene_separator_ingame_scale3.png, 384x324, Oct 28) at its
- * exact positions: header and chips, SAMPLE (syringe, EMPTY TUBES bay, SPIN bar, TUBES THIS RUN), OUTPUT STORAGE with
- * OUTPUT TO NETWORK, the status strip, inventory, and the RUN panel with START / STOP.
+ * The Gene Separator screen, built to the approved mockup's exact positions: header, SAMPLE (syringe, tube bay, SPIN
+ * bar, tubes this run), OUTPUT STORAGE, the status strip, inventory, and the RUN panel.
  * <p>
- * The machine's own slots are drawn as the mockup's glyphs (syringe, empty tubes with counts, filled tubes in their
- * gene colour) instead of item icons; hovering still shows the item tooltip. Every fixed string is measured against the
- * vanilla font; game-supplied names that could be wider than their frame scroll inside it ({@link TerminalText}).
- * </p>
+ * The machine's slots are drawn as glyphs instead of item icons (hover still shows the tooltip). Game-supplied names
+ * wider than their frame scroll inside it ({@link TerminalText}).
  */
 public class GeneSeparatorScreen extends AbstractContainerScreen<GeneSeparatorMenu> {
 
@@ -148,7 +145,7 @@ public class GeneSeparatorScreen extends AbstractContainerScreen<GeneSeparatorMe
         return contents() == null ? 0 : com.human.common.gameplay.gene.machine.GeneSeparation.tubesNeeded(sample);
     }
 
-    /** Dec 2 - output slots still free, for the run size. */
+    /** Output slots still free, for the run size. */
     private int freeSlots() {
         var free = 0;
         for (int i = 0; i < GeneSeparatorBlockEntity.OUTPUT_SLOTS; i++) {
@@ -159,7 +156,7 @@ public class GeneSeparatorScreen extends AbstractContainerScreen<GeneSeparatorMe
         return free;
     }
 
-    /** Dec 2 - {@return the genes the next (or current) run separates} The rest stay in the syringe. */
+    /** {@return the genes the next (or current) run separates} The rest stay in the syringe. */
     private int batch() {
         if (running()) {
             // The run under way: its size from its length, 8 s plus 1 s per gene.
@@ -304,8 +301,7 @@ public class GeneSeparatorScreen extends AbstractContainerScreen<GeneSeparatorMe
         var batch = batch();
         textRight(graphics, 181, 137, batch < genes ? batch + " OF " + genes : String.valueOf(genes), G);
         if (contents != null) {
-            // The tubes this run will make, from the same rules the machine uses (Dec 2 - only the genes it has tubes
-            // for).
+            // The tubes this run will make, from the machine's own rules (only the genes it has tubes for).
             var entries = com.human.common.gameplay.gene.machine.GeneSeparation.tubesFor(sample, Math.max(1, batch))
                 .stream()
                 .map(GeneTubeItem::read)
@@ -372,7 +368,7 @@ public class GeneSeparatorScreen extends AbstractContainerScreen<GeneSeparatorMe
         var auto = menu.data(GeneSeparatorMenu.DATA_AUTO) != 0;
         if (running()) {
             var seconds = menu.data(GeneSeparatorMenu.DATA_RUN_TICKS) / 20;
-            // Dec 2 - the run's own size comes from its length: 8 s plus 1 s per gene.
+            // The run's size comes from its length: 8 s plus 1 s per gene.
             var runGenes = batch();
             line1 = runGenes < genes
                 ? "SEPARATING " + runGenes + " OF " + genes + " GENES INTO " + runGenes + (runGenes == 1 ? " TUBE" : " TUBES") + " \u00b7 "
@@ -401,7 +397,7 @@ public class GeneSeparatorScreen extends AbstractContainerScreen<GeneSeparatorMe
                 line2 = "CONNECT POWER UNDER THE MACHINE.";
                 warn = true;
             } else if (batch() < genes) {
-                // Dec 2 - short of tubes or space: it separates what it can and keeps the rest in the syringe.
+                // Short of tubes or space: it separates what it can and keeps the rest in the syringe.
                 var batch = batch();
                 line1 = "READY \u00b7 " + batch + " OF " + genes + " GENES INTO " + batch + (batch == 1 ? " TUBE" : " TUBES");
                 line2 = "THE OTHER " + (genes - batch) + (genes - batch == 1 ? " GENE STAYS" : " GENES STAY")

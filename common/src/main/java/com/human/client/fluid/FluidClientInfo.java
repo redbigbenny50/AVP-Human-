@@ -6,13 +6,9 @@ import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * How a fluid looks, asked in each loader's own way - the client half of the fluid bridge.
- * <p>
- * NeoForge answers from the fluid type's client extensions; Fabric from the Transfer API's
- * {@code FluidVariantRendering}. Both know every mod's fluids, which is the whole point: common code asks this and
- * never names a fluid. Installed from each loader's client entry point; until then the vanilla fallback below answers
- * for water and lava only.
- * </p>
+ * How a fluid looks, asked in each loader's own way: NeoForge from the fluid type's client extensions, Fabric from
+ * {@code FluidVariantRendering}. Common code asks this and never names a fluid. Installed from each loader's client
+ * entry point; until then the vanilla fallback answers for water and lava only.
  */
 public interface FluidClientInfo {
 

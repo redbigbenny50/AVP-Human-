@@ -20,29 +20,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * What a vapor does to BLOCKS. [stated] Oct 18: "the distributors vapor doesnt affect blocks but the chem throwers does
- * as its more concentrated" - so only the chem thrower's blast and its lingering cloud call this; the distributor's fog
- * never does.
- * <p>
- * Each vapor does to the blocks it touches what its liquid does to the block it rests on ([stated] "just like their
- * liquids ... its the blocks the vapor is touching"):
- * </p>
- * <ul>
- * <li><b>CRYO</b> - [stated] Oct 18: turns water to ice and lava to obsidian; and, as cryofluid does, puts fires
- * out.</li>
- * <li><b>INFERNIUM</b> - sets fire wherever fire can stand in it: on solid ground, beside anything flammable, through
- * grass and plants. Obeys the doFireTick game rule, as lava does.</li>
- * <li><b>ACIDIUM</b> - eats the block, at the acid's own bite (avp_alien's crack progress, its immunity tags, composite
- * lasting three times as long).</li>
- * <li><b>NETHER ACIDIUM</b> - eats it and starts fires as it eats.</li>
- * <li><b>IRRADIUM</b> - freezes water and lava exactly as cryo does ([stated] Oct 18), and otherwise eats the block -
- * what it eats through turns to blue ice (nether resin to netherrack), as the irradiated acid does.</li>
- * </ul>
- * <h2>HOW IT TOUCHES - and why it costs little</h2> The caller picks a few points inside the vapor each time
- * ({@value #BLAST_SAMPLES_PER_TICK} a tick for the blast); each point that is in open space touches ONE of the six
- * blocks around it, chosen at random. So the surfaces the vapor sits against get worked on, more where it is thick
- * (each touch lands with a chance equal to the vapor's strength there), and nothing behind them. ⚡ A handful of block
- * reads a tick per firing player; never a chunk load.
+ * What a vapor does to blocks; only the chem thrower's blast and cloud call this, never the distributor's fog. Each
+ * vapor acts like its liquid: CRYO freezes water and lava and puts out fires, INFERNIUM sets fires (obeys doFireTick),
+ * the acids eat blocks at their own bite (NETHER ACIDIUM also burns), and IRRADIUM freezes like cryo and otherwise
+ * eats, leaving blue ice. Each sampled open point touches one random neighbour with a chance equal to the vapor's
+ * strength there, so it costs a handful of block reads a tick and never loads a chunk.
  */
 public final class VaporBlockEffects {
 
@@ -52,7 +34,7 @@ public final class VaporBlockEffects {
     /** Points sampled each time the lingering cloud acts (every 5 ticks). */
     public static final int CLOUD_SAMPLES = 2;
 
-    /** Chance a touch of infernium sets the spot alight, at full strength (raised from 0.25 on Oct 19). */
+    /** Chance a touch of infernium sets the spot alight, at full strength. */
     private static final float INFERNIUM_IGNITE_CHANCE = 0.5F;
 
     private static final Direction[] DIRECTIONS = Direction.values();
@@ -78,8 +60,8 @@ public final class VaporBlockEffects {
     }
 
     /**
-     * As above, with the chem thrower's POWER potency ([stated] Oct 18 - 25 % a level): the acids eat that much faster
-     * and infernium catches that much more readily.
+     * As above, with the chem thrower's POWER potency (25% a level): the acids eat that much faster and infernium
+     * catches that much more readily.
      */
     public static void touch(ServerLevel level, VaporKind kind, BlockPos cell, float strength, RandomSource random, float potency) {
         if (strength <= 0.0F || random.nextFloat() >= strength || !level.isLoaded(cell)) {
@@ -108,7 +90,7 @@ public final class VaporBlockEffects {
                 }
             }
             case INFERNIUM -> {
-                // [stated] Oct 20 - infernium is a burning source: resin it reaches burns to basalt, in its own shape.
+                // Infernium is a burning source: resin it reaches burns to basalt, in its own shape.
                 if (!com.human.compatibility.avp_alien.HumanResinConversion.burn(level, touched, touchedState)) {
                     ignite(level, cell, cellState, touchedState, random, potency);
                 }
@@ -116,7 +98,7 @@ public final class VaporBlockEffects {
             case ACIDIUM -> bite(level, AcidKind.XENO, cell, touched, touchedState, random, potency);
             case NETHER_ACIDIUM -> bite(level, AcidKind.NETHER, cell, touched, touchedState, random, potency);
             case IRRADIUM -> {
-                // [stated] whatever freezing cryo does irradium does too - and it still eats like the acid it is.
+                // Whatever freezing cryo does irradium does too, and it still eats like the acid it is.
                 if (!freezeFluid(level, cell, cellState) && !freezeFluid(level, touched, touchedState)) {
                     bite(level, AcidKind.IRRADIATED, cell, touched, touchedState, random, potency);
                 }
@@ -125,14 +107,13 @@ public final class VaporBlockEffects {
     }
 
     /**
-     * [stated] Oct 18 - the freeze: water to ice, lava to obsidian. A still SOURCE of lava becomes obsidian and FLOWING
-     * lava cobblestone, as when water meets lava; only still water freezes (moving water is left, as Frost Walker
-     * leaves it). Shared with the irradiated acid liquid. Server side; never loads a chunk.
+     * The freeze: still lava to obsidian, flowing lava to cobblestone, still water to ice (moving water is left, as
+     * Frost Walker leaves it). Shared with the irradiated acid liquid. Server side; never loads a chunk.
      *
      * @return whether it froze something
      */
     public static boolean freezeFluid(ServerLevel level, BlockPos pos, BlockState state) {
-        // [stated] Oct 20 - avp_human's cold freezes nether resin to netherrack, in its own shape, like powder snow.
+        // avp_human's cold freezes nether resin to netherrack, in its own shape, like powder snow.
         if (com.human.compatibility.avp_alien.HumanResinConversion.freeze(level, pos, state)) {
             return true;
         }
@@ -157,7 +138,7 @@ public final class VaporBlockEffects {
 
     /** Cryofluid puts fires out - the fire in the vapor, or the one it touches. */
     private static void extinguish(ServerLevel level, BlockPos cell, BlockState cellState, BlockPos touched, BlockState touchedState) {
-        // Oct 24 - any fire, Burnt's included (HumanFire).
+        // Any fire, Burnt's included (HumanFire).
         if (com.human.common.util.HumanFire.isFire(cellState)) {
             level.removeBlock(cell, false);
         } else if (com.human.common.util.HumanFire.isFire(touchedState)) {
@@ -166,12 +147,8 @@ public final class VaporBlockEffects {
     }
 
     /**
-     * [stated] Oct 19 - "infernium doesnt seem to ignite as much as its vapor should". It used to light only the open
-     * space right beside something FLAMMABLE, so across ordinary ground - grass blocks, dirt, stone, a field of tall
-     * grass - it lit almost nothing. Now it sets fire wherever fire could stand in the vapor, like a fire charge: on
-     * any solid ground under it or beside anything flammable, and it burns through grass, flowers and other plants in
-     * its way. On ground that cannot burn the fire flickers out by itself, as vanilla fire does; on wood and leaves it
-     * spreads. Still obeys doFireTick, and still only the chem thrower's vapor touches blocks.
+     * Sets fire wherever fire could stand in the vapor, like a fire charge: on solid ground or beside anything
+     * flammable, burning through grass and plants. On ground that can't burn the fire goes out by itself.
      */
     private static void ignite(
         ServerLevel level,

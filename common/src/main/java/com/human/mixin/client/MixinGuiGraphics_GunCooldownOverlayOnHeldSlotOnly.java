@@ -12,33 +12,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * ⭐⭐ THE GUN COOLDOWN OVERLAY IS SHOWN ONLY ON THE SLOT ACTUALLY HOLDING THE GUN BEING FIRED.
- * <p>
- * [stated] "the overlay is gone from all icons even the one shooting it. so we want to return it but only to the icon
- * being used not the the others that arent."
- * </p>
- * <p>
- * ⚠⚠ THE TARGET IS {@code GuiGraphics.renderItemDecorations}, NOT {@code Gui.renderSlot}. I aimed at Gui first and
- * mixin rejected it with "Scanned 0 target(s)" — {@code Gui} never calls {@code getCooldownPercent} at all in 1.21.1.
- * The only call site in the client is here, inside {@code renderItemDecorations(Font, ItemStack, int, int, String)},
- * verified by disassembling the vanilla jar.
- * </p>
- * <p>
- * ⚠ WHY NOT IN {@code ItemCooldowns}: {@code getCooldownPercent(Item, float)} receives only the ITEM, and cooldowns are
- * keyed PER ITEM rather than per stack — so from inside that method every slot holding the gun looks identical and the
- * only possible outcome is suppressing ALL of them. This method is handed the specific ItemStack it is decorating,
- * which is the one place the slot identity exists.
- * </p>
- * <p>
- * ⭐ THE TEST IS REFERENCE IDENTITY, DELIBERATELY. The selected hotbar slot decorates the very same ItemStack OBJECT
- * that {@code getMainHandItem()} returns, while every other slot holds a different object — even another Old Painless
- * with identical components. An {@code equals}-style comparison would match those too and bring the strobe straight
- * back on every duplicate.
- * </p>
- * <p>
- * ⚠ ONLY GUNS ARE AFFECTED — every other item keeps vanilla behaviour, including ender pearls and shields, which
- * legitimately show the overlay on every stack of that item.
- * </p>
+ * Shows the gun cooldown overlay only on the slot holding the gun being fired. Cooldowns are per item, so only
+ * {@code GuiGraphics.renderItemDecorations} (the only caller of {@code getCooldownPercent}) knows which stack it draws.
+ * The test is reference identity with {@code getMainHandItem()}, so another stack of the same gun never matches. Only
+ * guns are affected; ender pearls and shields keep vanilla behaviour.
  */
 @Mixin(GuiGraphics.class)
 public class MixinGuiGraphics_GunCooldownOverlayOnHeldSlotOnly {
@@ -54,9 +31,8 @@ public class MixinGuiGraphics_GunCooldownOverlayOnHeldSlotOnly {
         ItemCooldowns cooldowns,
         Item item,
         float partialTick,
-        // ⚠ THE TARGET METHOD'S OWN PARAMETERS, APPENDED. A @Redirect handler may declare the enclosing method's
-        // arguments after the redirected call's arguments, which is the only way to reach the ItemStack being
-        // decorated — and that stack is the whole point of this mixin.
+        // The target method's own parameters, appended: a @Redirect handler may declare them after the redirected call's,
+        // which is the only way to reach the ItemStack being decorated.
         Font font,
         ItemStack itemStack,
         int x,

@@ -23,21 +23,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 
 /**
- * An electric freezer recipe: freezes EITHER an item from the input slot OR fluid from the freezer's tank. [stated]
- * readme + Sep 29 - water to ice, ice to packed ice to blue ice, lava to obsidian, honey to a honey block, latex to a
- * latex block.
- *
- * <pre>
- * { "type": "avp_human:freezing", "ingredient": { "item": "minecraft:ice" }, "result": { "id": "minecraft:packed_ice" } }
- * { "type": "avp_human:freezing", "fluid": { "fluid": "minecraft:water", "amount": 1000 }, "result": { "id": "minecraft:ice" } }
- * </pre>
- *
- * Exactly one of {@code ingredient} and {@code fluid}. {@code count} (items used, default 1) and {@code time} (ticks,
- * default {@value #DEFAULT_TIME}) are optional.
- * <p>
- * ⚠ Ice to packed ice and packed ice to blue ice use NINE, as vanilla's crafting does - one for one would turn each ice
- * block into a blue ice block, 81 times what vanilla gives.
- * </p>
+ * An electric freezer recipe: freezes either an item from the input slot or fluid from the tank (exactly one of
+ * {@code ingredient} and {@code fluid}). {@code count} (items used, default 1) and {@code time} (ticks, default
+ * {@value #DEFAULT_TIME}) are optional. Ice to packed ice to blue ice uses nine, as vanilla crafting does.
  */
 public class FreezerRecipe implements Recipe<SingleRecipeInput> {
 

@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * [stated] Oct 20 - draws a resonator's field sphere (ResonatorSphereDisplay) at the same point in the frame as the
- * quarry hologram and the gun voxels: world space, after the level. Returns at once while no sphere is showing.
+ * Draws a resonator's field sphere (ResonatorSphereDisplay) in world space after the level, like the quarry hologram
+ * and the gun voxels. Returns at once while no sphere is showing.
  */
 @Mixin(LevelRenderer.class)
 public class MixinLevelRenderer_ResonatorSphere {

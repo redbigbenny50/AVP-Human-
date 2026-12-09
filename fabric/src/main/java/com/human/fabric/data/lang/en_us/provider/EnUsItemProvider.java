@@ -204,14 +204,14 @@ public class EnUsItemProvider {
         addItem(builder, HumanItems.ARMOR_CASE, "Armor Case");
         addItem(builder, HumanItems.CANISTER, "Canister");
         addItem(builder, HumanItems.GENE_READER, "Gene Reader");
-        // [stated] Nov 12 - the Building Better Worlds manuals.
+        // The Building Better Worlds manuals.
         addItem(builder, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_1, "Building Better Worlds, Volume 1");
         addItem(builder, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_2, "Building Better Worlds, Volume 2");
         addItem(builder, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_WORLDS_3, "Building Better Worlds, Volume 3");
-        // [stated] Nov 20 - the Furnishing Better Worlds furniture catalogues.
+        // The Furnishing Better Worlds furniture catalogues.
         addItem(builder, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_1, "Furnishing Better Worlds, Volume 1");
         addItem(builder, com.human.common.registry.init.HumanManuals.FURNISHING_BETTER_WORLDS_2, "Furnishing Better Worlds, Volume 2");
-        // [stated] Nov 20 - the genetics manual.
+        // The genetics manual.
         addItem(builder, com.human.common.registry.init.HumanManuals.BUILDING_BETTER_LIFE_1, "Building Better Life, Volume 1");
         addItem(builder, com.human.common.registry.init.HumanManuals.THE_COLD_SHOULDER, "The Cold Shoulder");
         addItem(builder, HumanItems.WATER_CANISTER, "Water Canister");

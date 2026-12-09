@@ -87,15 +87,9 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * Dec 4 - a marine's movement speed. [stated] "make their sprinting speed just a bit faster than the player". A mob
-     * walking to a point covers 2.1586 x (speed x modifier) squared blocks a tick, so at modifier 1.0 this is 6.0
-     * blocks a second, against a sprinting player's 5.6. (It was 0.4166, the player's sprint-jump figure: 7.5 blocks a
-     * second.) Wandering (0.8) is 3.8, giving ground (1.15) 7.9, and the short dashes clear of danger (1.2) 8.6.
-     * <p>
-     * ⚠ A mob's base speed is saved with it, so marines already in a world kept the old one: it is put back on this
-     * every time a marine is loaded ({@link #readAdditionalSaveData}). Anything that should make one marine faster or
-     * slower must be an attribute modifier, never a new base value.
-     * </p>
+     * A marine's movement speed: about 6 blocks a second at modifier 1.0, a little faster than a sprinting player.
+     * The base speed is saved with the mob, so it is reset to this on every load ({@link #readAdditionalSaveData}); make
+     * individual marines faster or slower with attribute modifiers, never a new base value.
      */
     public static final double RUN_SPEED = 0.3728D;
 
@@ -109,7 +103,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
 
     private final ItemCooldowns itemCooldowns;
 
-    /** Oct 5 - this marine's target scan state (MarineTargetScan). Server side only; not saved. */
+    /** This marine's target scan state (MarineTargetScan). Server side only; not saved. */
     private final com.human.common.gameplay.entity.living.human.marine.ai.MarineTargetScan targetScan =
         new com.human.common.gameplay.entity.living.human.marine.ai.MarineTargetScan();
 
@@ -123,56 +117,50 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
 
     private MarineMode mode;
 
-    /**
-     * How many players currently have this marine's inventory screen open. Not persisted: a marine that was being
-     * rummaged through when the world unloaded is nobody's business by the time it loads again.
-     */
+    /** How many players have this marine's inventory screen open. Not saved. */
     private int containerOpenCount;
 
     private final MarineResupply resupply = new MarineResupply();
 
     /**
-     * Oct 5 audit - targets this marine has given up on, by UUID, with the tick the give-up expires. Server only, not
-     * saved; a handful of entries at most, pruned as they expire.
+     * Targets this marine has given up on, by UUID, with the tick the give-up expires. Server only, not saved; pruned as
+     * they expire.
      */
     private final java.util.Map<java.util.UUID, Integer> unreachableTargets = new java.util.HashMap<>();
 
-    /** Oct 5 audit - the target the chase-progress fields below belong to. */
+    /** The target the chase-progress fields below belong to. */
     private @org.jetbrains.annotations.Nullable java.util.UUID chaseTargetId;
 
-    /** Oct 5 audit - closest (squared) this marine has got to {@link #chaseTargetId}. */
+    /** Closest (squared) this marine has got to {@link #chaseTargetId}. */
     private double chaseBestDistanceSqr;
 
-    /** Oct 5 audit - the tick it last got meaningfully closer. */
+    /** The tick it last got meaningfully closer. */
     private int chaseLastProgressTick;
 
-    /** Review fix 2 - the last tick the chase was recorded at all. */
+    /** The last tick the chase was recorded at all. */
     private int chaseLastRecordTick;
 
-    /** Oct 5 audit - the last tick this marine had an attack target (tactical reload waits for quiet). */
+    /** The last tick this marine had an attack target (tactical reload waits for quiet). */
     private int lastTargetTick = Integer.MIN_VALUE / 2;
 
-    /** Oct 5 squad tactics - this marine's squad, refreshed by MarineSquads every few ticks. Null when on its own. */
+    /** This marine's squad, refreshed by MarineSquads every few ticks. Null when on its own. */
     private com.human.common.gameplay.entity.living.human.marine.squad.MarineSquads.@org.jetbrains.annotations.Nullable Squad squad;
 
-    /** Oct 5 - the hurt timestamp last called out to the squad. */
+    /** The hurt timestamp last called out to the squad. */
     private int lastCalledOutHurtStamp = Integer.MIN_VALUE;
 
-    /** Oct 5 - pat-down: the burning friend this marine is going to, and how long it has been patting. */
+    /** Pat-down: the burning friend this marine is going to, and how long it has been patting. */
     private @org.jetbrains.annotations.Nullable java.util.UUID patTargetId;
 
     private int patTicks;
 
-    /** Oct 5 - next tick this marine may throw a grenade. */
+    /** Next tick this marine may throw a grenade. */
     private int nextGrenadeTick;
 
-    /** Oct 5 - the tick this marine last poured water on itself, to check it worked; 0 when not checking. */
+    /** The tick this marine last poured water on itself, to check it worked; 0 when not checking. */
     private int bucketCheckTick;
 
-    /**
-     * Where a sentry was posted. Only meaningful while the mode is SENTRY, and kept rather than cleared when the mode
-     * changes so that toggling sentry off and on again returns the marine to the same post.
-     */
+    /** Where a sentry was posted. Kept when the mode changes, so toggling sentry off and on returns to the same post. */
     private Option<BlockPos> sentryPosOption = Option.none();
 
     private SentryTargetFilter sentryFilter = new SentryTargetFilter();
@@ -206,19 +194,14 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
 
     @Override
     public @Nullable Graph<Marine> blib$getGOAPGraphOrNull() {
-        // Oct 5 - Stage 2: AI level of detail. A null graph makes BLib skip the agent this tick and keep its plans.
-        // Only inside the entity tick: the GOAP debug overlay asks for the graph too, and must always get it.
-        // ⚠ Review pass 2 - a field-craft move in progress (pat-down, fall-back, stepping off fire, backing off a
-        // creeper)
-        // pauses the agent: every GOAP move action re-issues its own path every few ticks, so without this an idle
-        // marine's wander or a chase overwrote the field-craft path before the marine got anywhere.
+        // AI level of detail: a null graph makes BLib skip the agent this tick and keep its plans. Only inside the
+        // entity tick, since the GOAP debug overlay asks for the graph too. A field-craft move in progress also pauses
+        // the agent, or its move actions would overwrite the field-craft path.
         if (inEntityTick && tickCount < fieldcraftPauseUntil) {
             return null;
         }
 
-        // [stated] Oct 31 - heading to a bunk or asleep in one: the bunk goal has the path, so the agent sits out
-        // (plans
-        // are kept and resume when the marine is up).
+        // Heading to a bunk or asleep in one: the bunk goal has the path, so the agent sits out (plans are kept).
         if (inEntityTick && isBunking()) {
             return null;
         }
@@ -241,7 +224,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
         return super.mayUseBunkNow() && !hasLeader();
     }
 
-    /** Oct 5 - alien truce: the game time until which this marine's own contact keeps it (MarineAlienTruce). */
+    /** Alien truce: the game time until which this marine's own contact keeps it (MarineAlienTruce). */
     private long alienTruceUntil;
 
     /** {@return the game time until which this marine's own alien contact keeps the truce} */
@@ -272,7 +255,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
         fieldcraftPauseUntil = Math.max(fieldcraftPauseUntil, tickCount + ticks);
     }
 
-    /** Stage 2 AI level of detail: how often this marine's agent runs, in ticks (0 = not measured yet). */
+    /** AI level of detail: how often this marine's agent runs, in ticks (0 = not measured yet). */
     private int aiLodInterval;
 
     /** {@return how often this marine's agent runs, in ticks; 0 before the first measurement} */
@@ -290,11 +273,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * The tick the weapon action last ran. [stated] Oct 4: marines stood around with their guns raised at nothing - the
-     * aim pose follows the head, so an idle marine glancing up at a player pointed its gun at them. The aim pose is the
-     * vanilla "aggressive" flag, switched on by UseWeaponAction and off only in its finish callback - and the GOAP
-     * library does NOT run finish callbacks when a plan is replaced or abandoned (it just drops it from the list:
-     * checked in its bytecode). Any interrupted firefight left the flag on.
+     * The tick the weapon action last ran. The aim pose ("aggressive") is cleared in the action's finish callback,
+     * which GOAP skips when a plan is replaced, so the pose is also dropped a short while after this.
      */
     private int lastWeaponUseTick = Integer.MIN_VALUE / 2;
 
@@ -310,10 +290,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * [stated] Oct 5: camp marines go back to their camp - "if its an option yes otherwise wait on shore". A marine
-     * placed by one of our structures (camp, outpost, lab) remembers where it stood as HOME, worked out once on its
-     * first tick from the structure around it. Kept through hiring: [stated] a dismissed marine warps back to its camp
-     * "as long as its still there", once no player is looking. Null: no home - it stays where it is, as before.
+     * Where a marine placed by one of our structures stood, worked out once on its first tick. Kept through hiring: a
+     * dismissed marine warps back once no player is looking, if the camp is still there. Null: no home.
      */
     private @org.jetbrains.annotations.Nullable net.minecraft.core.BlockPos campHome;
 
@@ -324,9 +302,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     private boolean campHomeChecked;
 
     /**
-     * Whether home is somewhere it can stand: dry, solid footing. [stated] Oct 5: a flooded home would loop - walk
-     * home, end up in water, go to the shore, walk home again - so a flooded or blocked home is unusable and the marine
-     * waits on the shore instead. Re-checked every {@value #HOME_RECHECK_TICKS} ticks, in case the water drains.
+     * Whether home has dry, solid footing. A flooded home would loop (walk home, swim to shore, walk home), so the
+     * marine waits on shore instead. Re-checked every {@value #HOME_RECHECK_TICKS} ticks in case the water drains.
      */
     private boolean campHomeUsable = true;
 
@@ -384,8 +361,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * Oct 5 - whether this marine is at the camp or structure it spawned in: it has a home, is in that dimension, and
-     * is within {@code radius} of it. Used for the faster camp resupply (MarineResupply).
+     * Whether this marine is within {@code radius} of the camp or structure it spawned in, for faster camp resupply
+     * (MarineResupply).
      *
      * @param radius blocks from home
      * @return true when at home
@@ -395,8 +372,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * Oct 5 - whether this marine has nothing to fight with: every gun empty with nothing to reload, and no knife or
-     * other melee weapon. It falls back to its camp instead of standing among its attackers (IdleSensors).
+     * Whether this marine has nothing to fight with: every gun empty with nothing to reload, and no melee weapon. It
+     * falls back to its camp instead (IdleSensors).
      *
      * @return true when disarmed
      */
@@ -414,20 +391,17 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     private static final double CHASE_PROGRESS_SQR = 2.0;
 
     /**
-     * Oct 5 audit - a chase that is going nowhere. [stated] "these are supposed to be trained soldiers": the move-into-
-     * range action used to retry an unreachable target forever, so a marine with a knife stood frozen under a mob on a
-     * ledge, and a gunner out of range across a ravine did the same. Called every tick of that action; returns true -
-     * and marks the target unreachable for {@link #UNREACHABLE_TARGET_TICKS} - once {@link #CHASE_GIVE_UP_TICKS} pass
-     * with no real progress toward it.
+     * Gives up a chase that is going nowhere. Called every tick of the move-into-range action; returns true, and marks
+     * the target unreachable for {@link #UNREACHABLE_TARGET_TICKS}, once {@link #CHASE_GIVE_UP_TICKS} pass without real
+     * progress.
      *
      * @param target the target being chased
      * @return true when the chase should be abandoned
      */
     public boolean recordChaseAndCheckGiveUp(net.minecraft.world.entity.LivingEntity target) {
         var distanceSqr = distanceToSqr(target);
-        // ⚠ Review fix 2 - A CHASE THAT WAS INTERRUPTED STARTS AFRESH. The marine closes in, shoots for a while (this
-        // is not called while it is in range), the target backs off - and the chase resumed against the old best
-        // distance and the old progress tick, so it "gave up" on the spot and ignored a perfectly reachable target.
+        // A chase that was interrupted (the marine stopped to shoot) starts afresh, or it would give up at once
+        // against the old best distance.
         var interrupted = tickCount - chaseLastRecordTick > 10;
         chaseLastRecordTick = tickCount;
 
@@ -479,9 +453,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * Oct 5 audit - [stated] go-ahead to "knife-only marines never close on creepers, they back off". A marine with no
-     * usable gun ignores creepers as targets (MarineGOAP.isAThreat) and, when one is within
-     * {@value #CREEPER_EVADE_RADIUS} blocks, walks away from it. Checked twice a second.
+     * A marine with no usable gun ignores creepers as targets (MarineGOAP.isAThreat) and walks away from one within
+     * {@value #CREEPER_EVADE_RADIUS} blocks. Checked twice a second.
      */
     private void evadeCreeperWhenUnarmed() {
         if (tickCount % 10 != 0 || !isOutOfAmmunition()) {
@@ -502,7 +475,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
         var away = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(this, 10, 4, creeper.position());
 
         if (away != null) {
-            // Review pass 3 - pause only when there is a path; a failed move must not leave the marine frozen.
+            // Pause only when there is a path; a failed move must not leave the marine frozen.
             if (getNavigation().moveTo(away.x, away.y, away.z, 1.2D)) {
                 pauseAgentForFieldcraft(10);
             }
@@ -542,13 +515,12 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
 
     private static final int GRENADE_COOLDOWN_TICKS = 200;
 
-    /** Burning friends being helped, so two marines do not both run to the same one: friend UUID to helper id. */
+    /** Burning friends being helped, so two marines don't run to the same one: friend UUID to helper. */
     private static final java.util.Map<java.util.UUID, java.lang.ref.WeakReference<Marine>> PAT_CLAIMS = new java.util.HashMap<>();
 
     /**
-     * {@return the marine helping the friend with this UUID, or null} ⚠ Final review (memory) - claims hold the helper
-     * weakly: this map is static, and a strong reference kept a closed world's marines - and the world - alive until
-     * some marine somewhere happened to tick its pat-down again.
+     * {@return the marine helping the friend with this UUID, or null} Held weakly: the map is static and a strong
+     * reference would keep a closed world alive.
      */
     private static @org.jetbrains.annotations.Nullable Marine patClaimant(java.util.UUID friendId) {
         var ref = PAT_CLAIMS.get(friendId);
@@ -556,12 +528,11 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * Oct 5 - the squad and field-craft behaviours that are not GOAP plans: callouts, getting off a burning block, the
-     * pat-down, flanking moves and grenades, plus checking that a bucket of water actually put the fire out. Each runs
-     * on its own slow cadence.
+     * The squad and field-craft behaviours that aren't GOAP plans: callouts, getting off a burning block, pat-downs,
+     * flanking, grenades, and checking a water bucket put the fire out. Each runs on its own slow cadence.
      */
     private void tickSquadAndFieldcraft() {
-        // Oct 24 - no grenades, flanking or pat-downs with a facehugger on his face.
+        // No grenades, flanking or pat-downs with a facehugger on his face.
         if (isFacehugged(this)) {
             return;
         }
@@ -577,9 +548,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
         if (bucketCheckTick != 0 && tickCount >= bucketCheckTick) {
             bucketCheckTick = 0;
 
-            // ⚠ Review fix - only conclude "water does not work here" from a marine that is STANDING IN its water and
-            // still burning. One that walked out, or was re-lit by lava or a fire block, proves nothing about the
-            // dimension, and one false mark would stop every marine using buckets there until restart.
+            // Only conclude "water doesn't work here" from a marine standing in its water and still burning; one false
+            // mark stops every marine using buckets in that dimension until restart.
             var standingInFire = com.human.common.util.HumanFire.isFire(level().getBlockState(blockPosition())) || isInLava();
 
             if (isOnFire() && isInWater() && !standingInFire) {
@@ -598,10 +568,10 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
         }
 
         if ((tickCount + getId()) % 20 == 0) {
-            // Oct 5 - alien contact for the marine/yautja truce, once a second.
+            // Alien contact for the marine/yautja truce, once a second.
             MarineAlienTruce.tick(this);
 
-            // Oct 5 - stranded at sea: unwatched, it is moved ashore (see tickStrandedRescue).
+            // Stranded at sea: unwatched, it is moved ashore (see tickStrandedRescue).
             tickStrandedRescue();
 
             // A squad falling back moves as a unit; flanking and spacing wait until it has regrouped.
@@ -625,9 +595,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     public boolean isBeingPattedDown() {
         var helper = patClaimant(getUUID());
 
-        // Review fix 2 - a helper that cannot reach this marine (stuck, or far away) does not count: otherwise the
-        // claim
-        // alone kept it from using its own bucket while it burned.
+        // A helper that can't reach this marine doesn't count, or the claim alone would stop it using its own bucket.
         return helper != null && !helper.isRemoved() && helper.isAlive() && helper.level() == level()
             && helper.distanceToSqr(this) <= 144.0;
     }
@@ -643,7 +611,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
         var away = net.minecraft.world.entity.ai.util.LandRandomPos.getPos(this, 4, 2);
 
         if (away != null) {
-            // Review pass 3 - pause only when there is a path; a failed move must not leave the marine frozen.
+            // Pause only when there is a path; a failed move must not leave the marine frozen.
             if (getNavigation().moveTo(away.x, away.y, away.z, 1.2D)) {
                 pauseAgentForFieldcraft(10);
             }
@@ -651,13 +619,12 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * [stated] Oct 5: "for soldiers on fire with friends nearby have them pat down the one ignited and it extinguishes
-     * the flame" - and "yes patdown for others and players". The nearest marine not fighting at arm's length walks over
-     * and pats the friend out: other humans and players too. One helper per friend.
+     * Pat-down: the nearest marine not fighting at arm's length walks over and pats out a burning friend (other humans
+     * and players too). One helper per friend.
      */
     private void tickPatDown() {
-        // Final review (TPS) - with no player near (see MarineAiLod) the burning-friend search runs every two seconds
-        // instead of every half second, unless this marine is already helping someone.
+        // With no player near (see MarineAiLod) the burning-friend search runs every two seconds, unless this marine
+        // is already helping someone.
         if (aiLodInterval > 1 && patTargetId == null && (tickCount + getId()) % 40 != 0) {
             return;
         }
@@ -669,7 +636,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
             return;
         }
 
-        // Review fix - claims hold the helper itself, so a helper in another dimension is not mistaken for a dead one.
+        // Claims hold the helper itself, so a helper in another dimension is not mistaken for a dead one.
         PAT_CLAIMS.values().removeIf(ref -> {
             var helper = ref.get();
             return helper == null || helper.isRemoved() || !helper.isAlive();
@@ -714,7 +681,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
             other -> other != this && other.isAlive() && other.isOnFire() && !other.fireImmune() && !other.isInLava()
                 && !com.human.common.util.HumanFire.isFire(level().getBlockState(other.blockPosition()))
                 && isPatDownFriend(other)
-                // Review pass 2 - a sentry or a marine told to hold only helps a friend right beside it.
+                // A sentry or a marine told to hold only helps a friend right beside it.
                 && ((!isSentry() && getMode() != MarineMode.HOLD) || distanceToSqr(other) <= 36.0)
         );
 
@@ -740,8 +707,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     private boolean isPatDownFriend(net.minecraft.world.entity.LivingEntity other) {
-        // ⚠ Review pass 2 - never an enemy: the marine's own target, an attacker the squad called out, or anyone the
-        // marines are at odds with. A burning player the squad was shooting used to get run over to and patted out.
+        // Never an enemy: the marine's own target, an attacker the squad called out, or anyone marines are at odds with.
         if (
             other == getTarget()
                 || com.human.common.gameplay.entity.living.human.marine.squad.MarineSquads.isCalledOut(this, other)
@@ -769,16 +735,15 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * Oct 5 - tactic 8, the fighting retreat. While the squad is falling back (MarineSquads.retreatPoint), half of it
-     * moves toward the camp or leader while the other half holds and keeps shooting, swapping every two seconds - so
-     * the squad never turns its back all at once.
+     * The fighting retreat: while the squad falls back (MarineSquads.retreatPoint), half moves toward the camp or leader
+     * while the other half holds and shoots, swapping every two seconds.
      *
      * @return true while this marine's squad is falling back
      */
     private boolean tickFightingRetreat() {
         var point = com.human.common.gameplay.entity.living.human.marine.squad.MarineSquads.retreatPoint(this);
 
-        // Bug pass 1 - a sentry holds its post and a marine told to HOLD holds its ground; neither joins a retreat.
+        // A sentry holds its post and a marine told to HOLD holds its ground; neither joins a retreat.
         if (point == null || isSentry() || getMode() == MarineMode.HOLD) {
             return false;
         }
@@ -801,9 +766,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * Oct 5 - tactic 6, spacing. A marine in a fight standing within {@value #SPACING_RADIUS} blocks of another steps a
-     * couple of blocks apart, so one creeper, acid spray or grenade cannot take out the group. Only when it is not
-     * already moving, so it never fights a path it is on.
+     * Spacing: a fighting marine within {@value #SPACING_RADIUS} blocks of another steps apart, so one creeper or
+     * grenade can't take out the group. Only when not already on a path.
      */
     private void tickSpacing() {
         if (getTarget() == null || !getNavigation().isDone()) {
@@ -841,18 +805,18 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
         }
     }
 
-    /** Tactic 6 - how close two marines may stand in a fight, in blocks. */
+    /** How close two marines may stand in a fight, in blocks. */
     private static final double SPACING_RADIUS = 1.6;
 
     /**
-     * Oct 5 squad tactics - anchor and flank. A flanker already within its gun's range of the big threat walks to the
-     * flank spot the squad gave it, firing as it goes. Out of range it closes in the ordinary way first.
+     * Anchor and flank: a flanker already within its gun's range of the big threat walks to the flank spot the squad
+     * gave it, firing as it goes. Out of range it closes in the ordinary way first.
      */
     private void tickFlank() {
         var spot = com.human.common.gameplay.entity.living.human.marine.squad.MarineSquads.flankPosition(this);
         var target = getTarget();
 
-        // Review fix - a sentry keeps to its post; the leash rules, not the flank.
+        // A sentry keeps to its post; the leash rules, not the flank.
         if (
             spot == null || target == null || isSentry()
                 || !(getMainHandItem().getItem() instanceof com.human.common.gameplay.item.GunItem gunItem)
@@ -870,11 +834,10 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * Oct 5 squad tactics - a grenade into a cluster of {@value #GRENADE_CLUSTER} or more enemies, never danger-close:
-     * the cluster is {@value #GRENADE_MIN_DISTANCE} to {@value #GRENADE_MAX_DISTANCE} blocks out and nothing friendly
-     * is within
+     * Throws a grenade into a cluster of {@value #GRENADE_CLUSTER} or more enemies {@value #GRENADE_MIN_DISTANCE} to
+     * {@value #GRENADE_MAX_DISTANCE} blocks out, with nothing friendly within
      * {@value com.human.common.gameplay.entity.living.human.marine.ai.combat.strategy.impl.GunStrategy#DANGER_CLOSE_IN_BLOCKS}
-     * blocks of it. Marines are issued grenades and never threw them before.
+     * blocks of it.
      */
     private void tickGrenade() {
         var target = getTarget();
@@ -913,9 +876,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
                 return;
             }
 
-            // Final review (enemies) - counted by the marines' own hunting rule, not the bare Enemy marker: a netted or
-            // carried-off captive xeno, a tamed or owned mob, or a neutral one that is not angry is not part of the
-            // pack.
+            // Counted by the marines' own hunting rule, not the bare Enemy marker: captive xenos, tamed or owned mobs
+            // and neutral mobs that aren't angry are not part of the pack.
             if (
                 other.distanceToSqr(target) <= 16.0
                     && (other == target
@@ -1052,7 +1014,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
         return false;
     }
 
-    /** Oct 5 - stranded rescue: how long a marine must have been in water before it is moved ashore, in ticks. */
+    /** How long a marine must have been in water before it is moved ashore, in ticks. */
     private static final int STRANDED_RESCUE_TICKS = 60 * 20;
 
     /** How far the rescue looks for dry land, in blocks; every {@value #STRANDED_SHORE_STEP}th column. */
@@ -1064,9 +1026,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     private static final double STRANDED_NO_PLAYER_RADIUS = 48.0;
 
     /**
-     * Oct 6 - [stated] tester: marines "teleport alot whilst swimming". A marine merely swimming across open water for
-     * a minute counted as stranded. Stranded now also means it has not got anywhere: less than this far (horizontally)
-     * from where its minute in the water began.
+     * Stranded also means it hasn't got anywhere: less than this far (horizontally) from where its minute in the water
+     * began. Otherwise a marine just swimming across open water got teleported.
      */
     private static final double STRANDED_MAX_DRIFT = 6.0;
 
@@ -1078,18 +1039,15 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
 
     private double inWaterSinceZ;
 
-    /** Oct 5 - damage multipliers for everything a marine deals (MixinLivingEntity_MarineDamageBonus). */
+    /** Damage multipliers for everything a marine deals (MixinLivingEntity_MarineDamageBonus). */
     public static final float DAMAGE_VS_YAUTJA = 2.0F;
 
     public static final float DAMAGE_VS_XENOS = 1.5F;
 
     /**
-     * Oct 5 - [stated] "like the alien a marine stranded in the ocean warps to land when not observed. this guy has
-     * been here for many mc days." A marine that has been in water for {@value #STRANDED_RESCUE_TICKS} ticks straight,
-     * with no fight on, no player leading it, not posted or told to hold, and nobody watching or within
-     * {@value #STRANDED_NO_PLAYER_RADIUS} blocks, is moved to the nearest dry ground within
-     * {@value #STRANDED_SHORE_RADIUS} blocks - or home to its camp when the sea is wider than that. Same idea as the
-     * xenomorph's unobserved crossing; never in front of anyone, never loads a chunk to look.
+     * Moves a stranded marine ashore: in water {@value #STRANDED_RESCUE_TICKS} ticks without getting anywhere, no fight,
+     * not led, posted or holding, and no player watching or within {@value #STRANDED_NO_PLAYER_RADIUS} blocks. Goes to
+     * dry ground within {@value #STRANDED_SHORE_RADIUS} blocks, or home to its camp. Never loads a chunk to look.
      */
     private void tickStrandedRescue() {
         var now = level().getGameTime();
@@ -1286,9 +1244,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * A water block a marine placed (putting out a fire, breaking a fall) and has not taken back yet, and the tick its
-     * action last ran. [stated] Oct 5 review: the actions take the water back in their finish callback, which the GOAP
-     * library skips when a plan is replaced - so the water stayed in the world and the bucket was lost.
+     * A water block a marine placed and hasn't taken back yet, and the tick its action last ran. The actions reclaim it
+     * in their finish callback, which GOAP skips when a plan is replaced, so this is the fallback.
      */
     private @org.jetbrains.annotations.Nullable net.minecraft.core.BlockPos placedWaterPos;
 
@@ -1337,13 +1294,13 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
 
     @Override
     public void tick() {
-        // Oct 5 - profiler v3 laps (/blib perf "inside the tick"); free while no session runs. Never across super.tick.
+        // Profiler laps (/blib perf); free while no session runs. Never across super.tick.
         var perfLap = com.blib.api.common.perf.v1.BLibPerf.start();
 
         if (!level().isClientSide) {
             migrateLegacySquadLeader();
 
-            // Oct 24 - a facehugger on his face: no target, no trigger, no aim pose (AbstractHuman.isFacehugged).
+            // A facehugger on his face: no target, no trigger, no aim pose (AbstractHuman.isFacehugged).
             if (isFacehugged(this)) {
                 if (getTarget() != null) {
                     setTarget(null);
@@ -1377,8 +1334,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
                 placedWaterPos = null;
             }
 
-            // [stated] Oct 5: forget a target that is gone, or that it has not shot at for a while. The sensor that
-            // sets the target never clears it, so marines kept aiming at an old enemy long after the fight moved on.
+            // Forget a target that is gone or hasn't been shot at for a while; the sensor that sets it never clears it.
             var rememberedTarget = getTarget();
 
             if (
@@ -1396,18 +1352,10 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
                 setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, DEFAULT_WATER_MALUS);
             }
 
-            // Re-asserted every tick from the open count rather than toggled on open and close. The count is then
-            // the only state that matters, and no dropped connection, crash or missed close callback can strand a
-            // marine with its brain switched off.
-            //
-            // ⚠⚠ AND-ED WITH THE NET. avp_predator's net holds a mob by switching this same agent off; re-asserting
-            // from the open count alone switched it straight back on, so a netted marine kept fighting through the
-            // mesh. The net's own release restores the agent, and the re-assertion here now agrees with it.
-            // ⚠⚠ Oct 5 - AND-ED WITH BEING CARRIED OFF BY A XENO, for the same reason as the net: avp_alien switches a
-            // captured host's agent off and this re-assertion switched it back on, so a marine on a drone's back kept
-            // sensing - and once marines hunted xenos on sight, it shot the xeno carrying it. See AlienCaptives.
+            // Re-asserted every tick from the open count, so no missed close callback can leave the brain off. ANDed
+            // with the net, shackles and being carried off by a xeno, which switch the same agent off; otherwise this
+            // would switch it back on and a captive marine would keep fighting (see AlienCaptives).
             var agent = blib$getGOAPAgentOrNull();
-            // Nov 29 - Veritanium Shackles hold the agent the same way, so a bound marine counts too.
             var netted = HumanPredatorNet.isNetted(this) || HumanPredatorNet.isShackled(this);
             var carriedOff = com.human.compatibility.avp_alien.AlienCaptives.isCarriedOff(this);
 
@@ -1423,7 +1371,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
             com.blib.api.common.perf.v1.BLibPerf.lap(this, "marine.preTickChecks", perfLap);
         }
 
-        // Stage 2 AI level of detail gates the agent only inside the entity tick (see blib$getGOAPGraphOrNull).
+            // AI level of detail gates the agent only inside the entity tick (see blib$getGOAPGraphOrNull).
         inEntityTick = true;
 
         try {
@@ -1444,10 +1392,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
                 lastTargetTick = tickCount;
             }
 
-            // ⚠ Final review (ticking) - a marine that cannot act takes no part in squad or field-craft behaviour: no
-            // grenades from a marine in a net or carried off by a xeno, none from a NoAI display marine, no pat-downs,
-            // no radio, no place in the squad's numbers. One with a player in its inventory screen keeps its squad
-            // place but does nothing until the screen closes.
+            // A marine that can't act (netted, carried off, NoAI) takes no part in squad or field-craft behaviour. One
+            // with a player in its inventory screen keeps its squad place but does nothing until the screen closes.
             if (captive) {
                 setSquad(null);
                 releasePatClaim();
@@ -1473,20 +1419,9 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * Puts the marine back on its target after the movement code has finished turning it away.
-     * <p>
-     * ⚠⚠ THE AIM IS SET EARLY IN THE TICK AND OVERWRITTEN LATE. The combat strategy calls {@code lookAt} while the GOAP
-     * agent runs, at the very top of the tick - but {@code MoveControl}'s MOVE_TO branch, which runs afterwards inside
-     * {@code serverAiStep}, does {@code setYRot(rotlerp(getYRot(), waypointYaw, 90))} every single tick. It turns the
-     * marine to face wherever it is WALKING, by up to ninety degrees at a time, and it always gets the last word.
-     * <p>
-     * A marine that shoots while walking therefore ends up facing its path, not its enemy - and if the path leads away
-     * from what it is shooting at, it faces the exact opposite direction. Both the held weapon and the shot follow
-     * {@code yRot}, so the gun points backwards AND the bullets go backwards with it.
-     * <p>
-     * Running here is the whole fix: {@code super.tick()} has already returned, so the movement code has had its turn
-     * and this is the last word instead. Only while actually engaging, so walking, idling and patrolling still turn the
-     * marine to face where it is going.
+     * Turns the marine back to its target after movement. MoveControl turns it toward its path (up to 90 degrees a
+     * tick) after the combat strategy aimed it, so a marine shooting while walking away faced, and shot, backwards.
+     * Runs after super.tick() and only while engaging.
      */
     private void reassertAimAfterMovement() {
         if (!isAggressive()) {
@@ -1508,16 +1443,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * Keeps a hired marine in the world.
-     * <p>
-     * Without this vanilla despawning DELETES them - beyond 128 blocks, and also through the idle-too-long roll at
-     * closer range - and a fresh unhired marine spawns later, which reads as the contract having been forgotten. The
-     * contract itself was always saved correctly; the marine holding it simply stopped existing.
-     * <p>
-     * Read from the leader rather than latched with {@code setPersistenceRequired()}, which is deliberately one-way in
-     * vanilla and has no matching clear. Answering the question from current state means ending a contract releases the
-     * marine to ordinary despawning again with nothing to reset - so a player who hires and dismisses dozens over a
-     * playthrough is not quietly filling their world with permanent ones.
+     * Keeps a hired marine from despawning. Read from the leader rather than {@code setPersistenceRequired()}, which is
+     * one-way, so ending a contract releases the marine to ordinary despawning.
      */
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
@@ -1562,7 +1489,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
                 SPAWN_EGG,
                 SPAWNER,
                 TRIGGERED,
-                // [stated] Oct 13 - each soldier type spawns in its own kit (SoldierProfiles); a marine's is unchanged.
+                // Each soldier type spawns in its own kit (SoldierProfiles).
                 TRIAL_SPAWNER -> com.human.common.gameplay.entity.living.human.soldier.SoldierProfiles.of(getType())
                     .kit()
                     .decorate(level(), this);
@@ -1582,20 +1509,10 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * A soldier placed by a structure piece (a jigsaw spawn NBT such as Station G7's guards) arrives with the NBT of
-     * the soldier that was saved into it, in the builder's test world. Its home lookup has already run there
-     * ({@code CampHomeChecked}) and found nothing, so it would never learn the structure it now stands in as home and
-     * would wander off; it may also carry a sentry post, an employer or a squad leader from that world. All of that is
-     * dropped here, before the soldier is added to the world: vanilla loads the NBT, moves the entity into place, then
-     * calls this with {@code STRUCTURE}. A soldier saved on sentry is re-posted where it now stands. Mode and name are
-     * kept.
-     * <p>
-     * [stated] Nov 18 - its looks are re-rolled, as a colonist's are, so one saved NBT gives a different face at every
-     * camp: "reroll when first spawned by the structure right not each login"; and [stated] "they should roll kits too"
-     * - the saved gear is thrown away and the soldier type's own kit rolled, exactly as a spawn egg gives it, so one
-     * NBT per role replaces a pool of hand-made variants. This runs once, when the structure places it; reloading a
-     * world reads the saved NBT and never calls finalizeSpawn, so the face and kit it got stay.
-     * </p>
+     * A soldier placed from structure NBT carries state from the world it was saved in: a home lookup that already ran,
+     * maybe a sentry post, employer or squad leader. All of that is dropped before it joins the world; a saved sentry
+     * is re-posted where it stands. Looks and kit are re-rolled, as a spawn egg gives them. Runs only on placement, not
+     * on reload.
      */
     private void forgetSavedWorld() {
         rollAppearance();
@@ -1610,9 +1527,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * Empties the saved gear - pack, hands and armour - then applies this soldier type's kit ({@code SoldierProfiles}).
-     * The kit ADDS to the pack, so the pack is cleared first, or every structure soldier would carry its saved loadout
-     * and a new one.
+     * Empties the saved gear (pack, hands, armour) and applies this soldier type's kit ({@code SoldierProfiles}). The
+     * kit adds to the pack, so the pack is cleared first.
      */
     private void rollKit() {
         inventory.clear();
@@ -1639,12 +1555,9 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     protected @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand interactionHand) {
         var itemStack = player.getItemInHand(interactionHand);
 
-        // ⭐ Oct 5 - ANY PLAYER CAN HAND OVER AMMUNITION, hired marine or not. [stated] "make it so you can right click
-        // a
-        // marine with the right ammo and he will take it to reload". The whole stack in hand is taken, as much as the
-        // pack holds; only ammunition one of its guns fires is accepted. It stays the player's (not marine-owned), so
-        // it drops if the marine dies. An empty gun loads from it on its own within a second or two (MarineResupply).
-        // The client only knows it is ammunition, not whether this marine can use it, so the server decides.
+        // Any player can hand over ammunition, hired marine or not: the whole stack, as much as the pack holds, if one
+        // of its guns fires it. It stays the player's (not marine-owned), so it drops if the marine dies; an empty gun
+        // loads from it on its own (MarineResupply). Only the server knows whether this marine can use it.
         if (MarineResupply.isGunAmmunition(itemStack)) {
             if (level().isClientSide) {
                 return InteractionResult.SUCCESS;
@@ -1674,8 +1587,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
         }
 
         if (itemStack.getItem() == Items.DIAMOND && !hasLeader()) {
-            // [stated] Oct 13 - Weyland-Yutani soldiers only work under a company contract (not built yet), so they
-            // turn the diamond down and the player keeps it.
+            // Soldiers that can't be hired this way (Weyland-Yutani needs a company contract) turn the diamond down
+            // and the player keeps it.
             if (!com.human.common.gameplay.entity.living.human.soldier.SoldierHiring.canHire(this, player)) {
                 if (!level().isClientSide) {
                     player.displayClientMessage(
@@ -1725,8 +1638,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
             }
 
             if (itemStack.isEmpty()) {
-                // Used to toggle follow/hold. That command now lives in the screen alongside room for more, which
-                // frees the empty hand for the gesture players already expect to open a container.
+                // An empty hand opens the marine's inventory screen, where follow/hold now lives.
                 if (player instanceof ServerPlayer serverPlayer) {
                     openInventoryMenu(serverPlayer);
                 }
@@ -1751,7 +1663,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     public void readAdditionalSaveData(@NotNull CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
 
-        // Dec 4 - the saved base speed is the old, faster one on every marine made before the change (see RUN_SPEED).
+        // Marines saved before the speed change carry the old, faster base speed (see RUN_SPEED).
         var speed = getAttribute(Attributes.MOVEMENT_SPEED);
 
         if (speed != null && speed.getBaseValue() != RUN_SPEED) {
@@ -1773,8 +1685,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
                 .ifOk(loadedInventory -> Arrays.stream(loadedInventory.getSerializedItemStacks()).forEach(inventory::addItemStack));
         }
 
-        // ⚠ The mode was never persisted before sentry existed, so a marine on HOLD quietly went back to FOLLOW every
-        // time the world reloaded. MarineMode.CODEC had been written for this and never wired up.
+        // Older saves never stored the mode, so it is only read when present.
         if (compoundTag.contains(NBT_MODE)) {
             MarineMode.CODEC.decode(BLibCodecs.Schema.NBT, compoundTag.get(NBT_MODE))
                 .inspectErr(tag -> Human.LOGGER.error("Failed to load tag '{}'. Tag: {}", NBT_MODE, tag))
@@ -1852,7 +1763,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // [stated] Oct 13 - the soldier split: faction and body
+    // The soldier split: faction and body
     // ------------------------------------------------------------------------------------------------------------
 
     private static final String NBT_FACTION = "SoldierFaction";
@@ -1863,13 +1774,9 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     private com.human.common.gameplay.entity.living.human.@Nullable HumanFeatureManager employeeFeatures;
 
     /**
-     * This soldier's faction. Normally its type's ({@code SoldierProfiles}). A {@code marine} saved before the split
-     * that is wearing Weyland-Yutani armour and has NO leader is a W-Y soldier from an old patrol and is recognised as
-     * one; a hired marine always stays USCM, whatever it wears, so no player's squad can ever change sides.
-     * <p>
-     * Resolved on first use, never during loading (armour and leader must both be in), and kept only on the server: a
-     * client asking before the equipment has arrived must not lock in a guess.
-     * </p>
+     * This soldier's faction, normally its type's ({@code SoldierProfiles}). An unhired {@code marine} saved before the
+     * soldier split and wearing W-Y armour is recognised as W-Y; a hired marine always stays USCM. Resolved on first use
+     * on the server only, once armour and leader are loaded.
      */
     public com.human.common.gameplay.fabrication.Faction faction() {
         var known = faction;
@@ -1900,9 +1807,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * The Weyland-Yutani units wear the {@code weyland_yutani_employee} body (skin, hair, beard, eyes, jumpsuit) - the
-     * colonist's look, [stated] "the colonist is a better match than the marine". Decided by type, which the client
-     * knows without syncing anything.
+     * The Weyland-Yutani units wear the colonist's {@code weyland_yutani_employee} body. Decided by type, which the
+     * client knows without syncing anything.
      */
     @Override
     public com.human.common.gameplay.entity.living.human.HumanFeatureManager getHumanFeatureManager() {
@@ -2004,10 +1910,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
         setMode(MarineMode.SENTRY);
     }
 
-    /**
-     * Stands the marine down. The post is deliberately KEPT: switching sentry back on without moving should return it
-     * to the same spot, and re-posting only happens where it is standing at that moment anyway.
-     */
+    /** Stands the marine down. The post is kept, so switching sentry back on returns it to the same spot. */
     public void endSentry() {
         setMode(MarineMode.FOLLOW);
     }
@@ -2017,19 +1920,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * ⭐⭐ THE SQUAD LEADER IS A DIFFERENT THING FROM THE EMPLOYER, AND CONFLATING THEM BROKE HIRING ENTIRELY.
-     * <p>
-     * {@code MarineSquadLeadershipDecorator} points every patrol member at another MARINE. While that shared
-     * {@code leaderUUID} with the player contract, a naturally spawned squad member was permanently stuck: the
-     * inventory gate compares the leader to the CLICKING PLAYER so it never matched, and the hire gate is
-     * {@code !hasLeader()} which was already true - so the diamond was refused too. The tester's log showed exactly
-     * that: 232 interactions, every one {@code leaderMatches=false}, against a leader UUID belonging to no player.
-     * </p>
-     * <p>
-     * ⚠ TWO FIELDS, TWO MEANINGS: {@link #leaderUUIDOption} is the PLAYER who hired this marine (the contract, and what
-     * the GUI keys off). {@code squadLeaderUUIDOption} is the marine it walks behind on patrol. Hiring CLEARS the squad
-     * leader - taking the job means leaving the squad.
-     * </p>
+     * The marine this one walks behind on patrol. Not the employer: {@link #leaderUUIDOption} is the player who hired
+     * it, which the GUI and hiring check. Sharing one field made patrol marines unhireable. Hiring clears this.
      */
     public Option<UUID> getSquadLeaderUUID() {
         return squadLeaderUUIDOption;
@@ -2044,31 +1936,17 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * Whoever this marine currently answers to - the employer if hired, otherwise the squad leader.
-     * <p>
-     * ⚠ THIS IS WHAT THE COMBAT RULES WANT, NOT {@code getLeaderUUID()}. "Never shoot your leader", "defend whoever is
-     * attacking your leader" and "do not retaliate against your leader" all have to hold for a squad marine that has
-     * never been hired, or a patrol turns on its own sergeant. Same for {@code MarineHostility.sideOf}, where this
-     * value IS the squad's identity.
-     * </p>
+     * Whoever this marine answers to: the employer if hired, otherwise the squad leader. Combat rules ("never shoot your
+     * leader", defend the leader) and {@code MarineHostility.sideOf} use this, so a patrol never turns on its sergeant.
      */
     public Option<UUID> getAllegianceUUID() {
         return leaderUUIDOption.isSome() ? leaderUUIDOption : squadLeaderUUIDOption;
     }
 
     /**
-     * ⚠⚠ EXISTING WORLDS HAVE A MARINE UUID SITTING IN {@code leaderUUID}, AND WITHOUT THIS THEY STAY UNHIREABLE.
-     * <p>
-     * Every patrol marine spawned before the split wrote its SQUAD leader into the employer field. Nothing at load time
-     * can tell a player UUID from an entity one - offline-mode players are v3 and online-mode players are v4, the same
-     * version entities get - so the only reliable test is to RESOLVE it and see what comes back.
-     * </p>
-     * <p>
-     * ⚠ Deliberately lazy and one-shot. It runs on the first server tick where the leader is resolvable; squads spawn
-     * and travel together so the sergeant is almost always loaded alongside. If he never resolves (dead, or a genuinely
-     * absent player) nothing moves and the marine keeps what it had - a wrong guess here would hand a stranger's marine
-     * to the next person who walks past.
-     * </p>
+     * Older saves put a patrol marine's squad leader in the employer field, which left it unhireable. A UUID can't tell
+     * a player from an entity, so this resolves it once on the first tick it can; if it never resolves, nothing moves,
+     * since a wrong guess would hand a stranger's marine to whoever walks past.
      */
     private void migrateLegacySquadLeader() {
         if (squadLeaderMigrationChecked || squadLeaderUUIDOption.isSome() || leaderUUIDOption.isNone()) {
@@ -2126,11 +2004,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * Ends the contract: the marine is no longer hired and goes back to being an ordinary patrol spawn.
-     * <p>
-     * Persistence is released along with the leader, deliberately. A dismissed marine that stayed persistent would
-     * linger forever, and a player who hired and dismissed a few dozen over a playthrough would be quietly filling
-     * their world with them.
+     * Ends the contract: the marine is no longer hired and goes back to being an ordinary patrol spawn. Persistence is
+     * released with the leader, so dismissed marines don't pile up in the world.
      */
     public void endContract() {
         removeLeader();
@@ -2141,8 +2016,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * Whether the pack holds anything the PLAYER put there. Issued kit is flagged {@code MARINE_OWNED} and walks off
-     * with the marine; anything else is the player's and would be lost with it.
+     * Whether the pack holds anything the player put there. Issued kit is flagged {@code MARINE_OWNED}; anything else
+     * is the player's and would be lost with the marine.
      */
     public boolean carriesPlayerItems() {
         for (var slotIndex = 0; slotIndex < inventory.getSize(); slotIndex++) {

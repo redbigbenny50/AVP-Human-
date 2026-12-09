@@ -6,17 +6,9 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The ONE place a targeting profile is resolved from a stack. Every caller goes through here.
- * <p>
- * ⚠⚠ ORDER MATTERS: STACK FIRST, THEN THE GUN'S OWN PROFILE. A bolt-on smart module lives on the STACK, so it has to be
- * able to give a tracker to a gun whose {@code GunConfig} has none - and to override a native one if a better module is
- * fitted. A resolver that checked the item type first could never do either.
- * </p>
- * <p>
- * ⚠ NEVER TEST THE ITEM IDENTITY AT A CALL SITE. {@code if (item == SMARTGUN)} is what made the muzzle flash, the
- * ammunition tooltip and the whole heat system need tearing out and rebuilding. If a weapon needs to differ, it needs a
- * field on {@link GunTargetingProfile}.
- * </p>
+ * The one place a targeting profile is resolved from a stack. Stack first, then the gun's own profile, so a bolt-on
+ * module can give a tracker to a gun whose {@code GunConfig} has none, or override a native one. Never test the item
+ * identity at a call site; add a field to {@link GunTargetingProfile} instead.
  */
 public final class SmartTargeting {
 

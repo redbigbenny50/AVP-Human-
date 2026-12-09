@@ -47,8 +47,8 @@ public record CrateContents(
     }
 
     /**
-     * The preview list. Dec 6 - an entry whose item's mod was removed is left out. Read strictly, one such entry failed
-     * the whole list, and that failure took the crate item itself - and its link to what is stored in it - with it.
+     * The preview list. An entry whose item's mod was removed is left out; read strictly, one bad entry would fail the
+     * whole list and lose the crate item's link to its contents.
      */
     private static final Codec<List<Preview>> PREVIEWS = Codec.withAlternative(
         Preview.CODEC.<java.util.Optional<Preview>>xmap(java.util.Optional::of, java.util.Optional::orElseThrow),

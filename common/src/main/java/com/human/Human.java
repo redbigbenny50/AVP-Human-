@@ -100,9 +100,7 @@ public class Human {
         HumanDataComponents.initialize();
         HumanEntityTypes.initialize();
 
-        // Blocks
-        // ⚠ ORDER MATTERS: the latex liquid block's constructor takes the source fluid, so the fluids must exist
-        // before any block registry runs.
+        // Blocks. The fluids must exist first: the latex liquid block's constructor takes the source fluid.
         HumanFluids.initialize();
         CoreBlocks.initialize();
         HumanBlocks.initialize();
@@ -134,43 +132,41 @@ public class Human {
         // Storage crates and containers: blocks, items, block entity, menu, item component, tab, packets.
         com.human.common.registry.init.HumanCrates.initialize();
         com.human.common.registry.init.HumanFabrication.initialize();
-        // [stated] Oct 31 - the Cosmetic Crafter and its furniture catalogue.
+        // The Cosmetic Crafter and its furniture catalogue.
         com.human.common.registry.init.HumanCosmetics.initialize();
-        // Nov 29 - the human head (drops from humans with their own skin).
+        // The human head (drops from humans with their own skin).
         com.human.common.registry.init.HumanHeads.initialize();
         // Quarry: the terminal (three editions) and the frame block.
         com.human.common.registry.init.HumanQuarry.initialize();
-        // Nov 4 - plastic facades (BLib facade shapes).
+        // Plastic facades (BLib facade shapes).
         com.human.common.registry.init.HumanFacades.initialize();
-        // Nov 4 - Panel Padding Murals (3x3 self-joining).
+        // Panel Padding Murals (3x3 self-joining).
         com.human.common.registry.init.block.HumanMuralBlocks.initialize();
-        // Nov 2 - the lab aquarium.
+        // The lab aquarium.
         com.human.common.registry.init.HumanAquarium.initialize();
-        // [stated] Oct 17 - the chem line: the xeno acids (fluids, liquid blocks, buckets) and the gas tanks. Fluids
-        // first inside it; the vaporizer after it (its logic names the tanks).
+        // The chem line (xeno acids and gas tanks), then the vaporizer, whose logic names the tanks.
         com.human.common.registry.init.HumanChemicals.initialize();
         com.human.common.registry.init.HumanVaporizer.initialize();
-        // [stated] Oct 17 - the distributor (fog machine). After the vaporizer: it reads the same liquid-to-vapor
-        // table.
+        // The distributor (fog machine), after the vaporizer: it reads the same liquid-to-vapor table.
         com.human.common.registry.init.HumanDistributor.initialize();
-        // [stated] Nov 12 - the Uranium Processor (and its W-Y / USCM editions).
+        // The Uranium Processor and its W-Y / USCM editions.
         com.human.common.registry.init.HumanUraniumProcessor.initialize();
-        // [stated] Nov 16 - the Machinist: his workbench, outfit and profession.
+        // The Machinist: workbench, outfit and profession.
         com.human.common.registry.init.HumanMachinist.initialize();
-        // [stated] Nov 17 - the Geologist: his Geology Table, its recipes, the geode, outfit and profession.
+        // The Geologist: Geology Table, its recipes, the geode, outfit and profession.
         com.human.common.registry.init.HumanGeologist.initialize();
-        // [stated] Dec 2 - the Cryotech: his Cryo Station, outfit and profession.
+        // The Cryotech: Cryo Station, outfit and profession.
         com.human.common.registry.init.HumanCryotech.initialize();
-        // [stated] Sep 28 - the USCM base building set (50 blocks, their items, the locker block entity).
+        // The USCM base building set (blocks, items, locker block entity).
         com.human.common.registry.init.block.HumanUscmBlocks.initialize();
-        // [stated] Oct 20 - the W-Y building set (51 blocks, their items, the W-Y locker block entity).
+        // The W-Y building set (blocks, items, W-Y locker block entity).
         com.human.common.registry.init.block.HumanWyBlocks.initialize();
-        // [stated] Oct 20 - the creative test blocks (battery, fluid tank).
+        // Creative test blocks (battery, fluid tank).
         com.human.common.registry.init.HumanCreativeBlocks.initialize();
-        // [stated] Nov 12 - the Building Better Worlds manuals (Volume 1: Basic Materials and Processing).
+        // The Building Better Worlds manuals.
         com.human.common.registry.init.HumanManuals.initialize();
         com.human.common.registry.init.HumanMetalFixtures.initialize();
-        // [stated] Oct 23 - metal signs and hanging signs for the five chain metals.
+        // Metal signs and hanging signs.
         com.human.common.registry.init.HumanSigns.initialize();
         com.human.common.registry.init.HumanParticles.initialize();
         // Villagers
@@ -195,7 +191,7 @@ public class Human {
         HumanCreativeModeTabs.initialize();
 
         HumanCommands.initialize();
-        // Nov 30 - the settings screen (/avp human settings).
+        // The settings screen (/avp human settings).
         com.human.common.settings.HumanSettings.register();
 
         HumanStructureTypes.initialize();
@@ -214,10 +210,10 @@ public class Human {
         MOD.events().postLevelTick().register(Human::tickPowerSystem);
         MOD.events().postLevelTick().register(NuclearExplosionUtil::resumeUnfinishedExplosions);
         MOD.events().postLevelTick().register(com.human.common.gameplay.freeze.FrozenSolid::tickLevel);
-        // Dec 7 - multiblocks a turned structure placed, re-formed once all of them is loaded.
+        // Re-forms multiblocks a rotated structure placed, once all their blocks are loaded.
         MOD.events().postLevelTick().register(com.human.common.gameplay.worldgen.structure.StructureReforms::tick);
 
-        // Nov 30 - BLib's shared capture and freeze rules: avp_human's frozen state, and the capture cord as a hold.
+        // BLib's shared capture and freeze rules: avp_human's frozen state, and the capture cord as a hold.
         com.blib.api.common.capture.v1.FreezeRules.registerFrozenCheck(com.human.common.gameplay.freeze.FrozenSolid::isFrozen);
         com.blib.api.common.capture.v1.CaptureRules.registerBinding(new com.blib.api.common.capture.v1.CaptureRules.Binding() {
 
@@ -233,26 +229,20 @@ public class Human {
         });
         MOD.events().onEntityTick().register(Human::applyFullArmorSetBonuses);
         MOD.events().onTagsUpdated().register(($1, $2) -> GeneBonusDataRegistry.rebuildLookupMappings());
-        // Harvest products can name mob tags and item tags; their per-mob answers are worked out again when tags
-        // change.
+        // Harvest products can name mob and item tags, so their per-mob answers are rebuilt when tags change.
         MOD.events().onTagsUpdated().register(($1, $2) -> com.human.common.gameplay.harvest.HarvestProducts.clearCache());
-        // ⚠⚠ COMMON SETUP, NOT runInitialization. BLib's Fabric service DEFERS every registration -
-        // BLibFabricRegistryServiceImpl.register calls deferRegistration, and nothing is bound until the container
-        // runs them later. So a holder resolved anywhere inside runInitialization is unbound NO MATTER HOW LATE in
-        // that method it sits; moving this call after the item registries did not help and could not have:
-        // NullPointerException: Trying to access unbound value: ResourceKey[minecraft:item / avp_human:latex_bucket]
-        // onCommonSetup fires AFTER the deferred registrations have run (see BLibFabricModContainer), which is the
-        // first moment a CauldronInteraction map - keyed by the real Item INSTANCE - can be populated.
+        // Common setup, not runInitialization: on Fabric BLib defers every registration, so holders are still unbound
+        // anywhere in runInitialization. CauldronInteraction maps are keyed by the real Item instance.
         MOD.events().onCommonSetup().register(HumanCauldronInteractions::initialize);
 
         MOD.events().onServerStarting().register(HumanCommissaryVillagerHouseInjector::inject);
-        // The power grids hold block entities, which hold their level: without this every world left in single-player
-        // stayed in memory for the rest of the session (PowerSystem's own note asked for exactly this, and nothing did
-        // it).
+        // The power grids hold block entities, which hold their level; without this a closed single-player world stays in
+        // memory for the rest of the session.
         MOD.events().onServerStopped().register(server -> com.human.common.gameplay.power.PowerSystem.clear());
+        MOD.events().onServerStopped().register(server -> com.human.common.gameplay.gene.machine.storage.GeneStorageNetwork.clear());
         MOD.events().onServerStarting().register(Human::injectVillagerGifts);
-        // Dec 6 - what every mob can drop (the specimen jar's "is this organic" test) is read when the server has
-        // started and after each datapack reload, never on a player's click.
+        // What every mob can drop (the specimen jar's organic test) is read at server start and after each datapack reload,
+        // never on a player's click.
         MOD.events().onServerStarted().register(com.human.common.gameplay.gene.LootGenes::serverStarted);
         MOD.events().onServerStopped().register(server -> com.human.common.gameplay.gene.LootGenes.serverStopped());
         MOD.events()
@@ -260,29 +250,39 @@ public class Human {
             .register((registryAccess, fromClientPacket) -> com.human.common.gameplay.gene.LootGenes.tagsUpdated(fromClientPacket));
     }
 
+    /**
+     * Adds a 20-tick set effect and tops it up only when within 5 ticks of ending; re-adding it every tick sent an effect
+     * update 20 times a second. A stronger or longer one from elsewhere (a potion) is left alone.
+     */
+    private static void keepSetEffect(LivingEntity entity, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect) {
+        var current = entity.getEffect(effect);
+
+        if (current == null || current.getAmplifier() <= 0 && current.endsWithin(5)) {
+            entity.addEffect(new MobEffectInstance(effect, 20, 0, true, false, true));
+        }
+    }
+
     private static void applyFullArmorSetBonuses(Entity entity) {
         if (entity.level().isClientSide || !(entity instanceof LivingEntity livingEntity)) {
             return;
         }
 
-        // ⚠ This runs for EVERY living entity, EVERY tick, and every set below starts with a tag lookup on the helmet.
-        // The overwhelming majority of entities in a world - every zombie, cow, alien and item frame - wear no helmet
-        // at all, so one emptiness check retires them for the cost of an array read instead of three tag lookups.
+        // Runs for every living entity every tick; nearly all of them wear no helmet, so one emptiness check skips the tag
+        // lookups below.
         if (livingEntity.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
             return;
         }
 
         if (BLibEntityPredicates.hasFullArmorSetMatching(livingEntity, itemStack -> itemStack.is(HumanItemTags.WY_APE_ARMOR))) {
-            livingEntity.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 5, 0, true, false, true));
-            // The weight of the plate, the same trade the MK50 makes. Five ticks and refreshed every tick, so it
-            // lapses on its own the moment a piece comes off rather than needing to be cleared.
-            livingEntity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 0, true, false, true));
+            keepSetEffect(livingEntity, MobEffects.FIRE_RESISTANCE);
+            // The weight of the plate, like the MK50. Short and topped up, so it lapses within a second of a piece coming off.
+            keepSetEffect(livingEntity, MobEffects.MOVEMENT_SLOWDOWN);
         }
 
         var supplyAir = false;
 
         if (BLibEntityPredicates.hasFullArmorSetMatching(livingEntity, itemStack -> itemStack.is(HumanItemTags.MK50_ARMOR))) {
-            livingEntity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 0, true, false, true));
+            keepSetEffect(livingEntity, MobEffects.MOVEMENT_SLOWDOWN);
             supplyAir = true;
         } else if (BLibEntityPredicates.hasFullArmorSetMatching(livingEntity, itemStack -> itemStack.is(HumanItemTags.PRESSURE_ARMOR))) {
             supplyAir = true;
@@ -322,7 +322,7 @@ public class Human {
     private static void tickPowerSystem(Level level) {
         if (!level.isClientSide) {
             PowerSystem.get((ServerLevel) level).tick(level);
-            // [stated] Sep 30: the fluid pipe networks, after the power grid.
+            // The fluid pipe networks, after the power grid.
             com.human.common.gameplay.fluid.pipe.FluidPipeSystem.get((ServerLevel) level).tick((ServerLevel) level);
             com.human.common.gameplay.item.pipe.ItemPipeSystem.get((ServerLevel) level).tick((ServerLevel) level);
         }

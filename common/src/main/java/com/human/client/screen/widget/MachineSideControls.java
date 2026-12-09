@@ -18,13 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The machine screen's side buttons. [stated] Oct 2: one button per FIELD, and clicking it opens a small sub-menu to
- * pick the setting - priority, filter, redstone (only with a redstone card fitted) and, on the press, its outputs.
- * <p>
- * A pop-up is modal: while one is open, a click outside it only closes it, so nothing behind it is clicked by accident.
- * Esc closes it too. Every choice is sent to the server as a menu button press; the server range-checks the id and the
- * screen redraws from the synced values, so the client never decides anything.
- * </p>
+ * The machine screen's side buttons: one per field, each opening a small sub-menu (priority, filter, redstone with a
+ * card fitted, and the press's outputs). A pop-up is modal: a click outside only closes it, as does Esc. Choices are sent
+ * as menu button presses; the server range-checks them and the screen redraws from the synced values.
  */
 public final class MachineSideControls {
 
@@ -60,7 +56,7 @@ public final class MachineSideControls {
         PORTS
     }
 
-    /** [stated] Oct 2 port colours: blue in, orange out, green both, grey off. */
+    /** Port colours: blue in, orange out, green both, grey off. */
     private static int portColour(com.human.common.gameplay.machine.MachinePorts.Mode mode) {
         return switch (mode) {
             case IN -> 0xFF3B7BD8;
@@ -112,7 +108,7 @@ public final class MachineSideControls {
         fields.add(Field.PRIORITY);
         fields.add(Field.FILTER);
 
-        // [stated] Oct 2: the redstone option only appears with a redstone card fitted.
+        // The redstone option only appears with a redstone card fitted.
         if (menu.hasRedstoneCard()) {
             fields.add(Field.REDSTONE);
         }
@@ -221,8 +217,7 @@ public final class MachineSideControls {
         var x = columnX + BUTTON + GAP;
 
         return switch (field) {
-            // ⚠ Oct 23 - the hint under the slots WRAPS inside the box now ("Left: set Right: clear" is 108 px over a
-            // 72 px row of slots), so the box grows by however many lines it takes. One line: the old height exactly.
+            // The hint under the slots wraps inside the box, so the box grows by however many lines it takes.
             case FILTER -> new int[] {
                 x,
                 buttonY,

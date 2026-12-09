@@ -18,31 +18,10 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import java.util.function.Function;
 
 /**
- * ⚠⚠ THE SIBLING MODS' ITEMS ARE REACHED THROUGH A TAG, NOT BY NAME, AND THAT IS NOT A STYLE CHOICE.
- * <p>
- * {@code LootItem} parses its {@code name} through {@code BuiltInRegistries.ITEM.holderByNameCodec()}, which returns
- * "Unknown registry key" for an id that is not registered. That error propagates up through the pool list and fails
- * {@code LootTable.DIRECT_CODEC}, so ONE unknown id drops the ENTIRE TABLE at load - not just that entry, not just that
- * pool. avp_alien and avp_predator are OPTIONAL dependencies, so naming their items directly meant this table silently
- * ceased to exist for anyone running avp_human without them.
- * </p>
- * <p>
- * ⚠⚠ {@code BLibLootItemModLoadedCondition} DOES NOT PROTECT AGAINST THIS, and it reads as though it should. Verified
- * in blib-common 0.3.7-fork: it is a plain {@code LootItemCondition} whose {@code test} calls
- * {@code BLibAPI.isModLoaded} at LOOT-GENERATION time. It has no custom {@code DynamicOps} and does no decode-time
- * stripping the way NeoForge's ConditionalOps does, so the pool - entries and all - is fully decoded long before any
- * condition is ever asked.
- * </p>
- * <p>
- * ⭐ THE CONDITION IS KEPT ANYWAY, deliberately. The tag makes the table PARSE; the condition makes the pool not roll at
- * all when the mod is absent, so its weight is not quietly wasted on an entry that can produce nothing. They solve two
- * different halves.
- * </p>
- * <p>
- * ⚠ TAG MEMBERS ARE OPTIONAL ({@code required: false}) - see HumanItemTagProvider. An absent mod leaves the tag empty,
- * and an empty tag yields no stack. ⚠ Do NOT switch these to {@code TagEntry.expandTag}: expanded entries are built as
- * bare EntryBase instances that never call {@code decorate}, so the set-count function would be silently dropped.
- * </p>
+ * Sibling mods' items are reached through a tag, not by name: one unknown item id fails the whole table's codec at
+ * load, and avp_alien/avp_predator are optional. {@code BLibLootItemModLoadedCondition} only runs at loot time, so it
+ * can't prevent that; it is kept so the pool doesn't roll when the mod is absent. Tag members are optional (see
+ * HumanItemTagProvider). Don't switch to {@code TagEntry.expandTag}: expanded entries drop the set-count function.
  */
 public class CommanderChestPersonalLootTable {
 

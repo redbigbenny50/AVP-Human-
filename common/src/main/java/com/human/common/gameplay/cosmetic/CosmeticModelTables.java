@@ -7,14 +7,10 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * GENERATED from the checked cosmetic models (export.py) - do not edit by hand; re-export instead.
- * <ul>
- * <li>{@link #BOXES}: per block, per cell (in the block's own cell order), the box around that edition's cubes in
- * cell-local pixels, facing NORTH: {x1, y1, z1, x2, y2, z2}.</li>
- * <li>{@link #HIDDEN}: per block, the model groups that edition does NOT show (the other factions' parts).</li>
- * <li>{@link #CONTENTS}: per block with a swappable interior, its contents groups, the first being the default.</li>
- * </ul>
- * Filled in small chunks (one method each) so the class compiles quickly and stays under the JVM's method size limit.
+ * Generated from the checked cosmetic models (export.py); re-export instead of editing by hand. {@link #BOXES} holds
+ * each edition's cell boxes in cell-local pixels facing north, {@link #HIDDEN} the groups an edition does not show, and
+ * {@link #CONTENTS} the swappable interior groups (first is the default). Split into small methods to stay under the
+ * JVM's method size limit.
  */
 public final class CosmeticModelTables {
 
@@ -33,9 +29,7 @@ public final class CosmeticModelTables {
     /** Per block (edition): its undyed fabric tint, RGB. */
     public static final Map<String, Integer> FABRIC_DEFAULT;
 
-    /**
-     * Per weapon-rack design: its gun mounts as {x, y, z, roll, scale, halfWidth, halfHeight} (model pixels / degrees).
-     */
+    /** Per weapon-rack design: its gun mounts as {x, y, z, roll, scale, halfWidth, halfHeight} (model pixels / degrees). */
     public static final Map<String, float[][]> SLOTS;
 
     /** Per seating design: its seats as {x, surfaceY, z, turn} (model pixels / degrees from the piece's front). */
@@ -214,9 +208,19 @@ public final class CosmeticModelTables {
         map.put("office_chair", new int[][] { { 2, 0, 2, 14, 16, 14 } });
         map.put("wy_office_chair", new int[][] { { 2, 0, 2, 14, 16, 14 } });
         map.put("uscm_office_chair", new int[][] { { 2, 0, 2, 14, 16, 14 } });
-        map.put("shelving_unit", new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 } });
-        map.put("wy_shelving_unit", new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 } });
-        map.put("uscm_shelving_unit", new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 } });
+        // The upper cells: the model reaches 12 px into the blocks above
+        map.put(
+            "shelving_unit",
+            new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 12, 15 }, { 0, 0, 1, 16, 12, 15 } }
+        );
+        map.put(
+            "wy_shelving_unit",
+            new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 12, 15 }, { 0, 0, 1, 16, 12, 15 } }
+        );
+        map.put(
+            "uscm_shelving_unit",
+            new int[][] { { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 16, 15 }, { 0, 0, 1, 16, 12, 15 }, { 0, 0, 1, 16, 12, 15 } }
+        );
         map.put("vending_machine", new int[][] { { 1, 0, 2, 15, 16, 15 }, { 1, 0, 2, 15, 16, 15 } });
         map.put("wy_vending_machine", new int[][] { { 1, 0, 2, 15, 16, 15 }, { 1, 0, 2, 15, 16, 15 } });
         map.put("uscm_vending_machine", new int[][] { { 1, 0, 2, 15, 16, 15 }, { 1, 0, 2, 15, 16, 15 } });
@@ -1785,7 +1789,7 @@ public final class CosmeticModelTables {
         );
     }
 
-    /** Nov 30 - the Working Steve pieces (build_all.py, from their real cubes). Same cubes in every edition. */
+    /** The Working Steve pieces (build_all.py, from their real cubes). Same cubes in every edition. */
     private static void boxes14(Map<String, int[][]> map) {
         map.put(
             "robot_assembly_bay_dressed",
@@ -3234,7 +3238,7 @@ public final class CosmeticModelTables {
         map.put("uscm_cosmetic_crafter", Set.of("gIndPipes", "gUppPlates", "gWyShroud"));
     }
 
-    /** Nov 30 - the bay's dressed and chair twins keep the bay's edition trims. */
+    /** The bay's dressed and chair twins keep the bay's edition trims. */
     private static void hidden14(Map<String, Set<String>> map) {
         map.put("robot_assembly_bay_dressed", Set.of("gUppStar", "gUscmStencil", "gWyTrim"));
         map.put("wy_robot_assembly_bay_dressed", Set.of("gUppStar", "gUscmStencil"));

@@ -28,11 +28,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A USCM locker - the general locker and the weapon locker share this class.
- * <p>
- * [stated] Sep 23 / Sep 28: it works like a BARREL - 27 slots, an {@code open} state that swaps the front to its open
- * texture while anyone has it open, and it SPILLS its contents when broken. Unlike a barrel it only faces the four
- * horizontal directions (it stands against a wall), always facing the player who placed it.
+ * A USCM locker; the general and weapon lockers share this class. Works like a barrel (27 slots, an {@code open} state
+ * that swaps the front texture, spills when broken) but faces only the four horizontal directions, toward the placer.
  */
 public class LockerBlock extends BaseEntityBlock {
 

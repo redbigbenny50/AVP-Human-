@@ -19,15 +19,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * [stated] Oct 24 - recipe viewers are part of every build. The Geology Table's tab on JEI, REI and EMI alike (through
- * BLib's shared viewer layer): one page per {@link GeologyRecipe}, read from the recipes the client already has, so a
- * data pack's own recipes show too.
- * <ul>
- * <li>An <b>assay</b> page: the ores in, its possible impurities out, each with its chance and amount. The main output
- * is the ore's own drop with Fortune III - it depends on the ore's loot table, which only the server has, so a note
- * says so rather than a guessed item.</li>
- * <li>A <b>sieve</b> or <b>crack</b> page: everything it can give, each with its chance and amount.</li>
- * </ul>
+ * The Geology Table's tab on JEI, REI and EMI (through BLib's shared viewer layer): one page per {@link GeologyRecipe}
+ * from the client's recipes, so data-pack recipes show too. Assay pages show impurities with chance and amount; the
+ * main output depends on the ore's loot table, which only the server has, so a note stands in for it. Sieve and crack
+ * pages list everything they can give.
  */
 public final class GeologyViewers {
 

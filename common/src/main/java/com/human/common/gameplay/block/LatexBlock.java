@@ -11,28 +11,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Hardened latex. [stated] Sep 24: "landing on latex blocks is like a cushion and absorbs your fall but little bounce"
- * and "less bouncy than slime".
- * <h2>What it does and how it differs from slime</h2> Vanilla's {@code SlimeBlock} takes NO fall damage and returns
- * your ENTIRE downward speed - a living entity bounces back to the height it fell from, forever. Latex keeps the first
- * half and cuts the second: the fall is fully absorbed, but only {@value #BOUNCE_FACTOR} of the impact comes back, so
- * you get a small hop and settle. A bounce that small dies out on its own instead of needing a crouch to stop it.
- * <p>
- * ⚠ {@code isSuppressingBounce()} (a crouching player) is honoured exactly as slime honours it, so shift-landing gives
- * the plain vanilla landing with fall damage. That is deliberate: it is the established way to stand on a bouncy block
- * without being thrown, and players already know it.
- * </p>
- * Slime also slows anything walking across it. Latex does NOT - it is a cushion, not flypaper. The sticky behaviour he
- * asked for is the WALL hold, which is per-entity state and lives outside this class.
+ * Hardened latex: a cushion that absorbs the whole fall but returns only {@value #BOUNCE_FACTOR} of the impact, so
+ * you hop a little and settle (slime returns all of it). A crouching player gets the plain vanilla landing, as on
+ * slime. Unlike slime it does not slow walkers; the wall hold is per-entity state kept outside this class.
  */
 public class LatexBlock extends Block {
 
     public static final MapCodec<LatexBlock> CODEC = simpleCodec(LatexBlock::new);
 
-    /**
-     * How much of the landing speed comes back. Slime returns 1.0 for a living entity and 0.8 for everything else; this
-     * is a fraction of that, which is what "less bouncy than slime" and "little bounce" come to in practice.
-     */
+    /** How much of the landing speed comes back, as a fraction of what slime would return. */
     public static final double BOUNCE_FACTOR = 0.15;
 
     public LatexBlock(Properties properties) {

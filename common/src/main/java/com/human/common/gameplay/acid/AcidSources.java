@@ -12,20 +12,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * How much life each poured acid SOURCE has left, per dimension. [stated] Oct 17: a poured source lasts 20 seconds, as
- * long as one bleed's blood, then fades - and everything that flowed from it drains away after it.
- * <h2>WHY A SAVED MAP AND NOT A SCHEDULED TICK</h2> A block keeps no data of its own, and Minecraft keeps ONE scheduled
- * tick per block position - the acid's 4-tick bite already uses it, so a second 400-tick "fade" tick would be dropped.
- * Instead each bite subtracts its 4 ticks from the source's entry here (twice that touching water, as the blood ages
- * twice as fast in water). The count only runs while the chunk is loaded - exactly like the blood, which is an entity
- * and freezes with its chunk.
- * <h2>CLEANUP</h2> An entry goes when its source fades, or when anything else takes the source away (a bucket, a block
- * placed into it) - see {@link AcidLiquidBlock#onRemove}. A source this map has never seen (a structure, a command) is
- * given a fresh 20 seconds on its first bite.
+ * How much life each poured acid source has left, per dimension: 20 seconds, then it and everything that flowed from it
+ * drain away. A saved map, because a block position gets only one scheduled tick and the acid's 4-tick bite uses it;
+ * each bite subtracts from the entry here (double when touching water). Entries go when the source does
+ * ({@link AcidLiquidBlock#onRemove}); an unknown source gets a fresh lifetime on its first bite.
  */
 public final class AcidSources extends SavedData {
 
-    /** [stated] 20 seconds - one bleed's blood (avp_alien Acid.DEFAULT_MAX_LIFE_IN_TICKS). */
+    /** 20 seconds, as long as one bleed's blood (avp_alien Acid.DEFAULT_MAX_LIFE_IN_TICKS). */
     public static final int LIFETIME_TICKS = 20 * 20;
 
     private static final String NAME = "avp_human_acid_sources";

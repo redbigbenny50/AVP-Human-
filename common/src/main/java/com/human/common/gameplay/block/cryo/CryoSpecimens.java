@@ -10,22 +10,19 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Freezing a mob into a tank and getting it back out.
- * <h2>Fitting</h2> [stated] Oct 1: the mob MUST FIT the tank - big mobs need big tanks - and it may be shrunk by up to
- * 15% to squeeze in. The tank's blocks are the volume itself, so a mob fits when its width fits the tank's narrower
- * side and its height fits the tank's height.
- * <h2>Release</h2> The saved entity is loaded back exactly as the game loads one from disk, so it returns with
- * everything it went in with. ⚠ The stored copy is cleared by the CALLER only after this reports success: a release
- * that fails - a full chunk, a UUID clash - leaves the specimen safely in the tank.
+ * <p>
+ * A mob fits when its width fits the tank's narrower side and its height the tank's height, shrunk by up to 15% if
+ * needed. Release loads the saved entity as the game loads one from disk. The caller clears the stored copy only after
+ * a successful release, so a failed one leaves the specimen in the tank.
  */
 public final class CryoSpecimens {
 
-    /** [stated] Oct 1: "you can shrink the mob by 15% to try and fit it". */
+    /** How far a mob may be shrunk to fit. */
     public static final float SQUEEZE_SCALE = 0.85F;
 
     /**
-     * Dec 6 - [stated] "if they are too close to the borders of the size they should shrink to 85%". A specimen that
-     * fits but comes within this much (blocks) of the tank's width or height is squeezed too, so it does not press
-     * against the glass or the cap: a villager is 1.95 tall in a 2 tall tank.
+     * A specimen that fits but comes within this many blocks of the tank's width or height is squeezed too, so it does
+     * not press against the glass or cap (a villager is 1.95 tall in a 2 tall tank).
      */
     public static final float BORDER_ROOM = 0.15F;
 
@@ -34,11 +31,9 @@ public final class CryoSpecimens {
     private CryoSpecimens() {}
 
     /**
-     * [stated] Oct 19 - a queen fitted a tank by her hitbox and then stuck out of its top: her frozen (curled) pose is
-     * TALLER than the box she walks around in. These are the avp_alien castes whose frozen pose stands higher than
-     * their hitbox, as measured from their models in their cryo poses (blocks). Matched on the end of the id so every
-     * strain is covered (queen, nether_queen, aberrant_queen, irradiated_queen ...). Only the height is held to the
-     * pose - the renderer shrinks a pose that is merely wide - and a mob not listed fits by its hitbox, as before.
+     * avp_alien castes whose frozen (curled) pose stands taller than their hitbox, in blocks, measured from their
+     * models. Matched on the end of the id so every strain is covered. Only height follows the pose; anything not
+     * listed fits by its hitbox.
      */
     private static final java.util.Map<String, Float> FROZEN_POSE_HEIGHTS = java.util.Map.of(
         "queen",
@@ -58,16 +53,9 @@ public final class CryoSpecimens {
     );
 
     /**
-     * 🚨 Oct 24 - [stated] "Cryotubes seem to allow xenos way too big into small ones for example a praetorian in a 1x1
-     * tank." The fit checked a mob's WIDTH by its hitbox, and several castes are given deliberately narrow hitboxes so
-     * they can path through hive halls - a praetorian's is 0.98 blocks, so it passed a 1x1 tank, and the renderer then
-     * crushed a creature nearly twice that wide into the glass.
-     * <p>
-     * These are the castes whose BODY is wider than their hitbox: side-to-side across the shoulders and arms, measured
-     * from each model (blocks, at its own scale). Length is left out on purpose - tails trail behind and are curled
-     * into the frozen pose, which the renderer already fits. Matched on the end of the id like the heights, so every
-     * strain is covered; anything not listed fits by its hitbox, as before.
-     * </p>
+     * avp_alien castes whose body is wider than their hitbox (several get narrow hitboxes to path through hive halls),
+     * measured across the shoulders and arms in blocks. Length is left out: tails curl into the frozen pose, which the
+     * renderer fits. Matched on the end of the id; anything not listed fits by its hitbox.
      */
     private static final java.util.Map<String, Float> FROZEN_POSE_WIDTHS = java.util.Map.ofEntries(
         java.util.Map.entry("queen", 5.6F),
@@ -83,18 +71,9 @@ public final class CryoSpecimens {
     );
 
     /**
-     * The narrowest tank this kind of creature may ever go in, whatever its measured size.
-     * <ul>
-     * <li>[stated] Oct 24 - "Eggs, chest bursters, and adols should be the only ones in 1x1 tanks", then "facehuggers
-     * can go in 1x1": eggs, facehuggers, chestbursters (their cocoons included) and adolescents, in every strain and
-     * royal or predalien form, fit a 1x1. Every other xenomorph needs 2x2.</li>
-     * <li>[stated] "Villagers and people go in 2x2 preds too": every avp_predator mob needs 2x2. ⚠ Dec 6 - the people
-     * half of that is withdrawn: [stated] "lets have people or at least villager types fit in that space" (a 1 wide, 2
-     * tall tank). Villagers, wandering traders, witches, zombie villagers, illagers, marines, W-Y soldiers and
-     * colonists now fit by their size alone, like animals - so a 1 wide tank must still be 2 tall for an adult, and a
-     * baby fits a 1x1.</li>
-     * </ul>
-     * Anything else (animals, other mods' mobs) fits by its size alone, as before.
+     * The narrowest tank this kind of creature may ever go in, whatever its size: eggs, facehuggers, chestbursters and
+     * adolescents fit a 1x1, every other xenomorph and every avp_predator mob needs 2x2. Anything else fits by size
+     * alone.
      */
     public static int minimumAcross(net.minecraft.resources.ResourceLocation id) {
         var path = id.getPath();
@@ -116,7 +95,10 @@ public final class CryoSpecimens {
         }
     }
 
-    /** The fit, with the 1x1 rule above applied first: 0 when the tank is narrower than this kind may ever go in. */
+    /**
+     * The fit, with the minimum-width rule above applied first: 0 when the tank is narrower than this kind may ever go
+     * in.
+     */
     public static float fitScale(
         CryotankBlockEntity tank,
         net.minecraft.resources.ResourceLocation id,
@@ -137,9 +119,9 @@ public final class CryoSpecimens {
     }
 
     /**
-     * The frozen width and height of a STORED specimen, from its saved entity id - for a tank that is re-formed around
-     * a creature already inside it, which has no live entity to measure. {@code hitboxWidth}/{@code hitboxHeight} are
-     * the sizes stored with it at freezing; the stored scale is the creature's own, so the hitbox already carries it.
+     * The frozen width and height of a stored specimen, from its saved entity id, for a tank re-formed around a
+     * creature already inside. {@code hitboxWidth} and {@code hitboxHeight} were stored at freezing and already include
+     * its scale.
      */
     public static float[] frozenSize(net.minecraft.nbt.CompoundTag tag, float hitboxWidth, float hitboxHeight) {
         var id = net.minecraft.resources.ResourceLocation.tryParse(tag.getString("id"));
@@ -218,11 +200,9 @@ public final class CryoSpecimens {
     }
 
     /**
-     * [stated] Nov 13 - "extract genes with a syringe from a mob in a tank", under the donor's usual recovery time
-     * ("donor needs time to recover"). The specimen stays frozen: it is rebuilt from the tank's stored data (never
-     * added to the world), the syringe draws from it by exactly the live-mob rule
-     * ({@link com.human.common.gameplay.item.SyringeItem#extract}), and its data - now with its recovery time - goes
-     * back into the tank. Milking needs a thaw; this does not.
+     * Draws genes from a frozen specimen with a syringe, under the donor's usual recovery time. The specimen is rebuilt
+     * from the tank's data (never added to the world), drawn from by the live-mob rule ({@link
+     * com.human.common.gameplay.item.SyringeItem#extract}), and saved back with its recovery time.
      */
     public static void drawSample(
         net.minecraft.server.level.ServerLevel level,
@@ -264,8 +244,7 @@ public final class CryoSpecimens {
         mob.ejectPassengers();
         mob.stopRiding();
 
-        // [stated] Oct 19 - "if the mob is netted it pops the net off when you place them inside". Freed the same way a
-        // blade cuts it free, BEFORE it is saved, so the stored specimen carries no net.
+        // A netted mob is freed before it is saved, so the stored specimen carries no net.
         com.human.compatibility.avp_predator.HumanPredatorNet.release(mob);
 
         var tag = new CompoundTag();
@@ -277,9 +256,8 @@ public final class CryoSpecimens {
         // The leash is not part of the frozen mob. The holder keeps the lead or cord - see the caller.
         tag.remove("leash");
 
-        // Nothing it was doing at the moment of capture should still be happening when it comes out: no momentum to
-        // fling it across the room, no fall damage banked, and not on fire (a burning specimen would also be drawn
-        // in flames inside the tank forever).
+        // Clear what it was doing at capture: no momentum, no banked fall damage, and not on fire (a burning specimen
+        // would be drawn in flames in the tank forever).
         var stillness = new net.minecraft.nbt.ListTag();
 
         for (int axis = 0; axis < 3; axis++) {
@@ -300,9 +278,8 @@ public final class CryoSpecimens {
     }
 
     /**
-     * Spawns a tank's specimen OUTSIDE the tank. ⚠ The tank's blocks are solid: spawning at the tank's own position put
-     * the mob inside them, where it suffocated. Looks for room on top of the tank first, then around its base, then a
-     * little further out; {@code preferred} (a just-broken block) is tried before all of them.
+     * Spawns a tank's specimen outside the tank, since the tank's blocks are solid and it would suffocate inside them.
+     * Tries {@code preferred} (a just-broken block) first, then on top of the tank, around its base, then further out.
      */
     public static boolean releaseFromTank(
         ServerLevel level,
@@ -425,8 +402,8 @@ public final class CryoSpecimens {
     /**
      * Spawns a stored specimen at {@code at}.
      *
-     * @param brokeOut true for a thaw breakout or a broken tank: [stated] the specimen comes out awake and turns on the
-     *                 nearest player. A deliberate release from the controller is false.
+     * @param brokeOut true for a thaw breakout or a broken tank: the specimen comes out awake and turns on the nearest
+     *                 player. False for a deliberate release from the controller.
      * @return true once the entity is in the world
      */
     public static boolean release(ServerLevel level, CompoundTag tag, Vec3 at, boolean brokeOut) {
@@ -447,8 +424,7 @@ public final class CryoSpecimens {
             return null;
         }
 
-        // [stated] Oct 19 - "when they come out they should be not netted". New specimens go in net-free already; this
-        // also covers anything frozen before that rule, whose saved data may still say netted.
+        // Specimens come out un-netted; this also covers ones frozen before nets were removed on the way in.
         if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
             com.human.compatibility.avp_predator.HumanPredatorNet.release(living);
         }

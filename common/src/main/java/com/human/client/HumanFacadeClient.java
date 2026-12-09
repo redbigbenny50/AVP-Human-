@@ -13,10 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 /**
- * Plastic facades on the client: the cutout layer (the frame has see-through gaps; BLib's generated facade model draws
- * in whichever layer the block is registered for, on both loaders) and the JEI / REI / EMI information page. [stated]
- * Oct 24: every new block ships with its recipe-viewer support. The stonecutter recipes themselves show in all three
- * viewers' own stonecutter tab.
+ * Plastic facades on the client: the cutout layer (the frame has see-through gaps) and the JEI / REI / EMI
+ * information page. The stonecutter recipes show in each viewer's own stonecutter tab.
  */
 public final class HumanFacadeClient {
 

@@ -20,29 +20,15 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The smart targeting overlay - frame, gauges and power-on sweep. PHASE ONE: chrome only, no acquisition or lock yet.
+ * The smart targeting overlay: frame, gauges, contact boxes, lock circle and target readout.
  * <p>
- * ⚠⚠ EVERY COORDINATE IS DERIVED FROM SCREEN CENTRE OUTWARD, NEVER FROM A PANEL EDGE INWARD. The reticle must sit on
- * the exact pixel the player's shots go through, so the frame is centred first and the panels are placed relative to it
- * afterwards. Positioning the frame by a margin from the side panels instead would drift it off centre at other
- * resolutions and GUI scales - felt as a constant pull the player cannot name.
- * </p>
- * <p>
- * ⚠ NOTHING HERE IS DRAWN FROM A TEXTURE. Procedural geometry recomputes from the real screen size every frame, so
- * there is no aspect-ratio stretch to design around and the frame size is a config number rather than re-cut art.
- * </p>
- * <p>
- * ⚠ BLOCKS STACK FROM AN ANCHOR; THEY ARE NOT PLACED AT FIXED POINTS. A gun with no heat omits the temperature gauge
- * entirely and the reserve block moves UP to take its place. A bolt-on module on a pistol is the case that proves it.
- * </p>
+ * Every coordinate is derived from screen centre outward, so the reticle sits on the exact pixel the shots go through
+ * at any resolution or GUI scale. Nothing is drawn from a texture. Blocks stack from an anchor rather than fixed points:
+ * a gun with no heat omits the temperature gauge and the reserve block moves up.
  */
 public final class SmartHudOverlay {
 
-    /**
-     * ⭐ MU/TH/UR GREEN, sampled from the reference terminal: 0x11B852 is the most common pixel in it by a factor of
-     * four. The HUD was a sky-blue cyan, which is a Colonial Marine tracker colour rather than a Weyland-Yutani
-     * terminal one.
-     */
+    /** MU/TH/UR green, sampled from the reference terminal (0x11B852 is its most common pixel). */
     private static final int COLOR_PRIMARY = 0x11B852;
 
     private static final int COLOR_HEAT_WARN = 0xFFB347;
@@ -66,23 +52,18 @@ public final class SmartHudOverlay {
 
     private static final int PANEL_WIDTH = 84;
 
-    /**
-     * ⚠ THE GAUGE IS DELIBERATELY NARROWER THAN THE PANEL. Run to the panel's full width and it reaches most of the way
-     * to the frame, which drags the eye off centre and makes the left block look like the main event. It only has to be
-     * long enough to read a fraction off.
-     */
+    /** Narrower than the panel on purpose: a full-width gauge reaches toward the frame and drags the eye off centre. */
     private static final int GAUGE_WIDTH = 44;
 
     /**
-     * Where the target panel sits down the frame's right side, as a fraction of frame height. Slightly above the
-     * midpoint - low enough to clear vanilla's status effect icons in the top right, high enough that the health and
-     * armour lines arriving in phase two still have room beneath it.
+     * Where the target panel sits down the frame's right side, as a fraction of frame height: slightly above the midpoint,
+     * clear of vanilla's status effect icons in the top right with room for the health and armour lines beneath.
      */
     private static final float TARGET_PANEL_VERTICAL_ANCHOR = 0.40F;
 
     /**
-     * How far below the target panel's anchor the control legend starts. Clears the panel at its tallest - name, health
-     * bar, HP line and armour line - so the legend does not collide when a target IS locked.
+     * How far below the target panel's anchor the control legend starts; clears the panel at its tallest (name, health bar,
+     * HP and armour lines).
      */
     private static final int HINT_BLOCK_OFFSET = 46;
 
@@ -116,8 +97,7 @@ public final class SmartHudOverlay {
             return;
         }
 
-        // ⚠ THE FRAME COMES FROM SmartHudLayout, THE SAME PLACE THE ACQUISITION TEST GETS IT. Recomputing it here -
-        // as this used to - lets the drawn frame and the frame that actually acquires drift apart.
+        // The frame comes from SmartHudLayout, the same place the acquisition test gets it, so the two cannot drift apart.
         var layout = SmartHudLayout.of(profile, guiGraphics.guiWidth(), guiGraphics.guiHeight());
         var left = layout.left();
         var right = layout.right();
@@ -134,16 +114,9 @@ public final class SmartHudOverlay {
     }
 
     /**
-     * Boxes every contact in the frame, and draws the lock circle on the tracked one.
-     * <p>
-     * ⚠⚠ RE-PROJECTED EVERY FRAME, NOT ONCE PER TICK. Acquisition runs on the game tick - twenty times a second - but
-     * if the BOX were placed from that same tick it would visibly step at any frame rate above 20. Only the choice of
-     * target is a tick decision; where it is drawn is a frame decision.
-     * </p>
-     * <p>
-     * ⭐ THE BOX CHASES RATHER THAN TELEPORTS. A few frames of lag as it settles onto a moving target reads as a
-     * gyro-stabilised arm physically tracking; snapping instantly reads as a UI element pinned to a model.
-     * </p>
+     * Boxes every contact in the frame, and draws the lock circle on the tracked one. Re-projected every frame, not per
+     * tick, so the box never steps at high frame rates; only the choice of target is a tick decision. The box chases rather
+     * than teleports, so it reads as a tracking arm.
      */
     private static void renderContacts(
         GuiGraphics guiGraphics,
@@ -188,12 +161,8 @@ public final class SmartHudOverlay {
     }
 
     /**
-     * Screen-space bounds of an entity: centre plus half-extents, from its own bounding box projected at chest height.
-     * <p>
-     * ⚠ THE HALF-EXTENTS ARE MEASURED, NOT ASSUMED. Projecting the entity's actual top and side gives a box that
-     * shrinks with distance on its own; a fixed-size box would swallow a distant xenomorph and rattle around inside a
-     * close one.
-     * </p>
+     * Screen-space bounds of an entity: centre plus half-extents, projected from its own bounding box, so the box shrinks
+     * with distance on its own.
      */
     private static float @Nullable [] projectBox(LivingEntity entity, int guiWidth, int guiHeight) {
         var center = CameraMatrices.project(SmartTargetingClient.centerOfMass(entity), guiWidth, guiHeight);
@@ -234,12 +203,8 @@ public final class SmartHudOverlay {
     }
 
     /**
-     * ⭐ THE LOCK CIRCLE DRAWS ITSELF AS THE DWELL FILLS, rather than appearing finished. The player watches the lock
-     * happen instead of noticing it happened, and the same progress drives the right-hand scale so the two agree.
-     * <p>
-     * ⚠ PLOTTED AS SEGMENTS, NOT AS A CIRCLE PRIMITIVE - GuiGraphics has no arc, so this walks the angle and fills a
-     * pixel per step. The step count is tied to the radius so a big circle does not come out dotted.
-     * </p>
+     * The lock circle draws itself as the dwell fills, and the same progress drives the right-hand scale. GuiGraphics has
+     * no arc, so it walks the angle and fills a pixel per step, with the step count tied to the radius.
      */
     private static void drawLockCircle(GuiGraphics guiGraphics, float centerX, float centerY, float progress, boolean locked, float alpha) {
         if (progress <= 0.0F) {
@@ -262,23 +227,11 @@ public final class SmartHudOverlay {
     }
 
     /**
-     * The target readout, on the right of the frame.
+     * The target readout, on the right of the frame: name, health bar, HP and armour lines for the tracked target.
      * <p>
-     * ⭐ ALWAYS DRAWN, EVEN WITH NOTHING TRACKED - it reads NONE instead of vanishing. A panel that appears and
-     * disappears makes the whole HUD twitch every time a target is gained or lost, and the player cannot tell "no
-     * target" apart from "the tracker is broken". A steady heading with a changing value does both jobs.
-     * </p>
-     * <p>
-     * ⚠ PHASE ONE HAS NO ACQUISITION, so this is always NONE for now. The health and armour lines land here in phase
-     * two, under the same heading rather than floating above the target's head - three boxed contacts would otherwise
-     * mean three floating bars, and it would leak information about targets the player has not committed to.
-     * </p>
-     * <p>
-     * ⚠⚠ VERTICALLY PLACED FROM THE FRAME'S OWN HEIGHT, NOT FROM ITS TOP EDGE. Anchored to the top it collided with
-     * vanilla's status effect icons, which render in the upper right - and that corner was reserved for them from the
-     * first mockup. Sitting a little above the frame's midpoint keeps it clear of the icons at every screen size,
-     * because it scales with the frame rather than sitting a fixed distance below a corner.
-     * </p>
+     * Always drawn, reading NONE with nothing tracked, so the HUD does not twitch when a target is gained or lost. Placed
+     * from the frame's own height (a little above its midpoint), not its top edge, to stay clear of vanilla's status effect
+     * icons at every screen size.
      */
     private static void renderTargetPanel(
         GuiGraphics guiGraphics,
@@ -315,9 +268,8 @@ public final class SmartHudOverlay {
         var health = target.getHealth();
         var maxHealth = Math.max(1.0F, target.getMaxHealth());
 
-        // ⭐ THE GHOST BAR IS WHAT MAKES DAMAGE LEGIBLE AGAINST A WEAPON FIRING TWENTY ROUNDS A SECOND. The solid bar
-        // snaps to the true value; a paler one trails behind and catches up, so the player SEES the size of each bite
-        // instead of watching a number teleport.
+        // The solid bar snaps to the true value and a paler ghost bar trails behind, so each hit's size is visible even at
+        // high fire rates.
         var ghost = SmartHudState.chaseHealth(health / maxHealth);
 
         drawGhostGauge(guiGraphics, panelLeft, panelTop + 16, GAUGE_WIDTH, health / maxHealth, ghost, panelAlpha);
@@ -341,16 +293,8 @@ public final class SmartHudOverlay {
     }
 
     /**
-     * The control legend, in its own box under the target readout.
-     * <p>
-     * ⚠ ALWAYS SHOWN, NOT A FIRST-RUN TUTORIAL. Two gestures on one button is not something a player will discover by
-     * accident, and a hint that appears once and never returns is a hint nobody reads twice. It costs two lines of
-     * half-scale text on a HUD that already has space reserved beside the frame.
-     * </p>
-     * <p>
-     * ⚠ SITS BELOW THE TARGET PANEL BY A FIXED OFFSET FROM THE SAME ANCHOR, so it tracks the panel wherever
-     * TARGET_PANEL_VERTICAL_ANCHOR puts it rather than needing its own tuning when that moves.
-     * </p>
+     * The control legend, in its own box under the target readout. Always shown, not a first-run tutorial: two gestures on
+     * one button are not discoverable otherwise. Offset from the same anchor as the target panel, so it follows it.
      */
     private static void renderControlHints(
         GuiGraphics guiGraphics,
@@ -379,10 +323,7 @@ public final class SmartHudOverlay {
         drawSmallText(guiGraphics, minecraft, "LOCK ON", panelLeft, panelTop + 14, hintColor);
     }
 
-    /**
-     * ⚠ TRUNCATED, NOT WRAPPED. Half-scale text still overruns the panel on a long custom name, and a name bleeding
-     * across the frame is worse than a clipped one.
-     */
+    /** Truncated, not wrapped: a long custom name bleeding across the frame is worse than a clipped one. */
     private static String targetLabel(LivingEntity target) {
         var name = target.getDisplayName().getString().toUpperCase(java.util.Locale.ROOT);
 
@@ -411,10 +352,7 @@ public final class SmartHudOverlay {
         }
     }
 
-    /**
-     * ⚠ PLAYED AT THE PLAYER, NOT IN THE WORLD. This is the gunner's own optic feeding their eye - a positional sound
-     * would let every marine nearby hear it, and in multiplayer would leak that someone just drew a smart weapon.
-     */
+    /** Played at the player, not in the world: a positional sound would tell everyone nearby that a smart weapon was drawn. */
     private static void playBootSoundIfPowering(Minecraft minecraft, Player player, GunTargetingProfile profile) {
         if (!SmartHudState.consumeBootSound()) {
             return;
@@ -428,12 +366,8 @@ public final class SmartHudOverlay {
     }
 
     /**
-     * ⭐ THE OVERHEAT FLICKER. A weapon whose optic stutters while the barrel cools says "you did this to yourself"
-     * without another line of text competing for the same corner of the screen.
-     * <p>
-     * ⚠ DRIVEN BY THE WALL CLOCK so it flickers at the same rate for every player regardless of frame rate, and bottoms
-     * out at 0.55 rather than 0 - a HUD that vanishes entirely reads as a crash, not as a penalty.
-     * </p>
+     * The overheat flicker. Driven by the wall clock so it flickers at the same rate at any frame rate, and bottoms out at
+     * 0.55 rather than 0 so the HUD never looks like it crashed.
      */
     private static float overlayAlpha(ItemStack heldStack) {
         if (!GunHeat.isOverheated(heldStack, clientLevel()) || !HumanClientConfig.smartHudOverheatFlicker()) {
@@ -445,10 +379,7 @@ public final class SmartHudOverlay {
         return 0.55F + 0.45F * Math.abs(Mth.sin(phase * Mth.PI));
     }
 
-    /**
-     * ⚠ THE CORNERS SWEEP IN FROM OUTSIDE, NEVER THE CENTRE. All boot motion is at the periphery because movement where
-     * the player is aiming fights them - the reticle's pixel is the one thing on this HUD that never moves.
-     */
+    /** The corners sweep in from outside, never the centre: the reticle's pixel is the one thing that never moves. */
     private static void renderFrame(GuiGraphics guiGraphics, int left, int top, int right, int bottom, float bootProgress, float alpha) {
         var sweep = Mth.clamp(bootProgress / 0.5F, 0.0F, 1.0F);
         var offset = Math.round((1.0F - ease(sweep)) * 26.0F);
@@ -465,28 +396,11 @@ public final class SmartHudOverlay {
     }
 
     /**
-     * One chamfered corner, approximated as a staircase.
+     * One chamfered corner: a horizontal arm, a vertical arm, and a stepped diagonal joining them.
      * <p>
-     * ⚠ {@code GuiGraphics.fill} DRAWS AXIS-ALIGNED RECTANGLES AND NOTHING ELSE, so the angled cut of the reference art
-     * is a short stair of one-pixel steps. At GUI scale the steps are invisible and it keeps the whole overlay in one
-     * simple drawing model instead of dropping to raw quad buffers for a decorative bevel.
-     * </p>
-     */
-    /**
-     * One chamfered corner: a horizontal arm, a vertical arm, and a stepped diagonal JOINING THEM.
-     * <p>
-     * ⚠⚠ THE TWO ARMS AND THE STAIRCASE MUST SHARE ENDPOINTS. The first version drew the staircase from the corner
-     * point but started the vertical arm at that same corner point and the horizontal arm at the stepped offset - so
-     * the diagonal joined nothing at one end and overlapped at the other, leaving a visible break in every corner. The
-     * geometry that works is: the horizontal arm ends at (corner + step, corner), the vertical arm ends at (corner,
-     * corner + step), and the staircase runs between those two points. Change one of the three and check all four
-     * corners, not just the top left - the sign flips are where this goes wrong.
-     * </p>
-     * <p>
-     * ⚠ {@code GuiGraphics.fill} DRAWS AXIS-ALIGNED RECTANGLES AND NOTHING ELSE, so the 45 degree cut is a stair of
-     * one-pixel squares. At GUI scale the steps are invisible and it keeps the overlay in one simple drawing model
-     * rather than dropping to raw quad buffers for a decorative bevel.
-     * </p>
+     * The arms and staircase must share endpoints: the horizontal arm ends at (corner + step, corner), the vertical at
+     * (corner, corner + step), the staircase between. {@code GuiGraphics.fill} only draws rectangles, so the 45 degree cut
+     * is a stair of one-pixel squares. Check all four corners after any change; the sign flips are where it goes wrong.
      */
     private static void drawCorner(GuiGraphics guiGraphics, int x, int y, int directionX, int directionY, int color) {
         // Where each arm stops short of the corner, leaving room for the diagonal.
@@ -528,13 +442,8 @@ public final class SmartHudOverlay {
     }
 
     /**
-     * ⭐ LONG / SHORT / SHORT, NOT UNIFORM. Evenly spaced ticks read as a dotted line at GUI scale; a repeating rhythm
-     * still reads as a measuring scale even when each mark is only three pixels.
-     * <p>
-     * ⚠ THE RIGHT-HAND SCALE IS RESERVED FOR LOCK DWELL IN PHASE TWO - it will fill from the bottom as a target holds
-     * in the frame. Left stays decorative on purpose: two live gauges flanking the reticle compete with it, and heat
-     * already has a gauge in the left panel.
-     * </p>
+     * Long / short / short ticks, not uniform, so the marks read as a scale rather than a dotted line. The right-hand scale
+     * is the lock meter; the left stays decorative, since heat already has a gauge in the left panel.
      */
     private static void renderTickScales(
         GuiGraphics guiGraphics,
@@ -562,9 +471,8 @@ public final class SmartHudOverlay {
         guiGraphics.fill(leftX, scaleTop, leftX + 1, visibleBottom, color);
         guiGraphics.fill(rightX, scaleTop, rightX + 1, visibleBottom, color);
 
-        // ⭐ THE RIGHT-HAND SCALE IS THE LOCK METER. Ticks light from the BOTTOM as dwell accumulates, so the player
-        // can see how close the lock is instead of only that it arrived - which is what makes holding on a target
-        // rather than swinging to a closer one a real decision.
+        // The right-hand scale is the lock meter: ticks light from the bottom as dwell accumulates, so the player sees how
+        // close the lock is.
         var lockProgress = SmartTargetingClient.target() == null ? 0.0F : SmartTargetingClient.lockProgress(profile);
         var dimColor = color(COLOR_PRIMARY, alpha * 0.30F);
         var litColor = color(SmartTargetingClient.isLocked() ? COLOR_LOCK : COLOR_PRIMARY, alpha);
@@ -620,7 +528,7 @@ public final class SmartHudOverlay {
         var gunConfig = gunItem.getGunConfig();
         var heatProfile = gunConfig.heatProfile();
 
-        // ⚠ ABSENT, NOT EMPTY. A gun with no heat leaves NO gap here - the reserve block below simply starts higher.
+        // Absent, not empty: a gun with no heat leaves no gap and the reserve block starts higher.
         if (profile.showWeaponHeat() && heatProfile != null) {
             drawSmallText(guiGraphics, minecraft, "WEP TEMP", panelLeft, cursorY, color(COLOR_PRIMARY, panelAlpha));
             cursorY += 7;
@@ -654,10 +562,7 @@ public final class SmartHudOverlay {
         }
     }
 
-    /**
-     * ⚠ COUNTS THE GUN'S OWN AMMUNITION ITEM, WHATEVER IT IS - never a hardcoded drum. The whole point of resolving
-     * from config is that a pistol wearing a smart module reports pistol magazines here without a line of new code.
-     */
+    /** Counts the gun's own ammunition item from its config, so a pistol with a smart module reports pistol magazines. */
     private static int countSpareAmmunition(Player player, ItemStack ammunition) {
         var total = 0;
 
@@ -702,11 +607,7 @@ public final class SmartHudOverlay {
         }
     }
 
-    /**
-     * ⚠ MINECRAFT'S FONT HAS EXACTLY ONE SIZE, so "small text" means scaling the pose matrix. Half scale keeps a label
-     * like OVERHEATING near 33 pixels wide, which fits the panel; it costs a little sharpness and there is no other
-     * lever available short of shipping a bitmap font.
-     */
+    /** Minecraft's font has one size, so small text scales the pose matrix; half scale keeps labels inside the panel. */
     private static void drawSmallText(GuiGraphics guiGraphics, Minecraft minecraft, String text, int x, int y, int color) {
         var pose = guiGraphics.pose();
 

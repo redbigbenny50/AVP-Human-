@@ -25,9 +25,9 @@ public class GeneContainer implements NBTSerializable {
     private final GeneMap dormantGeneMap;
 
     /**
-     * [stated] Oct 26 naming - a mob whose line has been injected is MODIFIED. The first injection sets it; it passes
-     * to offspring (either parent modified ⇒ baby modified) and to anything hatched or burst from it. Degradation
-     * tracking (strain, generation) only applies to modified lines.
+     * A mob whose line has been injected is modified. The first injection sets it; it passes to offspring (either
+     * parent modified makes the baby modified) and to anything hatched or burst from it. Strain and generation only
+     * apply to modified lines.
      */
     private boolean modified;
 
@@ -42,20 +42,17 @@ public class GeneContainer implements NBTSerializable {
 
     /**
      * The family record kinship is read from: the two parents' UUIDs then the four grandparents' (any may be null).
-     * Only animals born from breeding carry one, so wild and spawned mobs cost nothing. It never looks anything up in
-     * the world - kinship is worked out from these ids alone, so it works with dead or unloaded relatives.
+     * Only bred animals carry one. Kinship is worked out from these ids alone, never a world lookup, so it works with
+     * dead or unloaded relatives.
      */
     private java.util.UUID[] lineage = new java.util.UUID[0];
 
-    /**
-     * Advanced genes locked in by the genetics machines (ENGINEERED). Kept per mob; the machines that create them are
-     * the next build, this is the storage they will write to. See AdvancedGenes.
-     */
+    /** Advanced genes locked in by injection or infusion (ENGINEERED), kept per mob. See AdvancedGenes. */
     private final java.util.Set<com.human.common.gameplay.gene.Gene> engineeredGenes = new java.util.LinkedHashSet<>();
 
     /**
-     * Dec 6 - engineered genes whose name is no gene right now (a loot gene for an item whose mod was removed). They
-     * were dropped on load and so erased by the next save; now they are saved back as they were.
+     * Engineered genes whose name is no gene right now (a loot gene for an item whose mod was removed). Saved back
+     * unchanged, so they are not erased by the next save.
      */
     private final java.util.List<String> unreadEngineeredGenes = new java.util.ArrayList<>();
 

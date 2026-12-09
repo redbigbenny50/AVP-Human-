@@ -8,10 +8,9 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /**
- * The wiring tool and gene reader as NeoForge energy items ([stated] Nov 13), so the charging hub's plate (through
- * {@link NeoForgeItemEnergyBridge}) and any other mod's charger can fill them. RECEIVE ONLY: a tool is never a power
- * source, so no machine's battery slot will take one and drain it. Registered beside the batteries (see
- * {@link NeoForgeBatteryEnergy#register}).
+ * The wiring tool and gene reader as NeoForge energy items, so the charging hub (via
+ * {@link NeoForgeItemEnergyBridge}) and other mods' chargers can fill them. Receive only: a tool is never a power
+ * source. Registered beside the batteries (see {@link NeoForgeBatteryEnergy#register}).
  */
 public final class NeoForgeToolEnergy implements IEnergyStorage {
 

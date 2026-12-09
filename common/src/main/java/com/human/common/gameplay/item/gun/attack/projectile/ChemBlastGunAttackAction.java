@@ -23,24 +23,10 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * The chem thrower's shot - one tick of the blast. [stated] Oct 18 - NOT the flamethrower's projectile: a directed
- * blast, a cone about 8 blocks long from the nozzle ({@link ChemCone}), that acts on everything caught in it at once,
- * and leaves its end lingering ({@link ChemCloud}).
- * <ol>
- * <li>How far it reaches before a wall.</li>
- * <li>Enchantments ([stated] Oct 18): FLAME widens the end to 5 x 5, PIERCING lengthens the linger, POWER makes the
- * vapor 25 % stronger a level, PUNCH pushes what it catches along the cone. (QUICK CHARGE is in the reload.)</li>
- * <li>The blocks it touches get the vapor's block effect ({@link VaporBlockEffects}) - [stated] the chem thrower's
- * vapor does, the distributor's does not.</li>
- * <li>Everything living in the cone gets the vapor's effect, by the cone's strength where it stands
- * ({@link VaporEffects}) - credited to the shooter; never the shooter, never their marines.</li>
- * <li>The cloud at the end: the shooter's current cloud is fed and moved to the new end while the aim stays within a
- * block of it; aimed further away, a new one starts (at most every {@value #NEW_CLOUD_TICKS} ticks, so a fast sweep
- * leaves a trail, not hundreds of clouds).</li>
- * <li>Every client watching is told where the blast is ({@link S2CChemBlastPayload}, one small packet a tick) and draws
- * it - so other players see it too.</li>
- * </ol>
- * ⚡ Per tick of firing: one wall march (32 block reads), one entity search around the cone, one packet per watcher.
+ * The chem thrower's shot: one tick of a directed blast, a cone about 8 blocks long ({@link ChemCone}) that acts on
+ * everything in it at once. Blocks it touches get the vapor's block effect ({@link VaporBlockEffects}); living things
+ * get {@link VaporEffects} by the cone's strength, never the shooter or their marines. The end lingers as a
+ * {@link ChemCloud}, fed while the aim stays near it, and watchers are sent {@link S2CChemBlastPayload} each tick.
  */
 public class ChemBlastGunAttackAction implements GunAttackAction {
 
@@ -68,15 +54,14 @@ public class ChemBlastGunAttackAction implements GunAttackAction {
 
         var gun = gunAttackConfig.gunItemStack();
 
-        // [stated] Oct 19 - an empty gun is empty, in creative too: it used to spray CRYO (the stand-in for a gun with
-        // rounds but no vapor recorded) whenever creative let it fire with no tank on.
+        // An empty gun is empty, in creative too: no vapor recorded means nothing fires.
         var kind = ChemThrowerReloading.onGun(gun);
 
         if (kind == null) {
             return GunShootResult.FAILURE;
         }
 
-        // [stated] Oct 18 - FLAME widens the end from 3 x 3 to 5 x 5; PIERCING makes the end linger longer.
+        // FLAME widens the end from 3 x 3 to 5 x 5; PIERCING makes the end linger longer.
         var farHalf = ChemCone.farHalf(level, gun);
         var lingerTicks = ChemCloud.lifetimeFor(level, gun);
         // POWER: a stronger vapor. PUNCH: the blast pushes what it catches along the cone.
@@ -113,8 +98,8 @@ public class ChemBlastGunAttackAction implements GunAttackAction {
             }
         }
 
-        // [stated] Oct 18 - the blast is concentrated enough to act on the BLOCKS it touches (the distributor's fog is
-        // not): a few points a tick, each touching one block beside it.
+        // The blast acts on the blocks it touches (the distributor's fog doesn't): a few points a tick, each touching
+        // one block beside it.
         for (var sample = 0; sample < VaporBlockEffects.BLAST_SAMPLES_PER_TICK; sample++) {
             var point = ChemCone.randomPoint(nozzle, direction, reach, farHalf, level.random);
             var strength = ChemCone.strengthAt(point, nozzle, direction, reach, farHalf, 0.0D);
@@ -167,9 +152,8 @@ public class ChemBlastGunAttackAction implements GunAttackAction {
     }
 
     /**
-     * PUNCH: a steady shove along the aim, like standing in a strong wind - added each tick it is caught, weaker where
-     * the blast is thin, and less for anything that resists knockback (an iron golem, netherite). ⚠ hurtMarked so a
-     * PLAYER's client is told about the push; mobs move on the server anyway.
+     * PUNCH: a steady shove along the aim each tick it is caught, weaker where the blast is thin and less for anything
+     * that resists knockback. hurtMarked so a player's client is told about the push.
      */
     private static void push(LivingEntity entity, net.minecraft.world.phys.Vec3 direction, double speed) {
         var resistance = entity.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);

@@ -14,12 +14,12 @@ public class HumanFabric implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        // ⚠ BEFORE Human.initialize() is not required - the bridge is consulted at interaction time, long after
-        // registration - but installing it first keeps it impossible to forget behind a later early-return.
+        // Order doesn't matter (the bridge is consulted at interaction time), but installing it first means a later
+        // early return can't skip it.
         com.human.fabric.power.FabricItemEnergyBridge.install();
-        // [stated] Sep 30: the FE adapter - cables see other mods' energy blocks.
+        // The FE adapter: cables see other mods' energy blocks.
         com.human.fabric.power.FabricExternalEnergy.install();
-        // [stated] Sep 30: fluid pipes reach other mods' fluid blocks.
+        // Fluid pipes reach other mods' fluid blocks.
         com.human.fabric.fluid.FabricPipeFluidAccess.install();
         com.human.fabric.fluid.FabricPipeItemAccess.install();
         com.human.fabric.quarry.FabricQuarryProtection.install();
@@ -29,12 +29,12 @@ public class HumanFabric implements ModInitializer {
 
         // After registration: the universal canister as Fabric fluid storage, for other mods' tanks and pipes.
         com.human.fabric.fluid.FabricCanisterFluidStorage.register();
-        // [stated] Sep 30: the battery pack and nuclear battery as Team Reborn Energy items.
+        // The battery pack and nuclear battery as Team Reborn Energy items.
         com.human.fabric.power.FabricBatteryEnergy.register();
         com.human.fabric.power.FabricCableEnergy.register();
         // Storage crates as item storage, for hoppers and other mods.
         com.human.fabric.storage.FabricCrateItemStorage.register();
-        // Nov 1 - the fabricator, cosmetic crafter and quarry terminal: their pipe ports, for other mods.
+        // The fabricator, cosmetic crafter and quarry terminal: their pipe ports, for other mods.
         com.human.fabric.storage.FabricPortItemStorage.register();
         // Fluid endpoints as blocks: the placed canister and all six tanks. Each face's rule comes from the endpoint.
         net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.registerForBlockEntity(
@@ -45,8 +45,7 @@ public class HumanFabric implements ModInitializer {
             com.human.fabric.fluid.FabricFluidEndpointStorage::forSide,
             com.human.common.registry.init.HumanBlockEntityTypes.FLUID_TANK.get()
         );
-        // [stated] Oct 3: the cryotube controller takes cryofluid in through the port on its TOP. It was a fluid
-        // endpoint all along but was never registered, so pipes could not see it and would not connect.
+        // The cryotube controller takes cryofluid in through the port on its top.
         net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.registerForBlockEntity(
             com.human.fabric.fluid.FabricFluidEndpointStorage::forSide,
             com.human.common.registry.init.HumanBlockEntityTypes.CRYOTUBE_CONTROLLER.get()
@@ -60,16 +59,15 @@ public class HumanFabric implements ModInitializer {
             com.human.common.registry.init.HumanBlockEntityTypes.ELECTRIC_PRESS.get(),
             com.human.common.registry.init.HumanBlockEntityTypes.ELECTRIC_HYDRATOR.get(),
             com.human.common.registry.init.HumanBlockEntityTypes.ELECTRIC_FREEZER.get(),
-            // [stated] Oct 17 - the vaporizer takes liquid in through the front of its bottom block.
+            // The vaporizer takes liquid in through the front of its bottom block.
             com.human.common.registry.init.HumanVaporizer.VAPORIZER_BLOCK_ENTITY.get(),
-            // [stated] Oct 17 - the distributor takes liquid in through its TOP.
+            // The distributor takes liquid in through its top.
             com.human.common.registry.init.HumanDistributor.DISTRIBUTOR_BLOCK_ENTITY.get(),
-            // ⚠ Oct 21 quality pass - the Creative Fluid Tank was never registered, so pipes (ours, which ask through
-            // this same API, and every other mod's) could not see it at all: it could neither feed nor void a line.
+            // The Creative Fluid Tank, so pipes (ours ask through this API too) can feed or void through it.
             com.human.common.registry.init.HumanCreativeBlocks.CREATIVE_FLUID_TANK_BLOCK_ENTITY.get()
         );
-        // Oct 15 - the quarry terminal's LIQUID port: the top of its back-row counter-clockwise block (no block entity
-        // there), resolved to the terminal's tank.
+        // The quarry terminal's liquid port: the top of its back-row counter-clockwise block (no block entity there),
+        // resolved to the terminal's tank.
         net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.registerForBlocks(
             (level, pos, state, blockEntity, side) -> {
                 var port = com.human.common.gameplay.quarry.QuarryTerminalBlock.liquidPort(level, pos, state, side);
@@ -93,7 +91,7 @@ public class HumanFabric implements ModInitializer {
             ) ? net.minecraft.world.InteractionResult.SUCCESS : net.minecraft.world.InteractionResult.PASS
         );
 
-        // [stated] Nov 12 - every player gets Building Better Worlds Volume 1 once, existing players included.
+        // Every player gets Building Better Worlds Volume 1 once, existing players included.
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register(
             (handler, sender, server) -> com.human.common.gameplay.manual.ManualGrant.grantIfNeeded(handler.getPlayer())
         );
@@ -127,14 +125,12 @@ public class HumanFabric implements ModInitializer {
         // End-game loot
         LootTableModifiers.END_GAME_LOOT_TABLE_MODIFIER.apply(key, builder);
 
-        // [stated] Oct 19 - spiders and cave spiders: a 20% cobweb.
+        // Spiders and cave spiders: a 20% cobweb.
         LootTableModifiers.SPIDER_COBWEB_LOOT_TABLE_MODIFIER.apply(key, builder);
 
-        // Oct 25 - the F903WE blueprint in ruins and the M42A3 in pillager outposts (HumanVanillaLoot): a pool of its
-        // own
-        // in ocean ruin and pillager outpost chests, and an entry IN the existing
-        // pool of the trail ruins' rare archaeology (brushing keeps only the first item, so it must not be its own
-        // pool).
+        // The F903WE blueprint in ruins and the M42A3 in pillager outposts (HumanVanillaLoot): its own pool in ocean
+        // ruin and pillager outpost chests, and an entry in the trail ruins' rare archaeology pool (brushing keeps
+        // only the first item, so it must not be its own pool).
         for (var pool : com.human.common.data.loot.HumanVanillaLoot.extraPools(key)) {
             builder.withPool(pool);
         }

@@ -12,15 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One Uranium Processor conversion, for the recipe viewers ([stated] Nov 12 - every new machine ships with its JEI, REI
- * and EMI support). Built from the SAME two sources the machine uses, so a viewer can never show a conversion the
- * machine does not do, or miss one it does:
- * <ul>
- * <li>every {@code avp_human:uranium_processing} recipe - {@code chambers} of the input make the result (autunite: four
- * chambers, one ingot);</li>
- * <li>every other mod's {@code c:dusts/uranium} with a smelting recipe - one per chamber, so a full run shows all four
- * chambers and four times that mod's smelting result ({@link UraniumDustSmelting}).</li>
- * </ul>
+ * One Uranium Processor conversion for the recipe viewers, built from the same two sources the machine uses: every
+ * {@code avp_human:uranium_processing} recipe ({@code chambers} of the input make the result), and every other mod's
+ * {@code c:dusts/uranium} with a smelting recipe, one per chamber ({@link UraniumDustSmelting}).
  */
 public record UraniumProcessingDisplay(
     Ingredient input,
@@ -43,8 +37,7 @@ public record UraniumProcessingDisplay(
             var dustStack = new ItemStack(dust.getKey());
             var covered = displays.stream().anyMatch(display -> display.input().test(dustStack));
 
-            // A dust with its own processing recipe is made by that recipe, exactly as the machine checks recipes
-            // first.
+            // A dust with its own processing recipe is made by that recipe; the machine checks recipes first too.
             if (!covered) {
                 var perRun = dust.getValue().copyWithCount(dust.getValue().getCount() * UraniumProcessingRecipe.CHAMBERS);
                 displays.add(

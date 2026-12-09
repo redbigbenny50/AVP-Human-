@@ -15,14 +15,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 
 /**
- * Nov 2 - the avp_human information pages from the approved recipe-viewer draft (recipe_viewer_info_pages_DRAFT.txt),
- * shown in JEI, REI and EMI through BLib's shared viewer pages. [stated] Oct 24: "whenever we add new blocks items or
- * whatever we build them to be recognized by these mods".
+ * The avp_human information pages, shown in JEI, REI and EMI through BLib's shared viewer pages.
  * <p>
- * Each page names its items by selector, resolved against the item registry when the viewer asks - an exact id,
- * {@code prefix*} / {@code *suffix}, {@code @id} for an item and its W-Y / USCM editions, {@code !id} to leave one out.
- * An item that does not exist is skipped, never an error, and a page that finds none shows nothing.
- * </p>
+ * Each page names its items by selector, resolved when the viewer asks: an exact id, {@code prefix*} / {@code *suffix},
+ * {@code @id} for an item and its W-Y / USCM editions, {@code !id} to leave one out. Missing items are skipped, and a
+ * page that finds none shows nothing.
  */
 public final class HumanInfoPages {
 
@@ -89,7 +86,6 @@ public final class HumanInfoPages {
             "- Those three plus F903WE Rifle and M4RA Battle Rifle: ancient cities, mineshafts, strongholds, woodland mansions.",
             "- M41A Pulse Rifle, M42A3 Sniper Rifle, M6B Rocket Launcher, M56 Smartgun, Old Painless: End city treasure.",
             "- Sevastopol Flamethrower: bastion treasure (always) and nether fortresses (1 in 3).",
-            // Dec 6 - both were added on Oct 24/25 (HumanVanillaLoot) and never made it onto this page.
             "- F903WE Rifle: also ocean ruin chests (1 in 10 big, 1 in 20 small) and trail ruins digs.",
             "- M42A3 Sniper Rifle: also pillager outpost tower chests (1 in 10).",
             "- Also in marine, commander and mining camp chests (chem thrower, F903WE, M37-12, M42A3, M4RA, M6B, M88MOD4, ZX-76, Sevastopol).",
@@ -103,8 +99,7 @@ public final class HumanInfoPages {
         );
         page(
             "latex_10",
-            // Nov 24 - "latex" is the liquid block, which has no item, so this page used to find nothing and never
-            // show.
+            // "latex" is the liquid block, which has no item, so the bucket and canister carry this page.
             new String[] { "latex_bucket", "latex_canister" },
             "Latex",
             "Made by the Electric Press from Jungle Logs (the log is used up), or tapped from a living jungle tree with a Latex Tap - a placed log doesn't count; one tap per tree, up to 4 on a large jungle tree. The tap drips into a cauldron up to 8 blocks below it. Use an empty bucket on the full cauldron before it dries to get a Latex Bucket; left alone it dries into a Latex Block. An item pipe or hopper under the cauldron takes the hardened block out on its own."
@@ -133,7 +128,7 @@ public final class HumanInfoPages {
             "Gas Tanks",
             "Made by the Vaporizer, which turns a liquid into gas inside an aluminum tank. These feed the chem thrower and gas distributors."
         );
-        // [stated] Nov 13 - harvest genes: brushing, shearing, milking and bowl-feeding, and what they give.
+        // Harvest genes: brushing, shearing, milking and bowl-feeding, and what they give.
         page(
             "harvest_genes_51",
             new String[] { "syringe", "gene_reader" },
@@ -141,7 +136,7 @@ public final class HumanInfoPages {
             "Brushable, Shearable, Milkable and Bowl-feeding let a mob be harvested with a brush, shears, bucket or bowl. Drawing from a donor also takes what it gives - an armadillo's scutes, a sheep's wool, a rabbit's hide - so whatever you inject it into gives the same. Harvest genes work on the injected mob straight away, and when both parents carry one, the baby gets both doses. Shears give wool from fluffy mobs and leather from the rest; a bowl gives mushroom stew from passive animals and a suspicious stew from anything else. Data packs can set what any mob gives in harvest_products files. Undead, constructs, spirits and bosses carry no harvest genes."
         );
 
-        // [stated] Nov 12 - the Uranium Processor.
+        // The Uranium Processor.
         page(
             "uranium_processor_50",
             new String[] { "uranium_processor", "wy_uranium_processor", "uscm_uranium_processor" },
@@ -254,7 +249,7 @@ public final class HumanInfoPages {
             "- The reader only shows; it never teaches genes. That's the Gene Analyzer's job.",
             "- Runs on charge: each reading costs 500 FE, 200 readings from full (100,000 FE). Recharge it on a charging hub's plate or any charger. It never breaks. Free in creative."
         );
-        // [stated] Nov 13 - the wiring tool: what it does, and its charge.
+        // The wiring tool: what it does, and its charge.
         page(
             "wiring_tool_52",
             new String[] { "wiring_tool" },
@@ -406,7 +401,8 @@ public final class HumanInfoPages {
             new String[] { "specimen_net" },
             "Specimen Net",
             "Use it on a sea creature to catch it: fish, squid, dolphins, turtles, guardians, and the sea creatures of other mods such as Hybrid Aquatic, Abyssia and Naturalist.",
-            "Use the full net on a block to let the creature go, or put it into an aquarium."
+            "Use the full net on a block to let the creature go, or put it into an aquarium.",
+            "It also catches the small land creatures a Specimen Jar takes. Use that net on an empty specimen jar to put the creature in, and an empty net on the jar to take it out again."
         );
         page(
             "armor_stand_48",
@@ -419,7 +415,9 @@ public final class HumanInfoPages {
             new String[] { "@specimen_jar" },
             "Specimen Jar",
             "Right-click with a plant or an organic item to show it inside. Plants: any sapling, flower, mushroom, fern, crop, cactus, coral and so on. Organic items: anything a creature drops, such as bones, rotten flesh, feathers and leather, plus ordinary mob heads, eggs and jelly. Big heads do not fit: xenomorph heads, boss heads and trophies, the dragon head.",
-            "The item is not used up. Big plants shrink to fit - two-tall ones too - and a spore blossom hangs from the lid. Right-click with an empty hand to empty the jar."
+            "The item is not used up. Big plants shrink to fit - two-tall ones too - and a spore blossom hangs from the lid. Right-click with an empty hand to empty the jar.",
+            "Small creatures live in it too, playing their idle animations: vexes, allays, bees, silverfish, endermites, frogs, blazes, breezes, insects and lizards, and any land creature about the size of a rabbit or smaller that does not need water. Right-click one with an empty jar to catch it, or use a Specimen Net. Someone else's pet, a baby and a boss never fit.",
+            "A jar holding a creature places with it inside. Sneak and right-click a block to let the creature go. A broken jar keeps its creature. Take one out of a placed jar with an empty Specimen Net."
         );
         page(
             "building_better_worlds_1_49",
@@ -429,7 +427,7 @@ public final class HumanInfoPages {
             "Every player is given a copy on joining. The Geologist colonist always sells it for 6 emeralds, and a lost copy crafts from a book and raw iron.",
             "Having it unlocks every recipe it describes in the recipe book."
         );
-        // [stated] Nov 16 - the workstation, its two tabs, and what it will not make for you.
+        // The workstation, its two tabs, and what it will not make for you.
         page(
             "electronics_workstation_54",
             new String[] { "electronics_workstation" },
@@ -448,7 +446,7 @@ public final class HumanInfoPages {
             "Not handed out on joining. The electrician colonist always sells it for 8 emeralds, mining camp foremen tend to keep one in their office, and electronics supply crates occasionally hold one. A lost copy crafts from a book and redstone.",
             "Having it unlocks every recipe it describes in the recipe book."
         );
-        // [stated] Nov 16 - the Machinist's Workbench, its two tabs, and what it will not make for you.
+        // The Machinist's Workbench, its two tabs, and what it will not make for you.
         page(
             "machinist_workbench_55",
             new String[] { "machinist_workbench" },
@@ -465,8 +463,7 @@ public final class HumanInfoPages {
             "Machinist Uniform",
             "Worn by the Machinist colonist. Not obtainable by players."
         );
-        // [stated] Nov 17 - Volume 3: the Machinist sells it, junkyard machinists keep one, machine supply chests
-        // rarely hold one.
+        // Volume 3: the Machinist sells it, junkyard machinists keep one, machine supply chests rarely hold one.
         page(
             "building_better_worlds_3_57",
             new String[] { "building_better_worlds_3" },
@@ -475,7 +472,7 @@ public final class HumanInfoPages {
             "Not handed out on joining. The Machinist colonist always sells it for 10 emeralds, junkyard machinists keep one in their chests, and machine supply chests occasionally hold one. A lost copy crafts from a book and an iron ingot.",
             "Having it unlocks every recipe it describes in the recipe book."
         );
-        // [stated] Nov 17 - the Geology Table, its three jobs, and the Geologist's outfit.
+        // The Geology Table, its three jobs, and the Geologist's outfit.
         page(
             "geology_table_58",
             new String[] { "geology_table" },
@@ -498,7 +495,7 @@ public final class HumanInfoPages {
             "Geologist Uniform",
             "Worn by the Geologist colonist. Not obtainable by players."
         );
-        // [stated] Dec 2 - the Cryo Station, Frost Coating, and the Cryotech's outfit.
+        // The Cryo Station, Frost Coating, and the Cryotech's outfit.
         page(
             "cryo_station_63",
             new String[] { "cryo_station" },
@@ -515,7 +512,7 @@ public final class HumanInfoPages {
             "Frost Coating",
             "Coat a melee weapon at a Cryo Station with one Cryogel. For 100 hits it deals 1.5x damage to mobs weak to cold - blazes, magma cubes, striders, the nether strain of xenomorph and most yautja - and every hit slows and chills, and puts out a burning mob. A mob at a fifth of its health or less may be frozen solid. Cold-immune mobs ignore it."
         );
-        // [stated] Dec 3 - the Cryotech's book.
+        // The Cryotech's book.
         page(
             "the_cold_shoulder_65",
             new String[] { "the_cold_shoulder" },
@@ -525,7 +522,7 @@ public final class HumanInfoPages {
             "Not handed out on joining. The Cryotech colonist sells it for 10 emeralds, and fuel supply chests rarely hold one. A lost copy crafts from a book and a Cryogel.",
             "Having it unlocks the cryo crafting recipes in the recipe book."
         );
-        // [stated] Nov 20 - the furniture catalogues: two volumes, the crafter's sets, all three editions together.
+        // The furniture catalogues: two volumes, the crafter's sets, all three editions together.
         page(
             "furnishing_better_worlds_61",
             new String[] { "furnishing_better_worlds_1", "furnishing_better_worlds_2" },
@@ -534,7 +531,7 @@ public final class HumanInfoPages {
             "Volume 1, Home and Habitat: laboratory, habitat, utility, kitchen, security, recreation and props. Volume 2, Science and Industry: botanical, genetics, virology, geology, specimens, supplies, armory, operations and engineering.",
             "Not handed out on joining. The Machinist colonist sells both for 8 emeralds each, and junkyard shipping containers sometimes hold one. A copy crafts from a book and yellow dye (Volume 1) or light blue dye (Volume 2)."
         );
-        // [stated] Nov 20 - the genetics manual.
+        // The genetics manual.
         page(
             "building_better_life_62",
             new String[] { "building_better_life_1" },
@@ -549,9 +546,8 @@ public final class HumanInfoPages {
                 new String[] { "vaporizer_top", "canister_block", "latex_cauldron", "quarry_containment_field", "specimen_net_full" }
             ).stream().map(ItemStack::new).toList()
         );
-        // [stated] Dec 2 - colonist uniforms are colonist-only, like a villager's profession look: "keep it and the
-        // others but make it unobtainable for now". No recipe, no creative tab, no drop (drop chance 0) - and hidden
-        // from JEI, REI and EMI here.
+        // Colonist uniforms are colonist-only, like a villager's profession look: no recipe, no creative tab, no drop, and
+        // hidden from the recipe viewers here.
         BLibViewers.hide(
             () -> select(
                 new String[] {

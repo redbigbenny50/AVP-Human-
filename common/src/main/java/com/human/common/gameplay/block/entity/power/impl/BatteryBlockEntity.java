@@ -40,26 +40,11 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The battery: the full-size store.
- * <p>
- * ⭐ [stated] Sep 29: the new battery art is the {@code battery} at 1.5M - the old ESU's numbers - while the old ESU's
- * block became the charging hub. Power ports on five faces, none on the front, which carries the charge gauge; the
- * wiring tool opens and closes each port as a breaker. Batteries touching each other connect with no cable.
- * </p>
- * <h2>THE GAUGE</h2> Up to four lit bars, kept in the block state ({@link BatteryBlock#CHARGE}), re-measured every
- * {@value #GAUGE_INTERVAL_TICKS} ticks and written only when the bar count changes.
- * <h2>UPGRADES</h2> [stated] Sep 29 - four upgrade slots, opened with a bare-hand right-click:
- * <ul>
- * <li>CAPACITY (stacks) - each adds the base capacity again: 1.5M, 3M ... 7.5M with four.</li>
- * <li>TRANSFER (stacks) - each doubles the rate: 5,000 -> 10,000 -> ... 80,000 FE/t with four.</li>
- * <li>EMERGENCY - the last {@link #RESERVE_PERCENT}% of charge is kept for Critical machines only (see
- * {@code PowerGrid.drawFromStores}). It does NOT shrink the battery: it still charges to 100%.</li>
- * <li>REDSTONE - {@link RedstoneControl}: ignore, backup (discharge only when powered), hold, or off.</li>
- * <li>ALARM - below {@link #ALARM_PERCENT}%, a bell at the battery and a message to its owner.</li>
- * <li>ARMORED - [stated] Sep 29: obsidian hardness and blast resistance (see {@code BatteryBlock} and
- * {@code MixinExplosionDamageCalculator_ArmoredBattery}).</li>
- * </ul>
- * The upgrades ride along when the battery is broken, like its charge.
+ * The battery: the full-size store ({@link #CAPACITY} FE), ports on five faces and a charge gauge on the front
+ * ({@link BatteryBlock#CHARGE}, re-measured every {@value #GAUGE_INTERVAL_TICKS} ticks). Touching batteries connect
+ * without cable. Four upgrade slots: CAPACITY and TRANSFER stack; EMERGENCY reserves the last few percent for Critical
+ * machines; REDSTONE ({@link RedstoneControl}); ALARM below a threshold; ARMORED gives obsidian hardness. Upgrades
+ * ride along when the battery is broken.
  */
 public class BatteryBlockEntity extends PowerStorageBlockEntity implements MenuProvider {
 
@@ -83,7 +68,7 @@ public class BatteryBlockEntity extends PowerStorageBlockEntity implements MenuP
     /** While still below the line, the alarm repeats this often (one minute). */
     private static final int ALARM_REPEAT_TICKS = 1200;
 
-    /** The alarm re-arms only once the charge is this many points ABOVE the line, so it cannot chatter at the edge. */
+    /** The alarm re-arms only once the charge is this many points above the line, so it cannot chatter at the edge. */
     private static final int ALARM_REARM_MARGIN = 5;
 
     /** The owner hears the alarm within this many blocks; with no owner recorded, everyone within half of it does. */
@@ -240,7 +225,7 @@ public class BatteryBlockEntity extends PowerStorageBlockEntity implements MenuP
         setMode(getMode().next());
     }
 
-    /** [stated] Oct 2: the side-button pop-ups pick a value directly. Out-of-range values are ignored. */
+    /** The side-button pop-ups pick a value directly. Out-of-range values are ignored. */
     public void setReserveIndex(int index) {
         if (index >= 0 && index < RESERVE_PERCENT.length && index != reserveIndex) {
             reserveIndex = index;
@@ -280,8 +265,8 @@ public class BatteryBlockEntity extends PowerStorageBlockEntity implements MenuP
     }
 
     /**
-     * Dec 7 - placed by a structure: the saved owner is whoever built the structure, so its low-power alarm would
-     * message them wherever they are. A structure battery has no owner, so everyone nearby hears it instead.
+     * Placed by a structure: the saved owner is whoever built it, so the alarm would message them anywhere. A structure
+     * battery has no owner, so everyone nearby hears it instead.
      */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
@@ -310,7 +295,7 @@ public class BatteryBlockEntity extends PowerStorageBlockEntity implements MenuP
     public void serverTick(Level level, BlockPos blockPos, BlockState blockState) {
         super.serverTick(level, blockPos, blockState);
 
-        // Redstone is polled, not listened for: five ticks is fast enough for a lever, and a battery WITHOUT the
+        // Redstone is polled, not listened for: five ticks is fast enough for a lever, and a battery without the
         // upgrade never looks at all.
         if (has(BatteryUpgrade.REDSTONE) && ++redstoneTimer >= REDSTONE_INTERVAL_TICKS) {
             redstoneTimer = 0;
@@ -335,7 +320,7 @@ public class BatteryBlockEntity extends PowerStorageBlockEntity implements MenuP
         var bars = barsFor(getStoredPower(), getCapacity());
 
         if (blockState.getValue(BatteryBlock.CHARGE) != bars) {
-            // ⚠ UPDATE_CLIENTS only: the look changes, nothing a neighbour cares about does.
+            // UPDATE_CLIENTS only: the look changes, nothing a neighbour cares about does.
             level.setBlock(blockPos, blockState.setValue(BatteryBlock.CHARGE, bars), Block.UPDATE_CLIENTS);
         }
     }
@@ -465,16 +450,16 @@ public class BatteryBlockEntity extends PowerStorageBlockEntity implements MenuP
     protected void collectImplicitComponents(DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);
 
-        // Nov 24 - only when an upgrade is fitted, so an empty battery still stacks with a new one (the same fix as the
-        // breaker layout in PowerNodeBlockEntity).
+        // Only when an upgrade is fitted, so an empty battery still stacks with a new one (like the breaker layout in
+        // PowerNodeBlockEntity).
         if (upgrades.stream().anyMatch(stack -> !stack.isEmpty())) {
             components.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(upgrades));
         }
     }
 
     /**
-     * ⚠ Upgrades FIRST, then super - which restores the stored power and clamps it to the capacity. Reversed, a full
-     * 7.5M battery would come back from the item clamped to 1.5M.
+     * Upgrades first, then super, which restores the stored power and clamps it to the capacity. Reversed, a full
+     * upgraded battery would come back clamped to the base capacity.
      */
     @Override
     protected void applyImplicitComponents(BlockEntity.@NotNull DataComponentInput componentInput) {

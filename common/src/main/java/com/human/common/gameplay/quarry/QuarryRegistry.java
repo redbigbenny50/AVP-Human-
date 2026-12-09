@@ -15,9 +15,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Every confirmed quarry work area in a level, so quarries keep their distance ([stated] Oct 15: "quarrys cant go
- * directly next to eachother they need at least 1 chunk apart"). Saved with the level; a terminal's entry goes when the
- * terminal is broken or its area is cleared.
+ * Every confirmed quarry work area in a level, so quarries stay at least one chunk apart. Saved with the level; a
+ * terminal's entry goes when the terminal is broken or its area is cleared.
  */
 public final class QuarryRegistry extends SavedData {
 
@@ -46,10 +45,8 @@ public final class QuarryRegistry extends SavedData {
     private long lastPrune = Long.MIN_VALUE;
 
     /**
-     * ⚠ Final pass - drops areas whose terminal is GONE. A terminal normally forgets its area when broken, but one
-     * removed without its block being broken normally (WorldEdit, a /setblock, a mod deleting it) would have reserved
-     * its chunks - and blocked every quarry beside them - forever. Only LOADED positions are judged, so an unloaded
-     * quarry is never mistaken for a missing one. At most once every 10 s, and only when a quarry asks.
+     * Drops areas whose terminal is gone (removed by WorldEdit, /setblock or another mod), which would otherwise reserve
+     * their chunks forever. Only loaded positions are judged. At most once every 10 s, and only when a quarry asks.
      */
     private void prune(ServerLevel level) {
         var now = level.getGameTime();

@@ -35,50 +35,30 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The distributor - an industrial fog machine. [stated] Oct 17, locked design (DISTRIBUTOR_SPEC.md).
- * <p>
- * Everything a tier-1 machine has comes from {@link ElectricMachineBlockEntity}: power from the BACK, 30 FE/t drawn
- * only while pouring, the off / on / working light (the fan spins while WORKING), priority, the upgrade cards, port
- * settings, the fuse panel and the wiring tool. The machine's own 8-bucket tank is the LIQUID IN on the TOP, and its
- * one slot is the TANK IN, fed from the LEFT or RIGHT. This class adds what only a distributor has.
- * </p>
- * <h2>THE CHAMBER - [stated] 1,000 vapor</h2>
- * <ul>
- * <li>Liquid in the tank refills it on its own: 1 bucket = 1,000 vapor, so 1 mB = 1 vapor, moved straight across as
- * soon as there is room.</li>
- * <li>A vapor tank in the slot fills it whole and is USED UP, nothing returned ([stated] like the fuel tank). ⚠ Only
- * into an EMPTY chamber - a tank put into a chamber with 999 left would throw 999 away.</li>
- * <li>One vapor at a time. A different vapor waits (in the tank or the slot) until the chamber runs dry.</li>
- * <li>It pours 1 vapor a tick: a full chamber is 50 seconds of fog.</li>
- * </ul>
- * <h2>WHEN IT POURS</h2> {@link DistributorMode} - ALWAYS, REDSTONE, or SENSOR - unless a MUTHUR command
- * ({@link DistributorRemote}) says otherwise.
- * <h2>THE ROOM</h2> {@link DistributorRoom}, scanned a budget of blocks per tick and cached. The server only scans
- * while it needs the room - while pouring (for the vapor effects) or in SENSOR mode (to know whether a hostile is
- * INSIDE the room rather than behind a wall). It rescans every {@value #RESCAN_TICKS} ticks while needed, and at once
- * when a block near it is placed, broken or changed, or a door opens or closes ({@link Listener}, vanilla's game events
- * - no mixin).
- * <h2>SAVED</h2> chamber amount + vapor, mode, and the MUTHUR command - every change calls setChanged(). The room is
- * NOT saved: it is rebuilt from the world in well under a second.
+ * The distributor, an industrial fog machine. Power, light, priority, cards, ports and fuse panel come from
+ * {@link ElectricMachineBlockEntity}. Its 1,000-vapor chamber refills from the top tank (1 mB = 1 vapor) or, only when
+ * empty, from a vapor tank in the slot (used up). It pours 1 vapor a tick per {@link DistributorMode} or a MUTHUR
+ * command, into a {@link DistributorRoom} scanned on a budget while needed and rescanned on nearby block changes.
+ * The room is not saved; it is rebuilt from the world.
  */
 public class DistributorBlockEntity extends ElectricMachineBlockEntity implements GameEventListener.Provider<DistributorBlockEntity.Listener> {
 
-    /** [stated] one fuel tank's worth. */
+    /** One vapor tank's worth. */
     public static final int CHAMBER_CAPACITY = VaporKind.PER_TANK;
 
-    /** [stated] "pours 1 vapor per tick". */
+    /** Vapor poured per tick. */
     public static final int POUR_PER_TICK = 1;
 
     /** Blocks the room scan may check per tick - a worst-case open area finishes in under a second. */
     public static final int SCAN_BUDGET = 2048;
 
-    /** [stated] "re-read every few seconds". */
+    /** How often the room is rescanned while needed. */
     public static final int RESCAN_TICKS = 100;
 
     /** How often the sensor looks for hostiles. */
     private static final int SENSOR_INTERVAL_TICKS = 10;
 
-    /** [stated] "stops a few seconds after it clears": 5 s. */
+    /** How long the sensor keeps pouring after the room clears: 5 s. */
     public static final int SENSOR_HOLD_TICKS = 100;
 
     /** How often whatever stands in the fog is handed to {@link VaporEffects}. */
@@ -169,8 +149,7 @@ public class DistributorBlockEntity extends ElectricMachineBlockEntity implement
 
         var now = level.getGameTime();
 
-        // ⚡ The room is only kept up while something needs it: pouring, or a SENSOR with vapor to pour. An empty,
-        // switched-off or waiting distributor scans nothing and searches for nothing.
+        // The room is only kept up while something needs it: pouring, or a SENSOR with vapor to pour.
         var sensing = mode == DistributorMode.SENSOR && isEnabled() && chamber > 0 && remote != DistributorRemote.STOP;
 
         if (sensing || isPouringSoon(level)) {
@@ -240,7 +219,7 @@ public class DistributorBlockEntity extends ElectricMachineBlockEntity implement
             var kind = VaporKind.fromTank(input);
 
             if (kind != null) {
-                // [stated] the tank is used up - nothing is returned.
+                // The tank is used up; nothing is returned.
                 input.shrink(1);
                 vapor = kind;
                 chamber = CHAMBER_CAPACITY;
@@ -297,7 +276,7 @@ public class DistributorBlockEntity extends ElectricMachineBlockEntity implement
     // Sensor and effects
     // ------------------------------------------------------------------------------------------------------------
 
-    /** [stated] "a hostile mob or xenomorph is inside its room" - inside the ROOM, not just inside the cube. */
+    /** Whether a hostile mob or xenomorph is inside the scanned room, not just inside the cube. */
     private boolean senseHostile(Level level, BlockPos blockPos) {
         if (!room.hasResult()) {
             return false;
@@ -452,7 +431,7 @@ public class DistributorBlockEntity extends ElectricMachineBlockEntity implement
         tag.putString(NBT_REMOTE, remote.id());
     }
 
-    /** [stated] Nov 16 - a broken distributor keeps its chamber of vapor and its two modes, like every machine. */
+    /** A broken distributor keeps its chamber of vapor and its two modes, like every machine. */
     @Override
     protected void writeKeptSettings(CompoundTag tag, HolderLookup.Provider registries) {
         super.writeKeptSettings(tag, registries);
@@ -493,8 +472,8 @@ public class DistributorBlockEntity extends ElectricMachineBlockEntity implement
 
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
-        // The client's small update tag: the vapor alone. ⚠ Never fall through to the full load - it would wipe the
-        // client copy's slots and tank with empties.
+        // The client's small update tag holds the vapor alone. Never fall through to the full load: it would wipe the
+        // client copy's slots and tank.
         if (tag.getBoolean(NBT_CLIENT)) {
             clientVapor = VaporKind.byId(tag.getString(NBT_VAPOR));
             return;
@@ -502,7 +481,7 @@ public class DistributorBlockEntity extends ElectricMachineBlockEntity implement
 
         super.loadAdditional(tag, registries);
         vapor = VaporKind.byId(tag.getString(NBT_VAPOR));
-        // ⚠ A chamber with no readable vapor (a tag from a future version) is treated as empty, never as poisoned.
+        // A chamber with no readable vapor (from a future version) is treated as empty.
         chamber = vapor == null ? 0 : Math.max(0, Math.min(CHAMBER_CAPACITY, tag.getInt(NBT_CHAMBER)));
         mode = DistributorMode.byId(tag.getString(NBT_MODE));
         remote = DistributorRemote.byId(tag.getString(NBT_REMOTE));
@@ -518,9 +497,8 @@ public class DistributorBlockEntity extends ElectricMachineBlockEntity implement
     }
 
     /**
-     * Marks the room for a rescan when a block within 16 blocks is placed, broken or changed, or a door or trapdoor
-     * opens or closes. Costs one comparison per event; the rescan itself happens on the next tick that needs the room.
-     * Blocks changed further out than vanilla announces (or by mods that skip the event) are caught by the periodic
+     * Marks the room for a rescan when a block within range is placed, broken or changed, or a door or trapdoor opens or
+     * closes. The rescan happens on the next tick that needs the room; changes this misses are caught by the periodic
      * rescan.
      */
     public final class Listener implements GameEventListener {

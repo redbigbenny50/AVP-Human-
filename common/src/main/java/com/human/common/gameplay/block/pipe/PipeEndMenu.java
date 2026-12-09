@@ -17,13 +17,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * One pipe end's screen. [stated] Sep 30: sneak + bare-hand right-click a flange.
- * <p>
- * The MODE (Auto, Pull, Push, Both, Off) is a menu button ({@value #BUTTON_MODE}..+4): vanilla's button packet is
- * enough for it. Oct 8: the FILTER - any number of item / tag / mod lines, allow or block, priority - is edited on the
- * screen's filter page and sent whole as a {@link com.human.common.network.packet.C2SPipeFilterPayload}, which the
- * server applies through {@link #applyFilter} to this menu's end only. The filter lives on the pipe's block entity,
- * which sends itself to clients on every change; the menu syncs only where the pipe is and which end.
+ * One pipe end's screen (sneak + bare-hand right-click a flange). The mode is a menu button ({@value #BUTTON_MODE}..+4);
+ * the filter is edited on the screen and sent whole as a {@link com.human.common.network.packet.C2SPipeFilterPayload},
+ * applied by {@link #applyFilter}. The filter lives on the pipe's block entity, which syncs itself to clients.
  */
 public class PipeEndMenu extends AbstractContainerMenu {
 
@@ -140,7 +136,7 @@ public class PipeEndMenu extends AbstractContainerMenu {
     }
 
     /**
-     * Oct 8 - server side: replaces this menu's end's filter with an edited one from the screen.
+     * Server side: replaces this menu's end's filter with an edited one from the screen.
      *
      * @param filter the edited filter (already capped by its codec)
      */

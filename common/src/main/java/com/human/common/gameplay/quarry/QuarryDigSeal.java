@@ -13,22 +13,10 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Keeps liquid out of the chunk a quarry is digging, however it arrives.
- * <p>
- * Oct 18 - [stated] a tester: "not sure how it happened but the water broke through the containment field blocks and
- * then flooded and then more containment fields came about". The cause: when the drill finishes a chunk, that chunk's
- * containment comes down (as ruled) and the lake pours into its pit - and the next chunk, already dug down beside it,
- * has no field where the water now arrives, because a field is only placed at the moment a spot is dug, and only if
- * liquid already touched it then. The water flowed into those dug spots, spread over the flat floor and, with two
- * sources beside each gap, made new source blocks. His ruling: "Just seal any flow that reaches the dig (keep per-chunk
- * release)".
- * <h2>How</h2> Each quarry registers the chunk it is digging (its full dug height). When any liquid tries to SPREAD
- * into a cell of that volume (FlowingFluid.spreadTo, every downward and sideways flow - see
- * MixinFlowingFluid_QuarryDigSeal), the spread is refused and the cell becomes a containment field, registered with the
- * quarry so it comes down with that chunk's other fields, exactly as before. No liquid enters, so no new sources form.
- * <p>
- * ⚠ Not registered for an ocean or river chunk with DRAIN LIQUIDS off: there the sea is ruled to carry on down the hole
- * as if it were air.
+ * Keeps liquid out of the chunk a quarry is digging. When a chunk finishes, its containment comes down and water can
+ * pour toward the next dug chunk, which had no fields there. So any liquid spreading into the registered dig volume
+ * (MixinFlowingFluid_QuarryDigSeal) is refused and the cell becomes a containment field that comes down with the
+ * chunk's others. Not registered for ocean or river chunks with drain liquids off, where the sea flows down the hole.
  */
 public final class QuarryDigSeal {
 
@@ -47,7 +35,7 @@ public final class QuarryDigSeal {
         }
     }
 
-    /** ⚠ Weak keys: a quarry that unloads or is broken is dropped, never kept alive by this map. */
+    /** Weak keys: a quarry that unloads or is broken is dropped, never kept alive by this map. */
     private static final Map<QuarryMiner, Active> ACTIVE = new WeakHashMap<>();
 
     private QuarryDigSeal() {
@@ -70,8 +58,8 @@ public final class QuarryDigSeal {
 
     /**
      * Called as a liquid is about to spread into {@code pos}. {@return true if the spread must be refused}: the cell is
-     * in a chunk being dug - and it is then sealed with a containment field if nothing solid is there. Server side; one
-     * map check when no quarry is digging, so ordinary water costs nothing.
+     * in a chunk being dug, and is sealed with a containment field if nothing solid is there. Server side; one map
+     * check when no quarry is digging.
      */
     public static boolean refuseSpread(LevelAccessor accessor, BlockPos pos) {
         if (ACTIVE.isEmpty() || !(accessor instanceof ServerLevel level)) {
@@ -87,8 +75,8 @@ public final class QuarryDigSeal {
 
             var state = level.getBlockState(pos);
 
-            // Air, or flowing liquid already in the cell: replaced by the field. A solid block is left as it is - the
-            // refused spread already keeps the liquid out.
+            // Air or flowing liquid is replaced by the field; a solid block is left, as the refused spread keeps the
+            // liquid out.
             if (state.isAir() || state.canBeReplaced()) {
                 level.setBlock(
                     pos,

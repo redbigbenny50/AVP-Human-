@@ -13,11 +13,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Captures the camera and its two matrices at the top of the world render, for the smart HUD to project with.
- * <p>
- * ⚠ HEAD, NOT RETURN. Both matrices are METHOD PARAMETERS here, which is the only place they are handed over whole -
- * and taking them at HEAD means they are stored before anything in the world render can mutate them.
- * </p>
+ * Captures the camera and its two matrices at the top of the world render, for the smart HUD to project with. HEAD, not
+ * RETURN: the matrices are method parameters here and are stored before anything in the render can mutate them.
  */
 @Mixin(LevelRenderer.class)
 public class MixinLevelRenderer_CameraMatrices {

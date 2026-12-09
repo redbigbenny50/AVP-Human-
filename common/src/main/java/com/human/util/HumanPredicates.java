@@ -16,9 +16,8 @@ public class HumanPredicates {
                 || livingEntity.getType().is(HumanEntityTypeTags.RADIATION_RESISTANT)
                 // Or if the living entity is immortal...
                 || BLibEntityPredicates.isInvulnerable(livingEntity)
-                // NOTE: deliberately NOT gated on "already has the radiation effect". Radiation is now an
-                // accumulating exposure level rather than a one-shot dose, so a source must keep contributing
-                // while it is present - the old gate is what produced the endless re-application sawtooth.
+                // Deliberately not gated on "already has the radiation effect": radiation is an accumulating exposure, so a source
+                // must keep contributing while present.
                 // Or if the entity is no longer alive...
                 || !livingEntity.isAlive()
         ) {

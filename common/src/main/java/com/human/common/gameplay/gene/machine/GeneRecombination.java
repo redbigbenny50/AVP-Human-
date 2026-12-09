@@ -7,14 +7,9 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Gene Recombinator's work. [stated] Oct 28 rulings:
- * <ul>
- * <li>the sample gains ONE dose of the stronger vial's strength, never past the gene's cap;</li>
- * <li>the two poured vials come back as empty tubes;</li>
- * <li>only base and loot/harvest genes recombine - mutations and defects don't stack;</li>
- * <li>the vials must match the sample's gene (not its donor);</li>
- * <li>10 seconds a run.</li>
- * </ul>
+ * The Gene Recombinator's work: the sample gains one dose of the stronger vial's strength, never past the gene's cap,
+ * and the vials come back as empty tubes. Only base and loot/harvest genes recombine, the vials must match the sample's
+ * gene, and a run takes 10 seconds.
  */
 public final class GeneRecombination {
 
@@ -50,9 +45,8 @@ public final class GeneRecombination {
     private GeneRecombination() {}
 
     /**
-     * [stated] Nov 28: "the gene recombinator is for combining genes so max genes shouldnt show in its inventory as an
-     * option." True for a tube whose gene is already at its cap: the machine can add nothing to it, so its NETWORK
-     * STORAGE list leaves it out. (A tube put in by hand is still refused with AT_CAP, as before.)
+     * True for a tube whose gene is already at its cap: the machine can add nothing, so its network storage list leaves it
+     * out. A tube put in by hand is still refused with AT_CAP.
      */
     public static boolean atCap(GeneTubeItem.Contents contents) {
         var gene = GeneRegistry.getValueOrNull(contents.gene());

@@ -5,17 +5,9 @@ import com.human.common.gameplay.power.StackSlot;
 import net.neoforged.neoforge.capabilities.Capabilities;
 
 /**
- * The NeoForge half of item charging: FE straight through NeoForge's own energy capability, so ANY mod's chargeable
- * item works with no per-mod code.
- * <p>
- * ⚠ Install from the mod entrypoint. Unlike the fluid factory this has NO ordering constraint - it is consulted at
- * interaction time, long after registration - but it must be installed at all, or the pad silently charges nothing.
- * </p>
- * <p>
- * ⚠ The capability speaks in {@code int}. Our grid speaks in {@code long}, so every offer is clamped to
- * {@link Integer#MAX_VALUE} before the call. Without that a large transfer would overflow negative and the item would
- * appear to DRAIN.
- * </p>
+ * The NeoForge half of item charging: FE through NeoForge's energy capability, so any mod's chargeable item works. It
+ * must be installed from the mod entrypoint or the pad charges nothing. The capability speaks {@code int}, so every
+ * offer is clamped to {@link Integer#MAX_VALUE} first; an overflow would look like a drain.
  */
 public final class NeoForgeItemEnergyBridge implements ItemEnergyBridge.Bridge {
 
@@ -43,8 +35,8 @@ public final class NeoForgeItemEnergyBridge implements ItemEnergyBridge.Bridge {
         var offer = (int) Math.min(amount, Integer.MAX_VALUE);
         var accepted = energy.receiveEnergy(offer, false);
 
-        // ⚠ The capability mutated the stack IN PLACE, so there is nothing new to write back - but the slot is told
-        // anyway, so a machine that needs to mark itself changed gets the same signal on both loaders.
+        // The capability changed the stack in place, but the slot is told anyway so machines get the same signal on both
+        // loaders.
         if (accepted > 0) {
             slot.set(slot.get());
         }

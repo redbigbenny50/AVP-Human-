@@ -19,29 +19,9 @@ import org.jetbrains.annotations.Nullable;
 public abstract class PowerNodeEntityBlock<T extends PowerNodeBlockEntity & PowerNode> extends BaseEntityBlock {
 
     /**
-     * SNEAK + right-click a face to open or close its breaker.
-     * <p>
-     * ⭐ [stated] Sep 25: the wiring tool should be able to toggle ports "instead just relying on the gui". This is that
-     * interaction, on the shared base so EVERY power machine gets it rather than the battery alone - and it is what
-     * makes the port state testable before either the screen or the tool exists.
-     * </p>
-     * <p>
-     * ⚠ SNEAK is required so a plain right-click stays free for the machine's own screen. A toggle is a topology
-     * change, so {@code setPortClosed} routes it through the queued split the block-removal path already uses; the face
-     * the player clicked is the one that changes, which is the only unambiguous meaning of "this port".
-     * </p>
-     */
-    /**
-     * Oct 10 - THE WIRING TOOL GETS THROUGH. [reported] "the terminal wont connect to the fuse panel no matter what
-     * they do with the wiring tool". Minecraft runs a block's own right-click (useWithoutItem) BEFORE the held item's
-     * useOn, and stops there if the block consumes the click. The desk terminal consumes it to open its screen, so with
-     * the tool in hand the click opened (or tried to open) the terminal and the tool never saw it: binding to a fuse
-     * panel was impossible. Sneaking skips the block but sends the tool down its breaker-toggle branch instead of
-     * binding. The same swallow applied to every power block with a screen - machines (which bind with a hub chip), the
-     * resonator, the charging hub, the cryotube controller, batteries and the fuse panel itself.
-     * <p>
-     * Holding the wiring tool now returns SKIP_DEFAULT_BLOCK_INTERACTION, which tells vanilla to skip the block's own
-     * click and go straight to the tool. Blocks with their own item handling ask {@link #isWiringTool} first.
+     * Holding the wiring tool skips the block's own right-click (SKIP_DEFAULT_BLOCK_INTERACTION) so the tool's useOn
+     * always sees it; otherwise blocks with screens, like the desk terminal, swallow the click and binding fails.
+     * Blocks with their own item handling ask {@link #isWiringTool} first.
      */
     @Override
     protected @NotNull net.minecraft.world.ItemInteractionResult useItemOn(
@@ -60,11 +40,15 @@ public abstract class PowerNodeEntityBlock<T extends PowerNodeBlockEntity & Powe
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }
 
-    /** Oct 10 - {@return whether this is the wiring tool, whose clicks must always reach the tool} */
+    /** {@return whether this is the wiring tool, whose clicks must always reach the tool} */
     protected static boolean isWiringTool(net.minecraft.world.item.ItemStack stack) {
         return stack.getItem() instanceof com.human.common.gameplay.item.WiringToolItem;
     }
 
+    /**
+     * Sneak + right-click a face to open or close its breaker, on every power machine. Sneak keeps a plain click free
+     * for the machine's screen; the toggle is a topology change and goes through the queued split.
+     */
     @Override
     protected @NotNull net.minecraft.world.InteractionResult useWithoutItem(
         @NotNull BlockState state,
@@ -83,8 +67,7 @@ public abstract class PowerNodeEntityBlock<T extends PowerNodeBlockEntity & Powe
 
         var face = hitResult.getDirection();
 
-        // ⚠ A face that can never carry power has no breaker - a machine's sides, a battery's front. That click belongs
-        // to the block's own interaction, so hand it back rather than swallowing it with a silent no-op.
+        // A face that can never carry power has no breaker; hand the click back to the block's own interaction.
         if (!node.canConnectOn(face)) {
             return super.useWithoutItem(state, level, pos, player, hitResult);
         }
@@ -157,10 +140,8 @@ public abstract class PowerNodeEntityBlock<T extends PowerNodeBlockEntity & Powe
         for (var direction : VALUES) {
             var neighbor = pos.relative(direction);
 
-            // ⚠⚠ PORTS DECIDE, ON BOTH SIDES OF THE FACE. This used to union with any cable or power block touching it,
-            // so a machine placed sideways against a battery would join its grid through a face that can never carry
-            // power, and a block placed against a CLOSED breaker merged straight through it until the next rebuild.
-            // The grid walk already asked the ports; placement now asks exactly the same question.
+            // Ports decide, on both sides of the face, as in the grid walk: no joining through a closed breaker or a
+            // face that cannot carry power.
             if (PowerGridExploreUtil.portsOpen(level, pos, direction) && PowerGridExploreUtil.isConnectable(level, neighbor)) {
                 manager.union(pos, neighbor);
             }

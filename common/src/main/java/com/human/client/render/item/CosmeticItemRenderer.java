@@ -12,10 +12,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * An AzureLib cosmetic block (an animated design, or the crafter) in the hand, the inventory or the crafter's preview:
- * the design's geo in this item's skin, the other factions' parts hidden exactly as on the block, the DEFAULT interior
- * shown for pieces with swappable contents, and see-through glass where the design has it. Sized by the item model's
- * display transforms.
+ * An AzureLib cosmetic block (an animated design, or the crafter) as an item: the design's geo in this item's skin,
+ * other factions' parts hidden as on the block, the default interior for swappable contents, and see-through glass.
+ * Sized by the item model's display transforms.
  */
 public class CosmeticItemRenderer extends AzItemRenderer {
 

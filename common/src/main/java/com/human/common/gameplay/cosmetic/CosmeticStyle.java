@@ -4,11 +4,9 @@ import com.human.common.gameplay.fabrication.Faction;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The editions every cosmetic design comes in. [stated] Oct 31: faction licenses unlock the faction additions;
- * Industrial is free. UPP is modelled in every .bbmodel but not registered until the faction exists.
- * <p>
- * The crafter's STYLE drawer lists these in this order, one row each, so a new faction is one more constant here.
- * </p>
+ * The editions every cosmetic design comes in. Faction licenses unlock the faction editions; Industrial is free. UPP is
+ * modelled in every .bbmodel but not registered until the faction exists. The crafter's style drawer lists these in
+ * this order.
  */
 public enum CosmeticStyle {
 

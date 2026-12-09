@@ -64,9 +64,7 @@ public abstract class MixinPlayerEntity_LowAmmunitionIndicator extends LivingEnt
         setDisplayStateForAmmunitionState(currentAmmunition, maximumAmmunition);
 
         var currentTime = System.currentTimeMillis();
-        // If the current state does not match the previous state, then we can update immediately.
-        // Otherwise, we can update after 1 second has elapsed. We update every 1 second because displays fade over
-        // time.
+        // Update at once when the state changes, otherwise every second, since displays fade over time.
         var shouldUpdate = currentDisplayState != previousDisplayState || currentTime - lastUpdateTimeMillis >= 1000L;
 
         if (!shouldUpdate) {

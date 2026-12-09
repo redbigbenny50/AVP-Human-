@@ -20,13 +20,9 @@ public class OldPainlessItemRenderer extends MuzzledGunItemRenderer {
     private static final double BARREL_SPIN_RADIANS_PER_TICK = 2.8D;
 
     /*
-     * ⭐ Oct 6 - ONLY THE TOP BARREL FIRES. [stated] "the old painless is supposed to only flash the top barrel because
-     * if you think about it only the top barrel fires not all at once." The six flash bones are fixed to the gun, not
-     * to the spinning barrel cluster, one at each barrel station; gFlash is the top one (its pivot sits highest, y 15.3
-     * against 11.8 for gFlash4 at the bottom). Barrels spin through that station and fire there, so gFlash is the only
-     * flash the shared muzzle-flash logic drives, and the other five are hidden on every frame below. ⚠ They must be
-     * hidden explicitly: a bone not in the flash list keeps whatever visibility it was baked with, and the animation
-     * clips only scale them - so leaving them out of the list alone would leave five flashes always on.
+     * Only the top barrel fires, so only gFlash (the top station's flash; flash bones are fixed to the gun, not the
+     * spinning cluster) is driven. The other five are hidden explicitly every frame: bones outside this list keep their
+     * baked visibility and would always show.
      */
     private static final List<String> MUZZLE_FLASH_BONE_NAME_LIST = List.of("gFlash");
 
@@ -51,7 +47,7 @@ public class OldPainlessItemRenderer extends MuzzledGunItemRenderer {
 
     private static Function<AzRendererPipelineContext<UUID, ItemStack>, AzRendererPipelineContext<UUID, ItemStack>> createOldPainlessPrerender() {
         return context -> {
-            // Oct 6 - only the top barrel's flash is ever drawn (see MUZZLE_FLASH_BONE_NAME_LIST).
+            // Only the top barrel's flash is ever drawn (see MUZZLE_FLASH_BONE_NAME_LIST).
             for (var boneName : UNUSED_MUZZLE_FLASH_BONE_NAMES) {
                 var bone = context.bakedModel().getBoneOrNull(boneName);
 
@@ -61,21 +57,9 @@ public class OldPainlessItemRenderer extends MuzzledGunItemRenderer {
             }
 
             var itemStack = context.animatable();
-            // ⭐⭐ GUI, GROUND, FRAME AND HEAD RENDERS GET A STATIC GUN. [stated] "in the gui when firing the gun and
-            // spinning the model also spins and fires it doesnt stay static ... it's doing it to all of the old
-            // painless icons not just the one im holding."
-            // <p>
-            // Two separate causes, and this closes both: the barrel angle is a STATIC field (one renderer instance
-            // serves every Old Painless on screen), and the muzzle-flash bones are set on a baked model SHARED by
-            // every render of this item type - so a firing gun drove every icon in the hotbar. Restricting the whole
-            // prerender to in-world hand renders means the icons never touch either piece of shared state.
-            // </p>
-            // ⚠ FIXED_ITEM_FRAME and GROUND are excluded deliberately too: a dropped or framed minigun should sit
-            // still, not mirror whatever someone nearby happens to be firing.
-            // ⚠⚠ RESET, DO NOT SKIP. The baked model is SHARED by every render of this item type, so an early return
-            // leaves gBarrel at whatever angle the in-hand pass just set and leaves the flash bones however it left
-            // them - the GUI icon then draws that same state and appears to spin and flash along with the held gun.
-            // Skipping is not neutral; the bone has to be actively put back.
+            // GUI, ground, frame and head renders get a still gun. The barrel angle is static and the baked model is
+            // shared by every render of this item, so the bones must be actively reset here, not just skipped, or the
+            // icons spin and flash along with the held gun.
             if (!isHandRender(context)) {
                 var restingBarrel = context.bakedModel().getBoneOrNull(BARREL_BONE_NAME);
 
@@ -126,29 +110,10 @@ public class OldPainlessItemRenderer extends MuzzledGunItemRenderer {
     }
 
     /**
-     * ⭐⭐ THE BARREL SPIN IS PROCEDURAL AND ALWAYS WAS - THIS IS THE ONLY THING THAT TURNS gBarrel.
-     * <p>
-     * ⚠⚠ DO NOT ALSO DRIVE IT FROM THE ANIMATION CLIPS. animation.barrelspinup/loop/down exist in
-     * old_painless.animation.json and are wired through OldPainlessAnimationDispatcher, but enabling those made TWO
-     * things rotate the same bone every frame - which renders as a spinning model ghosting over a still one, most
-     * obvious as red/grey checkering once the heat layer tints it. One driver only, and this is it.
-     * </p>
-     * <p>
-     * ⚠ THE OLD VERSION WAS {@code isFiring ? spin : 0.0F} - a hard snap on and an instant stop, which is exactly the
-     * "no wind-up, no wind-down, spins only while firing" report. The fix is to RAMP here, not to add a second driver.
-     * Speed follows the spin phase the server already tracks:
-     * </p>
-     * <ul>
-     * <li>SPINNING_UP - accelerate from 0 to full across the gun's 20-tick shoot delay, so the barrels come up to speed
-     * while WEAPON_OLD_PAINLESS_SHOOT_START plays and hit full speed exactly as the first round leaves.</li>
-     * <li>LOOPING - full speed.</li>
-     * <li>STOPPED - coast down over {@value #SPIN_DOWN_TICKS} ticks rather than stopping dead.</li>
-     * </ul>
-     * <p>
-     * ⚠ THE ANGLE IS ACCUMULATED, NOT COMPUTED FROM gameTime. The old code derived the angle straight from gameTime,
-     * which is fine at constant speed but jumps discontinuously the moment speed changes - the barrels would visibly
-     * snap to a new angle when the ramp started. Integrating keeps it continuous.
-     * </p>
+     * The only driver of gBarrel's spin; don't also drive it from the barrelspin clips, or two rotations fight and the
+     * model ghosts. Ramps with the server's spin phase: up to full over {@value #SPIN_UP_TICKS} ticks while spinning up,
+     * full while looping, coasting down over {@value #SPIN_DOWN_TICKS} ticks once stopped. The angle is accumulated, not
+     * derived from game time, so speed changes don't make it jump.
      */
     private static float barrelRotation(ItemStack itemStack, long gameTime) {
         if (gameTime == Long.MIN_VALUE) {
@@ -176,10 +141,8 @@ public class OldPainlessItemRenderer extends MuzzledGunItemRenderer {
             return 0.0F;
         }
 
-        // ⚠⚠ ADVANCE PER TICK, NOT PER FRAME. This method is called from the PRERENDER, which runs every RENDER
-        // FRAME - 60+ times a second, not 20. Accumulating a full tick's rotation per call span the barrels roughly
-        // three times too fast AND made the speed depend on framerate. Gating on the gameTime delta fixes both: the
-        // angle advances once per tick no matter how often the renderer asks for it.
+        // Advance once per tick, not per frame: the prerender runs every render frame, which would make the spin
+        // speed depend on framerate.
         var elapsedTicks = gameTime - lastGameTime;
 
         if (elapsedTicks > 0L) {
@@ -190,27 +153,21 @@ public class OldPainlessItemRenderer extends MuzzledGunItemRenderer {
         return (float) accumulatedAngle;
     }
 
-    /** Matches GunData.OLD_PAINLESS's withShootDelayInTicks(20) - full speed as the first round fires. */
+    /** Matches GunData.OLD_PAINLESS's shoot delay of 20 ticks - full speed as the first round fires. */
     private static final int SPIN_UP_TICKS = 20;
 
-    /** Coast-down length. Roughly animation.barrelspindown's 13.3 ticks, rounded for a clean feel. */
+    /** Coast-down length, about animation.barrelspindown's 13.3 ticks. */
     private static final int SPIN_DOWN_TICKS = 14;
 
-    /** ⚠ Integrated angle - see barrelRotation. Static because the renderer is a singleton per item type. */
+    /** Integrated angle - see barrelRotation. Static because the renderer is a singleton per item type. */
     private static double accumulatedAngle;
 
-    /** The tick the angle last advanced on, so the prerender's per-FRAME calls advance it only once per tick. */
+    /** The tick the angle last advanced on, so per-frame calls advance it only once per tick. */
     private static long lastGameTime;
 
     /**
-     * True only for the four in-hand transforms. Everything else - GUI icons, dropped stacks, item frames, heads -
-     * renders a still gun.
-     * <p>
-     * ⚠ {@code AzItemRendererPipelineContext} is NOT GENERIC - it already fixes both type parameters
-     * ({@code extends AzRendererPipelineContext<UUID, ItemStack>}), so writing {@code <ItemStack>} on the instanceof is
-     * a compile error: "type AzItemRendererPipelineContext does not take parameters". ⚠ Written as a switch rather than
-     * chained &amp;&amp;/|| because the mixed precedence there is easy to get wrong.
-     * </p>
+     * True only for the four in-hand transforms; everything else renders a still gun.
+     * {@code AzItemRendererPipelineContext} already fixes its type parameters, so the instanceof takes none.
      */
     private static boolean isHandRender(AzRendererPipelineContext<UUID, ItemStack> context) {
         if (!(context instanceof AzItemRendererPipelineContext itemContext)) {

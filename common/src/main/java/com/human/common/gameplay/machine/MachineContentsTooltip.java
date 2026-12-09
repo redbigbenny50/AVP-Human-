@@ -10,9 +10,8 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 /**
- * [stated] Nov 16 - a machine broken with something in it carries it on its item. These lines say what, so a full one
- * is never mistaken for an empty one: how many stacks it holds, its fluid, and that its settings are kept. Nothing is
- * added for an empty, untouched machine.
+ * Tooltip lines for a machine broken with something in it: how many stacks it holds, its fluid, and that its settings
+ * are kept. Nothing is added for an empty, untouched machine.
  */
 public final class MachineContentsTooltip {
 

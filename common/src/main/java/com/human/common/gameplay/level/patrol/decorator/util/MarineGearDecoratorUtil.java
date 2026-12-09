@@ -87,11 +87,8 @@ public class MarineGearDecoratorUtil {
     }
 
     /**
-     * Issues spare magazines alongside a freshly handed-out gun.
-     * <p>
-     * A marine used to be given a full magazine and nothing else, which was invisible while they never reloaded. Now
-     * that they do, a gunner with no spares simply falls silent partway through a fight. Machine gunners included —
-     * their drums hold more, but they also empty them faster.
+     * Issues spare magazines with a freshly handed-out gun, so a gunner does not fall silent partway through a fight
+     * after its first reload.
      */
     private static void giveSpareAmmunition(Marine marine, GunItem gunItem) {
         var gunConfig = gunItem.getGunConfig();
@@ -101,8 +98,7 @@ public class MarineGearDecoratorUtil {
             return;
         }
 
-        // Oct 5 - [stated] "give them 2 full stacks of ammo": the same rule as every resupply, so a marine never
-        // spawns with less than it is restocked to (MarineResupply.spareAmmunitionItems).
+        // Same amount as every resupply, so a marine never spawns with less than it is restocked to.
         var spareItems = com.human.common.gameplay.entity.living.human.marine.MarineResupply.spareAmmunitionItems(gunConfig);
 
         if (spareItems <= 0) {
@@ -111,7 +107,7 @@ public class MarineGearDecoratorUtil {
 
         var spareStack = new ItemStack(ammunitionItemSupplier.get(), spareItems);
 
-        // Marine-owned, so a player cannot farm drums off a corpse — issued kit stays issued.
+        // Marine-owned, so a player cannot farm drums off a corpse.
         spareStack.set(HumanDataComponents.MARINE_OWNED.get(), true);
 
         marine.getInventory().addItemStack(spareStack);

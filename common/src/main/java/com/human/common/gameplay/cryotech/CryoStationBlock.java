@@ -18,15 +18,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The Cryo Station ([stated] Dec 2) - the Cryotech colonist's job site. A white lab cabinet with a frosted freezer
- * door, its work surface exactly one block high, with a cryo flask, a Cryogel tray and a frost nozzle on top (all under
- * 8px, so the block above stays free). Faces the player when placed.
- * <p>
- * Using it opens the station screen ({@link CryoStationMenu}): three tabs - Cryofluid, Cryogel and Frost Coating. No
- * power, and [stated] "It cant be automated so the trade off is no automation": like the Geneticist Station it keeps
- * nothing and has no block entity, so hoppers and pipes have nothing to reach; whatever is in its slots goes back to
- * the player when the screen closes.
- * </p>
+ * The Cryo Station, the Cryotech colonist's job site: a lab cabinet with a one-block work surface and props under 8px.
+ * Opens the station screen ({@link CryoStationMenu}) with Cryofluid, Cryogel and Frost Coating tabs. No power and no
+ * block entity, so it can't be automated; items in its slots go back to the player when the screen closes.
  */
 public class CryoStationBlock extends HorizontalDirectionalBlock {
 

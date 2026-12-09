@@ -6,14 +6,9 @@ import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The coarse groups a sentry's target filter is written in terms of.
- * <p>
- * Mostly vanilla's own {@link MobCategory}, which is the useful part: every entity in the game declares one, including
- * every modded entity, so a filter written here keeps working in a modpack nobody anticipated.
- * <p>
- * Two of vanilla's eight are deliberately not offered. MISC is boats, armour stands and item frames - a sentry shooting
- * furniture is nobody's intent - and AXOLOTLS exists only as a spawn-cap quirk. {@link #PLAYERS} is ours: players have
- * no meaningful category of their own (they are MISC), and "shoot trespassers" is a thing someone will want.
+ * The coarse groups a sentry's target filter uses. Mostly vanilla's {@link MobCategory}, which every modded entity
+ * declares, so filters keep working in any modpack. MISC (boats, armour stands, frames) and AXOLOTLS are left out;
+ * {@link #PLAYERS} is ours, since players fall under MISC.
  */
 public enum SentryTargetCategory {
 
@@ -38,9 +33,7 @@ public enum SentryTargetCategory {
         return id;
     }
 
-    /**
-     * The translation key for this category's checkbox label.
-     */
+    /** The translation key for this category's checkbox label. */
     public String getTranslationKey() {
         return "gui.avp.marine.sentry.category." + id;
     }
@@ -50,8 +43,7 @@ public enum SentryTargetCategory {
             return entity instanceof Player;
         }
 
-        // A player would otherwise fall through to MobCategory.MISC and never match anything, which is why PLAYERS is
-        // a category of its own rather than a mapping onto one of vanilla's.
+        // Players are excluded: they would otherwise match MobCategory.MISC via their type.
         return !(entity instanceof Player) && entity.getType().getCategory() == mobCategory;
     }
 

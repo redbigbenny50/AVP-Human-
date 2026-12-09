@@ -13,14 +13,10 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The Cryo Station's screen ([stated] Dec 2, built to the approved mockup cryo_station_gui_mockup.png): a MUTHUR panel
- * with three tabs down the left - Cryofluid, Cryogel and Frost Coating ({@link CryoStationJob}) - a top and a bottom
- * input joined to one output, a progress bar, and two lines saying what goes in each slot.
- * <p>
- * Hand use only ([stated] "It cant be automated so the trade off is no automation"): the station keeps nothing, so
- * whatever is in its slots goes back to the player when the screen closes, and a job runs only while the screen is open
- * - on the server, advanced from {@link #broadcastChanges()} once a game tick, as the Geneticist Station does.
- * </p>
+ * The Cryo Station's screen: a MUTHUR panel with three tabs ({@link CryoStationJob}), a top and a bottom input joined to
+ * one output, a progress bar, and two hint lines. Hand use only: the station keeps nothing, so its slots go back to the
+ * player on close, and a job runs only while the screen is open, advanced on the server from
+ * {@link #broadcastChanges()} once a game tick, as on the Geneticist Station.
  */
 public class CryoStationMenu extends AbstractContainerMenu {
 
@@ -219,8 +215,7 @@ public class CryoStationMenu extends AbstractContainerMenu {
         // Server side only: advance the job once per tick while the screen is open.
         if (access != ContainerLevelAccess.NULL) {
             access.execute((level, pos) -> {
-                // broadcastChanges also runs after clicks; count it once per game tick so clicking never speeds a job
-                // up.
+                // broadcastChanges also runs after clicks; count once per game tick so clicking never speeds a job up.
                 if (!level.isClientSide && level.getGameTime() != lastTick) {
                     lastTick = level.getGameTime();
                     tickJob();

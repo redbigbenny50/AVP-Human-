@@ -14,24 +14,16 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 
 /**
- * Nov 2 - what can live in an aquarium. One place decides it, so the tank, its screen, the re-form and the old 2-wide
- * aquarium all agree.
- * <ul>
- * <li>Any {@link MobBucketItem}: vanilla's cod, salmon, pufferfish, tropical fish (every pattern), axolotl, tadpole,
- * and any other mod's mob buckets.</li>
- * <li>Ben's Sharks' own bucket items - plain items, not MobBucketItems - matched by registry name, so there is no
- * dependency on that mod. [stated] Nov 2: its megalodon and whale shark have no bucket and stay out.</li>
- * <li>A full Specimen Net, carrying the creature it caught.</li>
- * <li>[stated] Nov 2: a sea creature's spawn egg - fish, squid, dolphins, axolotls, turtles, tadpoles, and any other
- * mod's water creatures. Land mobs' eggs are refused.</li>
- * </ul>
+ * What can live in an aquarium, decided in one place so the tank, its screen and the re-form agree: any
+ * {@link MobBucketItem}, Ben's Sharks bucket items (matched by name, no dependency), a full Specimen Net, or a
+ * sea creature's spawn egg. Land mobs' eggs are refused.
  */
 public final class AquariumCreatures {
 
-    /** [stated] Nov 2: creatures are drawn "about 35% smaller" in a tank. */
+    /** Creatures are drawn about 35% smaller in a tank. */
     public static final float TANK_SCALE = 0.65F;
 
-    /** Ben's Sharks bucket item -> the creature inside (its fish_bucket items have no single creature and stay out). */
+    /** Ben's Sharks bucket item -&gt; the creature inside (its fish_bucket items have no single creature and stay out). */
     private static final Map<String, String> BENS_SHARKS_BUCKETS = Map.of(
         "benssharks:barracuda_bucket",
         "benssharks:barracuda",
@@ -53,6 +45,11 @@ public final class AquariumCreatures {
 
     /** True for anything holding a creature a tank can take (whether it is small enough is {@link #fits}). */
     public static boolean isFishBucket(ItemStack stack) {
+        // A net holding a small land mob caught for a specimen jar is not a tank creature.
+        if (stack.getItem() instanceof SpecimenNetItem && !SpecimenNetItem.holdsSeaCreature(stack)) {
+            return false;
+        }
+
         return !stack.isEmpty() && typeOf(stack) != null;
     }
 
@@ -85,13 +82,13 @@ public final class AquariumCreatures {
     }
 
     /**
-     * A creature that lives in water: vanilla's water categories (fish, squid, dolphins, axolotls - and every other
-     * mod's water creatures, which use the same categories), plus turtles and tadpoles, which vanilla files under
-     * CREATURE.
+     * A creature that lives in water: vanilla's water categories (which other mods' water creatures use too), plus
+     * turtles and tadpoles, which vanilla files under CREATURE.
      */
     public static boolean isSeaCreature(EntityType<?> type) {
         var category = type.getCategory();
-        return category == net.minecraft.world.entity.MobCategory.WATER_CREATURE
+        return type.is(SpecimenNetItem.CATCHABLE)
+            || category == net.minecraft.world.entity.MobCategory.WATER_CREATURE
             || category == net.minecraft.world.entity.MobCategory.WATER_AMBIENT
             || category == net.minecraft.world.entity.MobCategory.UNDERGROUND_WATER_CREATURE
             || category == net.minecraft.world.entity.MobCategory.AXOLOTLS
@@ -138,9 +135,8 @@ public final class AquariumCreatures {
     }
 
     /**
-     * A display copy of the creature for drawing in a tank - never added to the world. It carries the item's own data:
-     * a bucket's through vanilla's {@code Bucketable.loadFromBucketTag} (tropical fish pattern, axolotl colour...), a
-     * net's as the creature's full saved state.
+     * A display copy of the creature for drawing in a tank, never added to the world. Carries the item's data: a
+     * bucket's via {@code Bucketable.loadFromBucketTag}, a net's as the full saved state.
      */
     public static @Nullable Entity createDisplay(Level level, ItemStack stack) {
         var type = typeOf(stack);
@@ -162,7 +158,7 @@ public final class AquariumCreatures {
                 try {
                     entity.load(saved);
                 } catch (RuntimeException ignored) {
-                    // a creature whose saved data no longer loads is still drawn, in its default look
+                    // A creature whose saved data no longer loads is still drawn, in its default look.
                 }
             }
         } else {

@@ -1,8 +1,8 @@
 package com.human.common.gameplay.item.gun;
 
 /**
- * Per-fire-mode recoil and accuracy data. Values are deliberately expressed in camera degrees and degrees of cone
- * spread so they can be tuned independently from damage and fire rate.
+ * Per-fire-mode recoil and accuracy, in camera degrees and degrees of cone spread so it tunes
+ * independently of damage and fire rate.
  */
 public record RecoilProfile(
     float verticalKick,

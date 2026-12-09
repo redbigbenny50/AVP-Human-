@@ -19,15 +19,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Nov 2 - one block of a lab aquarium tank. Only the MASTER (the tank's lowest north-west block) holds the fish and
- * decorations; every block knows its master and the tank's size.
- * <p>
- * [stated] Nov 2 capacities: fish about 1 1/3 per block, at least 2 and at most 24 (12 in a 3x3x1); decorations 6 per
- * floor block. Data rule (as the cryo chambers): every change is saved (setChanged) and sent to clients, nothing is
- * ever deleted on unload, and a re-form puts everything back or drops it - see {@link AquariumFormation}.
- * </p>
+ * One block of a lab aquarium tank. Only the master (the lowest north-west block) holds fish and decorations; every
+ * block knows its master and the tank's size. Fish: 4 per 3 blocks, at least 2 and at most {@value #MAX_FISH};
+ * decorations 6 per floor block. Every change is saved and synced, nothing is deleted on unload, and a re-form puts
+ * everything back or drops it ({@link AquariumFormation}).
  */
-public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api.common.block.v1.StructurePlacedBlockEntity, com.human.common.gameplay.worldgen.structure.StructureReforms.Reformable, com.human.common.gameplay.ship.ShipMoveAware {
+public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api.common.block.v1.StructurePlacedBlockEntity,
+    com.human.common.gameplay.worldgen.structure.StructureReforms.Reformable, com.human.common.gameplay.ship.ShipMoveAware {
 
     public static final int MAX_FISH = 24;
 
@@ -40,13 +38,12 @@ public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api
     private final List<ItemStack> decor = new ArrayList<>();
 
     /**
-     * Dec 7 - whether {@link #master} came from the saved offset (true) or from an older save's world position (false).
-     * A world position is only right in the world and spot it was saved in - not in a structure, not after a ship move
-     * - so the master is now saved as an offset too and read back from it.
+     * Whether {@link #master} came from the saved offset (true) or an older save's world position (false), which is only
+     * right where it was saved - not in a structure or after a ship move.
      */
     private boolean masterFromOffset = true;
 
-    /** Dec 7 - waiting to be re-formed after a turned structure placed it. Saved, so a restart cannot lose it. */
+    /** Waiting to be re-formed after a turned structure placed it. Saved, so a restart cannot lose it. */
     private boolean structureReform;
 
     public AquariumTankBlockEntity(BlockPos pos, BlockState state) {
@@ -158,7 +155,7 @@ public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api
         markUpdated();
     }
 
-    /** True when this tank is long enough for the item's creature ([stated] Nov 2: 1.5 x its in-tank length). */
+    /** True when this tank's longest side is long enough for the item's creature. */
     public boolean fits(ItemStack item) {
         return AquariumCreatures.fits(item, Math.max(sizeX(), sizeZ()));
     }
@@ -206,7 +203,7 @@ public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api
                 continue;
             }
 
-            // a creature too big for what the tank is now (it shrank on a re-form) is handed back, never lost
+            // A creature too big for the tank as re-formed is handed back, never lost.
             if (AquariumCreatures.isFishBucket(item) && fish.size() < fishCapacity() && fits(item)) {
                 fish.add(item);
             } else if (!AquariumCreatures.isFishBucket(item) && decor.size() < decorCapacity()) {
@@ -274,15 +271,12 @@ public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api
         load(tag.getList("Decor", Tag.TAG_COMPOUND), decor, registries);
     }
 
-    // ---- structures and ships (Dec 7)
+    // ---- structures and ships
 
     /**
-     * Placed by a structure. [stated] "fix that tank rotation issue because cryotanks and such can be larger fluid
-     * tanks aquariums basically any multiblock". Turned or mirrored, the master is on a corner the layout does not
-     * expect and every block is stamped for the old direction, so the tank is re-formed once all of it is loaded (see
-     * {@link StructureReforms}); the fish and decorations move to the new master. A tank saved before masters were kept
-     * as offsets has no usable master here at all, so each block becomes its own master (keeping what it holds) and the
-     * re-form joins them up again.
+     * Placed by a structure. Turned or mirrored, the master is on an unexpected corner, so the tank is re-formed once
+     * fully loaded ({@link StructureReforms}) and its contents move to the new master. A tank saved before masters were
+     * offsets makes each block its own master (keeping what it holds) and the re-form joins them up.
      */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
@@ -290,9 +284,7 @@ public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api
             master = worldPosition;
             masterFromOffset = true;
         } else if (com.human.common.gameplay.worldgen.structure.StructurePlacement.turns(mirror, rotation)) {
-            master = worldPosition.offset(
-                com.human.common.gameplay.worldgen.structure.StructurePlacement.turnOffset(master.subtract(worldPosition), mirror, rotation)
-            );
+            master = worldPosition.offset(com.human.common.gameplay.worldgen.structure.StructurePlacement.turnOffset(master.subtract(worldPosition), mirror, rotation));
         } else {
             return;
         }
@@ -326,10 +318,7 @@ public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api
             for (var dx = 0; dx < sx; dx++) {
                 for (var dy = 0; dy < sy; dy++) {
                     for (var dz = 0; dz < sz; dz++) {
-                        if (
-                            !(level.getBlockEntity(worldPosition.offset(dx, dy, dz)) instanceof AquariumTankBlockEntity tank)
-                                || !tank.master.equals(worldPosition)
-                        ) {
+                        if (!(level.getBlockEntity(worldPosition.offset(dx, dy, dz)) instanceof AquariumTankBlockEntity tank) || !tank.master.equals(worldPosition)) {
                             return false;
                         }
                     }
@@ -415,8 +404,8 @@ public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api
     }
 
     /**
-     * Moved with a ship. The master follows the tank: kept as an offset, turned with a turned landing. A master from an
-     * older save's world position is worked out from where this block was before the move.
+     * Moved with a ship. The master follows as an offset, turned with a turned landing; an older save's world-position
+     * master is worked out from where this block was before the move.
      */
     @Override
     public void onShipMove(com.human.common.gameplay.ship.ShipMove move) {

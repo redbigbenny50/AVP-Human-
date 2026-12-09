@@ -7,18 +7,10 @@ import net.minecraft.world.entity.monster.Monster;
 import java.util.EnumSet;
 
 /**
- * [stated] Oct 31: colonists, marines and W-Y troops sleep in free bunks at night. Shared by every human (added in the
- * {@link AbstractHuman} constructor, like the door goal), so every type gets it - including those that drive their
- * movement by GOAP: while this goal runs a marine's agent is paused (see {@link AbstractHuman#isBunking}), so the two
- * never fight over the path.
- * <ul>
- * <li>Night only, in a dimension where beds work; only for a human with a claimed bunk that may sleep now
- * ({@link AbstractHuman#mayUseBunkNow}: no target, not hurt lately, and for a marine, not hired).</li>
- * <li>Walks to the floor in front of the bunk, then lies down - unless someone already sleeps there.</li>
- * <li>Wakes and gets up when it gains a target, is hurt (vanilla also wakes any sleeper that is hurt), or a monster
- * comes within {@value #DANGER_RADIUS} blocks; then waits {@value #WAKE_COOLDOWN_TICKS} ticks before trying again.</li>
- * <li>Holds MOVE, LOOK and JUMP, so idle wandering and looking goals stand aside, as the colonist bed goal does.</li>
- * </ul>
+ * Humans with a claimed bunk sleep in it at night, where beds work, if {@link AbstractHuman#mayUseBunkNow} allows.
+ * Added for every human; a marine's GOAP agent pauses meanwhile ({@link AbstractHuman#isBunking}). Wakes on a target,
+ * on being hurt or a monster within {@value #DANGER_RADIUS} blocks, then waits {@value #WAKE_COOLDOWN_TICKS} ticks.
+ * Holds MOVE, LOOK and JUMP so idle goals stand aside.
  */
 public class BunkSleepGoal extends Goal {
 
@@ -131,8 +123,8 @@ public class BunkSleepGoal extends Goal {
             return;
         }
 
-        // Nov 28 - on the timer ONLY (see ColonistSleepGoal): re-pathing whenever the navigation was idle meant a
-        // bunk that cannot be reached cost a path search every tick. No progress since the last try stretches the wait.
+        // Re-path on the timer only, so an unreachable bunk doesn't cost a path search every tick. No progress since
+        // the last try stretches the wait.
         if (--repathCooldown <= 0) {
             var distanceSqr = dx * dx + dz * dz;
             stalledRepaths = distanceSqr < lastRepathDistanceSqr - 1.0D ? 0 : Math.min(stalledRepaths + 1, MAX_STALLED_BACKOFF);

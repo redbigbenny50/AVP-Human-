@@ -39,7 +39,7 @@ public class HumanBlockEntityTypes {
         () -> BlockEntityType.Builder.of(InfinitePowerGeneratorBlockEntity::new, HumanBlocks.INFINITE_POWER_GENERATOR.get())
     );
 
-    /** [stated] Oct 3: the redstone generator - 16 FE a tick, forever. */
+    /** The redstone generator: 16 FE a tick, forever. */
     public static final BLibHolder<BlockEntityType<com.human.common.gameplay.block.entity.power.impl.RedstoneGeneratorBlockEntity>> REDSTONE_GENERATOR =
         create(
             "redstone_generator",
@@ -130,13 +130,13 @@ public class HumanBlockEntityTypes {
         HumanBlocks.ELECTRIC_GRINDER
     );
 
-    /** Nov 7 - [stated] a cryoconduit carrying a facade cover keeps it here (only covered conduits have one). */
+    /** A cryoconduit carrying a facade cover keeps it here (only covered conduits have one). */
     public static final BLibHolder<BlockEntityType<com.human.common.gameplay.block.cryo.CryoConduitBlockEntity>> CRYOCONDUIT = create(
         "cryoconduit",
         () -> BlockEntityType.Builder.of(com.human.common.gameplay.block.cryo.CryoConduitBlockEntity::new, HumanBlocks.CRYOCONDUIT.get())
     );
 
-    /** [stated] Sep 30: a cable that meets a block - its flange colours. */
+    /** A cable that meets a block: its flange colours. */
     public static final BLibHolder<BlockEntityType<com.human.common.gameplay.block.entity.power.CableBlockEntity>> CABLE = create(
         "cable",
         () -> BlockEntityType.Builder.of(com.human.common.gameplay.block.entity.power.CableBlockEntity::new, HumanBlocks.CABLE.get())
@@ -159,7 +159,7 @@ public class HumanBlockEntityTypes {
         () -> BlockEntityType.Builder.of(com.human.common.gameplay.power.fuse.FusePanelBlockEntity::new, HumanBlocks.FUSE_PANEL.get())
     );
 
-    /** [stated] Sep 29/30: the unpowered electronics workstation's storage. */
+    /** The unpowered electronics workstation's storage. */
     public static final BLibHolder<BlockEntityType<com.human.common.gameplay.block.entity.workstation.ElectronicsWorkstationBlockEntity>> ELECTRONICS_WORKSTATION =
         create(
             "electronics_workstation",

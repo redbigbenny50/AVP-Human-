@@ -8,14 +8,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 
 /**
- * Nov 1 - Fabric item storage for the fabricator, cosmetic crafter and quarry terminal: their pipe ports (PortViews),
- * so other mods' item transport reaches them as our own pipes do.
- * <p>
- * Every other avp_human item block is a container, and Fabric's transfer API already exposes those itself - its
- * ItemStorage registers a fallback that wraps any container block entity in InventoryStorage.of(container, side), read
- * from fabric-transfer-api-v1 0.116.6 - so nothing else is registered here. InventoryStorage handles Fabric's
- * transaction rollback by snapshotting the container's slots, so no item is duplicated or lost.
- * </p>
+ * Fabric item storage for the pipe ports (PortViews) of the fabricator, cosmetic crafter and quarry terminal, so other
+ * mods' item transport reaches them as our pipes do. Every other avp_human item block is a container, which Fabric's
+ * transfer API already wraps in InventoryStorage (with transaction rollback), so nothing else is registered here.
  */
 public final class FabricPortItemStorage {
 

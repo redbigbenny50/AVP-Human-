@@ -26,15 +26,10 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * A bucket of a substance that has no fluid of its own (harvest genes). One item for every substance: the
- * {@link HumanHarvest#SUBSTANCE} component names the item inside and the name reads "Bucket of Slimeball". The fill is
- * a small overlay on vanilla's bucket, picked per substance by the model's custom-model-data overrides.
- * <ul>
- * <li>[stated] Oct 25 - if the item packs 9-into-a-block (slime balls into a slime block), the bucket places that
- * block, the way vanilla's powder snow bucket does, and comes back empty.</li>
- * <li>Otherwise it can't be placed.</li>
- * <li>In a crafting grid it gives back 9 of the item and the empty bucket (SubstanceBucketUnpackRecipe).</li>
- * </ul>
+ * A bucket of a substance with no fluid of its own (harvest genes). The {@link HumanHarvest#SUBSTANCE} component names
+ * the item inside; the fill overlay is picked by custom-model-data. If 9 of the item pack into a block, the bucket
+ * places that block (like powder snow) and comes back empty; otherwise it can't be placed. Crafting gives back 9 items
+ * and the bucket (SubstanceBucketUnpackRecipe).
  */
 public class SubstanceBucketItem extends Item {
 

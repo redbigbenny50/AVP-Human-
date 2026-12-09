@@ -17,9 +17,8 @@ import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * [stated] Oct 20 - the Creative Fluid Tank's window shows the fluid it is set to: the fluid's own still texture and
- * colour, drawn over the glass window on all four sides (pixels 2-14 across, 2-9 down, as the side texture has it).
- * Empty glass while no fluid is set.
+ * The Creative Fluid Tank's window shows the fluid it is set to: the fluid's still texture and colour over the glass
+ * window on all four sides (pixels 2-14 across, 2-9 down). Empty glass while no fluid is set.
  */
 public class CreativeFluidTankRenderer implements BlockEntityRenderer<CreativeFluidTankBlockEntity> {
 

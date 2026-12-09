@@ -30,17 +30,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Gene Recombinator's core: a sample tube in the cradle, a vial in each arm's clamp, and an EMPTIES BACK slot. The
- * rules are {@link GeneRecombination}'s ([stated] Oct 28): the sample gains one dose of the stronger vial, never past
- * the cap; only base and loot/harvest genes; vials must match the sample's gene; both vials come back empty; 10 seconds
- * a run.
- * <h2>RUN</h2> Starts by itself (AUTO START, on by default) when the three tubes recombine and the empties slot has
- * room for two, or by START. 40 FE/t while running, only advancing on ticks that were paid for; STOP or pulling a tube
- * out ends the run with nothing used up.
- * <h2>PULL FROM NETWORK</h2> [stated] off by default. On, once a second it fills an empty arm from Gene Storage on the
- * same power grid with the strongest tube of the sample's gene. The screen can also load a chosen tube by hand.
- * <h2>CLIPS</h2> One track: idle (arms empty) or load (both vials clamped); a run plays load, pour, return, release,
- * mix and press in 10 seconds. The fluid in the vials, chamber and output is drawn in the gene's colour.
+ * The Gene Recombinator's core: a sample tube in the cradle, a vial in each arm's clamp and an empties slot; the rules
+ * are {@link GeneRecombination}'s. A run starts by itself (auto start) or by START, draws {@value #RUN_POWER} FE/t and
+ * only advances on paid ticks; STOP or pulling a tube ends it with nothing used. Pull from network (off by default)
+ * fills an empty arm once a second with the strongest matching tube from Gene Storage on the same grid.
  */
 public class GeneRecombinatorBlockEntity extends PowerConsumerBlockEntity {
 
@@ -199,8 +192,8 @@ public class GeneRecombinatorBlockEntity extends PowerConsumerBlockEntity {
     @Override
     public boolean canConnectOn(Direction direction) {
         var state = getBlockState();
-        // [stated] Oct 31: genetic machines take power from the BOTTOM ONLY - a back port would sit over the models'
-        // counters. Every bottom block of the machine takes a cable for this core (see the block's coreThrough).
+        // Genetic machines take power from the bottom only: a back port would sit over the models' counters. Every bottom
+        // block takes a cable for this core (see the block's coreThrough).
         return direction == Direction.DOWN;
     }
 
@@ -456,8 +449,8 @@ public class GeneRecombinatorBlockEntity extends PowerConsumerBlockEntity {
         return tag;
     }
 
-    // [stated] Nov 16 - "machines keep storage liquids etc when broken": this machine's slots ride on its dropped item
-    // (minecraft:container, copied by its loot table) instead of spilling. Work in progress is not kept.
+    // The slots ride on the dropped item (minecraft:container, copied by its loot table) instead of spilling. Work in
+    // progress is not kept.
     @Override
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);

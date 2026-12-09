@@ -14,14 +14,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
- * [stated] Nov 16 - "machines keep storage liquids etc when broken": shared plumbing for a block entity that puts the
- * contents of one or more containers onto its dropped item as {@code minecraft:container}, one after another in a fixed
- * order, and reads them back on placement. Written only when something is in them, so an empty machine still stacks
- * with a new one.
- * <p>
- * ⚠ The ORDER of the containers is the save format. Add new containers at the END, never in the middle, or a machine
- * carried before the change would load its items into the wrong slots.
- * </p>
+ * Shared plumbing for a block entity that keeps its containers' contents on its dropped item as
+ * {@code minecraft:container}, one after another in a fixed order, and reads them back on placement. Written only when
+ * non-empty, so an empty machine still stacks. The container order is the save format: add new ones at the end only.
  */
 public final class KeptContents {
 

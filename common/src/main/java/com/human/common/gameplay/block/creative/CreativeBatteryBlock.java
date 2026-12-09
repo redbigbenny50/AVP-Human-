@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** [stated] Oct 20 - the Creative Battery. Its ∞ front faces the player who places it. */
+/** The Creative Battery. Its infinity-symbol front faces the player who places it. */
 public class CreativeBatteryBlock extends PowerNodeEntityBlock<CreativeBatteryBlockEntity> {
 
     public static final MapCodec<CreativeBatteryBlock> CODEC = simpleCodec(CreativeBatteryBlock::new);

@@ -24,17 +24,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 
 /**
- * The fabricator_v2 model on the core block, in its edition's skin, plus what the model's two marker bones are for
- * ([stated] Oct 13):
- * <ul>
- * <li>{@code gTip} - welding sparks (white, yellow and some orange) where the print head is, as it moves.</li>
- * <li>{@code gPrintPlate} - the item being printed, on the bed, built up LAYER BY LAYER as the print progresses. Guns
- * and other items lie on their side; blocks stand upright.</li>
- * </ul>
- * Both bones are TRACKED, so BLib fills their matrices as it draws this fabricator's own animated pose; they are read
- * straight after, before any other fabricator is drawn (the baked bones are shared, the Old Painless lesson).
- * <h2>COST</h2> Nothing extra unless printing. Sparks: at most once per game tick per fabricator, and only while it is
- * actually being drawn - so a distant or hidden one spawns none.
+ * The fabricator_v2 model on the core block, in its edition's skin. Two tracked marker bones: {@code gTip} is where
+ * welding sparks spawn, {@code gPrintPlate} is where the item being printed builds up layer by layer.
+ * <p>
+ * Their matrices are read straight after this fabricator's draw, before any other one, because baked bones are shared.
+ * Sparks spawn at most once per tick and only while the fabricator is actually drawn.
  */
 public class FabricatorRenderer extends AzBlockEntityRenderer<FabricatorBlockEntity> implements com.human.client.render.OversizedRender<FabricatorBlockEntity> {
 
@@ -121,9 +115,8 @@ public class FabricatorRenderer extends AzBlockEntityRenderer<FabricatorBlockEnt
             return;
         }
 
-        // Sparks at the head, once per tick at most - and ONLY while power is actually reaching the print. [stated]
-        // Oct 23 an unpowered fabricator "appears to be printing": a paused print keeps its half-built item on the bed
-        // (drawn below), but the head goes quiet.
+        // Sparks at most once per tick, and only while power reaches the print. A paused print keeps its half-built
+        // item on the bed (drawn below) but the head goes quiet.
         if (tip != null && fabricator.isRunning() && fabricator.claimSparkTick(level.getGameTime())) {
             var at = tip.getWorldPosition();
 
@@ -134,8 +127,7 @@ public class FabricatorRenderer extends AzBlockEntityRenderer<FabricatorBlockEnt
             drawPrint(fabricator, new ItemStack(target), plate, poseStack, buffers, packedLight, partialTick);
         }
 
-        // Never keep the bones past this fabricator's draw: after a resource reload they would hold the old model
-        // alive.
+        // Never keep the bones past this draw: after a resource reload they would hold the old model alive.
         tip = null;
         plate = null;
     }

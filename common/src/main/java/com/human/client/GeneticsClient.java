@@ -1,8 +1,8 @@
 package com.human.client;
 
 /**
- * Client-side registration for the genetics screens. Called from both loaders' client entry points right after
- * HumanClient.initialize(), so it runs in the same registration window without touching HumanClient.
+ * Client-side registration for the genetics blocks and screens. Both loaders call this right after
+ * HumanClient.initialize().
  */
 public final class GeneticsClient {
 
@@ -15,14 +15,14 @@ public final class GeneticsClient {
                 com.human.client.screen.GeneReaderScreen::new
             );
 
-        // [stated] Oct 29: the Geneticist Station's cleanser screen.
+        // The Geneticist Station's cleanser screen.
         HumanClient.MOD.registries()
             .registerMenuScreen(
                 com.human.common.registry.init.HumanGeneticist.STATION_MENU,
                 com.human.client.screen.GeneticistStationScreen::new
             );
 
-        // [stated] Oct 29: the Gene Storage - model, lid clips and the 32 carousel vials; centred model for the items.
+        // Gene Storage: model, lid clips and the 32 carousel vials; centred model for the items.
         HumanClient.MOD.registries()
             .registerBlockEntityRenderer(
                 com.human.common.registry.init.HumanGeneStorage.BLOCK_ENTITY,
@@ -43,7 +43,7 @@ public final class GeneticsClient {
                 com.human.common.registry.init.HumanGeneAnalyzer.MENU,
                 com.human.client.screen.GeneAnalyzerScreen::new
             );
-        // [stated] Oct 29: the Gene Analyzer - model, two-track clips, the tray sample in the syringe's colour.
+        // Gene Analyzer: model, two-track clips, and the tray sample in the syringe's colour.
         HumanClient.MOD.registries()
             .registerBlockEntityRenderer(
                 com.human.common.registry.init.HumanGeneAnalyzer.BLOCK_ENTITY,
@@ -59,7 +59,7 @@ public final class GeneticsClient {
                 .registerItemRenderer(item, name -> () -> new com.human.client.render.item.GeneAnalyzerItemRenderer(edition.id));
         }
 
-        // [stated] Oct 29: the Gene Separator - model, three clip tracks, screen.
+        // Gene Separator: model, three clip tracks, screen.
         HumanClient.MOD.registries()
             .registerBlockEntityRenderer(
                 com.human.common.registry.init.HumanGeneSeparator.BLOCK_ENTITY,
@@ -104,7 +104,7 @@ public final class GeneticsClient {
             )
         );
 
-        // [stated] Oct 29: the Gene Recombinator - model, run clips, gene-coloured fluid, screen.
+        // Gene Recombinator: model, run clips, gene-coloured fluid, screen.
         HumanClient.MOD.registries()
             .registerBlockEntityRenderer(
                 com.human.common.registry.init.HumanGeneRecombinator.BLOCK_ENTITY,
@@ -155,7 +155,7 @@ public final class GeneticsClient {
             )
         );
 
-        // [stated] Oct 29: the Gene Splicer - model, pipette clips, gene-coloured fluid, screen.
+        // Gene Splicer: model, pipette clips, gene-coloured fluid, screen.
         HumanClient.MOD.registries()
             .registerBlockEntityRenderer(
                 com.human.common.registry.init.HumanGeneSplicer.BLOCK_ENTITY,
@@ -223,14 +223,14 @@ public final class GeneticsClient {
                 (stack, layer) -> layer == 1 ? com.human.common.gameplay.gene.tube.GeneTubeItem.colour(stack) : -1,
                 java.util.List.of(com.human.common.registry.init.HumanGeneTubes.GENE_TUBE)
             );
-        // [stated] Oct 29 - a syringe's barrel (layer 1) shows the blend of its genes' colours; empty draws it clear.
+        // A syringe's barrel (layer 1) shows the blend of its genes' colours; an empty syringe draws it clear.
         HumanClient.MOD.registries()
             .registerItemColor(
                 (stack, layer) -> layer == 1 ? com.human.common.gameplay.gene.GeneColours.syringe(stack) : -1,
                 java.util.List.of(com.human.common.registry.init.item.HumanItems.SYRINGE)
             );
 
-        // [stated] Oct 30 - the syringe's page, now that players can inject themselves.
+        // The syringe's viewer page, since players can inject themselves.
         com.blib.api.client.viewer.v1.BLibViewers.registerInfo(
             new com.blib.api.client.viewer.v1.ViewerInfo(
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("avp_human", "syringe"),
@@ -254,8 +254,7 @@ public final class GeneticsClient {
             )
         );
 
-        // [stated] Oct 24 - recipe viewers are part of every build: info pages for the tubes (the empty tube's crafting
-        // recipe shows on its own).
+        // Recipe viewer info pages for the tubes (the empty tube's crafting recipe shows on its own).
         com.blib.api.client.viewer.v1.BLibViewers.registerInfo(
             new com.blib.api.client.viewer.v1.ViewerInfo(
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("avp_human", "empty_gene_tube"),
@@ -343,7 +342,7 @@ public final class GeneticsClient {
             )
         );
 
-        // [stated] Oct 29: the Gene Storage - screen and its viewer page (all three editions on one page).
+        // Gene Storage: screen and its viewer page (all three editions on one page).
         HumanClient.MOD.registries()
             .registerMenuScreen(
                 com.human.common.registry.init.HumanGeneStorage.MENU,

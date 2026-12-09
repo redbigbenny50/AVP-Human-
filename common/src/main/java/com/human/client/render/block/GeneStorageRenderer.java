@@ -15,12 +15,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The Gene Storage: the edition's texture, lit while its grid has supply and the _off skin (dark screen) without.
- * <p>
- * The 32 carousel vials are not in the model ([stated] Oct 29: drawn by the game). A layer draws them on the gCarousel
- * bone - so they ride the lift through open_1/open_2/close - at the exact cubes the .bbmodel had, tinted with the gene
- * colour of rack slots 0-31 (top ring first). An empty holder draws nothing.
- * </p>
+ * The Gene Storage: the edition's texture, lit while its grid has supply and the _off skin without. A layer draws the
+ * 32 carousel vials on the gCarousel bone (so they ride the lift animations), tinted with the gene colour of rack
+ * slots 0-31; an empty holder draws nothing.
  */
 public class GeneStorageRenderer extends AzBlockEntityRenderer<GeneStorageBlockEntity> {
 
@@ -124,11 +121,9 @@ public class GeneStorageRenderer extends AzBlockEntityRenderer<GeneStorageBlockE
     private static final int BAR_TOP = 0xFF5AF078;
 
     /**
-     * The approved powered screen (gene_storage_screen_bars.gif): six level bars on the glass that rise and fall, the
-     * wave moving sideways; the status LEDs on the left stay as painted. The front screen cube is block-geo x 0..16, y
-     * 4..13, front face at z -7, its texture 16x9 with the glass at columns 1-14, rows 1-7; a north face runs u from +x
-     * to -x, so face column c spans x 15-c..16-c and row r spans y 12-r..13-r. Drawn fullbright, just in front of the
-     * face. Each storage runs its own clock, so a row of them never moves in lockstep.
+     * The powered screen: six level bars on the glass that rise and fall in a sideways wave. The screen cube's north
+     * face runs u from +x to -x, so face column c spans x 15-c..16-c and row r spans y 12-r..13-r. Drawn fullbright,
+     * just in front of the face; each storage has its own phase so a row of them never moves in lockstep.
      */
     private static void screenBars(AzRendererPipelineContext<Long, GeneStorageBlockEntity> context) {
         var storage = context.animatable();

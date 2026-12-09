@@ -24,15 +24,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The Gene Storage's core. Holds the 90-slot rack, joins the storage network (same power grid, [stated] Oct 29) and
- * runs the lid.
- * <h2>POWER</h2> No idle draw. Once a second it reads whether its grid has supply, like the drive bay; unpowered, the
- * screen goes dark (the _off textures), the lid stays shut and it refuses to open - nothing stored is lost, and
- * machines on the grid still can't use it because a grid with no supply runs no machines.
- * <h2>LID</h2> Opening runs open_1 then open_2 with fog, a hiss and a freeze sound at each stage; closing runs close
- * with one hiss. The clips are played on the client from the synced {@code open} flag.
- * <h2>CAROUSEL</h2> The 32 carousel holders show rack slots 0-31: their gene colours are synced (one int each) and the
- * renderer draws the vials. Nothing else about the rack is synced; the screen gets it through its menu.
+ * The Gene Storage's core: the 90-slot rack, a member of the storage network on its power grid, and the lid.
+ * <p>
+ * No idle draw; it checks grid supply once a second, and unpowered the screen goes dark and the lid won't open (nothing
+ * is lost). The lid clips play on the client from the synced {@code open} flag. The 32 carousel holders show rack slots
+ * 0-31 from synced gene colours; everything else reaches the screen through its menu.
  */
 public class GeneStorageBlockEntity extends PowerConsumerBlockEntity implements GeneStorageNetwork.Member {
 
@@ -167,12 +163,12 @@ public class GeneStorageBlockEntity extends PowerConsumerBlockEntity implements 
     // Power
     // ------------------------------------------------------------------------------------------------------------
 
-    /** [stated] Oct 31: power from underneath only. */
+    /** Power from underneath only. */
     @Override
     public boolean canConnectOn(Direction direction) {
         var state = getBlockState();
-        // [stated] Oct 31: genetic machines take power from the BOTTOM ONLY - a back port would sit over the models'
-        // counters. Every bottom block of the machine takes a cable for this core (see the block's coreThrough).
+        // Genetic machines take power from the bottom only. Every bottom block of the machine takes a cable for this
+        // core (see the block's coreThrough).
         return direction == Direction.DOWN;
     }
 
@@ -464,8 +460,8 @@ public class GeneStorageBlockEntity extends PowerConsumerBlockEntity implements 
         return tag;
     }
 
-    // [stated] Nov 16 - "machines keep storage liquids etc when broken": this machine's slots ride on its dropped item
-    // (minecraft:container, copied by its loot table) instead of spilling. Work in progress is not kept.
+    // The slots ride on the dropped item (minecraft:container, copied by its loot table) instead of spilling. Work in
+    // progress is not kept.
     @Override
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);
