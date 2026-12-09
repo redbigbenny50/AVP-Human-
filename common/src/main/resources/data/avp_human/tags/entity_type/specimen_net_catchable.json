@@ -768,7 +768,19 @@
       "required": false
     },
     {
+      "id": "myths_of_the_sea:abaia",
+      "required": false
+    },
+    {
       "id": "myths_of_the_sea:bake_kujira",
+      "required": false
+    },
+    {
+      "id": "myths_of_the_sea:bunyip",
+      "required": false
+    },
+    {
+      "id": "myths_of_the_sea:hippocampus",
       "required": false
     },
     {
