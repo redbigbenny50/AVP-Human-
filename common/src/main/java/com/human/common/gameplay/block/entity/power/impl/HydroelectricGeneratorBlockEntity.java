@@ -27,8 +27,8 @@ import java.util.List;
 public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity implements PowerNode.PowerProducer {
 
     /**
-     * Per section, and sections add up: a ten-wide wheel at max is 2,560 FE/t. Deliberate, since a wheel that wide is a dam
-     * that needs falling water along its whole length, and dry sections drag it down.
+     * Per section, and sections add up: a ten-wide wheel at max is 2,560 FE/t. Deliberate, since a wheel that wide is a
+     * dam that needs falling water along its whole length, and dry sections drag it down.
      */
     public static final long LOW_OUTPUT_PER_SECTION = 64;
 
@@ -51,8 +51,8 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
 
     /** Sanity bound on one wheel so a griefed line of thousands cannot make one scan expensive. */
     /**
-     * Every 10th section starts a new wheel (see the index test in {@code serverTick}); capping alone would leave sections
-     * past the cap that never scan or turn.
+     * Every 10th section starts a new wheel (see the index test in {@code serverTick}); capping alone would leave
+     * sections past the cap that never scan or turn.
      */
     private static final int MAX_SECTIONS = 10;
 
@@ -86,7 +86,8 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
             return;
         }
 
-        // Only a wheel start scans, then writes the result to its sections. A start is index 0, 10, 20... along the run, not
+        // Only a wheel start scans, then writes the result to its sections. A start is index 0, 10, 20... along the
+        // run, not
         // just "nothing behind me", so an 11th block begins a second wheel instead of being stranded past the cap.
         if (!isWheelStart(level, blockPos, blockState, axle)) {
             return;
@@ -157,12 +158,15 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
         var backward = 0;
 
         for (var section : sections) {
-            // Sample both rows the blades reach into (the wheel spans y -0.50..+1.50 about its hub), and the stronger wins: with
-            // the hub above the waterline every neighbour at hub level is air, and this keeps detection independent of the model.
+            // Sample both rows the blades reach into (the wheel spans y -0.50..+1.50 about its hub), and the stronger
+            // wins: with
+            // the hub above the waterline every neighbour at hub level is air, and this keeps detection independent of
+            // the model.
             var bladeBelow = section.below();
             var bladeAbove = section.above();
 
-            // Water pouring down a face is a feed that flowStrength cannot see (it scores only the horizontal component), so a
+            // Water pouring down a face is a feed that flowStrength cannot see (it scores only the horizontal
+            // component), so a
             // sheet falling against a face counts as the strongest feed, pushing the wheel away from that face.
             var frontFlow = Math.max(
                 Math.max(
@@ -217,7 +221,8 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
             }
         }
 
-        // Dry sections cost a proportion, not a count: the wet fraction scales the level, so a long partly-fed wheel (a dam)
+        // Dry sections cost a proportion, not a count: the wet fraction scales the level, so a long partly-fed wheel (a
+        // dam)
         // turns weakly rather than not at all. A fully fed wheel is unchanged.
         var wet = sections.size() - dry;
         var level3 = 0;
@@ -249,7 +254,8 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
                 continue;
             }
 
-            // Saved so it rides the update tag PowerNodeBlockEntity publishes: the renderer on the client needs the direction, and
+            // Saved so it rides the update tag PowerNodeBlockEntity publishes: the renderer on the client needs the
+            // direction, and
             // unlike the power mode it is not part of the block state.
             var spinChanged = blockEntity.cachedSpin != spin;
 
@@ -276,8 +282,8 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
     }
 
     /**
-     * Water falling onto the wheel from above. Only water actually moving down ({@link #isFalling}) counts; a still source
-     * on the hub or a sheet running across the tops turns nothing.
+     * Water falling onto the wheel from above. Only water actually moving down ({@link #isFalling}) counts; a still
+     * source on the hub or a sheet running across the tops turns nothing.
      */
     private static int fallingStrength(Level level, BlockPos section) {
         return isFalling(level, section.above()) ? STRENGTH_FALLING : 0;

@@ -8,9 +8,9 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Every W-Y soldier jumpsuit texture per sex, like ColonistOutfits for the {@code weyland_yutani_employee}
- * folder. New textures in {@code textures/entity/weyland_yutani_employee/<male|female>/outfit/} join with no code;
- * sorted so every client picks the same one for a soldier.
+ * Every W-Y soldier jumpsuit texture per sex, like ColonistOutfits for the {@code weyland_yutani_employee} folder. New
+ * textures in {@code textures/entity/weyland_yutani_employee/<male|female>/outfit/} join with no code; sorted so every
+ * client picks the same one for a soldier.
  */
 public final class WeylandYutaniEmployeeOutfits {
 

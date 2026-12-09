@@ -19,9 +19,9 @@ import java.util.List;
 /**
  * The cosmetic decor's model renderer: BLib's block renderer plus floor/ceiling mounts and moving parts.
  * <p>
- * After BLib's facing turn, a wall piece on a floor turns +90 degrees about X through the block centre, on a ceiling -90
- * (BLib's UP/DOWN handling cannot also keep the facing). Doors, lids and spinners are turned from the block state each
- * frame; the baked model is shared by the whole design, so bones go back to rest straight after drawing.
+ * After BLib's facing turn, a wall piece on a floor turns +90 degrees about X through the block centre, on a ceiling
+ * -90 (BLib's UP/DOWN handling cannot also keep the facing). Doors, lids and spinners are turned from the block state
+ * each frame; the baked model is shared by the whole design, so bones go back to rest straight after drawing.
  */
 public class CosmeticDecorModelRenderer extends AzBlockEntityModelRenderer<CosmeticBlockEntity> {
 
@@ -63,8 +63,8 @@ public class CosmeticDecorModelRenderer extends AzBlockEntityModelRenderer<Cosme
     }
 
     /**
-     * Bones drawn smaller than their cubes. Cube sizes stay whole pixels, so the assembly bay's two robots keep their real
-     * Working Steve cubes and are drawn at 15/16 about their feet, so their heads sit level with the top rail.
+     * Bones drawn smaller than their cubes. Cube sizes stay whole pixels, so the assembly bay's two robots keep their
+     * real Working Steve cubes and are drawn at 15/16 about their feet, so their heads sit level with the top rail.
      */
     private static final java.util.Map<com.human.common.gameplay.cosmetic.CosmeticDesign, java.util.Map<String, Float>> BONE_SCALES =
         java.util.Map.of(

@@ -11,8 +11,9 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Other mods' inventories that are not vanilla-style containers, for our item pipes on Fabric, through the Transfer API.
- * Each move runs in its own transaction, committed only when real. Storage defaults to top and sides in, bottom out.
+ * Other mods' inventories that are not vanilla-style containers, for our item pipes on Fabric, through the Transfer
+ * API. Each move runs in its own transaction, committed only when real. Storage defaults to top and sides in, bottom
+ * out.
  */
 public final class FabricPipeItemAccess implements PipeItemAccess {
 

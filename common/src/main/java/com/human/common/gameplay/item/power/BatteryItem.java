@@ -77,8 +77,8 @@ public class BatteryItem extends Item {
     }
 
     /**
-     * Draws power from the cell. A nuclear cell drained to zero is consumed: the stack is shrunk in place, so whatever holds
-     * it sees it gone at once.
+     * Draws power from the cell. A nuclear cell drained to zero is consumed: the stack is shrunk in place, so whatever
+     * holds it sees it gone at once.
      *
      * @return how much came (or would come) out
      */

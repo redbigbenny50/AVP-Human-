@@ -80,8 +80,8 @@ public class CryofluidLiquidBlock extends LiquidBlock {
     }
 
     /**
-     * {@code entityInside} runs for every block the entity overlaps, so only one counts: the one at the feet, or the one
-     * at the eyes when the feet are out of it.
+     * {@code entityInside} runs for every block the entity overlaps, so only one counts: the one at the feet, or the
+     * one at the eyes when the feet are out of it.
      */
     private boolean isCountedBlock(Level level, BlockPos pos, LivingEntity living) {
         var feet = living.blockPosition();

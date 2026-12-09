@@ -13,8 +13,8 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Sensing a squadmate caught in avp_predator's net, and whether this marine has a blade to cut it loose. Same
- * shape as the tame-wolf package: find the target, equip the tool, walk over, use it.
+ * Sensing a squadmate caught in avp_predator's net, and whether this marine has a blade to cut it loose. Same shape as
+ * the tame-wolf package: find the target, equip the tool, walk over, use it.
  */
 public class CutFreeSensors {
 

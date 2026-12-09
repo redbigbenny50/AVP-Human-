@@ -22,11 +22,12 @@ public class MarineAnimator extends AzEntityAnimator<Marine> {
     private static final ResourceLocation ANIMATION = HumanResources.entityAnimationLocation(NAME);
 
     /**
-     * Vanilla's crossbow hold ({@code AnimationUtils.animateCrossbowHold}) with every constant negated. Azure bones turn the
-     * opposite way to a vanilla {@code ModelPart} on both axes (BLib's {@code applyHeadRotations} negates head pitch and
-     * yaw too), so vanilla's unflipped constants swung the rifle back over the shoulder.
+     * Vanilla's crossbow hold ({@code AnimationUtils.animateCrossbowHold}) with every constant negated. Azure bones
+     * turn the opposite way to a vanilla {@code ModelPart} on both axes (BLib's {@code applyHeadRotations} negates head
+     * pitch and yaw too), so vanilla's unflipped constants swung the rifle back over the shoulder.
      * <p>
-     * Vanilla's {@code armV = -PI/2 + headV} becomes {@code armA = +PI/2 + headA}: the constant flips, the head term stays.
+     * Vanilla's {@code armV = -PI/2 + headV} becomes {@code armA = +PI/2 + headA}: the constant flips, the head term
+     * stays.
      */
     private static final float FIRING_ARM_YAW_OFFSET = 0.3F;
 
@@ -37,8 +38,8 @@ public class MarineAnimator extends AzEntityAnimator<Marine> {
     private static final float SUPPORT_ARM_PITCH = 1.5F;
 
     /**
-     * Vanilla's crawl stroke ({@code swimAmount > 0} in {@code HumanoidModel.setupAnim}). One stroke is 26 limb-swing units:
-     * 0-14 the arm sweeps over the head, 14-22 it pulls down, 22-26 it recovers.
+     * Vanilla's crawl stroke ({@code swimAmount > 0} in {@code HumanoidModel.setupAnim}). One stroke is 26 limb-swing
+     * units: 0-14 the arm sweeps over the head, 14-22 it pulls down, 22-26 it recovers.
      */
     private static final float SWIM_STROKE_LENGTH = 26.0F;
 
@@ -86,8 +87,8 @@ public class MarineAnimator extends AzEntityAnimator<Marine> {
     }
 
     /**
-     * BLib pose system: the canteen on the marine's back swings a little on its belt clip when the marine runs, turns or
-     * stops. Kept stiff so it never swings into the body; a model without {@code gCantine} skips it.
+     * BLib pose system: the canteen on the marine's back swings a little on its belt clip when the marine runs, turns
+     * or stops. Kept stiff so it never swings into the body; a model without {@code gCantine} skips it.
      */
     @Override
     protected void registerPoseModifiers(AzPoseModifierRegistry<Marine> modifiers) {
@@ -117,13 +118,16 @@ public class MarineAnimator extends AzEntityAnimator<Marine> {
         var leftLeg = boneCache.getBakedModel().getBoneOrNull("gLeftLeg");
         var rightLeg = boneCache.getBakedModel().getBoneOrNull("gRightLeg");
 
-        // Only some branches below write an arm's Y and Z, and a procedural rotation is not undone by the animation, so the
+        // Only some branches below write an arm's Y and Z, and a procedural rotation is not undone by the animation, so
+        // the
         // last Y/Z stuck (arms left raised after swimming or aiming). Each frame starts both arms from their bind pose.
         resetArmTwist(leftArm);
         resetArmTwist(rightArm);
 
-        // The gun hangs off rightHand_Item, a child of gRightArm, so it points wherever that arm points. The aim pose is
-        // vanilla's two-handed ranged hold, driven off the head bone (already resolved by applyHeadRotations) so the muzzle
+        // The gun hangs off rightHand_Item, a child of gRightArm, so it points wherever that arm points. The aim pose
+        // is
+        // vanilla's two-handed ranged hold, driven off the head bone (already resolved by applyHeadRotations) so the
+        // muzzle
         // follows the marine's line of sight, elevation included.
         if (head != null && animatable.isAggressive()) {
             if (rightArm != null) {
@@ -181,9 +185,9 @@ public class MarineAnimator extends AzEntityAnimator<Marine> {
     }
 
     /**
-     * The player's swimming animation, ported from {@code HumanoidModel.setupAnim} and blended in by {@code swimAmount} as
-     * vanilla does. Every X and Y angle is negated and every Z angle is not: an Azure bone turns the opposite way to a
-     * {@code ModelPart} on X and Y, and both compose Z, Y, X in that order.
+     * The player's swimming animation, ported from {@code HumanoidModel.setupAnim} and blended in by {@code swimAmount}
+     * as vanilla does. Every X and Y angle is negated and every Z angle is not: an Azure bone turns the opposite way to
+     * a {@code ModelPart} on X and Y, and both compose Z, Y, X in that order.
      * <p>
      * The arm stroke yields to the aim pose and to a held-item use; the legs and head always take the swim.
      */
@@ -236,8 +240,10 @@ public class MarineAnimator extends AzEntityAnimator<Marine> {
         AzBone leftLeg,
         AzBone rightLeg
     ) {
-        // A pit climb is not a swim stroke: the stroke is timed off walkAnimation, which only advances with sideways movement,
-        // so it froze with an arm in the air. While the synced climb direction is set, a clock-timed climb runs instead.
+        // A pit climb is not a swim stroke: the stroke is timed off walkAnimation, which only advances with sideways
+        // movement,
+        // so it froze with an arm in the air. While the synced climb direction is set, a clock-timed climb runs
+        // instead.
         if (animatable.scrambleDirection.get() >= 0) {
             applyClimb(animatable, partialTicks, leftArm, rightArm, leftLeg, rightLeg);
             return;

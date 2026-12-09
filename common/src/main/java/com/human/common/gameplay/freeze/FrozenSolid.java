@@ -47,8 +47,8 @@ public final class FrozenSolid {
     }
 
     /**
-     * As {@link #tryFreeze} without the health rule (the yautja freeze grenade): any mob that can be frozen solid is, at
-     * once. Never a player or anything cold-immune, and strain rules still apply. avp_predator calls this by name.
+     * As {@link #tryFreeze} without the health rule (the yautja freeze grenade): any mob that can be frozen solid is,
+     * at once. Never a player or anything cold-immune, and strain rules still apply. avp_predator calls this by name.
      * {@return whether it is frozen solid now}
      */
     public static boolean forceFreeze(LivingEntity target) {

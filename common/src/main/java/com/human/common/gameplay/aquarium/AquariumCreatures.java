@@ -15,15 +15,17 @@ import java.util.Map;
 
 /**
  * What can live in an aquarium, decided in one place so the tank, its screen and the re-form agree: any
- * {@link MobBucketItem}, Ben's Sharks bucket items (matched by name, no dependency), a full Specimen Net, or a
- * sea creature's spawn egg. Land mobs' eggs are refused.
+ * {@link MobBucketItem}, Ben's Sharks bucket items (matched by name, no dependency), a full Specimen Net, or a sea
+ * creature's spawn egg. Land mobs' eggs are refused.
  */
 public final class AquariumCreatures {
 
     /** Creatures are drawn about 35% smaller in a tank. */
     public static final float TANK_SCALE = 0.65F;
 
-    /** Ben's Sharks bucket item -&gt; the creature inside (its fish_bucket items have no single creature and stay out). */
+    /**
+     * Ben's Sharks bucket item -&gt; the creature inside (its fish_bucket items have no single creature and stay out).
+     */
     private static final Map<String, String> BENS_SHARKS_BUCKETS = Map.of(
         "benssharks:barracuda_bucket",
         "benssharks:barracuda",

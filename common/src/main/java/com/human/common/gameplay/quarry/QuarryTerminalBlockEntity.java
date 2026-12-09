@@ -321,8 +321,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     public static final int TANK_CAPACITY = 128 * com.human.common.gameplay.fluid.FluidContent.BUCKET;
 
     /**
-     * The internal liquid tank. DRAIN LIQUIDS = COLLECT fills it; pipes empty it (never fill it) through the liquid port
-     * on top of the back-row counter-clockwise block.
+     * The internal liquid tank. DRAIN LIQUIDS = COLLECT fills it; pipes empty it (never fill it) through the liquid
+     * port on top of the back-row counter-clockwise block.
      */
     private final QuarryTank tank = new QuarryTank();
 
@@ -923,7 +923,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
             return 0.0D;
         }
 
-        // The bit rides on top of the layer it is cutting (bottom at layerY + 1), so uncut blocks don't poke through it.
+        // The bit rides on top of the layer it is cutting (bottom at layerY + 1), so uncut blocks don't poke through
+        // it.
         return Math.max(0.0D, startY() + 1.0D - miner.layerY());
     }
 
@@ -1887,8 +1888,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     };
 
     /**
-     * This machine's item port as a plain sided container for other mods' item transport (NeoForge item handler,
-     * Fabric item storage): the same slots and in/out rules as {@link #pipePort()}. Face rules are checked in
+     * This machine's item port as a plain sided container for other mods' item transport (NeoForge item handler, Fabric
+     * item storage): the same slots and in/out rules as {@link #pipePort()}. Face rules are checked in
      * {@code PortViews}.
      */
     private final net.minecraft.world.WorldlyContainer portView = new net.minecraft.world.WorldlyContainer() {
@@ -2063,7 +2064,8 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
                 Math.clamp(tag.getInt("TankAmount"), 0, TANK_CAPACITY)
             );
 
-        // FluidContent counts only the amount as "empty", so an unknown id (read back as the EMPTY fluid) is caught here.
+        // FluidContent counts only the amount as "empty", so an unknown id (read back as the EMPTY fluid) is caught
+        // here.
         tank.setContentSilently(
             tankContent.isEmpty() || tankContent.fluid() == net.minecraft.world.level.material.Fluids.EMPTY
                 ? com.human.common.gameplay.fluid.FluidContent.EMPTY

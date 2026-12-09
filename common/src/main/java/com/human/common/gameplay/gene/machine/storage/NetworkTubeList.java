@@ -92,7 +92,19 @@ public final class NetworkTubeList {
 
     /** The storage and slot listed at {@code index}, or null when the index is stale. */
     public @Nullable GeneStorageNetwork.Member storage(int index) {
-        return index >= 0 && index < storages.size() ? storages.get(index) : null;
+        if (index < 0 || index >= storages.size()) {
+            return null;
+        }
+
+        var member = storages.get(index);
+
+        // The list is refreshed once a second. A storage broken (its tubes leave on the dropped item) or unloaded since
+        // then must not hand out a tube, or the tube would exist twice.
+        if (member instanceof net.minecraft.world.level.block.entity.BlockEntity blockEntity && blockEntity.isRemoved()) {
+            return null;
+        }
+
+        return member;
     }
 
     public int slot(int index) {

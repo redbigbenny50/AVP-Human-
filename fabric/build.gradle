@@ -16,8 +16,12 @@ plugins {
     id 'com.diffplug.spotless'
 }
 
+// EMI is compiled against for this mod's own EMI plugin, but never pulled onto a runtime classpath through another
+// mod's dependencies (avp_alien's pom lists it). Runtime configurations and include only.
 configurations.configureEach {
-    exclude group: 'dev.emi'
+    if (name.toLowerCase().contains('runtime') || name == 'include') {
+        exclude group: 'dev.emi'
+    }
 }
 
 fabricApi {
@@ -134,6 +138,8 @@ dependencies {
 
     // recipeViewer = 'rei' used to do this for you.
     modCompileOnly "me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}"
+    // EMI plugin (com.human.fabric.compat.emi). Compile only; loaded only when EMI is installed.
+    modCompileOnly "dev.emi:emi-fabric:${project.emi_version}"
 
     // Ad Astra + Stellaris, compile-only, for the marine space-hazard sensors (AdAstraHazards / StellarisHazards).
     // Referenced only inside inner classes that never load unless the mod is present; nothing is bundled. The NeoForge

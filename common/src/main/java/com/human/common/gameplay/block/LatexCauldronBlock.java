@@ -76,7 +76,9 @@ public class LatexCauldronBlock extends LayeredCauldronBlock implements WorldlyC
         level.setBlockAndUpdate(pos, state.setValue(CURED, true));
     }
 
-    /** What a pipe or hopper under the cauldron sees: the latex block once cured, nothing before. Built fresh each look. */
+    /**
+     * What a pipe or hopper under the cauldron sees: the latex block once cured, nothing before. Built fresh each look.
+     */
     @Override
     public @NotNull WorldlyContainer getContainer(@NotNull BlockState state, @NotNull LevelAccessor level, @NotNull BlockPos pos) {
         return new Output(level, pos, state.getValue(CURED) ? new ItemStack(CoreBlocks.LATEX_BLOCK.get()) : ItemStack.EMPTY);

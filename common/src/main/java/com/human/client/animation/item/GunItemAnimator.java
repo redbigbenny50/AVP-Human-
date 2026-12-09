@@ -87,8 +87,7 @@ public abstract class GunItemAnimator extends AzItemAnimator {
             case GunAnimationEvents.OLD_PAINLESS_SPIN_LOOP -> OldPainlessAnimationDispatcher.INSTANCE.spinLoop(player, itemStack);
             case GunAnimationEvents.OLD_PAINLESS_SPIN_DOWN -> OldPainlessAnimationDispatcher.INSTANCE.spinDown(player, itemStack);
             case GunAnimationEvents.OLD_PAINLESS_SPIN_UP -> OldPainlessAnimationDispatcher.INSTANCE.spinUp(player, itemStack);
-            default -> {
-            }
+            default -> {}
         }
     }
 }

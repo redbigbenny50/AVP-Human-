@@ -34,7 +34,8 @@ public class GeneReaderItem extends Item {
 
     public GeneReaderItem() {
         super(
-            // Charge replaces durability: recharged on a charging hub, it never breaks. A saved reader's old damage is ignored.
+            // Charge replaces durability: recharged on a charging hub, it never breaks. A saved reader's old damage is
+            // ignored.
             new Properties().stacksTo(1)
                 .component(HumanDataComponents.GENE_READER_MODE.get(), DEFAULT_MODE)
         );
@@ -100,7 +101,8 @@ public class GeneReaderItem extends Item {
         // Everything the reader SCREEN shows (genes, advanced states, integrity, timers), captured now.
         var snapshot = com.human.common.gameplay.gene.reader.GeneReaderSnapshot.capture(interactionTarget);
         snapshot.writeTo(stack);
-        // Reading a living creature profiles its species (and records it as met). It does not discover genes; only the Gene
+        // Reading a living creature profiles its species (and records it as met). It does not discover genes; only the
+        // Gene
         // Analyzer does, and fully only for species profiled here.
         if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
             com.human.common.gameplay.gene.discovery.GeneDiscoveries.profile(serverPlayer, interactionTarget.getType());

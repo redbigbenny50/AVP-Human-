@@ -12,8 +12,8 @@ import java.util.function.Function;
 /**
  * One batch of blocks moved together: Sable building a Create Aeronautics ship out of the world, or landing one
  * (possibly turned by a quarter-turn {@link Rotation}). Block entities arrive with their saved data unchanged, so
- * {@link ShipMoveAware} ones use this to fix positions they name and per-face data. Sable-free: the neoforge Sable
- * hook builds these.
+ * {@link ShipMoveAware} ones use this to fix positions they name and per-face data. Sable-free: the neoforge Sable hook
+ * builds these.
  */
 public final class ShipMove {
 

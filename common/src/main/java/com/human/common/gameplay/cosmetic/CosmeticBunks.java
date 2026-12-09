@@ -113,8 +113,8 @@ public final class CosmeticBunks {
     }
 
     /**
-     * The nearest bunk sleeping block around {@code origin} that no other NPC has claimed and nobody sleeps in, or null.
-     * Only loaded chunks are read, and sections whose palette has no bunk ({@code maybeHas}) are skipped.
+     * The nearest bunk sleeping block around {@code origin} that no other NPC has claimed and nobody sleeps in, or
+     * null. Only loaded chunks are read, and sections whose palette has no bunk ({@code maybeHas}) are skipped.
      */
     public static @Nullable BlockPos findFree(net.minecraft.server.level.ServerLevel level, BlockPos origin, LivingEntity claimant) {
         // Collect bunks first, then test nearest-first and stop at the first free one: one claims lookup, not an entity
@@ -166,7 +166,8 @@ public final class CosmeticBunks {
 
         candidates.sort(java.util.Comparator.comparingDouble(pos -> pos.distSqr(origin)));
 
-        // All relevant claims in one entity search: a claimant is within its search radius of its bunk, and the bunk within
+        // All relevant claims in one entity search: a claimant is within its search radius of its bunk, and the bunk
+        // within
         // ours, so it is within twice that of us.
         var claimed = new java.util.HashSet<BlockPos>();
 

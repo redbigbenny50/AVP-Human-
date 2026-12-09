@@ -45,9 +45,9 @@ import java.util.List;
 
 /**
  * The universal canister: holds up to {@value #CAPACITY_BUCKETS} buckets of any fluid, stored in the
- * {@code fluid_content} component ({@link FluidContent}). A filled one carries custom model data 1 for the filled
- * model (its window tinted by {@code FluidColors}) and stacks to 1; empties stack to 16. Powder snow and milk are
- * not fluids and keep their own canisters.
+ * {@code fluid_content} component ({@link FluidContent}). A filled one carries custom model data 1 for the filled model
+ * (its window tinted by {@code FluidColors}) and stacks to 1; empties stack to 16. Powder snow and milk are not fluids
+ * and keep their own canisters.
  */
 public class UniversalCanisterItem extends Item {
 
@@ -71,8 +71,8 @@ public class UniversalCanisterItem extends Item {
     }
 
     /**
-     * Writes the content and keeps the companions in step: filled stacks to one and shows the filled model; empty
-     * loses them all so it stacks with other empties.
+     * Writes the content and keeps the companions in step: filled stacks to one and shows the filled model; empty loses
+     * them all so it stacks with other empties.
      */
     public static void setContent(ItemStack stack, FluidContent content) {
         if (content.isEmpty()) {
@@ -99,8 +99,8 @@ public class UniversalCanisterItem extends Item {
     }
 
     /**
-     * Every fluid that can go in a canister: a source fluid with a bucket, which filters out technical fluids some
-     * mods register.
+     * Every fluid that can go in a canister: a source fluid with a bucket, which filters out technical fluids some mods
+     * register.
      */
     public static List<Fluid> canisterFluids() {
         var fluids = new ArrayList<Fluid>();

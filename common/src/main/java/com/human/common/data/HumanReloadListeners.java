@@ -23,7 +23,8 @@ public class HumanReloadListeners {
         );
         REGISTRY.register(NukeConversionsReloadListener.DIRECTORY_NAME, NUKE_CONVERSIONS_RELOAD_LISTENER, PackType.SERVER_DATA);
 
-        // Sentry skins live in resource packs beside their textures. Client only, registered behind the distribution check as
+        // Sentry skins live in resource packs beside their textures. Client only, registered behind the distribution
+        // check as
         // BLib does, so a dedicated server never loads the client class.
         if (com.blib.api.BLibAPI.getDistributionType() == com.blib.api.common.mod.v1.model.DistributionEnvironmentType.CLIENT) {
             REGISTRY.register("sentry_skins", com.human.client.skin.SentrySkins.INSTANCE, PackType.CLIENT_RESOURCES);

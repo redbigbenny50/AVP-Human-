@@ -19,8 +19,8 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * An electric hydrator recipe: floods one input with the hydrator's own water, e.g. concrete powder to concrete, dirt to
- * mud. {@code water} (mB, default {@value #DEFAULT_WATER}), {@code count} and {@code time} are optional.
+ * An electric hydrator recipe: floods one input with the hydrator's own water, e.g. concrete powder to concrete, dirt
+ * to mud. {@code water} (mB, default {@value #DEFAULT_WATER}), {@code count} and {@code time} are optional.
  *
  * <pre>
  * { "type": "avp_human:hydrating", "ingredient": { "item": "minecraft:dirt" }, "result": { "id": "minecraft:mud" } }

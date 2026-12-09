@@ -29,7 +29,9 @@ public final class CosmeticModelTables {
     /** Per block (edition): its undyed fabric tint, RGB. */
     public static final Map<String, Integer> FABRIC_DEFAULT;
 
-    /** Per weapon-rack design: its gun mounts as {x, y, z, roll, scale, halfWidth, halfHeight} (model pixels / degrees). */
+    /**
+     * Per weapon-rack design: its gun mounts as {x, y, z, roll, scale, halfWidth, halfHeight} (model pixels / degrees).
+     */
     public static final Map<String, float[][]> SLOTS;
 
     /** Per seating design: its seats as {x, surfaceY, z, turn} (model pixels / degrees from the piece's front). */

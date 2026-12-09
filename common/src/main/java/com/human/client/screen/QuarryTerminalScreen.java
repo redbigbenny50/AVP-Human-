@@ -427,8 +427,8 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
     private static final int REFILL_MAX_Y = 80;
 
     /**
-     * REFILL HOLE: its own START / STOP in the title bar, MIN Y and MAX Y steppers (shift = 10), FILL WITH and the 3 x 3
-     * grid numbered 1-9 in the order it is used, with a note beside it. Drawn dim while REFILL HOLE is off.
+     * REFILL HOLE: its own START / STOP in the title bar, MIN Y and MAX Y steppers (shift = 10), FILL WITH and the 3 x
+     * 3 grid numbered 1-9 in the order it is used, with a note beside it. Drawn dim while REFILL HOLE is off.
      */
     private void refillPanel(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
         var on = menu.data(QuarryTerminalMenu.DATA_REFILL_ON) == 1;
@@ -713,7 +713,8 @@ public class QuarryTerminalScreen extends AbstractContainerScreen<QuarryTerminal
     }
 
     /**
-     * "[41 OF 127] Y [21]" as in the mockup; falls back to "[127/384] Y [-64]" only when a deep dig would overlap LAYER.
+     * "[41 OF 127] Y [21]" as in the mockup; falls back to "[127/384] Y [-64]" only when a deep dig would overlap
+     * LAYER.
      */
     private Component layerValue(int room) {
         var layer = menu.data(QuarryTerminalMenu.DATA_LAYER_OF_CHUNK);

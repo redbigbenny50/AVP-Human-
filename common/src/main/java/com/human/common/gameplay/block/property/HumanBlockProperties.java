@@ -81,7 +81,8 @@ public class HumanBlockProperties {
 
     /**
      * Conducts redstone when the collision shape is a full cube (vanilla's default for solid blocks), overriding the
-     * glass rule copied from vanilla. Full glass blocks carry power like stone; stairs, slabs, panes and the like don't.
+     * glass rule copied from vanilla. Full glass blocks carry power like stone; stairs, slabs, panes and the like
+     * don't.
      */
     private static final Supplier<BlockPropertyBuilder> INDUSTRIAL_GLASS_SUPPLIER = () -> BlockPropertyBuilder.inherit(Blocks.GLASS)
         .requiresCorrectToolForDrops()
@@ -290,8 +291,9 @@ public class HumanBlockProperties {
         );
 
     /**
-     * Padding, built to wool's numbers without inheriting from it: inheriting copied wool's {@code ignitedByLava()} flag,
-     * which can't be cleared, so lava and fire burned padding away. Colour, instrument, strength and sound match wool.
+     * Padding, built to wool's numbers without inheriting from it: inheriting copied wool's {@code ignitedByLava()}
+     * flag, which can't be cleared, so lava and fire burned padding away. Colour, instrument, strength and sound match
+     * wool.
      */
     public static final Map<DyeColor, BlockPropertyBuilder> DYE_COLOR_TO_PADDING_PROPERTIES = Arrays.stream(DyeColor.values())
         .collect(

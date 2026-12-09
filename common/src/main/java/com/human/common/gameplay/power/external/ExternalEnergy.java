@@ -6,9 +6,9 @@ import net.minecraft.server.level.ServerLevel;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Other mods' energy blocks, seen from our cables. Our grid is FE-compatible 1:1, so a cable can power another
- * mod's block, be powered by it, or both. Each loader installs its half (NeoForge energy capability, Team Reborn
- * Energy on Fabric); until then nothing external is found.
+ * Other mods' energy blocks, seen from our cables. Our grid is FE-compatible 1:1, so a cable can power another mod's
+ * block, be powered by it, or both. Each loader installs its half (NeoForge energy capability, Team Reborn Energy on
+ * Fabric); until then nothing external is found.
  */
 public interface ExternalEnergy {
 
@@ -40,8 +40,8 @@ public interface ExternalEnergy {
     Port open(ServerLevel level, BlockPos pos, Direction side);
 
     /**
-     * Whether a block could hold energy at all (it needs a block entity). Checked before opening a port: each port
-     * on NeoForge registers a capability cache, so skipping air and stone keeps grid rebuilds cheap.
+     * Whether a block could hold energy at all (it needs a block entity). Checked before opening a port: each port on
+     * NeoForge registers a capability cache, so skipping air and stone keeps grid rebuilds cheap.
      */
     static boolean mayHoldEnergy(net.minecraft.world.level.Level level, BlockPos pos) {
         var state = level.getBlockState(pos);

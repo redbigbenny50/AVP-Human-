@@ -4,9 +4,9 @@ import com.human.common.gameplay.block.entity.machine.ElectricMachineBlockEntity
 import net.minecraft.client.Minecraft;
 
 /**
- * The client side of a machine: its own animation clock and working sound. The tick a machine is seen to start
- * working is recorded, so its animation and sound start at frame 0 and machines never animate in lockstep. Reads
- * only the synced block state.
+ * The client side of a machine: its own animation clock and working sound. The tick a machine is seen to start working
+ * is recorded, so its animation and sound start at frame 0 and machines never animate in lockstep. Reads only the
+ * synced block state.
  */
 public final class MachineClientHooks {
 

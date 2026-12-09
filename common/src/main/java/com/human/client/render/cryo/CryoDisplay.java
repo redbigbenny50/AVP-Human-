@@ -58,9 +58,9 @@ public final class CryoDisplay {
     }
 
     /**
-     * The copy's frozen pose as drawn: the posed model's box {minX, minY, minZ, maxX, maxY, maxZ} in model space (blocks,
-     * before the body's turn and the mob's scale), measured by {@link CryoPose}. The tank fits the specimen by this, not
-     * its hitbox, since a curled queen is taller than her hitbox.
+     * The copy's frozen pose as drawn: the posed model's box {minX, minY, minZ, maxX, maxY, maxZ} in model space
+     * (blocks, before the body's turn and the mob's scale), measured by {@link CryoPose}. The tank fits the specimen by
+     * this, not its hitbox, since a curled queen is taller than her hitbox.
      */
     private static final Map<Entity, float[]> BOUNDS = new WeakHashMap<>();
 

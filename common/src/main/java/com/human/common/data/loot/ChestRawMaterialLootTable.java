@@ -18,10 +18,10 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import java.util.function.Function;
 
 /**
- * Sibling mods' items are reached through tags, not by name: one unknown item id fails the whole table at load,
- * and avp_alien and avp_predator are optional. {@code BLibLootItemModLoadedCondition} only runs at roll time, so it
- * cannot stop that; it is kept so the pool does not roll when the mod is absent. Tag members are optional. Do not
- * use {@code TagEntry.expandTag}: expanded entries skip {@code decorate} and drop the set-count function.
+ * Sibling mods' items are reached through tags, not by name: one unknown item id fails the whole table at load, and
+ * avp_alien and avp_predator are optional. {@code BLibLootItemModLoadedCondition} only runs at roll time, so it cannot
+ * stop that; it is kept so the pool does not roll when the mod is absent. Tag members are optional. Do not use
+ * {@code TagEntry.expandTag}: expanded entries skip {@code decorate} and drop the set-count function.
  */
 public class ChestRawMaterialLootTable {
 

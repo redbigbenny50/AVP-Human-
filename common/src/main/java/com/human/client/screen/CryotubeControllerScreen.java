@@ -811,8 +811,8 @@ public class CryotubeControllerScreen extends AbstractContainerScreen<CryotubeCo
     private int geneLineCount;
 
     /**
-     * The hive row shows a short nickname and clicking it copies the full lineage id. Where the row was drawn this frame
-     * (screen coords, x0 = -1 when not shown), the full id, and when it was last copied (for the COPIED flash).
+     * The hive row shows a short nickname and clicking it copies the full lineage id. Where the row was drawn this
+     * frame (screen coords, x0 = -1 when not shown), the full id, and when it was last copied (for the COPIED flash).
      */
     private int hiveX0 = -1;
 

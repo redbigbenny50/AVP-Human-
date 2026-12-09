@@ -113,8 +113,8 @@ public class BatteryBlock extends PowerNodeEntityBlock<BatteryBlockEntity> {
     }
 
     /**
-     * The armoured upgrade mines as slowly as obsidian ({@value #ARMORED_HARDNESS} hardness), scaling vanilla's progress
-     * so tools, enchantments and effects still count. Blast resistance is in
+     * The armoured upgrade mines as slowly as obsidian ({@value #ARMORED_HARDNESS} hardness), scaling vanilla's
+     * progress so tools, enchantments and effects still count. Blast resistance is in
      * {@code MixinExplosionDamageCalculator_ArmoredBattery}.
      */
     @Override

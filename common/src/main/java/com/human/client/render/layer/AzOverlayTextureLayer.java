@@ -10,9 +10,9 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.function.Function;
 
 /**
- * Re-renders the whole model with a second texture laid over the first. A layer cannot swap the baked model, so
- * the overlay must use the model's own UV space (transparent except where it paints). Animated textures still
- * work: the mcmeta drives the frame.
+ * Re-renders the whole model with a second texture laid over the first. A layer cannot swap the baked model, so the
+ * overlay must use the model's own UV space (transparent except where it paints). Animated textures still work: the
+ * mcmeta drives the frame.
  */
 public class AzOverlayTextureLayer<K, T> implements AzRenderLayer<K, T> {
 
@@ -39,7 +39,8 @@ public class AzOverlayTextureLayer<K, T> implements AzRenderLayer<K, T> {
             return;
         }
 
-        // entityCutout: alpha-tested, so transparent pixels write no depth (translucent left a hollow shell), and culled
+        // entityCutout: alpha-tested, so transparent pixels write no depth (translucent left a hollow shell), and
+        // culled
         // like the base pass (NoCull drew the interior over the exterior).
         var renderType = emissive ? RenderType.eyes(texture) : RenderType.entityCutout(texture);
 

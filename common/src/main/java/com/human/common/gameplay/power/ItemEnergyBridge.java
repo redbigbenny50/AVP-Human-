@@ -3,9 +3,9 @@ package com.human.common.gameplay.power;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Pushes FE into an item held by one of our machines, ours or any other mod's. A loader hook because common has no
- * item energy API: NeoForge uses its capability, Fabric would need Team Reborn Energy (not a dependency yet). With no
- * bridge installed, items are held but nothing transfers, so Fabric charges nothing for now.
+ * Pushes FE into an item held by one of our machines, ours or any other mod's. A loader hook because common has no item
+ * energy API: NeoForge uses its capability, Fabric would need Team Reborn Energy (not a dependency yet). With no bridge
+ * installed, items are held but nothing transfers, so Fabric charges nothing for now.
  */
 public final class ItemEnergyBridge {
 

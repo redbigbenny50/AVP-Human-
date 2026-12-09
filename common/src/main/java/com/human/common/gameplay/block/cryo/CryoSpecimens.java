@@ -201,8 +201,8 @@ public final class CryoSpecimens {
 
     /**
      * Draws genes from a frozen specimen with a syringe, under the donor's usual recovery time. The specimen is rebuilt
-     * from the tank's data (never added to the world), drawn from by the live-mob rule ({@link
-     * com.human.common.gameplay.item.SyringeItem#extract}), and saved back with its recovery time.
+     * from the tank's data (never added to the world), drawn from by the live-mob rule
+     * ({@link com.human.common.gameplay.item.SyringeItem#extract}), and saved back with its recovery time.
      */
     public static void drawSample(
         net.minecraft.server.level.ServerLevel level,

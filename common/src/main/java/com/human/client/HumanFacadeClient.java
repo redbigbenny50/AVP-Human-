@@ -13,8 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 /**
- * Plastic facades on the client: the cutout layer (the frame has see-through gaps) and the JEI / REI / EMI
- * information page. The stonecutter recipes show in each viewer's own stonecutter tab.
+ * Plastic facades on the client: the cutout layer (the frame has see-through gaps) and the JEI / REI / EMI information
+ * page. The stonecutter recipes show in each viewer's own stonecutter tab.
  */
 public final class HumanFacadeClient {
 

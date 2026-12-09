@@ -49,7 +49,8 @@ public final class CosmeticFabricColors {
             }
         }
         registered = true;
-        // The sink's basin water uses vanilla's still water texture on tint index 1, coloured by the biome like real water.
+        // The sink's basin water uses vanilla's still water texture on tint index 1, coloured by the biome like real
+        // water.
         if (!water.isEmpty()) {
             colors.register(
                 (state, level, pos, tintIndex) -> tintIndex != 1

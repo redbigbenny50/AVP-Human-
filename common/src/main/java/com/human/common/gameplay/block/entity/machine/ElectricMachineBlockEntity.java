@@ -43,9 +43,9 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * A tier-1 electric machine; {@link ElectricMachineKind} says which and {@link
- * com.human.common.gameplay.machine.MachineLogic} holds what each does. Draws power only on ticks where a job can
- * progress; a tick without power just waits. Power enters at {@link ElectricMachineKind#powerSide}.
+ * A tier-1 electric machine; {@link ElectricMachineKind} says which and
+ * {@link com.human.common.gameplay.machine.MachineLogic} holds what each does. Draws power only on ticks where a job
+ * can progress; a tick without power just waits. Power enters at {@link ElectricMachineKind#powerSide}.
  * <p>
  * The WORKING light holds for {@value #WORKING_GRACE_TICKS} ticks after a job, so a steady feed is one block-state
  * change rather than one per item (each change remeshes the chunk for watching clients).
@@ -82,8 +82,8 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     public static final int DATA_REDSTONE = 7;
 
     /**
-     * The item port modes: six faces packed two bits each ({@link
-     * com.human.common.gameplay.machine.MachinePorts#pack}).
+     * The item port modes: six faces packed two bits each
+     * ({@link com.human.common.gameplay.machine.MachinePorts#pack}).
      */
     public static final int DATA_PORTS_ITEMS = 8;
 

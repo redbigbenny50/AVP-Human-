@@ -128,8 +128,8 @@ public final class MarineAlienTruce {
 
     /**
      * {@return whether the truce spares {@code other} from this marine} True for a yautja while the truce holds, unless
-     * that yautja has a marine as its target: avp_predator drops marine targets during the truce, so one that keeps
-     * one isn't honouring it.
+     * that yautja has a marine as its target: avp_predator drops marine targets during the truce, so one that keeps one
+     * isn't honouring it.
      *
      * @param marine the marine
      * @param other  the candidate
@@ -153,8 +153,8 @@ public final class MarineAlienTruce {
             || entity instanceof com.human.common.gameplay.entity.living.dog.MarineDog;
     }
 
-    /** USCM soldiers take part in the truce; Weyland-Yutani soldiers do not. */
+    /** Whether this soldier's faction joins the truce (SoldierFactions: USCM yes, Weyland-Yutani no). */
     private static boolean takesPart(Marine marine) {
-        return marine.faction() == com.human.common.gameplay.fabrication.Faction.USCM;
+        return com.human.common.gameplay.entity.living.human.soldier.SoldierFactions.of(marine.faction()).joinsAlienTruce();
     }
 }

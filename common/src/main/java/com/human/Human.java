@@ -7,13 +7,6 @@ import com.human.common.data.HumanReloadListeners;
 import com.human.common.data.fixer.migration.HumanDataMigrations;
 import com.human.common.gameplay.entity.living.human.marine.ai.MarineGOAP;
 import com.human.common.gameplay.gene.Genes;
-import com.human.common.gameplay.level.patrol.impl.ApePatrolSpawnHandle;
-import com.human.common.gameplay.level.patrol.impl.MarinePatrolSpawnHandle;
-import com.human.common.gameplay.level.patrol.impl.TacticalMarinePatrolSpawnHandle;
-import com.human.common.gameplay.level.patrol.impl.WYCPatrolSpawnHandle;
-import com.human.common.gameplay.level.patrol.impl.WYEPatrolSpawnHandle;
-import com.human.common.gameplay.level.patrol.impl.WYSOCPatrolSpawnHandle;
-import com.human.common.gameplay.level.patrol.impl.WYSOEPatrolSpawnHandle;
 import com.human.common.gameplay.power.PowerSystem;
 import com.human.common.gameplay.worldgen.biome.NukedAshPlacement;
 import com.human.common.gameplay.worldgen.structure.HumanCommissaryVillagerHouseInjector;
@@ -236,12 +229,18 @@ public class Human {
         MOD.events().onCommonSetup().register(HumanCauldronInteractions::initialize);
 
         MOD.events().onServerStarting().register(HumanCommissaryVillagerHouseInjector::inject);
-        // The power grids hold block entities, which hold their level; without this a closed single-player world stays in
+        // The power grids hold block entities, which hold their level; without this a closed single-player world stays
+        // in
         // memory for the rest of the session.
         MOD.events().onServerStopped().register(server -> com.human.common.gameplay.power.PowerSystem.clear());
+        MOD.events().onServerStopped().register(server -> {
+            com.human.common.gameplay.entity.living.human.soldier.HumanFactionRelations.clear();
+            com.human.common.gameplay.item.CaptureCordTether.clear();
+        });
         MOD.events().onServerStopped().register(server -> com.human.common.gameplay.gene.machine.storage.GeneStorageNetwork.clear());
         MOD.events().onServerStarting().register(Human::injectVillagerGifts);
-        // What every mob can drop (the specimen jar's organic test) is read at server start and after each datapack reload,
+        // What every mob can drop (the specimen jar's organic test) is read at server start and after each datapack
+        // reload,
         // never on a player's click.
         MOD.events().onServerStarted().register(com.human.common.gameplay.gene.LootGenes::serverStarted);
         MOD.events().onServerStopped().register(server -> com.human.common.gameplay.gene.LootGenes.serverStopped());
@@ -251,8 +250,8 @@ public class Human {
     }
 
     /**
-     * Adds a 20-tick set effect and tops it up only when within 5 ticks of ending; re-adding it every tick sent an effect
-     * update 20 times a second. A stronger or longer one from elsewhere (a potion) is left alone.
+     * Adds a 20-tick set effect and tops it up only when within 5 ticks of ending; re-adding it every tick sent an
+     * effect update 20 times a second. A stronger or longer one from elsewhere (a potion) is left alone.
      */
     private static void keepSetEffect(LivingEntity entity, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect) {
         var current = entity.getEffect(effect);
@@ -267,7 +266,8 @@ public class Human {
             return;
         }
 
-        // Runs for every living entity every tick; nearly all of them wear no helmet, so one emptiness check skips the tag
+        // Runs for every living entity every tick; nearly all of them wear no helmet, so one emptiness check skips the
+        // tag
         // lookups below.
         if (livingEntity.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
             return;
@@ -275,7 +275,8 @@ public class Human {
 
         if (BLibEntityPredicates.hasFullArmorSetMatching(livingEntity, itemStack -> itemStack.is(HumanItemTags.WY_APE_ARMOR))) {
             keepSetEffect(livingEntity, MobEffects.FIRE_RESISTANCE);
-            // The weight of the plate, like the MK50. Short and topped up, so it lapses within a second of a piece coming off.
+            // The weight of the plate, like the MK50. Short and topped up, so it lapses within a second of a piece
+            // coming off.
             keepSetEffect(livingEntity, MobEffects.MOVEMENT_SLOWDOWN);
         }
 
@@ -303,13 +304,8 @@ public class Human {
         if (!level.isClientSide && level.dimension() == Level.OVERWORLD) {
             var serverLevel = (ServerLevel) level;
 
-            MarinePatrolSpawnHandle.INSTANCE.tick(serverLevel);
-            TacticalMarinePatrolSpawnHandle.INSTANCE.tick(serverLevel);
-            ApePatrolSpawnHandle.INSTANCE.tick(serverLevel);
-            WYCPatrolSpawnHandle.INSTANCE.tick(serverLevel);
-            WYEPatrolSpawnHandle.INSTANCE.tick(serverLevel);
-            WYSOCPatrolSpawnHandle.INSTANCE.tick(serverLevel);
-            WYSOEPatrolSpawnHandle.INSTANCE.tick(serverLevel);
+            // Every patrol, from the one list in SoldierPatrols.
+            com.human.common.gameplay.level.patrol.SoldierPatrols.tick(serverLevel);
         }
     }
 

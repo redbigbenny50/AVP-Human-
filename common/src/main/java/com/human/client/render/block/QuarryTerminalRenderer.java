@@ -293,7 +293,8 @@ public class QuarryTerminalRenderer extends AzBlockEntityRenderer<QuarryTerminal
     /**
      * Housing vent smoke and digging effects at the bit, client only, once per tick within {@link #EFFECT_RANGE} while
      * the screen says WORKING. Uses always-visible particles because vanilla drops ordinary ones over 32 blocks from
-     * the camera; that path skips the Particles setting, so it is applied here (Decreased = fewer, Minimal = bursts only).
+     * the camera; that path skips the Particles setting, so it is applied here (Decreased = fewer, Minimal = bursts
+     * only).
      */
     private static void effects(QuarryTerminalBlockEntity terminal, net.minecraft.world.phys.Vec3 headAt, double depth) {
         var level = terminal.getLevel();

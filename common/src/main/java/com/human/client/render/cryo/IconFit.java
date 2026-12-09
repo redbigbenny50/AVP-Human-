@@ -22,8 +22,8 @@ public final class IconFit {
     private static final float MARGIN = 0.88F;
 
     /**
-     * A frame never shows less than this many blocks, so small specimens (eggs) stay small and only bigger mobs are shrunk
-     * to fit.
+     * A frame never shows less than this many blocks, so small specimens (eggs) stay small and only bigger mobs are
+     * shrunk to fit.
      */
     private static final float MIN_BLOCKS_SHOWN = 2.0F;
 
@@ -74,8 +74,8 @@ public final class IconFit {
     ) {}
 
     /**
-     * The model's on-screen extent: measured facing the viewer and at both ends of the mouse turn, combined. Fitting the
-     * turned extents keeps long-tailed mobs as large as possible and stops the size changing as the mouse moves.
+     * The model's on-screen extent: measured facing the viewer and at both ends of the mouse turn, combined. Fitting
+     * the turned extents keeps long-tailed mobs as large as possible and stops the size changing as the mouse moves.
      */
     private static Bounds boundsFor(LivingEntity mob) {
         var now = System.currentTimeMillis();

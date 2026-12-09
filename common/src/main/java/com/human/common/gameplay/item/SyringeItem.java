@@ -65,7 +65,8 @@ public class SyringeItem extends Item {
                 }
 
                 // A player injects themselves with a filled syringe in INJECT mode used in the air: a temporary 3-day
-                // infusion (see PlayerGeneInfusion), with no integrity cost. An empty cleansed syringe used the same way just
+                // infusion (see PlayerGeneInfusion), with no integrity cost. An empty cleansed syringe used the same
+                // way just
                 // ends the infusion.
                 if (
                     mode == SyringeMode.INJECT
@@ -154,8 +155,8 @@ public class SyringeItem extends Item {
     }
 
     /**
-     * The name the gene reader gave this sample (SAMPLE-COW-3), also how the reader's history recognises it. Null
-     * until read.
+     * The name the gene reader gave this sample (SAMPLE-COW-3), also how the reader's history recognises it. Null until
+     * read.
      */
     private static final String SAMPLE_ID = "avp_human_sample_id";
 
@@ -277,7 +278,8 @@ public class SyringeItem extends Item {
                 var geneCarrier = (GeneCarrier) interactionTarget;
                 var targetContainer = geneCarrier.getOrCreateGeneManager().getGeneContainer();
 
-                // Injected genes sleep in the mob and wake in its offspring (each still capped). An injected mutation instead
+                // Injected genes sleep in the mob and wake in its offspring (each still capped). An injected mutation
+                // instead
                 // locks in as ENGINEERED at once, replacing any engineered gene in that category.
                 var sleeping = new java.util.ArrayList<GeneBonusDataEntry>();
                 for (var entry : syringeContents.geneBonusDataEntries()) {
@@ -383,9 +385,9 @@ public class SyringeItem extends Item {
     }
 
     /**
-     * Draws a sample from {@code interactionTarget} into the syringe in {@code usedHand}: the one EXTRACT rule for
-     * live mobs and cryotank specimens (one sample per syringe, the donor's recovery time, genes, loot genes,
-     * mutations, defects, discovery count, donor id). A frozen specimen gets no hurt flash or sound.
+     * Draws a sample from {@code interactionTarget} into the syringe in {@code usedHand}: the one EXTRACT rule for live
+     * mobs and cryotank specimens (one sample per syringe, the donor's recovery time, genes, loot genes, mutations,
+     * defects, discovery count, donor id). A frozen specimen gets no hurt flash or sound.
      *
      * @return true if a sample was drawn (so a frozen specimen's new recovery time must be stored in its tank)
      */

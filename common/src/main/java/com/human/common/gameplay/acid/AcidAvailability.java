@@ -11,8 +11,8 @@ import java.util.Set;
 /**
  * Everything made from xeno blood needs avp_alien. Without it these are hidden from the creative tabs and every recipe
  * viewer and their recipes do not load (they still work if given by command): the acid tanks, the three acid buckets
- * and fluids, and the resonator, whose whole purpose is avp_alien's xenos. The press recipes that make the acids carry a
- * mod-loaded condition in their JSON.
+ * and fluids, and the resonator, whose whole purpose is avp_alien's xenos. The press recipes that make the acids carry
+ * a mod-loaded condition in their JSON.
  */
 public final class AcidAvailability {
 

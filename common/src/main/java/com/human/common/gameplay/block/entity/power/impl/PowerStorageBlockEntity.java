@@ -12,9 +12,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Everything a power store does, shared by the {@code battery} and the {@code charging_hub}: store modes, the
- * transfer cap, the device name, and charge that survives being broken. The transfer cap is per store, not per
- * wire (wires have no limit): it stops one store swallowing a grid's surplus or dumping its charge in one tick.
+ * Everything a power store does, shared by the {@code battery} and the {@code charging_hub}: store modes, the transfer
+ * cap, the device name, and charge that survives being broken. The transfer cap is per store, not per wire (wires have
+ * no limit): it stops one store swallowing a grid's surplus or dumping its charge in one tick.
  */
 public abstract class PowerStorageBlockEntity extends PowerNodeBlockEntity implements PowerNode.PowerStore {
 
@@ -58,8 +58,8 @@ public abstract class PowerStorageBlockEntity extends PowerNodeBlockEntity imple
     }
 
     /**
-     * Whether the grid may charge this store right now. Always true here; a battery with the redstone upgrade can
-     * say no.
+     * Whether the grid may charge this store right now. Always true here; a battery with the redstone upgrade can say
+     * no.
      */
     protected boolean canCharge() {
         return true;

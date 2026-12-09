@@ -29,6 +29,8 @@ public class MarineGearDecoratorUtil {
     public static void equipArmorItem(Marine marine, ArmorItem armorItem) {
         var slot = armorItem.getEquipmentSlot();
         var itemStack = new ItemStack(armorItem, 1);
+        // Issued kit, like the guns: it keeps vanilla's drop chance on death, while a player's own armour always drops.
+        itemStack.set(HumanDataComponents.MARINE_OWNED.get(), true);
 
         marine.setItemSlot(slot, itemStack);
     }

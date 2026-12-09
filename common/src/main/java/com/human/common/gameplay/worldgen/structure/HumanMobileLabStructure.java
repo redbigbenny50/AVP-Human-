@@ -39,8 +39,8 @@ public class HumanMobileLabStructure extends JigsawBackedStructure {
     );
 
     /**
-     * The old mobile lab is a xenomorph site, so it only appears with avp_alien. The cryo mobile lab shares this placement
-     * but is a Cryotech's workplace, and sets this to false.
+     * The old mobile lab is a xenomorph site, so it only appears with avp_alien. The cryo mobile lab shares this
+     * placement but is a Cryotech's workplace, and sets this to false.
      */
     private final boolean requiresAlien;
 

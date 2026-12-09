@@ -11,10 +11,10 @@ import net.minecraft.core.Direction;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Any {@link FluidEndpoint} as Fabric Transfer API storage for one face. Changes are snapshotted and saved/synced
- * only when the outermost transaction commits. 81 droplets per millibucket, in {@code long} (a full 5x5x32 tank
- * overflows an int); transfers round down to whole millibuckets. Face rules are asked at each transfer, never
- * cached - see {@link FluidEndpoint}.
+ * Any {@link FluidEndpoint} as Fabric Transfer API storage for one face. Changes are snapshotted and saved/synced only
+ * when the outermost transaction commits. 81 droplets per millibucket, in {@code long} (a full 5x5x32 tank overflows an
+ * int); transfers round down to whole millibuckets. Face rules are asked at each transfer, never cached - see
+ * {@link FluidEndpoint}.
  */
 public final class FabricFluidEndpointStorage extends SnapshotParticipant<FluidContent> implements SingleSlotStorage<FluidVariant> {
 

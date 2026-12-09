@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Holding a wiring tool, a click wires the block (or says why not) instead of opening its screen. Vanilla asks the block
- * first (useItemOn, then useWithoutItem) and the item last, so any block with a screen opened before the tool was
+ * Holding a wiring tool, a click wires the block (or says why not) instead of opening its screen. Vanilla asks the
+ * block first (useItemOn, then useWithoutItem) and the item last, so any block with a screen opened before the tool was
  * asked. Returning SKIP_DEFAULT_BLOCK_INTERACTION sends the click straight to WiringToolItem.useOn on both sides.
  */
 @Mixin(BlockBehaviour.BlockStateBase.class)

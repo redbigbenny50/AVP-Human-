@@ -54,7 +54,7 @@ public final class HumanGeneReader {
                 C2SSyringeLabelPayload.TYPE,
                 C2SSyringeLabelPayload.CODEC,
                 (payload, player) -> {
-                    if (player.containerMenu instanceof GeneReaderMenu menu) {
+                    if (player.containerMenu instanceof GeneReaderMenu menu && menu.stillValid(player)) {
                         menu.setLabel(payload.label());
                     }
                 }

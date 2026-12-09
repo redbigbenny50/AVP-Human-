@@ -31,8 +31,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The fuse panel, a wireless hub fed at the back. It stores nothing and has no idle draw: each tick it asks the grid for
- * what its bound devices ask for. Up to {@value #BASE_DEVICES} devices plus {@value #DEVICES_PER_CARD} per capacity
+ * The fuse panel, a wireless hub fed at the back. It stores nothing and has no idle draw: each tick it asks the grid
+ * for what its bound devices ask for. Up to {@value #BASE_DEVICES} devices plus {@value #DEVICES_PER_CARD} per capacity
  * card, within {@value #RANGE} blocks, each bound to one panel with the wiring tool. Sentry turrets are entities, kept
  * by id and paid first. At most {@value #MAX_DEVICES_EVER} lookups a tick; unloaded devices are skipped.
  */
@@ -169,7 +169,13 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
         var kept = new ArrayList<BlockPos>();
 
         for (var device : devices) {
-            var now = com.human.common.gameplay.worldgen.structure.StructurePlacement.relink(worldPosition, device, devicesFromOffsets, mirror, rotation);
+            var now = com.human.common.gameplay.worldgen.structure.StructurePlacement.relink(
+                worldPosition,
+                device,
+                devicesFromOffsets,
+                mirror,
+                rotation
+            );
 
             if (now != null) {
                 kept.add(now);

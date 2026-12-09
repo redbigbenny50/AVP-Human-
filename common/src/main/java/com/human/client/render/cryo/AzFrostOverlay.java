@@ -12,17 +12,17 @@ import org.joml.Matrix4f;
 import java.util.function.Function;
 
 /**
- * The frost overlay on BLib-rendered specimens (every xenomorph), built like avp_predator's {@code AzNetOverlay}:
- * the posed geometry is re-drawn with this texture through {@code reRender}, skipping zero-thickness cubes, with
- * the armour render type so it sits on the surface without z-fighting.
+ * The frost overlay on BLib-rendered specimens (every xenomorph), built like avp_predator's {@code AzNetOverlay}: the
+ * posed geometry is re-drawn with this texture through {@code reRender}, skipping zero-thickness cubes, with the armour
+ * render type so it sits on the surface without z-fighting.
  */
 public final class AzFrostOverlay {
 
     public static final ResourceLocation TEXTURE = HumanResources.location("textures/entity/cryo_frost.png");
 
     /**
-     * Translucent so the specimen's details show through. The frost art carries its own soft transparency; this
-     * colour only takes it down to 70% overall.
+     * Translucent so the specimen's details show through. The frost art carries its own soft transparency; this colour
+     * only takes it down to 70% overall.
      */
     public static final int FROST_COLOUR = 0xB3FFFFFF;
 

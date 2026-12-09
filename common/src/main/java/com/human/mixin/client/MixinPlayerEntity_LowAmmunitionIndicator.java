@@ -64,8 +64,11 @@ public abstract class MixinPlayerEntity_LowAmmunitionIndicator extends LivingEnt
         setDisplayStateForAmmunitionState(currentAmmunition, maximumAmmunition);
 
         var currentTime = System.currentTimeMillis();
-        // Update at once when the state changes, otherwise every second, since displays fade over time.
-        var shouldUpdate = currentDisplayState != previousDisplayState || currentTime - lastUpdateTimeMillis >= 1000L;
+        var changed = currentDisplayState != previousDisplayState;
+        // Update at once when the state changes. A warning is refreshed every second, since it fades; plenty of ammo
+        // shows nothing, and re-sending that empty text would wipe other action-bar messages (overheat warnings).
+        var shouldUpdate = changed
+            || currentDisplayState != AmmunitionIndicatorUtil.DisplayState.NOTHING && currentTime - lastUpdateTimeMillis >= 1000L;
 
         if (!shouldUpdate) {
             return;

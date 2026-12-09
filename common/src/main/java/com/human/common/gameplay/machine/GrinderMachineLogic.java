@@ -12,8 +12,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The grinder: one input, up to nine outputs ({@link GrinderRecipe}) - ores to two dusts, coal to carbon, the sediment
- * chain. Anything with no grinding recipe is decrafted to its ingredients, scaled by durability ({@link
- * GrinderDecrafting}); grinding recipes always win.
+ * chain. Anything with no grinding recipe is decrafted to its ingredients, scaled by durability
+ * ({@link GrinderDecrafting}); grinding recipes always win.
  * <p>
  * A job only starts when every output it could make fits, chance outputs included, so a lucky roll is never lost.
  */

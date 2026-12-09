@@ -74,8 +74,8 @@ public class EmbryoUtil {
 
     /**
      * Gives a host-born embryo its genes. The parasite line passes in full (dormant genes waking); the host passes
-     * {@code hostShare} of its stats, species values plus any genes it carries. The host's integrity carries over unscaled,
-     * but facehugging itself adds no integrity cost the way an injection does.
+     * {@code hostShare} of its stats, species values plus any genes it carries. The host's integrity carries over
+     * unscaled, but facehugging itself adds no integrity cost the way an injection does.
      */
     public static void applyGenesToEmbryo(
         EntityType<?> hostType,

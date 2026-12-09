@@ -12,8 +12,8 @@ public class HumanStructureSets {
 
     /**
      * The salts are the structure datapack's values reduced modulo Integer.MAX_VALUE: several exceed an int, and
-     * {@code ExtraCodecs.NON_NEGATIVE_INT} would reject the whole set. Spacing and separation match the pack. Changing a
-     * salt or spacing re-rolls where these generate in ungenerated chunks.
+     * {@code ExtraCodecs.NON_NEGATIVE_INT} would reject the whole set. Spacing and separation match the pack. Changing
+     * a salt or spacing re-rolls where these generate in ungenerated chunks.
      */
     public static void bootstrap(BootstrapContext<StructureSet> registry) {
         var structureLookup = registry.lookup(Registries.STRUCTURE);

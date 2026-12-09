@@ -11,9 +11,9 @@ import java.util.function.BiPredicate;
 
 /**
  * One marine's target scan: which enemies it can see, nearest first. Cheap rules run first, then survivors are
- * sight-checked nearest first, stopping at {@link #MAX_VISIBLE_TARGETS} in sight or {@link #MAX_SIGHT_CHECKS}
- * raycasts. Reused for {@link #SCAN_INTERVAL_TICKS} ticks (dropping dead targets), rescanned at once when hit or
- * when the list empties; scan ticks are staggered by entity id. Server thread only. Switched off by
+ * sight-checked nearest first, stopping at {@link #MAX_VISIBLE_TARGETS} in sight or {@link #MAX_SIGHT_CHECKS} raycasts.
+ * Reused for {@link #SCAN_INTERVAL_TICKS} ticks (dropping dead targets), rescanned at once when hit or when the list
+ * empties; scan ticks are staggered by entity id. Server thread only. Switched off by
  * {@code /gamerule humanMarineTargetScanCap false}.
  */
 public final class MarineTargetScan {
@@ -65,7 +65,8 @@ public final class MarineTargetScan {
 
             var stillThere = withoutTheDead(targets);
 
-            // Rescan the moment a held list runs out so the next target is found now. A list that was already empty waits
+            // Rescan the moment a held list runs out so the next target is found now. A list that was already empty
+            // waits
             // for the interval, or a quiet camp would scan every tick.
             if (!stillThere.isEmpty()) {
                 targets = stillThere;

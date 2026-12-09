@@ -18,9 +18,9 @@ import java.util.HashSet;
 import java.util.List;
 
 /**
- * The Gene Splicer's work: up to {@value #MAX_GENES} genes per syringe; a gene already in it is refused (stacking
- * doses is the Recombinator's job); at most one mutation per category, with a warning; defect tubes allowed with
- * a warning. The result is labelled SPLICED and the tubes come back empty. Takes 6 seconds plus 2 per gene.
+ * The Gene Splicer's work: up to {@value #MAX_GENES} genes per syringe; a gene already in it is refused (stacking doses
+ * is the Recombinator's job); at most one mutation per category, with a warning; defect tubes allowed with a warning.
+ * The result is labelled SPLICED and the tubes come back empty. Takes 6 seconds plus 2 per gene.
  */
 public final class GeneSplicing {
 

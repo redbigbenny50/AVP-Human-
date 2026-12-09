@@ -11,8 +11,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Objects;
 
 /**
- * Client-side state for the smart HUD: when the tracker last powered on and how far through its boot sweep it is.
- * Timed in wall-clock milliseconds, not ticks, so the sweep stays smooth at high frame rates. State lives here so the
+ * Client-side state for the smart HUD: when the tracker last powered on and how far through its boot sweep it is. Timed
+ * in wall-clock milliseconds, not ticks, so the sweep stays smooth at high frame rates. State lives here so the
  * renderer stays a pure function of it.
  */
 public final class SmartHudState {
@@ -69,8 +69,8 @@ public final class SmartHudState {
     }
 
     /**
-     * True exactly once per power-on. A flag, not a time window: the renderer runs every frame, so a window would
-     * fire the sound several times.
+     * True exactly once per power-on. A flag, not a time window: the renderer runs every frame, so a window would fire
+     * the sound several times.
      */
     public static boolean consumeBootSound() {
         if (!pendingBootSound) {

@@ -15,9 +15,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Gene Storage screen's menu. The 90 rack slots only sync the rack: they sit off-screen and refuse clicks,
- * since the screen draws the rack itself and every action goes through {@link #clickMenuButton}. Shift-clicking a
- * filled tube stores it. Network figures are refreshed once a second while open.
+ * The Gene Storage screen's menu. The 90 rack slots only sync the rack: they sit off-screen and refuse clicks, since
+ * the screen draws the rack itself and every action goes through {@link #clickMenuButton}. Shift-clicking a filled tube
+ * stores it. Network figures are refreshed once a second while open.
  */
 public class GeneStorageMenu extends AbstractContainerMenu {
 

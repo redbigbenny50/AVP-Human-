@@ -125,9 +125,9 @@ public final class HumanCosmetics {
     }
 
     /**
-     * One block entity type for every cosmetic piece that keeps one (animated designs, storage, the armor stand).
-     * The allowed-block list holds every cosmetic block: 1.21.1 checks it whenever a block entity is made, and a
-     * missing block crashes. CosmeticBlock.newBlockEntity still decides which pieces get one.
+     * One block entity type for every cosmetic piece that keeps one (animated designs, storage, the armor stand). The
+     * allowed-block list holds every cosmetic block: 1.21.1 checks it whenever a block entity is made, and a missing
+     * block crashes. CosmeticBlock.newBlockEntity still decides which pieces get one.
      */
     public static final BLibHolder<BlockEntityType<CosmeticBlockEntity>> DECOR_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.createHolder(
         "cosmetic_decor",

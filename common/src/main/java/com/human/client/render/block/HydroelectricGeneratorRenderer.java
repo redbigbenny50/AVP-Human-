@@ -75,7 +75,8 @@ public class HydroelectricGeneratorRenderer extends AzBlockEntityRenderer<Hydroe
                 .setPrerenderEntry(context -> {
                     var blockEntity = context.animatable();
 
-                    // With gTurbine's [180, 0, 90] roll the wheel spans y -0.50..+1.50 blocks. The block is placed one higher instead of
+                    // With gTurbine's [180, 0, 90] roll the wheel spans y -0.50..+1.50 blocks. The block is placed one
+                    // higher instead of
                     // offsetting the model, so the bottom blade sits at ground level and the hub a block above it.
                     var root = context.bakedModel().getBoneOrNull(ROOT_BONE);
 
@@ -83,7 +84,8 @@ public class HydroelectricGeneratorRenderer extends AzBlockEntityRenderer<Hydroe
                         root.setPosY(MODEL_LIFT_PIXELS);
                     }
 
-                    // The spin is procedural: an animation resets bone state each frame, and both this prerender entry and a layer's
+                    // The spin is procedural: an animation resets bone state each frame, and both this prerender entry
+                    // and a layer's
                     // preRender run before it, so playing clips would wipe the plates' setHidden flags.
                     var turbine = context.bakedModel().getBoneOrNull(TURBINE_BONE);
 
@@ -91,8 +93,10 @@ public class HydroelectricGeneratorRenderer extends AzBlockEntityRenderer<Hydroe
                         turbine.setRotY(spinAngleRadians(blockEntity, context.partialTick()));
                     }
 
-                    // gPanelLeft pairs with the -axle neighbour and gPanelRight with the +axle one, whatever their names suggest.
-                    // Interior sections hide both plates either way, so only the two ends of a wheel show a wrong mapping; check both
+                    // gPanelLeft pairs with the -axle neighbour and gPanelRight with the +axle one, whatever their
+                    // names suggest.
+                    // Interior sections hide both plates either way, so only the two ends of a wheel show a wrong
+                    // mapping; check both
                     // ends before changing this.
                     applyPlateVisibility(context.bakedModel().getBoneOrNull(PANEL_LEFT_BONE), blockEntity, true);
                     applyPlateVisibility(context.bakedModel().getBoneOrNull(PANEL_RIGHT_BONE), blockEntity, false);
@@ -105,9 +109,9 @@ public class HydroelectricGeneratorRenderer extends AzBlockEntityRenderer<Hydroe
     }
 
     /**
-     * Overrides {@code shouldRenderOffScreen}, not NeoForge's {@code getRenderBoundingBox}, which does not exist on Fabric.
-     * The blades reach about two blocks past the centre cube, so without this the far end of a long wheel blinks out at
-     * the screen edge.
+     * Overrides {@code shouldRenderOffScreen}, not NeoForge's {@code getRenderBoundingBox}, which does not exist on
+     * Fabric. The blades reach about two blocks past the centre cube, so without this the far end of a long wheel
+     * blinks out at the screen edge.
      */
     @Override
     public boolean shouldRenderOffScreen(HydroelectricGeneratorBlockEntity blockEntity) {
@@ -150,8 +154,10 @@ public class HydroelectricGeneratorRenderer extends AzBlockEntityRenderer<Hydroe
         var axle = state.getValue(HydroelectricGeneratorBlock.FACING).getClockWise();
         var neighbour = blockEntity.getBlockPos().relative(leftSide ? axle.getOpposite() : axle);
 
-        // A wheel is capped at MAX_SECTIONS, so a longer run is cut into separate wheels, each closing its end with a plate.
-        // "The later of the two along +axle" is the neighbour for the right plate and this section for the left one; a plate
+        // A wheel is capped at MAX_SECTIONS, so a longer run is cut into separate wheels, each closing its end with a
+        // plate.
+        // "The later of the two along +axle" is the neighbour for the right plate and this section for the left one; a
+        // plate
         // hides only when the neighbour is a section and that later one is not itself a wheel start.
         var joined = HydroelectricGeneratorBlockEntity.isSection(level, neighbour, state)
             && !HydroelectricGeneratorBlockEntity.isWheelStart(

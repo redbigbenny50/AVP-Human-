@@ -18,9 +18,9 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * The Geneticist Station, the Geneticist colonist's job site: a steel lab bench that faces the player when
- * placed. Using it opens the cleanser screen - a syringe and a cleanser in, a cleansed syringe out after five
- * seconds (see {@link GeneticistStationMenu}). Keeps nothing: the slots empty back to the player on close.
+ * The Geneticist Station, the Geneticist colonist's job site: a steel lab bench that faces the player when placed.
+ * Using it opens the cleanser screen - a syringe and a cleanser in, a cleansed syringe out after five seconds (see
+ * {@link GeneticistStationMenu}). Keeps nothing: the slots empty back to the player on close.
  */
 public class GeneticistStationBlock extends HorizontalDirectionalBlock {
 

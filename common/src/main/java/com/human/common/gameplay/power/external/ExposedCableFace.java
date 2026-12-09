@@ -4,9 +4,9 @@ import com.human.common.gameplay.power.PowerNode;
 
 /**
  * A cable face that offers energy to another mod's block that only pushes or pulls (Flux Networks plugs, Pipez pipes,
- * many generators). Made only where the cable could not reach into the block itself and the face is not OFF, so
- * nothing connects twice. Two buffers bridge it: pushed-in power waits for the grid as a producer; the outbound buffer
- * is filled at lowest priority, sized to about twice recent demand (at least {@value #MIN_OUTBOUND}, at most
+ * many generators). Made only where the cable could not reach into the block itself and the face is not OFF, so nothing
+ * connects twice. Two buffers bridge it: pushed-in power waits for the grid as a producer; the outbound buffer is
+ * filled at lowest priority, sized to about twice recent demand (at least {@value #MIN_OUTBOUND}, at most
  * {@link ExternalPortNodes#MAX_PER_TICK}). 1 unit = 1 FE; buffered power is lost when the face goes.
  */
 public final class ExposedCableFace {

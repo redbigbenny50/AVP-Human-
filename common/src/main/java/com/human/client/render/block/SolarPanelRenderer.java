@@ -13,8 +13,8 @@ import net.minecraft.util.Mth;
 
 /**
  * The solar panel: one texture per power light, an emissive LED layer, and a panel that tracks the sun. The tilt is
- * computed from world time rather than playing the clip, so /time set, sleeping and day-length mods stay in sync.
- * The baked bones are shared by every panel, which is fine because the tilt is set right before each block renders.
+ * computed from world time rather than playing the clip, so /time set, sleeping and day-length mods stay in sync. The
+ * baked bones are shared by every panel, which is fine because the tilt is set right before each block renders.
  */
 public class SolarPanelRenderer extends AzBlockEntityRenderer<SolarPanelBlockEntity> {
 

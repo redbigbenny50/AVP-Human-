@@ -73,12 +73,15 @@ public abstract class AbstractHuman extends PathfinderMob implements DataUser {
             groundPathNavigation.setCanOpenDoors(true);
         }
 
-        // Vanilla's villager door goal actually opens doors in the path and closes them behind (the line above only plans
-        // through them). Added in the shared constructor, not registerGoals, so no human type can lose it; it runs alongside
+        // Vanilla's villager door goal actually opens doors in the path and closes them behind (the line above only
+        // plans
+        // through them). Added in the shared constructor, not registerGoals, so no human type can lose it; it runs
+        // alongside
         // GOAP. Works on any hand-openable door, including every avp_human metal door (copper door type).
         this.goalSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
 
-        // Colonists, marines and W-Y troops sleep in free bunks at night; added here like the door goal so every type gets it.
+        // Colonists, marines and W-Y troops sleep in free bunks at night; added here like the door goal so every type
+        // gets it.
         this.goalSelector.addGoal(3, new BunkSleepGoal(this));
 
         setPathfindingMalus(PathType.WATER, DEFAULT_WATER_MALUS);
@@ -221,8 +224,8 @@ public abstract class AbstractHuman extends PathfinderMob implements DataUser {
 
     /**
      * Water behaviour lives in {@link HumanWaterMovement}; read its class note before touching anything here.
-     * {@code customServerAiStep} runs inside vanilla's final {@code serverAiStep} before {@code jumpControl.tick()}, so a
-     * jump queued any later is a tick late.
+     * {@code customServerAiStep} runs inside vanilla's final {@code serverAiStep} before {@code jumpControl.tick()}, so
+     * a jump queued any later is a tick late.
      */
     @Override
     protected void customServerAiStep() {
@@ -233,8 +236,8 @@ public abstract class AbstractHuman extends PathfinderMob implements DataUser {
     }
 
     /**
-     * Server side only. The swimming flag and pose are synced, and vanilla's client version (always false for a mob) would
-     * clear the flag locally every tick.
+     * Server side only. The swimming flag and pose are synced, and vanilla's client version (always false for a mob)
+     * would clear the flag locally every tick.
      */
     @Override
     public void updateSwimming() {
@@ -257,8 +260,8 @@ public abstract class AbstractHuman extends PathfinderMob implements DataUser {
     }
 
     /**
-     * The entity this human mirrors in the water, or null to act on its own. A marine returns its allegiance (the hiring
-     * player or its squad leader).
+     * The entity this human mirrors in the water, or null to act on its own. A marine returns its allegiance (the
+     * hiring player or its squad leader).
      */
     public @Nullable LivingEntity getWaterMovementLeaderOrNull() {
         return null;
@@ -276,8 +279,8 @@ public abstract class AbstractHuman extends PathfinderMob implements DataUser {
     }
 
     /**
-     * After the human's own drops, its head (see {@link com.human.common.gameplay.head.HumanHeadDrops}). Vanilla calls this
-     * only when the mob drops loot at all, with its own "killed by a player" flag.
+     * After the human's own drops, its head (see {@link com.human.common.gameplay.head.HumanHeadDrops}). Vanilla calls
+     * this only when the mob drops loot at all, with its own "killed by a player" flag.
      */
     @Override
     protected void dropCustomDeathLoot(
@@ -324,7 +327,8 @@ public abstract class AbstractHuman extends PathfinderMob implements DataUser {
 
     /**
      * Whether a facehugger is on this human's face. avp_alien only switches a hugged mob's AI off once the embryo takes
-     * hold, and a marine's fieldcraft runs outside that AI, so Marine.tick and MarineTargetScan check this to stop firing.
+     * hold, and a marine's fieldcraft runs outside that AI, so Marine.tick and MarineTargetScan check this to stop
+     * firing.
      */
     public static boolean isFacehugged(net.minecraft.world.entity.Entity human) {
         for (var passenger : human.getPassengers()) {

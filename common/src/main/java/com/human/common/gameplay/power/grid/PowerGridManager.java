@@ -148,20 +148,28 @@ public class PowerGridManager {
     }
 
     /**
-     * The first node to wake discovers its network once and registers every power block entity found; later nodes on
-     * a known position only register themselves (O(1)), avoiding a full walk and union per block on chunk load.
+     * The first node to wake discovers its network once and registers every power block entity found; later nodes on a
+     * known position only register themselves (O(1)), avoiding a full walk and union per block on chunk load.
      */
     public void linkOnLoad(Level level, BlockPos pos, PowerNode node) {
         linkPositions(level, pos, node);
     }
 
     private void linkPositions(Level level, BlockPos pos, PowerNode node) {
-        if (dsu.isKnown(pos) && node != null) {
-            registerNode(pos, node);
-            return;
-        }
+        if (dsu.isKnown(pos)) {
+            // A known position whose root has no grid sits on a stale chain: its network was split or rebuilt while
+            // this
+            // part was unloaded. Walking again lets it rejoin the live grid instead of forming a cut-off one of its
+            // own.
+            if (!grids.containsKey(dsu.find(pos))) {
+                linkComponent(level, pos, node);
+                return;
+            }
 
-        if (dsu.isKnown(pos) && node == null) {
+            if (node != null) {
+                registerNode(pos, node);
+            }
+
             return;
         }
 
@@ -223,12 +231,19 @@ public class PowerGridManager {
             if (dsu.isKnown(member)) {
                 var existing = dsu.find(member);
 
-                if (absorbed.isEmpty()) {
+                // Prefer a root that still has a grid over a stale one left by a rebuild.
+                if (absorbed.isEmpty() || !grids.containsKey(root) && grids.containsKey(existing)) {
                     root = existing;
                 }
 
                 absorbed.add(existing);
             }
+        }
+
+        // Only stale roots were found, and the first is not part of this network (often the broken block itself):
+        // root the grid here instead, so the removed spot does not come back as a member.
+        if (!absorbed.isEmpty() && !grids.containsKey(root) && !component.contains(root)) {
+            root = pos;
         }
 
         var grid = grids.computeIfAbsent(root, r -> new PowerGrid());
@@ -246,7 +261,10 @@ public class PowerGridManager {
                 merged.getStores().forEach(grid::add);
             }
 
-            dsu.setParent(other, root);
+            // A stale root with no grid that is not in this network is left out, so a removed spot isn't re-added.
+            if (merged != null || component.contains(other)) {
+                dsu.setParent(other, root);
+            }
         }
 
         for (var member : component) {
@@ -316,6 +334,9 @@ public class PowerGridManager {
             var grid = new PowerGrid();
 
             grids.put(newRoot, grid);
+
+            // Where this walk stopped at unloaded chunks, so the far side rejoins when it loads.
+            frontier.addAll(PowerGridExploreUtil.frontierOf(level, component));
 
             for (var pos : component) {
                 dsu.setParent(pos, newRoot);

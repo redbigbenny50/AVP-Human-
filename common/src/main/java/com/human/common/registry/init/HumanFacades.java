@@ -119,8 +119,9 @@ public final class HumanFacades {
     }
 
     /**
-     * Plastic's own values (stone sound, strength 4, needs the right tool), built fresh because the shared PLASTIC builder
-     * is mutable. No noOcclusion(): FacadeBlock's occlusion switches with the disguise, and noOcclusion would disable that.
+     * Plastic's own values (stone sound, strength 4, needs the right tool), built fresh because the shared PLASTIC
+     * builder is mutable. No noOcclusion(): FacadeBlock's occlusion switches with the disguise, and noOcclusion would
+     * disable that.
      */
     private static BlockPropertyBuilder properties() {
         return BlockPropertyBuilder.of()

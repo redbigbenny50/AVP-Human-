@@ -46,8 +46,8 @@ public final class MarineHuntRules {
     }
 
     /**
-     * The smart-gun HUD's version: the same rule and exclusions except the marine ignore list, so the HUD still boxes an
-     * uncloaked yautja.
+     * The smart-gun HUD's version: the same rule and exclusions except the marine ignore list, so the HUD still boxes
+     * an uncloaked yautja.
      */
     public static boolean isHostileForTargeting(LivingEntity entity) {
         return !isExcluded(entity, false) && isGenericallyHostile(entity);

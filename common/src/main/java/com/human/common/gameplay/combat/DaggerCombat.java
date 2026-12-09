@@ -27,17 +27,17 @@ public class DaggerCombat {
     }
 
     /**
-     * Whether a right-click with the off-hand dagger should stab. False while dual wielding: then both blades are driven
-     * from the attack button. Right-click stabbing is for a player whose main hand holds a pickaxe or torch.
+     * Whether a right-click with the off-hand dagger should stab. False while dual wielding: then both blades are
+     * driven from the attack button. Right-click stabbing is for a player whose main hand holds a pickaxe or torch.
      */
     public static boolean canStabWithOffHand(Player player) {
         return isDagger(player.getOffhandItem()) && !isDualWielding(player);
     }
 
     /**
-     * The attack damage the off-hand stack is worth, computed from the stack. Swapping hands and calling vanilla's attack
-     * would use the main hand's damage, since held-item modifiers only apply once per tick. So the base attribute is taken
-     * without held-item modifiers and the off-hand stack's own modifiers are applied by hand.
+     * The attack damage the off-hand stack is worth, computed from the stack. Swapping hands and calling vanilla's
+     * attack would use the main hand's damage, since held-item modifiers only apply once per tick. So the base
+     * attribute is taken without held-item modifiers and the off-hand stack's own modifiers are applied by hand.
      */
     public static float computeOffHandAttackDamage(Player player) {
         var itemStack = player.getOffhandItem();
@@ -63,7 +63,8 @@ public class DaggerCombat {
             }
         }
 
-        // Stacks declare their modifiers against MAINHAND (where a sword's live), so the slot test above asks for MAINHAND even
+        // Stacks declare their modifiers against MAINHAND (where a sword's live), so the slot test above asks for
+        // MAINHAND even
         // for an off-hand swing; OFFHAND would match nothing.
         var total = (damage + addValue) * (1.0 + multiplyBase) * multiplyTotal;
 

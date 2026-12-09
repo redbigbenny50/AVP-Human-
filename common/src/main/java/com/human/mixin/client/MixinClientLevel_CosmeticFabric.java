@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * On joining a world, registers the dyed cosmetic fabric tint if the colour table was built before the blocks
- * existed (see {@link CosmeticFabricColors}). No chunk is meshed yet, so the tint is there for the first frame.
+ * On joining a world, registers the dyed cosmetic fabric tint if the colour table was built before the blocks existed
+ * (see {@link CosmeticFabricColors}). No chunk is meshed yet, so the tint is there for the first frame.
  */
 @Mixin(ClientLevel.class)
 public class MixinClientLevel_CosmeticFabric {

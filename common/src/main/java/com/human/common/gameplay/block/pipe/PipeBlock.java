@@ -30,8 +30,8 @@ import java.util.Map;
 
 /**
  * Shared by the fluid and item pipes. A pipe holds nothing; its network moves things straight from feeding blocks to
- * accepting ones. Each face is {@link Side#NONE}, {@link Side#PIPE} (same kind only) or {@link Side#PORT}, whose
- * flange a bare-hand click cycles through Auto, Pull, Push, Both and Off.
+ * accepting ones. Each face is {@link Side#NONE}, {@link Side#PIPE} (same kind only) or {@link Side#PORT}, whose flange
+ * a bare-hand click cycles through Auto, Pull, Push, Both and Off.
  * <p>
  * Straight runs get a joiner every 5 pipes; a bend, T or cross is a fitting ({@value #FITTING} in {@link #RUN}) that
  * restarts the count. Each pipe reads the one behind it (west / north / down), so the model draws joiners unaided.
@@ -149,7 +149,8 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Water: waterloggable like a fence, so it can be placed in water and flowing water fills it instead of breaking it.
+    // Water: waterloggable like a fence, so it can be placed in water and flowing water fills it instead of breaking
+    // it.
     // ------------------------------------------------------------------------------------------------------------
 
     @Override
@@ -187,7 +188,10 @@ public abstract class PipeBlock extends BaseEntityBlock implements net.minecraft
     /** Tell this pipe's network something changed here. */
     protected abstract void invalidate(ServerLevel level, BlockPos pos);
 
-    /** The wiring-tool readout for this pipe's network: its ends, their settings and what they do, and why nothing moves. */
+    /**
+     * The wiring-tool readout for this pipe's network: its ends, their settings and what they do, and why nothing
+     * moves.
+     */
     protected abstract java.util.List<net.minecraft.network.chat.Component> diagnose(ServerLevel level, BlockPos pos);
 
     /** @return what this pipe carries, for the readout - "fluid" or "items" */

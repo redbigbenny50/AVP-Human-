@@ -40,9 +40,9 @@ public class FallBackFromAttackTargetAction {
     private static final double RETREAT_SPEED_MODIFIER = 1.15;
 
     /**
-     * How far behind the marine to test the footing before committing to a backpedal. Our own test: vanilla's {@link
-     * net.minecraft.world.entity.ai.control.MoveControl} probe barely leaves the current block, and on a blocked strafe
-     * it walks forward, into the attacker.
+     * How far behind the marine to test the footing before committing to a backpedal. Our own test: vanilla's
+     * {@link net.minecraft.world.entity.ai.control.MoveControl} probe barely leaves the current block, and on a blocked
+     * strafe it walks forward, into the attacker.
      */
     private static final double FOOTING_PROBE_DISTANCE_IN_BLOCKS = 1.5;
 
@@ -155,7 +155,9 @@ public class FallBackFromAttackTargetAction {
         };
     }
 
-    /** The horizontal unit vector from the target to the marine, or null when they are effectively in the same place. */
+    /**
+     * The horizontal unit vector from the target to the marine, or null when they are effectively in the same place.
+     */
     private static Vec3 awayDirectionOrNull(Marine marine, LivingEntity attackTarget) {
         var offset = marine.position().subtract(attackTarget.position());
         var horizontalOffset = new Vec3(offset.x, 0.0, offset.z);

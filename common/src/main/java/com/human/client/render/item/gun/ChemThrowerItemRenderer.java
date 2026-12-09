@@ -17,8 +17,8 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * The chem thrower model with the player-arm rig and the canister skin of whatever vapor is loaded. BLib draws the
- * arm bones as the player's arms in first person and hides them elsewhere, as for the M42A3 and M4RA.
+ * The chem thrower model with the player-arm rig and the canister skin of whatever vapor is loaded. BLib draws the arm
+ * bones as the player's arms in first person and hides them elsewhere, as for the M42A3 and M4RA.
  * <p>
  * Each vapor's skin ({@code textures/item/chem_thrower/<skin>.png}) is transparent except the canister and is drawn as
  * an overlay; with no ammo no canister shows. During a reload it follows {@link ChemThrowerReloading#visibleTank}.

@@ -31,11 +31,10 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The Gene Analyzer's database, sent when a player opens one: every loaded gene (kind, cap, who it applies to,
- * mutation recipe), every species with its genes and biomes, and this player's draw counts. Not discoveries: the
- * client has those and only turns ids it knows into names. Tab-separated lines, {@link #CHUNK} characters per
- * payload: {@code G id kind cap op who category recipe replaces}, {@code S id biomes draws},
- * {@code D species gene value}.
+ * The Gene Analyzer's database, sent when a player opens one: every loaded gene (kind, cap, who it applies to, mutation
+ * recipe), every species with its genes and biomes, and this player's draw counts. Not discoveries: the client has
+ * those and only turns ids it knows into names. Tab-separated lines, {@link #CHUNK} characters per payload:
+ * {@code G id kind cap op who category recipe replaces}, {@code S id biomes draws}, {@code D species gene value}.
  */
 public final class AnalyzerDatabase {
 

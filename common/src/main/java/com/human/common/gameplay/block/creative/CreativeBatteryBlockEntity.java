@@ -7,8 +7,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The Creative Battery: always full, never fills. It gives its grid unlimited power and swallows any amount sent in,
- * so generators can be tested without anything filling up. Creative only: no recipe, screen or upgrades.
+ * The Creative Battery: always full, never fills. It gives its grid unlimited power and swallows any amount sent in, so
+ * generators can be tested without anything filling up. Creative only: no recipe, screen or upgrades.
  */
 public class CreativeBatteryBlockEntity extends PowerNodeBlockEntity implements PowerNode.PowerStore {
 

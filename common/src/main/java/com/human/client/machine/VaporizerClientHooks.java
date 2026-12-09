@@ -7,9 +7,9 @@ import com.human.client.animation.block.VaporizerAnimator;
 import com.human.common.gameplay.block.entity.machine.ElectricMachineBlockEntity;
 
 /**
- * The vaporizer's model animation, driven on the client by the machine's synced working state (the same state its
- * sound follows). BLib drops commands sent before the animator exists, and that is only made the first time the
- * machine is drawn, so a clip counts as played only once an animator exists; until then it is retried every tick.
+ * The vaporizer's model animation, driven on the client by the machine's synced working state (the same state its sound
+ * follows). BLib drops commands sent before the animator exists, and that is only made the first time the machine is
+ * drawn, so a clip counts as played only once an animator exists; until then it is retried every tick.
  */
 public final class VaporizerClientHooks {
 

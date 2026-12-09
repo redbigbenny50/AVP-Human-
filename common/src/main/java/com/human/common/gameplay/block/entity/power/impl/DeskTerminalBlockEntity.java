@@ -43,8 +43,8 @@ public class DeskTerminalBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * No cables. The bottom face connects only when a redstone generator sits directly beneath; the grid joins
-     * touching power blocks without a cable, like stacked batteries.
+     * No cables. The bottom face connects only when a redstone generator sits directly beneath; the grid joins touching
+     * power blocks without a cable, like stacked batteries.
      */
     @Override
     public boolean canConnectOn(Direction direction) {

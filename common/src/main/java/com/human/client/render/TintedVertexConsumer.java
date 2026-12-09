@@ -9,16 +9,16 @@ import net.minecraft.client.renderer.RenderType;
 
 /**
  * A vertex consumer that blends every colour toward a highlight tint, keeping shading readable. Only
- * {@code setColor(int,int,int,int)} is overridden: every other colour method is a default that funnels into it,
- * so overriding them too would tint twice.
+ * {@code setColor(int,int,int,int)} is overridden: every other colour method is a default that funnels into it, so
+ * overriding them too would tint twice.
  */
 public class TintedVertexConsumer implements VertexConsumer {
 
     /**
      * Not final: the buffer underneath can be closed mid-model. Vanilla's buffer source shares one builder between
-     * non-fixed render types, and BLib models switch types per bone; BLib refreshes buffers it can see into, not
-     * this wrapper. So each vertex re-fetches the same render type if the builder stopped building ("Not building!"
-     * crash otherwise).
+     * non-fixed render types, and BLib models switch types per bone; BLib refreshes buffers it can see into, not this
+     * wrapper. So each vertex re-fetches the same render type if the builder stopped building ("Not building!" crash
+     * otherwise).
      */
     private VertexConsumer delegate;
 
@@ -101,8 +101,8 @@ public class TintedVertexConsumer implements VertexConsumer {
     }
 
     /**
-     * Forces full brightness. Vertex colour only multiplies, so on a near-black texture the tint is invisible until
-     * the model is lit. FULL_BRIGHT is 0xF000F0 (block and sky light 15); larger values overrun the lightmap.
+     * Forces full brightness. Vertex colour only multiplies, so on a near-black texture the tint is invisible until the
+     * model is lit. FULL_BRIGHT is 0xF000F0 (block and sky light 15); larger values overrun the lightmap.
      */
     @Override
     public VertexConsumer setUv2(int u, int v) {

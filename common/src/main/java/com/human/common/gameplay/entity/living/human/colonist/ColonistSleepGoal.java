@@ -7,10 +7,10 @@ import net.minecraft.world.level.block.BedBlock;
 import java.util.EnumSet;
 
 /**
- * Night: walk to the colonist's claimed bed ({@link ColonistEntity#tickBedClaim}) and sleep in it; day: get up.
- * Holds MOVE, LOOK and JUMP so wandering and looking goals stand aside; the shared door goal opens doors on the way.
- * Taking damage or losing the bed wakes it (vanilla), and the goal resumes the next night. An occupied bed is waited
- * out, not shared.
+ * Night: walk to the colonist's claimed bed ({@link ColonistEntity#tickBedClaim}) and sleep in it; day: get up. Holds
+ * MOVE, LOOK and JUMP so wandering and looking goals stand aside; the shared door goal opens doors on the way. Taking
+ * damage or losing the bed wakes it (vanilla), and the goal resumes the next night. An occupied bed is waited out, not
+ * shared.
  */
 public class ColonistSleepGoal extends Goal {
 

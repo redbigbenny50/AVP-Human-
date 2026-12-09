@@ -30,10 +30,12 @@ public class MixinItem_GiveRads {
         if (
             // Only want to run this logic server-side.
             level.isClientSide()
-                // The radioactiveItems game rule: off, carried items give no radiation (attacks and the environment still do).
-                || !level.getGameRules().getBoolean(com.human.common.registry.init.HumanGameRules.RADIOACTIVE_ITEMS)
-                // Only run this logic for radiation-emitting items.
+                // Only run this logic for radiation-emitting items. The cheap tag check comes before the rule lookup:
+                // this runs for every carried stack every tick.
                 || !stack.is(HumanItemTags.RADIOACTIVE_ITEMS)
+                // The radioactiveItems game rule: off, carried items give no radiation (attacks and the environment
+                // still do).
+                || !level.getGameRules().getBoolean(com.human.common.registry.init.HumanGameRules.RADIOACTIVE_ITEMS)
                 // Only run this logic if the entity can be irradiated.
                 || !HumanPredicates.canBeIrradiated(entity)
                 // Sanity check + allow compiler to assert entity type to get livingEntity ref access.
@@ -42,8 +44,10 @@ public class MixinItem_GiveRads {
             return;
         }
 
-        // A carried hot item marks the carrier as exposed; the exposure manager turns sustained contact into a rising level
-        // that decays once it is dropped. Strength scales with potency and stack size. Items inside a lead chest are not loose
+        // A carried hot item marks the carrier as exposed; the exposure manager turns sustained contact into a rising
+        // level
+        // that decays once it is dropped. Strength scales with potency and stack size. Items inside a lead chest are
+        // not loose
         // inventory slots, so they never reach this code.
         ((RadiationExposure) livingEntity).avp_human$markRadiationSource(avp_human$radiationRateFor(stack));
     }

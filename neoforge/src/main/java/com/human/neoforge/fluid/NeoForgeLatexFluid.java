@@ -18,9 +18,9 @@ import java.util.function.Supplier;
 
 /**
  * The NeoForge half of liquid latex: the {@code FluidType}, its client textures, and the subclasses carrying the
- * {@code getFluidType()} override common cannot declare. Heavier and thicker than water, no swimming (so you
- * cannot stroke out of a deep pool), drowns you, does not extinguish, no boats.
- * {@link #installFactory()} must be called before {@code Human.initialize()}; see {@link HumanFluidFactory}.
+ * {@code getFluidType()} override common cannot declare. Heavier and thicker than water, no swimming (so you cannot
+ * stroke out of a deep pool), drowns you, does not extinguish, no boats. {@link #installFactory()} must be called
+ * before {@code Human.initialize()}; see {@link HumanFluidFactory}.
  */
 public final class NeoForgeLatexFluid {
 
@@ -53,7 +53,8 @@ public final class NeoForgeLatexFluid {
                 .canSwim(false)
                 .canExtinguish(false)
                 .supportsBoating(false)
-                // 1.0, not the default 0.5: NeoForge scales fall distance by this every tick inside the fluid and Fabric has no
+                // 1.0, not the default 0.5: NeoForge scales fall distance by this every tick inside the fluid and
+                // Fabric has no
                 // such thing. Landings are handled by FluidFallCushion on both loaders.
                 .fallDistanceModifier(1.0F)
         ) {

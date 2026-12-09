@@ -21,8 +21,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * {@code avp_human:fabricating}: an ingredient list for things only a fabricator makes (the W-Y and USCM editions).
- * No crafting grid ever matches one. Format: {@code {"type", "ingredients": [{"ingredient", "count"}, ...], "result"}}.
+ * {@code avp_human:fabricating}: an ingredient list for things only a fabricator makes (the W-Y and USCM editions). No
+ * crafting grid ever matches one. Format: {@code {"type", "ingredients": [{"ingredient", "count"}, ...], "result"}}.
  */
 public class FabricatingRecipe implements Recipe<RecipeInput> {
 

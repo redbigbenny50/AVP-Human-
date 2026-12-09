@@ -62,8 +62,8 @@ public class BestArmorSetTargetSensor {
         }
 
         // TODO: Pick "best" pieces by defense and enchantments, and situational gear: facehugger-resistant helmets,
-        //  slow-falling, sneak-speed or leather boots (powdered snow), fire protection when burning, blast protection
-        //  near imminent explosions.
+        // slow-falling, sneak-speed or leather boots (powdered snow), fire protection when burning, blast protection
+        // near imminent explosions.
         var helmetWorldOption = worldState.getOrDefault(EquipArmorSensors.BEST_HELMET.key(), Option.none());
         var chestplateOption = worldState.getOrDefault(EquipArmorSensors.BEST_CHESTPLATE.key(), Option.none());
         var leggingsOption = worldState.getOrDefault(EquipArmorSensors.BEST_LEGGINGS.key(), Option.none());

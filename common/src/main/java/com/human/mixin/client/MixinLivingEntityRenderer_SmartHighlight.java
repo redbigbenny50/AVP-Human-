@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * The smart tracker's mark on vanilla-style mobs, via the overlay row every {@link LivingEntityRenderer} asks
- * for when drawing the body. BLib models get it from {@code MixinAzRendererPipelineContext_SmartHighlight}.
+ * The smart tracker's mark on vanilla-style mobs, via the overlay row every {@link LivingEntityRenderer} asks for when
+ * drawing the body. BLib models get it from {@code MixinAzRendererPipelineContext_SmartHighlight}.
  */
 @Mixin(LivingEntityRenderer.class)
 public abstract class MixinLivingEntityRenderer_SmartHighlight {

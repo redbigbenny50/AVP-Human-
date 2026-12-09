@@ -19,9 +19,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /**
- * The Uranium Processor - a four-chamber lead centrifuge that turns uranium dust into ingots, on the shared machine code
- * as {@link ElectricMachineKind#URANIUM_PROCESSOR}. Standard (crafted), W-Y and USCM (fabricator only) editions share
- * one block entity type, typed as {@link ElectricMachineBlockEntity} for the shared code and building a
+ * The Uranium Processor - a four-chamber lead centrifuge that turns uranium dust into ingots, on the shared machine
+ * code as {@link ElectricMachineKind#URANIUM_PROCESSOR}. Standard (crafted), W-Y and USCM (fabricator only) editions
+ * share one block entity type, typed as {@link ElectricMachineBlockEntity} for the shared code and building a
  * {@link UraniumProcessorBlockEntity}.
  */
 public final class HumanUraniumProcessor {

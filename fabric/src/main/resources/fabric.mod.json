@@ -26,6 +26,9 @@
     "fabric-datagen": [
       "com.human.fabric.data.HumanDataGenerator"
     ],
+    "emi": [
+      "com.human.fabric.compat.emi.HumanEmiPlugin"
+    ],
     "rei_client": [
       "com.human.client.compat.rei.HumanREIClient"
     ],

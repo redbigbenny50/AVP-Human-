@@ -82,7 +82,7 @@ public class HumanBiomeTagProvider extends FabricTagProvider<Biome> {
             .add(Biomes.SWAMP);
 
         // One biome family per W-Y unit, none shared, and dark forest left to the tactical marine. The APE also turns
-        // up in avp_alien hive territory (ApePatrolSpawnHandle).
+        // up in avp_alien hive territory (SoldierPatrols).
         getOrCreateTagBuilder(HumanBiomeTags.HAS_WY_APE_PATROLS)
             .addOptionalTag(BiomeTags.IS_BADLANDS);
         getOrCreateTagBuilder(HumanBiomeTags.HAS_WY_COMMANDO_PATROLS)

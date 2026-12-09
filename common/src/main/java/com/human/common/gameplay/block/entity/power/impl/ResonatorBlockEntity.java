@@ -49,8 +49,8 @@ public class ResonatorBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * Server: only keeps the ACTIVE block state right, changed only when it flips. The animation plays on the client, so
-     * {@link #clientTick} reads that state and plays the matching clip.
+     * Server: only keeps the ACTIVE block state right, changed only when it flips. The animation plays on the client,
+     * so {@link #clientTick} reads that state and plays the matching clip.
      */
     @Override
     public void unpoweredTick(Level level, BlockPos blockPos, BlockState blockState) {

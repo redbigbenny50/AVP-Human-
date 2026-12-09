@@ -20,8 +20,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The battery's screen: charge, rate, store mode, and four upgrade slots. Buttons use vanilla's
- * {@link #clickMenuButton}; numbers come through {@link ContainerData} as 16-bit values, so every long is four
- * pieces ({@link BatteryBlockEntity#unchunk}).
+ * {@link #clickMenuButton}; numbers come through {@link ContainerData} as 16-bit values, so every long is four pieces
+ * ({@link BatteryBlockEntity#unchunk}).
  */
 public class BatteryMenu extends AbstractContainerMenu {
 
@@ -281,8 +281,8 @@ public class BatteryMenu extends AbstractContainerMenu {
         }
 
         /**
-         * Upgrade cards only, one per slot. A module (anything but capacity and transfer) goes in once; a second copy is
-         * refused.
+         * Upgrade cards only, one per slot. A module (anything but capacity and transfer) goes in once; a second copy
+         * is refused.
          */
         @Override
         public boolean mayPlace(@NotNull ItemStack stack) {

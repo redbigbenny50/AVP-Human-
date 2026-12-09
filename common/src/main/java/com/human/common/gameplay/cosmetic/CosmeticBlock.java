@@ -175,7 +175,9 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock, ne
         }
     }
 
-    /** A trash, recycling or biohazard bin takes items from pipes and hoppers and destroys them; others give nothing. */
+    /**
+     * A trash, recycling or biohazard bin takes items from pipes and hoppers and destroys them; others give nothing.
+     */
     @Override
     public net.minecraft.world.@Nullable WorldlyContainer getContainer(
         @NotNull BlockState state,
@@ -199,8 +201,8 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock, ne
     }
 
     /**
-     * Also asked during construction, before {@link #design} is set, so it falls back to the design handed over
-     * through {@link #BUILDING}.
+     * Also asked during construction, before {@link #design} is set, so it falls back to the design handed over through
+     * {@link #BUILDING}.
      */
     @Override
     protected int cellCount() {
@@ -264,9 +266,9 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock, ne
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * The armor stand: armor goes into its slot, swapping with what is there; an empty hand takes the top-most piece off.
-     * An armor case swaps its whole set with the stand, as on a vanilla armor stand; nothing is dropped or destroyed.
-     * Null for anything else, so other items act as usual.
+     * The armor stand: armor goes into its slot, swapping with what is there; an empty hand takes the top-most piece
+     * off. An armor case swaps its whole set with the stand, as on a vanilla armor stand; nothing is dropped or
+     * destroyed. Null for anything else, so other items act as usual.
      */
     private @org.jetbrains.annotations.Nullable ItemInteractionResult useArmorStand(
         ItemStack stack,
@@ -359,9 +361,9 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock, ne
     }
 
     /**
-     * The specimen jar (see {@link CosmeticJarPlants}): right-click with a plant or an organic item and it is
-     * shown inside; an empty hand empties the jar. The item is NOT used up - it only picks what is shown - so nothing
-     * is given back and nothing drops. Null for anything else, so other items act as usual.
+     * The specimen jar (see {@link CosmeticJarPlants}): right-click with a plant or an organic item and it is shown
+     * inside; an empty hand empties the jar. The item is NOT used up - it only picks what is shown - so nothing is
+     * given back and nothing drops. Null for anything else, so other items act as usual.
      */
     private @org.jetbrains.annotations.Nullable ItemInteractionResult useSpecimenJar(
         ItemStack stack,
@@ -403,8 +405,8 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock, ne
 
     /**
      * A mob in the specimen jar (see {@link JarSpecimens}): a full Specimen Net holding a small land mob puts it in an
-     * empty or item-showing jar; an empty net takes it out. While a mob is inside nothing else goes in or out. Null when
-     * none of this applies, so the jar's item handling runs.
+     * empty or item-showing jar; an empty net takes it out. While a mob is inside nothing else goes in or out. Null
+     * when none of this applies, so the jar's item handling runs.
      */
     private @org.jetbrains.annotations.Nullable ItemInteractionResult useSpecimenJarMob(
         ItemStack stack,
@@ -512,8 +514,8 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock, ne
     }
 
     /**
-     * A broken jar's dropped item carries its mob. If the drop rules give no jar (an explosion), one is added anyway, so
-     * a mob is never lost.
+     * A broken jar's dropped item carries its mob. If the drop rules give no jar (an explosion), one is added anyway,
+     * so a mob is never lost.
      */
     @Override
     protected @NotNull List<ItemStack> getDrops(
@@ -524,8 +526,9 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock, ne
 
         if (
             design != CosmeticDesign.SPECIMEN_JAR
-                || !(params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)
-                    instanceof CosmeticBlockEntity jar)
+                || !(params.getOptionalParameter(
+                    net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY
+                ) instanceof CosmeticBlockEntity jar)
                 || jar.jarMob() == null
         ) {
             return drops;
@@ -1245,7 +1248,9 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock, ne
             var mob = JarSpecimens.fromItem(stack);
 
             if (mob != null) {
-                tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.jar_holds", JarSpecimens.name(mob)).withStyle(ChatFormatting.GRAY));
+                tooltip.add(
+                    Component.translatable("tooltip.avp_human.cosmetic.jar_holds", JarSpecimens.name(mob)).withStyle(ChatFormatting.GRAY)
+                );
                 tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.jar_release_hint").withStyle(ChatFormatting.DARK_GRAY));
             } else {
                 tooltip.add(Component.translatable("tooltip.avp_human.cosmetic.jar_catch_hint").withStyle(ChatFormatting.GRAY));

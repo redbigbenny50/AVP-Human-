@@ -93,7 +93,8 @@ public class NuclearExplosionUtil {
     ) {
         var progressTracker = new ExplosionProgressTracker();
         var nuclearExplosionEffects = new NuclearExplosionEffects();
-        // The callbacks need the Explosion to snapshot it, which only exists after build(); nothing runs before then, so a
+        // The callbacks need the Explosion to snapshot it, which only exists after build(); nothing runs before then,
+        // so a
         // one-slot holder is enough.
         var explosionHolder = new Explosion[1];
         var timerStarted = new boolean[1];
@@ -113,7 +114,8 @@ public class NuclearExplosionUtil {
                     var damage = ExplosionUtil.computeDamage(radius, 5, 1000, distance);
 
                     if (AVPAlien.MOD.isLoaded() && entity instanceof Alien alien) {
-                        // Aberrants are the one strain radiation can hurt, so the blast kills them instead of transmuting them. Through hurt()
+                        // Aberrants are the one strain radiation can hurt, so the blast kills them instead of
+                        // transmuting them. Through hurt()
                         // so their loot tables still fire.
                         if (alien.getVariant() == AlienVariant.ABERRANT) {
                             alien.hurt(level.damageSources().explosion(null), Float.MAX_VALUE);
@@ -143,7 +145,8 @@ public class NuclearExplosionUtil {
                 progressTracker.incrementBlockDestroyCounter();
             })
             .onCycleStart(() -> {
-                // Started on the first cycle, not in onExplosionStart: a resumed explosion never fires the start callback.
+                // Started on the first cycle, not in onExplosionStart: a resumed explosion never fires the start
+                // callback.
                 if (!timerStarted[0]) {
                     timerStarted[0] = true;
 
@@ -183,7 +186,8 @@ public class NuclearExplosionUtil {
 
     /**
      * Picks up any explosion still carving when this dimension was last unloaded. Run from the level tick (there is no
-     * level-load event), once per dimension per server; a set, so loading another world in the same session still works.
+     * level-load event), once per dimension per server; a set, so loading another world in the same session still
+     * works.
      */
     public static void resumeUnfinishedExplosions(Level level) {
         if (level.isClientSide || !(level instanceof ServerLevel serverLevel)) {
@@ -206,7 +210,8 @@ public class NuclearExplosionUtil {
 
         for (var pendingExplosion : savedData.pendingExplosions()) {
             try {
-                // The fallout biome is the only part of the start callback worth repeating: rewriting a biome is harmless and the
+                // The fallout biome is the only part of the start callback worth repeating: rewriting a biome is
+                // harmless and the
                 // original spread may have been cut short. Explosion.resume never fires the rest.
                 NuclearFalloutSpreader.spread(
                     serverLevel,
@@ -222,7 +227,8 @@ public class NuclearExplosionUtil {
                     pendingExplosion.id()
                 ).resume(pendingExplosion.cursorState());
             } catch (RuntimeException exception) {
-                // A snapshot that no longer fits its explosion (crater geometry changed) is discarded rather than retried, so it
+                // A snapshot that no longer fits its explosion (crater geometry changed) is discarded rather than
+                // retried, so it
                 // cannot throw on every load.
                 Human.LOGGER.error(
                     "Could not resume nuclear explosion {} in {}; discarding it.",
@@ -238,8 +244,8 @@ public class NuclearExplosionUtil {
 
     /**
      * The procedural mushroom cloud: a client-rendered cloudlet field derived from a seed, so the entity syncs only
-     * radius, seed and duration. Placed on the surface rather than at the blast centre, so a nuke in a hole does not bury
-     * its own cloud.
+     * radius, seed and duration. Placed on the surface rather than at the blast centre, so a nuke in a hole does not
+     * bury its own cloud.
      */
     private static void spawnMushroomCloud(ServerLevel level, Vec3 center, int radius) {
         var surfaceY = level.getHeight(
@@ -255,8 +261,8 @@ public class NuclearExplosionUtil {
     }
 
     /**
-     * Screen flash and shake, one packet per nearby player per detonation (from {@code onExplosionStart}). Intensities are
-     * client config; zero just renders nothing.
+     * Screen flash and shake, one packet per nearby player per detonation (from {@code onExplosionStart}). Intensities
+     * are client config; zero just renders nothing.
      */
     private static void broadcastClientEffects(ServerLevel level, Vec3 center, int radius) {
         var payload = new S2CNukeEffectPayload(
@@ -278,8 +284,9 @@ public class NuclearExplosionUtil {
 
     /**
      * The blast's radiation dose, added outright to exposure with falloff by squared distance: ground zero reaches
-     * {@link RadiationLevel#FATAL}, anyone inside the radius gets at least level I. Doses stack across blasts (clamped) and
-     * decay normally. {@code canBeIrradiated} still gates it, so sealed suits and radiation-immune entities are spared.
+     * {@link RadiationLevel#FATAL}, anyone inside the radius gets at least level I. Doses stack across blasts (clamped)
+     * and decay normally. {@code canBeIrradiated} still gates it, so sealed suits and radiation-immune entities are
+     * spared.
      */
     private static void applyFalloutDose(Entity entity, double distanceSquared, int radius) {
         if (!(entity instanceof LivingEntity livingEntity) || !HumanPredicates.canBeIrradiated(livingEntity)) {

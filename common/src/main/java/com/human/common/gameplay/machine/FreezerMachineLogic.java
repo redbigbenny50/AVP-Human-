@@ -14,9 +14,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * The freezer. An item in the input slot is frozen first (ice to packed ice); otherwise the fluid in its tank is
- * (a bucket of water to ice). Fluid comes in by pipe on the left face or from a bucket or canister in the input slot
- * (see {@link ElectricMachineBlockEntity}); only fluids it has a recipe for are let in.
+ * The freezer. An item in the input slot is frozen first (ice to packed ice); otherwise the fluid in its tank is (a
+ * bucket of water to ice). Fluid comes in by pipe on the left face or from a bucket or canister in the input slot (see
+ * {@link ElectricMachineBlockEntity}); only fluids it has a recipe for are let in.
  */
 public final class FreezerMachineLogic implements MachineLogic {
 

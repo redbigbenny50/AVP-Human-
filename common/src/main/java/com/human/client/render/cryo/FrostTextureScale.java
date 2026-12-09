@@ -8,8 +8,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * UV scale that gives the frost texture the same density on every mob (copied from avp_predator's NetTextureScale).
- * The overlay samples through the mob's own UVs, so a bigger sheet stretches it; vanilla is 16 texels per block on every
+ * UV scale that gives the frost texture the same density on every mob (copied from avp_predator's NetTextureScale). The
+ * overlay samples through the mob's own UVs, so a bigger sheet stretches it; vanilla is 16 texels per block on every
  * mob, so scaling by {@code sheetSize / BASELINE} evens it out. Sizes come from the PNG header, read once per texture;
  * an unreadable one falls back to the baseline.
  */

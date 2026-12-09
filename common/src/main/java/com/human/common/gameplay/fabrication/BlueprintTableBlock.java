@@ -13,8 +13,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The blueprint table, also the commissary villager's job site. Needs no power and stores nothing: like a
- * stonecutter, its slots go back to the player when the screen closes.
+ * The blueprint table, also the commissary villager's job site. Needs no power and stores nothing: like a stonecutter,
+ * its slots go back to the player when the screen closes.
  */
 public class BlueprintTableBlock extends Block {
 

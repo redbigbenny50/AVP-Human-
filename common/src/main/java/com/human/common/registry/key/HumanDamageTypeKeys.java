@@ -19,8 +19,8 @@ public class HumanDamageTypeKeys {
     public static final ResourceKey<DamageType> CRYOFLUID = create("cryofluid");
 
     /**
-     * The vapors (chem thrower blast, its lingering cloud, the distributor's fog) ignore armour: the mist reaches the whole
-     * body. All three are in minecraft:bypasses_armor; the liquids keep their own types.
+     * The vapors (chem thrower blast, its lingering cloud, the distributor's fog) ignore armour: the mist reaches the
+     * whole body. All three are in minecraft:bypasses_armor; the liquids keep their own types.
      */
     public static final ResourceKey<DamageType> CRYO_VAPOR = create("cryo_vapor");
 

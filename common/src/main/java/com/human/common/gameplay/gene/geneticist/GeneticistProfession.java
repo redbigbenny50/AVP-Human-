@@ -19,9 +19,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.Map;
 
 /**
- * The Geneticist, worked at the Geneticist Station: lab coat, goggles, a gene reader in hand. Sells syringes, empty gene
- * tubes, the gene reader and the cleanser, then the gene machines' blueprint chips (5 diamonds each), which are printed
- * in a fabricator ({@code recipe/fabricating/gene_*.json}).
+ * The Geneticist, worked at the Geneticist Station: lab coat, goggles, a gene reader in hand. Sells syringes, empty
+ * gene tubes, the gene reader and the cleanser, then the gene machines' blueprint chips (5 diamonds each), which are
+ * printed in a fabricator ({@code recipe/fabricating/gene_*.json}).
  */
 public final class GeneticistProfession implements ColonistProfession {
 

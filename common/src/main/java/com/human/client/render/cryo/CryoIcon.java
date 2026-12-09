@@ -17,8 +17,8 @@ import java.util.WeakHashMap;
 /**
  * The Cryolink screen's specimen icons: the mob's own model drawn with a flat green copy of its texture, held on one
  * idle frame. Each mob gets its own flat texture (visible pixels green, clear pixels clear) so hat layers and fins keep
- * their cut-outs; zero-thickness planes are drawn, since some crests and dreadlocks are built from them. Only copies the
- * screen made itself are drawn this way.
+ * their cut-outs; zero-thickness planes are drawn, since some crests and dreadlocks are built from them. Only copies
+ * the screen made itself are drawn this way.
  */
 public final class CryoIcon {
 
@@ -29,8 +29,8 @@ public final class CryoIcon {
     private static final int GREEN_ABGR = 0xFF8CF56E;
 
     /**
-     * Below this many visible pixels a texture is a layered mob's near-empty base (human/base has only its eyes), so the
-     * whole model gets solid green instead. Real mob textures are far above this.
+     * Below this many visible pixels a texture is a layered mob's near-empty base (human/base has only its eyes), so
+     * the whole model gets solid green instead. Real mob textures are far above this.
      */
     private static final int MIN_VISIBLE_PIXELS = 64;
 

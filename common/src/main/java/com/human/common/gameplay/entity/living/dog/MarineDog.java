@@ -69,12 +69,29 @@ public class MarineDog extends Wolf {
 
         var owner = getOwner();
 
+        // Not found is not dead: entities load chunk by chunk, so the marine may load a tick later or stand in a chunk
+        // that is not loaded. Only after a minute of not finding it is the dog given up on.
+        if (owner == null) {
+            if (++ticksWithoutOwner > OWNER_MISSING_GRACE_TICKS) {
+                discard();
+            }
+
+            return;
+        }
+
+        ticksWithoutOwner = 0;
+
         // A Marine's dog outlives neither its Marine nor a reassignment away from one. This is what stops patrol dogs
         // accumulating in the world forever, which is the reason the rule exists at all.
         if (!(owner instanceof Marine) || !owner.isAlive() || owner.isRemoved()) {
             discard();
         }
     }
+
+    private static final int OWNER_MISSING_GRACE_TICKS = 1200;
+
+    /** Ticks in a row the owner could not be found. Not saved: a reload starts the grace again. */
+    private int ticksWithoutOwner;
 
     @Override
     public ResourceLocation getTexture() {

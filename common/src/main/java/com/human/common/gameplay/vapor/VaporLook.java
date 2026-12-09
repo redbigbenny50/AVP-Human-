@@ -23,7 +23,9 @@ public record VaporLook(
     /** Use the vapor's tank colour ({@link VaporKind#colour}). */
     public static final int TANK_COLOUR = -1;
 
-    /** Cryo mist: cryofluid's light blue (#94C8FA) taken part way to white, a pale icy mist rather than the tank's blue. */
+    /**
+     * Cryo mist: cryofluid's light blue (#94C8FA) taken part way to white, a pale icy mist rather than the tank's blue.
+     */
     public static final int CRYO_MIST = 0xB8D9FC;
 
     /** The colour this vapor's puffs are drawn in. */

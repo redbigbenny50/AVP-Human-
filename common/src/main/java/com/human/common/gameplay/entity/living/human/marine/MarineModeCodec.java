@@ -30,8 +30,8 @@ public final class MarineModeCodec {
 
     /**
      * The base must be a map, not the enum's own encoding: an {@code EnumCodec} yields a bare string that
-     * {@code createField} cannot add a {@code type} key to, so every marine reloaded on its default mode. Each enum
-     * has one INSTANCE, so the {@code type} string is the whole payload.
+     * {@code createField} cannot add a {@code type} key to, so every marine reloaded on its default mode. Each enum has
+     * one INSTANCE, so the {@code type} string is the whole payload.
      */
     public static <T> T encode(
         CodecSchema<T> schema,

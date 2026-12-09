@@ -8,8 +8,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Which mobs the client draws frozen solid. Each report holds for {@link #HOLD_TICKS}; the server repeats them
- * every second while frozen, so a thawed mob loses its frost within two seconds.
+ * Which mobs the client draws frozen solid. Each report holds for {@link #HOLD_TICKS}; the server repeats them every
+ * second while frozen, so a thawed mob loses its frost within two seconds.
  */
 public final class FrozenSolidClient {
 
@@ -20,8 +20,8 @@ public final class FrozenSolidClient {
     private FrozenSolidClient() {}
 
     /**
-     * The world the stored timers belong to (they are game times and entity ids of one world); a world change
-     * clears them so a reused id never looks frozen.
+     * The world the stored timers belong to (they are game times and entity ids of one world); a world change clears
+     * them so a reused id never looks frozen.
      */
     private static java.lang.ref.WeakReference<net.minecraft.world.level.Level> owner = new java.lang.ref.WeakReference<>(null);
 

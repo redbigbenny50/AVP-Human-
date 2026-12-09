@@ -122,8 +122,9 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
     private int workstationReturnCooldown;
 
     /**
-     * The bed this colonist has claimed, or null. Claimed through vanilla's point-of-interest HOME ticket, as a villager
-     * does, so the two never share a bed. Released when the colonist dies or is removed; replaced when the bed breaks.
+     * The bed this colonist has claimed, or null. Claimed through vanilla's point-of-interest HOME ticket, as a
+     * villager does, so the two never share a bed. Released when the colonist dies or is removed; replaced when the bed
+     * breaks.
      */
     private @Nullable BlockPos bedPos;
 
@@ -632,7 +633,8 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
         if (!level().isClientSide && removalReason.shouldDestroy()) {
             releaseBed();
         }
-        // A colonist that is gone, even just unloaded, gives up its station claim; it reclaims it on load if still free.
+        // A colonist that is gone, even just unloaded, gives up its station claim; it reclaims it on load if still
+        // free.
         if (!level().isClientSide) {
             releaseClaim();
         }
@@ -865,7 +867,6 @@ public class ColonistEntity extends AbstractHuman implements Merchant {
         if (walkSpeed != null && walkSpeed.getBaseValue() != WALK_SPEED) {
             walkSpeed.setBaseValue(WALK_SPEED);
         }
-
 
         professionId = compound.contains(NBT_PROFESSION) ? ResourceLocation.tryParse(compound.getString(NBT_PROFESSION)) : null;
         workstationPos = compound.contains(NBT_WORKSTATION) ? BlockPos.of(compound.getLong(NBT_WORKSTATION)) : null;

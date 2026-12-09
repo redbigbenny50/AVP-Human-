@@ -14,11 +14,11 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Panel Padding that joins into a 3x3 Prometheus-style mural on walls, floors and ceilings. Each face shows the
- * mural of its own plane ({@link #PLANE_X}, {@link #PLANE_Y}, {@link #PLANE_Z}): 0 plain, or 1-9 for its piece,
+ * Panel Padding that joins into a 3x3 Prometheus-style mural on walls, floors and ceilings. Each face shows the mural
+ * of its own plane ({@link #PLANE_X}, {@link #PLANE_Y}, {@link #PLANE_Z}): 0 plain, or 1-9 for its piece,
  * {@code 1 + column + 3 * row}. A same-colour run tiles in threes from its lowest corner; leftovers stay plain.
- * Recomputed only on place/remove, writing only changed blocks without neighbour updates. Runs over
- * {@link #MAX_RUN} are left alone.
+ * Recomputed only on place/remove, writing only changed blocks without neighbour updates. Runs over {@link #MAX_RUN}
+ * are left alone.
  */
 public class PanelPaddingMuralBlock extends Block {
 

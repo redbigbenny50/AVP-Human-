@@ -15,9 +15,9 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The gene reader screen's container: the player's inventory and one syringe slot, at the approved mockup's
- * positions. The reader in the hotbar is locked while the screen is open; a syringe left in the slot goes back
- * to the player on close.
+ * The gene reader screen's container: the player's inventory and one syringe slot, at the approved mockup's positions.
+ * The reader in the hotbar is locked while the screen is open; a syringe left in the slot goes back to the player on
+ * close.
  */
 public class GeneReaderMenu extends AbstractContainerMenu {
 
@@ -169,8 +169,8 @@ public class GeneReaderMenu extends AbstractContainerMenu {
     }
 
     /**
-     * Server side, whenever the slot's syringe changes: an unnamed sample becomes SAMPLE-&lt;SPECIES&gt;-&lt;n&gt; (the item
-     * too, unless already named), and goes to the top of this reader's HISTORY.
+     * Server side, whenever the slot's syringe changes: an unnamed sample becomes SAMPLE-&lt;SPECIES&gt;-&lt;n&gt; (the
+     * item too, unless already named), and goes to the top of this reader's HISTORY.
      */
     private void onSyringeChanged() {
         if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)) {

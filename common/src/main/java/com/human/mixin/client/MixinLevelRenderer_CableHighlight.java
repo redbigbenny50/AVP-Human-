@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Draws the wiring tool's cable highlight (CableHighlightDisplay) in world space after the level, like the
- * resonator sphere and quarry hologram. Returns at once unless a wiring tool is in hand.
+ * Draws the wiring tool's cable highlight (CableHighlightDisplay) in world space after the level, like the resonator
+ * sphere and quarry hologram. Returns at once unless a wiring tool is in hand.
  */
 @Mixin(LevelRenderer.class)
 public class MixinLevelRenderer_CableHighlight {

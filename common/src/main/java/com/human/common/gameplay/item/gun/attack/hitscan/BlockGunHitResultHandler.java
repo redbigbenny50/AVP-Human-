@@ -61,6 +61,9 @@ public class BlockGunHitResultHandler {
                 || !level.getGameRules().getBoolean(GameRules.RULE_PROJECTILESCANBREAKBLOCKS)
                 // Only damage blocks if they should be destroyed.
                 || blockState.is(BLibBlockTags.SHOULD_NOT_BE_DESTROYED)
+                // A mob's gunfire (marines, W-Y units) breaks blocks only while mobGriefing is on.
+                || (gunAttackConfig.shooter() instanceof net.minecraft.world.entity.Mob
+                    && !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))
                 || (gunAttackConfig.shooter() instanceof Player player
                     && !Human.MOD.events().preBlockBreak().dispatcher().invoke(level, player, blockPos, blockState))
         ) {

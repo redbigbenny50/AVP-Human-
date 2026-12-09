@@ -25,8 +25,8 @@ import java.util.Locale;
 
 /**
  * The Gene Storage screen, built to the approved mockup's exact positions: header chips, the 10x9 rack drawn as tube
- * glyphs, search, selected-tube and network readouts, quick actions, sort chips, AUTO SORT, inventory and footer.
- * Click a rack cell to select it; shift-click takes it. Search lights matching tubes and dims the rest.
+ * glyphs, search, selected-tube and network readouts, quick actions, sort chips, AUTO SORT, inventory and footer. Click
+ * a rack cell to select it; shift-click takes it. Search lights matching tubes and dims the rest.
  */
 public class GeneStorageScreen extends AbstractContainerScreen<GeneStorageMenu> {
 

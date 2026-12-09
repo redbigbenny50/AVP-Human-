@@ -14,7 +14,8 @@ import java.util.List;
 public class CommissaryTradeLevels {
 
     public static List<VillagerTrades.ItemListing> LEVEL_1 = List.of(
-        // Rations: one emerald, 12 uses, and the reliable source of the cornbread a marine dog is tamed with, so taming never
+        // Rations: one emerald, 12 uses, and the reliable source of the cornbread a marine dog is tamed with, so taming
+        // never
         // waits on a restock.
         (entity, randomSource) -> new MerchantOffer(
             new ItemCost(Items.EMERALD, 1),

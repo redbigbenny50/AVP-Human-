@@ -126,7 +126,8 @@ public class GeneAnalyzerBlock extends HorizontalDirectionalBlock implements Ent
                 level.setBlock(part.fromCore(pos, facing), state.setValue(PART, part), Block.UPDATE_ALL);
             }
         }
-        // The core joined the grid when it was placed, before these blocks existed; cables at their faces can only reach it now.
+        // The core joined the grid when it was placed, before these blocks existed; cables at their faces can only
+        // reach it now.
         if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             com.human.common.gameplay.power.PowerSystem.get(serverLevel).relink(serverLevel, pos);
         }
@@ -270,8 +271,8 @@ public class GeneAnalyzerBlock extends HorizontalDirectionalBlock implements Ent
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * The genetic machines take power from the bottom only, through any bottom block. The core's own faces are its block
-     * entity's ({@code canConnectOn}); this answers for the other blocks.
+     * The genetic machines take power from the bottom only, through any bottom block. The core's own faces are its
+     * block entity's ({@code canConnectOn}); this answers for the other blocks.
      */
     @Override
     public @Nullable BlockPos coreThrough(

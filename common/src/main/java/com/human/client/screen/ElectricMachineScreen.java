@@ -21,11 +21,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The screen for every tier-1 cooking machine: a 176x166 panel per machine, with the bolt indicator filling from
- * the bottom as an item cooks. A left panel holds the priority button, four filter slots (empty = anything) and,
- * for the press, two KEEP switches (a red cross means that output is thrown away). Tank machines draw their
- * fluid at {@link com.human.common.gameplay.machine.ElectricMachineKind.Tank}, using a hand-drawn overlay when
- * one exists, else the fluid's own texture and tint.
+ * The screen for every tier-1 cooking machine: a 176x166 panel per machine, with the bolt indicator filling from the
+ * bottom as an item cooks. A left panel holds the priority button, four filter slots (empty = anything) and, for the
+ * press, two KEEP switches (a red cross means that output is thrown away). Tank machines draw their fluid at
+ * {@link com.human.common.gameplay.machine.ElectricMachineKind.Tank}, using a hand-drawn overlay when one exists, else
+ * the fluid's own texture and tint.
  */
 public class ElectricMachineScreen extends AbstractContainerScreen<ElectricMachineMenu> {
 
@@ -69,8 +69,8 @@ public class ElectricMachineScreen extends AbstractContainerScreen<ElectricMachi
     private static final int SLOT_FILL = 0xFF8B8B8B;
 
     /**
-     * The machine's own area is a MUTHUR screen (the Cryolink palette), so the title on it is drawn in mint.
-     * Everything else stays vanilla.
+     * The machine's own area is a MUTHUR screen (the Cryolink palette), so the title on it is drawn in mint. Everything
+     * else stays vanilla.
      */
     private static final int SCREEN_MINT = 0xFF6EF68D;
 
@@ -326,7 +326,9 @@ public class ElectricMachineScreen extends AbstractContainerScreen<ElectricMachi
         return controls.keyPressed(keyCode) || super.keyPressed(keyCode, scanCode, modifiers);
     }
 
-    /** Clicks on the left panel or side controls are not outside the window; otherwise they would drop the held item. */
+    /**
+     * Clicks on the left panel or side controls are not outside the window; otherwise they would drop the held item.
+     */
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int button) {
         var inPanel = mouseX >= guiLeft + PANEL_X && mouseX < guiLeft && mouseY >= guiTop + PANEL_Y && mouseY < guiTop + PANEL_Y

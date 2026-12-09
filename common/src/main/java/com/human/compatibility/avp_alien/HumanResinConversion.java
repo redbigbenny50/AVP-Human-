@@ -15,10 +15,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
 /**
- * avp_human's heat and cold reach avp_alien's resin: infernium vapor burns ordinary resin to basalt, and cryo (cryofluid,
- * cryo vapor, irradium) freezes nether resin to netherrack, each in the piece's own shape like avp_alien's BurntResin.
- * Veins and webs are destroyed. Found by name (tags and ids), so it needs no compile dependency and does nothing without
- * avp_alien.
+ * avp_human's heat and cold reach avp_alien's resin: infernium vapor burns ordinary resin to basalt, and cryo
+ * (cryofluid, cryo vapor, irradium) freezes nether resin to netherrack, each in the piece's own shape like avp_alien's
+ * BurntResin. Veins and webs are destroyed. Found by name (tags and ids), so it needs no compile dependency and does
+ * nothing without avp_alien.
  */
 public final class HumanResinConversion {
 

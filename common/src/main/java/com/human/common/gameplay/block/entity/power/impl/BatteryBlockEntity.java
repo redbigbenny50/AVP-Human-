@@ -43,8 +43,8 @@ import java.util.UUID;
  * The battery: the full-size store ({@link #CAPACITY} FE), ports on five faces and a charge gauge on the front
  * ({@link BatteryBlock#CHARGE}, re-measured every {@value #GAUGE_INTERVAL_TICKS} ticks). Touching batteries connect
  * without cable. Four upgrade slots: CAPACITY and TRANSFER stack; EMERGENCY reserves the last few percent for Critical
- * machines; REDSTONE ({@link RedstoneControl}); ALARM below a threshold; ARMORED gives obsidian hardness. Upgrades
- * ride along when the battery is broken.
+ * machines; REDSTONE ({@link RedstoneControl}); ALARM below a threshold; ARMORED gives obsidian hardness. Upgrades ride
+ * along when the battery is broken.
  */
 public class BatteryBlockEntity extends PowerStorageBlockEntity implements MenuProvider {
 

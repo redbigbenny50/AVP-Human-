@@ -12,10 +12,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The storage a Cosmetic Crafter reads from, on the fabricator's rules ({@code FabricatorSources}) over all twelve of its
- * blocks: anything touching it, and anything on an item pipe network reached through its item port. Each inventory once,
- * machines left out, unloaded blocks skipped, at most {@value #MAX_SOURCES}. Called while the screen is open (at most
- * twice a second) and when a craft starts or finishes, never per tick.
+ * The storage a Cosmetic Crafter reads from, on the fabricator's rules ({@code FabricatorSources}) over all twelve of
+ * its blocks: anything touching it, and anything on an item pipe network reached through its item port. Each inventory
+ * once, machines left out, unloaded blocks skipped, at most {@value #MAX_SOURCES}. Called while the screen is open (at
+ * most twice a second) and when a craft starts or finishes, never per tick.
  */
 public final class CosmeticCrafterSources {
 
@@ -51,7 +51,8 @@ public final class CosmeticCrafterSources {
                 }
 
                 if (level.getBlockState(neighbour).getBlock() instanceof ItemPipeBlock) {
-                    // A pipe network is reached only through the item port, the one face a pipe visibly connects to. Storage touching the
+                    // A pipe network is reached only through the item port, the one face a pipe visibly connects to.
+                    // Storage touching the
                     // machine directly still counts on any face.
                     if (index != CosmeticCrafterBlock.ITEM_PORT_CELL || direction != facing.getClockWise()) {
                         continue;

@@ -38,8 +38,9 @@ public class HumanProperties {
         }
 
         /**
-         * The Create converters (alternator and electric gearbox), NeoForge with Create only. Defaults give 384 FE/t out
-         * and 512 FE/t in at 256 RPM: whole multiples of 8 and a 75% round trip, like Create Crafts &amp; Additions.
+         * The Create converters (alternator and electric gearbox), NeoForge with Create only. Defaults give 384 FE/t
+         * out and 512 FE/t in at 256 RPM: whole multiples of 8 and a 75% round trip, like Create Crafts &amp;
+         * Additions.
          */
         public static class CreateConverters {
 

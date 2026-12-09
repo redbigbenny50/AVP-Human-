@@ -546,7 +546,8 @@ public final class HumanInfoPages {
                 new String[] { "vaporizer_top", "canister_block", "latex_cauldron", "quarry_containment_field", "specimen_net_full" }
             ).stream().map(ItemStack::new).toList()
         );
-        // Colonist uniforms are colonist-only, like a villager's profession look: no recipe, no creative tab, no drop, and
+        // Colonist uniforms are colonist-only, like a villager's profession look: no recipe, no creative tab, no drop,
+        // and
         // hidden from the recipe viewers here.
         BLibViewers.hide(
             () -> select(

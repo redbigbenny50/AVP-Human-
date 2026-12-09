@@ -21,8 +21,8 @@ import java.util.function.Predicate;
 /**
  * Species gene data for vanilla and avp_human mobs, as the reviewed donor table. Each entry names a gene and the
  * donor's tier; the value comes from the gene's cap ({@link GeneTier#speciesValue}), so re-tuning a cap in
- * {@link Genes} rescales every donor. Undead, constructs, spirits, elementals and bosses carry no genes. Xenomorph
- * data lives in avp_alien, yautja data in avp_predator.
+ * {@link Genes} rescales every donor. Undead, constructs, spirits, elementals and bosses carry no genes. Xenomorph data
+ * lives in avp_alien, yautja data in avp_predator.
  */
 public class GeneBonusDataSubProvider extends GeneBonusDataProvider {
 

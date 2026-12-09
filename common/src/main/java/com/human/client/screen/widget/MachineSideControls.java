@@ -19,8 +19,8 @@ import java.util.List;
 
 /**
  * The machine screen's side buttons: one per field, each opening a small sub-menu (priority, filter, redstone with a
- * card fitted, and the press's outputs). A pop-up is modal: a click outside only closes it, as does Esc. Choices are sent
- * as menu button presses; the server range-checks them and the screen redraws from the synced values.
+ * card fitted, and the press's outputs). A pop-up is modal: a click outside only closes it, as does Esc. Choices are
+ * sent as menu button presses; the server range-checks them and the screen redraws from the synced values.
  */
 public final class MachineSideControls {
 

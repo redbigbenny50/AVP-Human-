@@ -9,8 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Routes the mouse buttons for daggers. Kept apart from the gun controls mixin so changes to one never risk the
- * other.
+ * Routes the mouse buttons for daggers. Kept apart from the gun controls mixin so changes to one never risk the other.
  */
 @Mixin(Minecraft.class)
 public class MixinMinecraft_DaggerControls {

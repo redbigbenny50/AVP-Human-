@@ -57,7 +57,8 @@ public final class QuarryArea {
 
     /**
      * Whether {@code (depth, lateral)} can be added to {@code mask} and still leave an area at most 3 columns wide that
-     * includes the front chunk (lateral 0). The map shows 5 columns because the 3 x 3 may sit one column to either side.
+     * includes the front chunk (lateral 0). The map shows 5 columns because the 3 x 3 may sit one column to either
+     * side.
      */
     public static boolean canAdd(int mask, int depth, int lateral) {
         if (!isCandidate(depth, lateral)) {

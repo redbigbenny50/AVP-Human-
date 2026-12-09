@@ -11,8 +11,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Uranium Processor: a 1x1 shared machine block (facing, states, screen, spill on break). It differs only
- * in being drawn by an animated geo model and having standard (crafted), Weyland-Yutani and USCM editions.
+ * The Uranium Processor: a 1x1 shared machine block (facing, states, screen, spill on break). It differs only in being
+ * drawn by an animated geo model and having standard (crafted), Weyland-Yutani and USCM editions.
  */
 public class UraniumProcessorBlock extends ElectricMachineBlock {
 

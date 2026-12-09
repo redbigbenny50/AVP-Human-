@@ -12,9 +12,9 @@ import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * An open pipe end drawing source fluid from the world, only while that end is set to Pull. Takes a whole bucket
- * every {@value #INTAKE_INTERVAL_TICKS} ticks, removing the source like a bucket, and only when the network can take it.
- * The first fluid taken goes into the end's empty allow filter. Flowing fluid is never taken; nothing is ever placed.
+ * An open pipe end drawing source fluid from the world, only while that end is set to Pull. Takes a whole bucket every
+ * {@value #INTAKE_INTERVAL_TICKS} ticks, removing the source like a bucket, and only when the network can take it. The
+ * first fluid taken goes into the end's empty allow filter. Flowing fluid is never taken; nothing is ever placed.
  */
 public final class FluidIntakePort implements PipeFluidAccess.Port {
 

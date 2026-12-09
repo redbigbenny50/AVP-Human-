@@ -85,7 +85,8 @@ public class ThrownGrenade extends BouncingItemProjectile {
             var interaction = com.human.common.property.HumanPropertyAccess.INSTANCE.get(
                 com.human.common.property.HumanProperties.Weapons.BULLETS_DAMAGE_BLOCKS_ENABLED
             )
-                ? Level.ExplosionInteraction.BLOCK
+                // MOB, not BLOCK: a mob's explosion breaks blocks only while mobGriefing is on.
+                ? Level.ExplosionInteraction.MOB
                 : Level.ExplosionInteraction.NONE;
 
             level.explode(

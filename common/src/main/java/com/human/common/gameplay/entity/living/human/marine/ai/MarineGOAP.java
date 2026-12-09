@@ -733,7 +733,8 @@ public class MarineGOAP {
             || leaderUUIDOption.isSomeAnd(mobTarget.getUUID()::equals)
             // OR is the mob targeting an ally?
             || MarineAllyUtil.isMarineAlly(marine, mobTarget)
-            // OR is it going after a civilian: a villager, a colonist or other friendly human, or a non-creative player.
+            // OR is it going after a civilian: a villager, a colonist or other friendly human, or a non-creative
+            // player.
             || (isCivilian(marine, mobTarget) && !isLawfulDefender(mob));
     }
 

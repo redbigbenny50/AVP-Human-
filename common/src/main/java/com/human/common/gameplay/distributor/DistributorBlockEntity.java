@@ -38,8 +38,8 @@ import org.jetbrains.annotations.Nullable;
  * The distributor, an industrial fog machine. Power, light, priority, cards, ports and fuse panel come from
  * {@link ElectricMachineBlockEntity}. Its 1,000-vapor chamber refills from the top tank (1 mB = 1 vapor) or, only when
  * empty, from a vapor tank in the slot (used up). It pours 1 vapor a tick per {@link DistributorMode} or a MUTHUR
- * command, into a {@link DistributorRoom} scanned on a budget while needed and rescanned on nearby block changes.
- * The room is not saved; it is rebuilt from the world.
+ * command, into a {@link DistributorRoom} scanned on a budget while needed and rescanned on nearby block changes. The
+ * room is not saved; it is rebuilt from the world.
  */
 public class DistributorBlockEntity extends ElectricMachineBlockEntity implements GameEventListener.Provider<DistributorBlockEntity.Listener> {
 
@@ -497,9 +497,9 @@ public class DistributorBlockEntity extends ElectricMachineBlockEntity implement
     }
 
     /**
-     * Marks the room for a rescan when a block within range is placed, broken or changed, or a door or trapdoor opens or
-     * closes. The rescan happens on the next tick that needs the room; changes this misses are caught by the periodic
-     * rescan.
+     * Marks the room for a rescan when a block within range is placed, broken or changed, or a door or trapdoor opens
+     * or closes. The rescan happens on the next tick that needs the room; changes this misses are caught by the
+     * periodic rescan.
      */
     public final class Listener implements GameEventListener {
 

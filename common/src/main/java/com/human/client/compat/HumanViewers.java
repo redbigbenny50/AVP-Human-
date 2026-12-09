@@ -115,7 +115,8 @@ public final class HumanViewers {
                 )
             )
         );
-        // Every coloured plastic but green is made by dyeing another plastic, so this page shows the real start: polymer from
+        // Every coloured plastic but green is made by dyeing another plastic, so this page shows the real start:
+        // polymer from
         // slime balls, then green plastic.
         BLibViewers.registerInfo(
             new com.blib.api.client.viewer.v1.ViewerInfo(

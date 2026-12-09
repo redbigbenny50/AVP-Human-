@@ -86,7 +86,8 @@ public class DeskTerminalScreen extends AbstractContainerScreen<DeskTerminalMenu
 
     @Override
     protected void renderLabels(@NotNull GuiGraphics graphics, int mouseX, int mouseY) {
-        // Everything stays inside the frame: the empty-network sentence wraps (same font and size), and the title and turret
+        // Everything stays inside the frame: the empty-network sentence wraps (same font and size), and the title and
+        // turret
         // names are cut at the frame.
         var inner = imageWidth - 2 * LIST_X;
         graphics.drawString(font, com.human.client.screen.widget.GuiText.fit(font, title, inner), 8, 6, MINT, false);

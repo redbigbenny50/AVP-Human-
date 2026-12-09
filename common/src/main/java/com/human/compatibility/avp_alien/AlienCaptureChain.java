@@ -20,8 +20,8 @@ public final class AlienCaptureChain {
     }
 
     /**
-     * The client's view of the same thing (avp_alien syncs chain holds as {@code CaptureHoldClientState}), so the client
-     * passes the click to the server instead of placing a block. Client only.
+     * The client's view of the same thing (avp_alien syncs chain holds as {@code CaptureHoldClientState}), so the
+     * client passes the click to the server instead of placing a block. Client only.
      */
     public static @Nullable Mob heldByOnClient(net.minecraft.world.level.Level level, Player player) {
         return AVPAlien.MOD.isLoaded() ? ClientImpl.heldBy(level, player) : null;

@@ -6,16 +6,15 @@ import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleVariantStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.world.item.ItemStack;
 import team.reborn.energy.api.EnergyStorage;
 import team.reborn.energy.api.EnergyStorageUtil;
 
 /**
  * The Fabric half of item charging, through Team Reborn Energy. Not {@code ContainerItemContext.withConstant}: its
- * storage is disconnected from the real slot, so the charge is silently discarded. {@code ofSingleSlot} over a
- * storage on our slot is used instead. Each transfer gets its own short transaction, committed only on success.
- * This API is {@code long} throughout, so no int clamp is needed.
+ * storage is disconnected from the real slot, so the charge is silently discarded. {@code ofSingleSlot} over a storage
+ * on our slot is used instead. Each transfer gets its own short transaction, committed only on success. This API is
+ * {@code long} throughout, so no int clamp is needed.
  */
 public final class FabricItemEnergyBridge implements ItemEnergyBridge.Bridge {
 
@@ -103,8 +102,8 @@ public final class FabricItemEnergyBridge implements ItemEnergyBridge.Bridge {
     }
 
     /**
-     * A one-slot storage view over {@link StackSlot}. When the energy API changes the stack's components it swaps
-     * the variant here, and {@link #onFinalCommit} writes it back to our stack; without that the charge vanishes.
+     * A one-slot storage view over {@link StackSlot}. When the energy API changes the stack's components it swaps the
+     * variant here, and {@link #onFinalCommit} writes it back to our stack; without that the charge vanishes.
      */
     private static final class SlotStorage extends SingleVariantStorage<ItemVariant> {
 

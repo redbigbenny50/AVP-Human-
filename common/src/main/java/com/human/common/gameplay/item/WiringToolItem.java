@@ -21,10 +21,10 @@ import java.util.Locale;
 
 /**
  * The wiring tool. Right-click any power block for a power readout of its grid (one snapshot on the click, see
- * {@link PowerGrid#snapshot()}); shift-right-click a machine to switch it off/on, or a battery, hub or generator face to
- * toggle that face's breaker. Fuse panels bind in either order (panel then device, or device then panel; turrets too):
- * a device needs the {@code avp_human:fuse_devices} tag or a hub chip, range and room, and every outcome is reported.
- * Shift-right-click the air clears the selection.
+ * {@link PowerGrid#snapshot()}); shift-right-click a machine to switch it off/on, or a battery, hub or generator face
+ * to toggle that face's breaker. Fuse panels bind in either order (panel then device, or device then panel; turrets
+ * too): a device needs the {@code avp_human:fuse_devices} tag or a hub chip, range and room, and every outcome is
+ * reported. Shift-right-click the air clears the selection.
  */
 public class WiringToolItem extends Item {
 
@@ -70,14 +70,16 @@ public class WiringToolItem extends Item {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
-        // Shift-right-click a resonator to see its field for a few seconds. A plain right-click still binds it to a fuse
+        // Shift-right-click a resonator to see its field for a few seconds. A plain right-click still binds it to a
+        // fuse
         // panel; its only cable face is underneath, so it has no breaker to toggle.
         if (
             player != null && player.isShiftKeyDown()
                 && blockEntity instanceof com.human.common.gameplay.block.entity.power.impl.ResonatorBlockEntity
         ) {
             if (level.isClientSide) {
-                // The sphere is client-only and the charge is spent on the server; the charge component is synced, so the client
+                // The sphere is client-only and the charge is spent on the server; the charge component is synced, so
+                // the client
                 // draws nothing from a flat tool.
                 if (com.human.common.gameplay.item.power.ToolCharge.canUse(player, context.getItemInHand())) {
                     // Through the hook, never the client renderer itself: this class loads on dedicated servers too.
@@ -95,7 +97,8 @@ public class WiringToolItem extends Item {
 
         var isCable = state.getBlock() instanceof CableBlock;
 
-        // The tool never opens the clicked block (see MixinBlockStateBase_WiringToolFirst); a block outside the power system
+        // The tool never opens the clicked block (see MixinBlockStateBase_WiringToolFirst); a block outside the power
+        // system
         // says so instead.
         if (!(blockEntity instanceof PowerNodeBlockEntity) && !isCable) {
             if (!level.isClientSide && player != null) {
@@ -137,7 +140,8 @@ public class WiringToolItem extends Item {
                     return InteractionResult.CONSUME;
                 }
 
-                // Device first: the readout as always, and the device is selected if it can be wired. The readout is the use;
+                // Device first: the readout as always, and the device is selected if it can be wired. The readout is
+                // the use;
                 // selecting is free (the connection pays when it completes).
                 if (!com.human.common.gameplay.item.power.ToolCharge.tryUse(player, tool)) {
                     return InteractionResult.CONSUME;
@@ -169,8 +173,9 @@ public class WiringToolItem extends Item {
     }
 
     /**
-     * Right-click a sentry turret with a panel selected to connect (or disconnect) it, or with nothing selected to select
-     * it. Turrets are entities, so this is the entity interaction; the turret passes tool clicks on (SentryTurret.mobInteract).
+     * Right-click a sentry turret with a panel selected to connect (or disconnect) it, or with nothing selected to
+     * select it. Turrets are entities, so this is the entity interaction; the turret passes tool clicks on
+     * (SentryTurret.mobInteract).
      */
     @Override
     public @NotNull InteractionResult interactLivingEntity(

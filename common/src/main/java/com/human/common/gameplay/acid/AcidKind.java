@@ -38,7 +38,10 @@ public enum AcidKind {
         this.immune = alienBlockTag(immuneTag);
     }
 
-    /** The fluid's id, and its liquid block's: {@code xeno_acid}, {@code nether_xeno_acid}, {@code irradiated_xeno_acid}. */
+    /**
+     * The fluid's id, and its liquid block's: {@code xeno_acid}, {@code nether_xeno_acid},
+     * {@code irradiated_xeno_acid}.
+     */
     public String id() {
         return id;
     }
@@ -49,8 +52,8 @@ public enum AcidKind {
     }
 
     /**
-     * Whether this acid eats {@code state}, by avp_alien's own rule (AcidBlockDamageUtil.canAcidDestroyBlock). Irradiated
-     * acid always takes nether resin, turning it to netherrack.
+     * Whether this acid eats {@code state}, by avp_alien's own rule (AcidBlockDamageUtil.canAcidDestroyBlock).
+     * Irradiated acid always takes nether resin, turning it to netherrack.
      */
     public boolean canEat(BlockState state) {
         if (state.isAir()) {

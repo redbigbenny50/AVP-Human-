@@ -6,9 +6,9 @@ import net.minecraft.world.level.block.SlabBlock;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A slab of coloured industrial glass that tints a beacon beam. Vanilla has no stained slab, and {@link
- * BeaconBeamBlock} is what makes a beacon take a block's colour, so without it the beam would shine white through
- * these.
+ * A slab of coloured industrial glass that tints a beacon beam. Vanilla has no stained slab, and
+ * {@link BeaconBeamBlock} is what makes a beacon take a block's colour, so without it the beam would shine white
+ * through these.
  */
 public class StainedIndustrialGlassSlabBlock extends SlabBlock implements BeaconBeamBlock {
 

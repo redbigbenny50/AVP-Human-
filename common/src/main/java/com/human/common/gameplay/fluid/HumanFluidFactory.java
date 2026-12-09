@@ -5,10 +5,10 @@ import net.minecraft.world.level.material.Fluid;
 import java.util.function.Supplier;
 
 /**
- * Loader hook for fluids. NeoForge needs every fluid to override {@code getFluidType()}, which does not exist in
- * the vanilla API common compiles against, so NeoForge installs subclasses here. It must install them before
- * {@code Human.initialize()} runs the registries, or latex is invisible and physics-less on NeoForge only. Fabric
- * uses the defaults.
+ * Loader hook for fluids. NeoForge needs every fluid to override {@code getFluidType()}, which does not exist in the
+ * vanilla API common compiles against, so NeoForge installs subclasses here. It must install them before
+ * {@code Human.initialize()} runs the registries, or latex is invisible and physics-less on NeoForge only. Fabric uses
+ * the defaults.
  */
 public final class HumanFluidFactory {
 

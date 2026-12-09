@@ -20,8 +20,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The fabricator terminal: 320 x 236, MUTHUR colours, drawn in code, with four tabs along the top. PRINT combines the
- * 8 x 6 catalogue, materials and printing; BLUEPRINTS holds the 16 local slots; STORAGE shows the 48 internal slots or
+ * The fabricator terminal: 320 x 236, MUTHUR colours, drawn in code, with four tabs along the top. PRINT combines the 8
+ * x 6 catalogue, materials and printing; BLUEPRINTS holds the 16 local slots; STORAGE shows the 48 internal slots or
  * the connected storage in an 8-wide scrolling grid; SYSTEM has upgrades, priority and redstone.
  * <p>
  * Labels that did not fit were reworded, never shrunk. Text has no shadow, which smears on the lit buttons.

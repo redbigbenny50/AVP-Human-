@@ -32,7 +32,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * One block class for every tier-1 cooking machine; {@link ElectricMachineKind} says which. The codec's
- * {@link ElectricMachineKind#FURNACE} is never read: block codecs never recreate a registered block, but one is required.
+ * {@link ElectricMachineKind#FURNACE} is never read: block codecs never recreate a registered block, but one is
+ * required.
  */
 public class ElectricMachineBlock extends PowerNodeEntityBlock<ElectricMachineBlockEntity> {
 

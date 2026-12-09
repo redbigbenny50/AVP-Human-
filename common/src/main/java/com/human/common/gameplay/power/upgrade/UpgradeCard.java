@@ -4,9 +4,9 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * Machine and sentry upgrade cards: {@value #SLOTS} slots of one card each. Stackable cards add up across slots,
- * a module counts once (a second copy is refused), and cards in one group (the sentry's ammo cards) cannot be
- * fitted together. Battery cards are {@link BatteryUpgrade}; the hub chip is {@code HubChipItem}.
+ * Machine and sentry upgrade cards: {@value #SLOTS} slots of one card each. Stackable cards add up across slots, a
+ * module counts once (a second copy is refused), and cards in one group (the sentry's ammo cards) cannot be fitted
+ * together. Battery cards are {@link BatteryUpgrade}; the hub chip is {@code HubChipItem}.
  */
 public enum UpgradeCard {
 

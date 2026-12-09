@@ -14,9 +14,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Empties the water out of a finished crater so the sea does not hide it: clears every water block in the
- * cylinder above the crater floor. Each column's top comes from the {@code MOTION_BLOCKING} heightmap, so dry
- * columns cost almost nothing. Budgeted across ticks, after the blast. Water outside the radius may seep back.
+ * Empties the water out of a finished crater so the sea does not hide it: clears every water block in the cylinder
+ * above the crater floor. Each column's top comes from the {@code MOTION_BLOCKING} heightmap, so dry columns cost
+ * almost nothing. Budgeted across ticks, after the blast. Water outside the radius may seep back.
  */
 public class NuclearCraterDrainer {
 

@@ -25,9 +25,9 @@ import java.util.Map;
 
 /**
  * The turning gear on each Create face of the converters: a model turned every frame by Create's kinetic transform, so
- * it matches the network's speed and direction (an animated texture made the pixels jump). Not KineticBlockEntityRenderer
- * on purpose: that draws nothing under Flywheel instancing, and these blocks have no Flywheel visual, so this must
- * always draw.
+ * it matches the network's speed and direction (an animated texture made the pixels jump). Not
+ * KineticBlockEntityRenderer on purpose: that draws nothing under Flywheel instancing, and these blocks have no
+ * Flywheel visual, so this must always draw.
  */
 public class ConverterGearRenderer<T extends KineticBlockEntity> extends SafeBlockEntityRenderer<T> {
 

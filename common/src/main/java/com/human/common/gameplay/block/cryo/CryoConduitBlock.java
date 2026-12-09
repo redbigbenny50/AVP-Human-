@@ -24,9 +24,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * The cryoconduit: like the power cable it is a connection only, linking a cryotube controller to its cryotanks. No
  * ticking and no stored state of its own; the controller walks the conduit when it needs its tanks.
  * <p>
- * Each face is nothing, an arm to the next conduit, or an arm ending in a flange where it seats on a {@link
- * CryoConduitEndpoint}. Flow is one way, so the flange has nothing to switch. Models point north and are turned by the
- * blockstate.
+ * Each face is nothing, an arm to the next conduit, or an arm ending in a flange where it seats on a
+ * {@link CryoConduitEndpoint}. Flow is one way, so the flange has nothing to switch. Models point north and are turned
+ * by the blockstate.
  */
 /**
  * Facade covers, as on cables: right-click with a facade to cover, with a solid block to disguise (or swap) the cover,

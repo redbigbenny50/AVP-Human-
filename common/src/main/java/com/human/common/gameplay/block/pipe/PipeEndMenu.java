@@ -17,9 +17,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * One pipe end's screen (sneak + bare-hand right-click a flange). The mode is a menu button ({@value #BUTTON_MODE}..+4);
- * the filter is edited on the screen and sent whole as a {@link com.human.common.network.packet.C2SPipeFilterPayload},
- * applied by {@link #applyFilter}. The filter lives on the pipe's block entity, which syncs itself to clients.
+ * One pipe end's screen (sneak + bare-hand right-click a flange). The mode is a menu button
+ * ({@value #BUTTON_MODE}..+4); the filter is edited on the screen and sent whole as a
+ * {@link com.human.common.network.packet.C2SPipeFilterPayload}, applied by {@link #applyFilter}. The filter lives on
+ * the pipe's block entity, which syncs itself to clients.
  */
 public class PipeEndMenu extends AbstractContainerMenu {
 

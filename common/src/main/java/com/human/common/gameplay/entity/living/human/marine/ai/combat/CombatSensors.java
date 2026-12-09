@@ -37,7 +37,9 @@ public class CombatSensors {
                 .build()::sense
         );
 
-    /** Refreshed on the same interval as the armour world-item sensors; see EquipArmorSensors.WORLD_ITEM_REFRESH_TICKS. */
+    /**
+     * Refreshed on the same interval as the armour world-item sensors; see EquipArmorSensors.WORLD_ITEM_REFRESH_TICKS.
+     */
     public static final Sensor.Mono<Marine, Option<WeaponStrategyResult<ItemTarget.World>>> BEST_WEAPON_IN_WORLD = Sensors.every(
         com.human.common.gameplay.entity.living.human.marine.ai.equip_armor.EquipArmorSensors.WORLD_ITEM_REFRESH_TICKS,
         Sensors.lazyCompose(

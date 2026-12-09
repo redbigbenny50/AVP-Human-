@@ -22,8 +22,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * What the nuke turns blocks into at the rim of its crater, from data-pack JSON at
- * {@code data/<namespace>/avp_human/nuke_conversions/*.json} ({@code {"conversions":[{"from":..., "to":...}]}}, tags and
- * weighted results allowed). An exact block beats a tag; later entries win; missing mods' blocks are skipped with a
+ * {@code data/<namespace>/avp_human/nuke_conversions/*.json} ({@code {"conversions":[{"from":..., "to":...}]}}, tags
+ * and weighted results allowed). An exact block beats a tag; later entries win; missing mods' blocks are skipped with a
  * warning. Unlisted blocks become basalt. The blackstone share and ash layer stay in code.
  */
 public final class NukeConversions {
@@ -265,8 +265,8 @@ public final class NukeConversions {
         private final List<TagRule> tagged;
 
         /**
-         * Block -> result, filled on first use. Tags only change on reload, which builds a new table, so answers never go
-         * stale. Concurrent because some performance mods tick dimensions on separate threads.
+         * Block -> result, filled on first use. Tags only change on reload, which builds a new table, so answers never
+         * go stale. Concurrent because some performance mods tick dimensions on separate threads.
          */
         private final Map<Block, Result> resolved = new ConcurrentHashMap<>();
 

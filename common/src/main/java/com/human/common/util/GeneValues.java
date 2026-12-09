@@ -19,7 +19,8 @@ public final class GeneValues {
             return 0.0;
         }
 
-        // Hot path (step sounds, vibrations, every visibility check), and most mobs carry no genes: bail out before building
+        // Hot path (step sounds, vibrations, every visibility check), and most mobs carry no genes: bail out before
+        // building
         // lookup keys.
         var map = carrier.getOrCreateGeneManager().getGeneContainer().getActiveGeneMap();
         return map.isEmpty() ? 0.0 : map.getValue(gene);

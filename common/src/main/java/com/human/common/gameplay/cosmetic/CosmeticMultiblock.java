@@ -24,8 +24,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * A block that covers several cells. It places like a bed (every cell checked first, whole or not at all); the player
- * places the {@link #anchorCell() anchor}, then the core (cell 0) and the rest follow. Breaking any cell breaks the core
- * so its one item drops; orphaned cells tidy themselves away.
+ * places the {@link #anchorCell() anchor}, then the core (cell 0) and the rest follow. Breaking any cell breaks the
+ * core so its one item drops; orphaned cells tidy themselves away.
  * <p>
  * The {@code cell} state is sized to the footprint (none for a single cell), so read it through
  * {@link #cell(BlockState)} / {@link #cellOf(BlockState)}, never a property directly.
@@ -61,8 +61,8 @@ public abstract class CosmeticMultiblock extends HorizontalDirectionalBlock {
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * How many cells this block's footprint has. Vanilla builds the state definition inside the Block constructor, before
-     * any subclass field is set, so this must answer correctly even then.
+     * How many cells this block's footprint has. Vanilla builds the state definition inside the Block constructor,
+     * before any subclass field is set, so this must answer correctly even then.
      */
     protected abstract int cellCount();
 
@@ -278,8 +278,8 @@ public abstract class CosmeticMultiblock extends HorizontalDirectionalBlock {
     }
 
     /**
-     * Furniture never casts the solid-cube corner shadow, even where a cell's box fills its block. Models reaching outside
-     * their own block also set {@code "ambientocclusion": false}.
+     * Furniture never casts the solid-cube corner shadow, even where a cell's box fills its block. Models reaching
+     * outside their own block also set {@code "ambientocclusion": false}.
      */
     @Override
     protected float getShadeBrightness(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos) {

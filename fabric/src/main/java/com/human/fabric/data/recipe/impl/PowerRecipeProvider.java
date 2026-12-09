@@ -316,7 +316,8 @@ public class PowerRecipeProvider {
             .pattern("BBB")
             .into(16, com.human.common.registry.init.HumanBlocks.FLUID_PIPE);
 
-        // The item pipe is galvanized steel: steel in the four corners, zinc between them top and bottom, the middle row
+        // The item pipe is galvanized steel: steel in the four corners, zinc between them top and bottom, the middle
+        // row
         // hollow. Sixteen pipes.
         builder.shaped()
             .withCategory(RecipeCategory.MISC)

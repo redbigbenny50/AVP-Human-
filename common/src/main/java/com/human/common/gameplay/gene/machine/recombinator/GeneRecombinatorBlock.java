@@ -132,7 +132,8 @@ public class GeneRecombinatorBlock extends HorizontalDirectionalBlock implements
                 level.setBlock(part.fromCore(pos, facing), state.setValue(PART, part), Block.UPDATE_ALL);
             }
         }
-        // The core linked to the grid when placed, before these blocks existed; relink so cables at their faces reach it.
+        // The core linked to the grid when placed, before these blocks existed; relink so cables at their faces reach
+        // it.
         if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             com.human.common.gameplay.power.PowerSystem.get(serverLevel).relink(serverLevel, pos);
         }

@@ -18,9 +18,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * The water-breathing item sensors, mirroring the fire-resistance set, plus the trigger. This package covers potions;
- * a pressure suit or MK50 is the armor sensor's job and wins on its own, since a suited marine breathes indefinitely
- * and {@link #WANTS_WATER_BREATHING} goes false.
+ * The water-breathing item sensors, mirroring the fire-resistance set, plus the trigger. This package covers potions; a
+ * pressure suit or MK50 is the armor sensor's job and wins on its own, since a suited marine breathes indefinitely and
+ * {@link #WANTS_WATER_BREATHING} goes false.
  */
 public class WBISensors {
 

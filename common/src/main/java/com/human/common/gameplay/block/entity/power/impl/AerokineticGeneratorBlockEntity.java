@@ -11,15 +11,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Wind: one of the four power modes, sensed every {@value #SENSE_INTERVAL_TICKS} ticks and cached. OFF with no sky above
- * the rotor; LOW on low or sheltered ground; MED from {@value #MED_HEIGHT} up or on exposed terrain (mountains, hills,
- * ocean, beach); MAX from {@value #MAX_HEIGHT} up, or in a thunderstorm at any height.
+ * Wind: one of the four power modes, sensed every {@value #SENSE_INTERVAL_TICKS} ticks and cached. OFF with no sky
+ * above the rotor; LOW on low or sheltered ground; MED from {@value #MED_HEIGHT} up or on exposed terrain (mountains,
+ * hills, ocean, beach); MAX from {@value #MAX_HEIGHT} up, or in a thunderstorm at any height.
  */
 public class AerokineticGeneratorBlockEntity extends PowerNodeBlockEntity implements PowerNode.PowerProducer {
 
     /**
-     * Between solar (32/64/96 over 2 blocks) and a hydro section (64/128/256) at each band. MAX is the most generous step on
-     * purpose: the turbine only reaches it very high up or in a thunderstorm.
+     * Between solar (32/64/96 over 2 blocks) and a hydro section (64/128/256) at each band. MAX is the most generous
+     * step on purpose: the turbine only reaches it very high up or in a thunderstorm.
      */
     public static final long LOW_OUTPUT = 48;
 

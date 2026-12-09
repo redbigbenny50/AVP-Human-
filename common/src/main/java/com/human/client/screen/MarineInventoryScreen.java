@@ -103,7 +103,9 @@ public class MarineInventoryScreen extends AbstractContainerScreen<MarineInvento
     private static final int SCROLLBAR_HEIGHT = MarineInventoryMenu.VISIBLE_MARINE_ROW_COUNT
         * MarineInventoryMenu.SLOT_SIZE;
 
-    /** Sized so three fit the strip with even gaps (8 + 3 x 56 + 2 x 4), leaving the right end for the configure button. */
+    /**
+     * Sized so three fit the strip with even gaps (8 + 3 x 56 + 2 x 4), leaving the right end for the configure button.
+     */
     private static final int COMMAND_BUTTON_WIDTH = 56;
 
     private static final int COMMAND_BUTTON_GAP = 4;

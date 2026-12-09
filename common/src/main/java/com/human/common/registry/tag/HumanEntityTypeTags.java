@@ -12,6 +12,12 @@ public class HumanEntityTypeTags {
     /** Every soldier type (the marine and the types split out of it). Datapackable. */
     public static final TagKey<EntityType<?>> SOLDIERS = create("soldiers");
 
+    /** The USCM's units: marines, tactical marines and their dogs. Other mods (avp_predator's truce) read this. */
+    public static final TagKey<EntityType<?>> USCM = create("uscm");
+
+    /** Weyland-Yutani's units. Other mods read this to tell the company's soldiers from the marines. */
+    public static final TagKey<EntityType<?>> WEYLAND_YUTANI = create("weyland_yutani");
+
     /** Mobs the capture cord refuses, like avp_alien's capture_chain_blacklist. Datapackable. */
     public static final TagKey<EntityType<?>> CAPTURE_CORD_BLACKLIST = create("capture_cord_blacklist");
 

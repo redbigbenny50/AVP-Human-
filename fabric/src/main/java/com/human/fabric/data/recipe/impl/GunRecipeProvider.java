@@ -149,7 +149,8 @@ public class GunRecipeProvider {
             .pattern("AAA")
             .into(1, HumanItems.FUEL_TANK);
 
-        // A second way to the fuel tank: an empty aluminum tank and one magma cream. A second recipe for the same item needs
+        // A second way to the fuel tank: an empty aluminum tank and one magma cream. A second recipe for the same item
+        // needs
         // its own id, or datagen refuses the duplicate.
         builder.shapeless()
             .withCategory(RecipeCategory.COMBAT)
@@ -328,8 +329,8 @@ public class GunRecipeProvider {
     }
 
     /**
-     * The tank-fed guns (flamethrower, chem thrower): blueprint, barrel, grip and receiver (and stock, where the gun has
-     * one), plus an empty aluminum tank.
+     * The tank-fed guns (flamethrower, chem thrower): blueprint, barrel, grip and receiver (and stock, where the gun
+     * has one), plus an empty aluminum tank.
      */
     private static void createTankGunRecipe(RecipeBuilder builder, Supplier<Item> blueprintItem, Item result, boolean hasStock) {
         var shapeless = builder.shapeless()

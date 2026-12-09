@@ -15,15 +15,15 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 
 /**
  * Applies the nuke's terrain transformation and particles to one sampled block. Runs about a million times per
- * detonation: the geometry is resolved once, interior blocks skip neighbour shape updates ({@link #blockFlagsFor}),
- * and particles are batched per cell and culled away from players ({@link #queueParticles}). The fallout biome is
- * handled by {@link NuclearFalloutSpreader}.
+ * detonation: the geometry is resolved once, interior blocks skip neighbour shape updates ({@link #blockFlagsFor}), and
+ * particles are batched per cell and culled away from players ({@link #queueParticles}). The fallout biome is handled
+ * by {@link NuclearFalloutSpreader}.
  */
 public class NuclearExplosionEffects {
 
     /**
-     * At or beyond this normalised distance is the transformed outer band: the crater's visible rim, and the only
-     * place a surviving neighbour can need a shape update.
+     * At or beyond this normalised distance is the transformed outer band: the crater's visible rim, and the only place
+     * a surviving neighbour can need a shape update.
      */
     private static final double TRANSFORM_BAND_DISTANCE = 0.98;
 
@@ -139,7 +139,12 @@ public class NuclearExplosionEffects {
                 transformedBlock = NukeConversions.convert(blockState, level.random);
             }
 
-            if (blockState.isSolidRender(level, pos) && level.getRandom().nextInt(10) < 2) {
+            // Only into open space: the block above a rim block can sit outside the blast (a chest, a log, a wall).
+            if (
+                blockState.isSolidRender(level, pos)
+                    && level.getRandom().nextInt(10) < 2
+                    && level.getBlockState(pos.above()).canBeReplaced()
+            ) {
                 level.setBlock(
                     pos.above(),
                     CoreBlocks.ASH_BLOCK.get().defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1),

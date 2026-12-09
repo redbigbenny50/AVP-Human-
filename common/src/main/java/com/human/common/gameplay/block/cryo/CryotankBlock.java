@@ -32,9 +32,9 @@ import java.util.Comparator;
 
 /**
  * A cryotank block. Stack them into a solid box for a bigger tank (see {@link CryotankFormation}); the cryoconduit
- * attaches to the top or bottom only. Right-click with a mob on a lead or titanium cord to load it, if the tank is free,
- * the mob fits and the controller has cryofluid and power. Breaking any block of an occupied tank breaks the seal: the
- * specimen comes out awake and hostile.
+ * attaches to the top or bottom only. Right-click with a mob on a lead or titanium cord to load it, if the tank is
+ * free, the mob fits and the controller has cryofluid and power. Breaking any block of an occupied tank breaks the
+ * seal: the specimen comes out awake and hostile.
  */
 public class CryotankBlock extends BaseEntityBlock implements CryoConduitEndpoint {
 
@@ -396,7 +396,8 @@ public class CryotankBlock extends BaseEntityBlock implements CryoConduitEndpoin
 
         if (captive(level, player) == null) {
             // Vanilla calls this even with an empty hand and only runs useWithoutItem (the readout) on
-            // PASS_TO_DEFAULT. With anything in hand it must be SKIP, or a cryotank block could never be placed to grow it.
+            // PASS_TO_DEFAULT. With anything in hand it must be SKIP, or a cryotank block could never be placed to grow
+            // it.
             return stack.isEmpty()
                 ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
                 : ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
@@ -415,7 +416,8 @@ public class CryotankBlock extends BaseEntityBlock implements CryoConduitEndpoin
         @NotNull BlockHitResult hitResult
     ) {
         if (captive(level, player) == null) {
-            // Sneaking with both hands empty rotates the specimen; vanilla skips the block for a sneaking player holding
+            // Sneaking with both hands empty rotates the specimen; vanilla skips the block for a sneaking player
+            // holding
             // anything. Both sides know the tank is occupied, so they agree on the click.
             if (player.isSecondaryUseActive() && occupied(level, pos)) {
                 if (
@@ -476,9 +478,9 @@ public class CryotankBlock extends BaseEntityBlock implements CryoConduitEndpoin
     }
 
     /**
-     * Pulls the specimen out: it comes out beside the clicked face (or the nearest free spot), frozen solid with a fresh
-     * five-minute thaw, and the tank is emptied. On a lead or cord it comes out tied to the player, using it up; a
-     * capture chain can't start a hold from another mod, so a chained specimen just comes out frozen. Never netted.
+     * Pulls the specimen out: it comes out beside the clicked face (or the nearest free spot), frozen solid with a
+     * fresh five-minute thaw, and the tank is emptied. On a lead or cord it comes out tied to the player, using it up;
+     * a capture chain can't start a hold from another mod, so a chained specimen just comes out frozen. Never netted.
      */
     private static void tryExtract(ServerLevel level, BlockPos pos, Player player, ItemStack stack, BlockHitResult hitResult) {
         if (

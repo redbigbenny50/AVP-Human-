@@ -11,8 +11,8 @@ import com.just.ai.goap.condition.expression.Expressions;
 public class SentryActions {
 
     /**
-     * Walks a strayed sentry back to its post. Both conditions are also checked at runtime, so standing the sentry down or
-     * starting a withdrawal drops a return in progress instead of walking home through a firefight.
+     * Walks a strayed sentry back to its post. Both conditions are also checked at runtime, so standing the sentry down
+     * or starting a withdrawal drops a return in progress instead of walking home through a firefight.
      */
     public static final Action<Marine> RETURN_TO_POST = BLibAction.<Marine>builder("ReturnToPostAction")
         .addMasks(ActionMasks.MOVE)

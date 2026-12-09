@@ -76,7 +76,9 @@ public class HumanItems {
 
     public static final BLibHolder<Item> BARREL = create("barrel");
 
-    /** The lithium battery pack: 100,000 FE, rechargeable. See {@link com.human.common.gameplay.item.power.BatteryItem}. */
+    /**
+     * The lithium battery pack: 100,000 FE, rechargeable. See {@link com.human.common.gameplay.item.power.BatteryItem}.
+     */
     public static final BLibHolder<com.human.common.gameplay.item.power.BatteryItem> BATTERY_PACK = create(
         "battery_pack",
         () -> new com.human.common.gameplay.item.power.BatteryItem(

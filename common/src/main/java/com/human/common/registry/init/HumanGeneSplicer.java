@@ -111,7 +111,10 @@ public final class HumanGeneSplicer {
                 com.human.common.network.packet.C2SSplicerLabelPayload.TYPE,
                 com.human.common.network.packet.C2SSplicerLabelPayload.CODEC,
                 (payload, player) -> {
-                    if (player.containerMenu instanceof com.human.common.gameplay.gene.machine.splicer.GeneSplicerMenu menu) {
+                    if (
+                        player.containerMenu instanceof com.human.common.gameplay.gene.machine.splicer.GeneSplicerMenu menu && menu
+                            .stillValid(player)
+                    ) {
                         menu.setLabel(payload.label());
                     }
                 }

@@ -10,9 +10,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
 /**
- * Looking through a turret's camera lens: the mouse aims within its field of fire, attack fires, sneak leaves.
- * The body stays put (movement keys released every tick) and can be attacked. The server decides everything
- * that matters; this side moves the camera and forwards the controls.
+ * Looking through a turret's camera lens: the mouse aims within its field of fire, attack fires, sneak leaves. The body
+ * stays put (movement keys released every tick) and can be attacked. The server decides everything that matters; this
+ * side moves the camera and forwards the controls.
  */
 public final class SentryCameraClient {
 
@@ -173,8 +173,8 @@ public final class SentryCameraClient {
     }
 
     /**
-     * Called once per frame before the world draws: puts the live aim on the turret and its previous-frame rotation,
-     * so the view follows the mouse instead of the 20 Hz tick interpolation. The server still clamps the real aim.
+     * Called once per frame before the world draws: puts the live aim on the turret and its previous-frame rotation, so
+     * the view follows the mouse instead of the 20 Hz tick interpolation. The server still clamps the real aim.
      */
     public static void applyViewThisFrame() {
         if (!isActive()) {

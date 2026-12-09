@@ -65,9 +65,11 @@ public final class ColonistTrades {
             return remainder;
         }
 
-        if (item != Items.BUCKET && (item instanceof net.minecraft.world.item.BucketItem
-            || item instanceof net.minecraft.world.item.SolidBucketItem
-            || item instanceof net.minecraft.world.item.MilkBucketItem)) {
+        if (
+            item != Items.BUCKET && (item instanceof net.minecraft.world.item.BucketItem
+                || item instanceof net.minecraft.world.item.SolidBucketItem
+                || item instanceof net.minecraft.world.item.MilkBucketItem)
+        ) {
             return Items.BUCKET;
         }
 

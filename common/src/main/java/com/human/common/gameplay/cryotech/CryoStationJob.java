@@ -5,9 +5,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * The Cryo Station's three tabs, each with what goes in its two slots, what comes out and how long it takes. Read by the
- * station's menu and screen and by the recipe viewers, so they never disagree: Cryofluid (a powder snow bucket, or a
- * water bucket plus Cryogel), Cryogel (from slime balls), and Frost Coating (a melee weapon plus Cryogel, for
+ * The Cryo Station's three tabs, each with what goes in its two slots, what comes out and how long it takes. Read by
+ * the station's menu and screen and by the recipe viewers, so they never disagree: Cryofluid (a powder snow bucket, or
+ * a water bucket plus Cryogel), Cryogel (from slime balls), and Frost Coating (a melee weapon plus Cryogel, for
  * {@link FrostCoating#HITS} hits).
  */
 public enum CryoStationJob {

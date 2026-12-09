@@ -83,9 +83,9 @@ public final class StructurePlacement {
     }
 
     /**
-     * A link a structure-placed block read back. Saved as an offset ({@code fromOffset}), it already followed the
-     * block and only needs turning with the structure. Saved as an old world position (a structure built before links
-     * were saved as offsets), it is worked out with {@link #remap}. Null when the link cannot be kept.
+     * A link a structure-placed block read back. Saved as an offset ({@code fromOffset}), it already followed the block
+     * and only needs turning with the structure. Saved as an old world position (a structure built before links were
+     * saved as offsets), it is worked out with {@link #remap}. Null when the link cannot be kept.
      */
     public static @Nullable BlockPos relink(
         BlockPos self,

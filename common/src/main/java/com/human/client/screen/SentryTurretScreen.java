@@ -33,9 +33,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The sentry turret screen: cards on the left; skin, network card, sensor lens and battery on the right; the
- * turret and its power on a MUTHUR display in the middle; nine ammo slots along the bottom. The Targeting page is
- * a page of this screen, since a separate screen would close the container the server applies the filter to.
+ * The sentry turret screen: cards on the left; skin, network card, sensor lens and battery on the right; the turret and
+ * its power on a MUTHUR display in the middle; nine ammo slots along the bottom. The Targeting page is a page of this
+ * screen, since a separate screen would close the container the server applies the filter to.
  */
 public class SentryTurretScreen extends AbstractContainerScreen<SentryTurretMenu> {
 

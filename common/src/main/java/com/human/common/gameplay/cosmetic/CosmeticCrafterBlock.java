@@ -48,8 +48,9 @@ public class CosmeticCrafterBlock extends CosmeticMultiblock implements EntityBl
     public static final int ANCHOR = 2;
 
     /**
-     * The item port, on the pillar side: the clockwise side's front-bottom block (cell 1, 0, -1). An item pipe connects only
-     * there, which is how the crafter reaches a pipe network's storage; finished pieces can be pulled out through it.
+     * The item port, on the pillar side: the clockwise side's front-bottom block (cell 1, 0, -1). An item pipe connects
+     * only there, which is how the crafter reaches a pipe network's storage; finished pieces can be pulled out through
+     * it.
      */
     public static final int ITEM_PORT_CELL = 3;
 
@@ -86,7 +87,8 @@ public class CosmeticCrafterBlock extends CosmeticMultiblock implements EntityBl
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Power through the other blocks, as on the gene machines: a cable on the back face of a bottom-row back block feeds
+    // Power through the other blocks, as on the gene machines: a cable on the back face of a bottom-row back block
+    // feeds
     // the core (the only block with power data). Nothing reaches the underside.
     // ------------------------------------------------------------------------------------------------------------
 

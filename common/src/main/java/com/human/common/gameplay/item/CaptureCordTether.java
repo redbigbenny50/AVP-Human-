@@ -35,6 +35,11 @@ public final class CaptureCordTether {
     /** Held mob -> its holder. Server only; not saved - a restart drops the cord on the floor, never loses it. */
     private static final Map<UUID, UUID> HELD = new HashMap<>();
 
+    /** Forgets every cord when the server stops; a mob unloaded on a cord would otherwise stay listed forever. */
+    public static void clear() {
+        HELD.clear();
+    }
+
     private CaptureCordTether() {}
 
     // ------------------------------------------------------------------------------------------------------------

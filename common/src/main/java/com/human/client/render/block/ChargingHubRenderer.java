@@ -9,8 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * The charging hub, drawn in three passes over one model: base texture, the animated plate, and the plate's emissive
- * glow. A layer can't swap the baked model, so each overlay uses the same UVs and is transparent everywhere except
- * the part it paints. The body's own glow mask goes through {@code AzAutoGlowingLayer} as usual.
+ * glow. A layer can't swap the baked model, so each overlay uses the same UVs and is transparent everywhere except the
+ * part it paints. The body's own glow mask goes through {@code AzAutoGlowingLayer} as usual.
  */
 public class ChargingHubRenderer extends AzBlockEntityRenderer<ChargingHubBlockEntity> {
 

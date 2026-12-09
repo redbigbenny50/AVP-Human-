@@ -27,8 +27,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * A cosmetic piece with a swappable interior (terrariums, specimen tanks, crystal cases): right-click it with one of the
- * contents its model has to change what is inside; the item is not used up. The choice lives in every cell's
+ * A cosmetic piece with a swappable interior (terrariums, specimen tanks, crystal cases): right-click it with one of
+ * the contents its model has to change what is inside; the item is not used up. The choice lives in every cell's
  * {@code contents} state, which lists only this model's interiors (none for a single interior), so read it through
  * {@link #contents(BlockState)}.
  */

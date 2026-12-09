@@ -87,8 +87,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * A marine's movement speed: about 6 blocks a second at modifier 1.0, a little faster than a sprinting player.
-     * The base speed is saved with the mob, so it is reset to this on every load ({@link #readAdditionalSaveData}); make
+     * A marine's movement speed: about 6 blocks a second at modifier 1.0, a little faster than a sprinting player. The
+     * base speed is saved with the mob, so it is reset to this on every load ({@link #readAdditionalSaveData}); make
      * individual marines faster or slower with attribute modifiers, never a new base value.
      */
     public static final double RUN_SPEED = 0.3728D;
@@ -123,8 +123,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     private final MarineResupply resupply = new MarineResupply();
 
     /**
-     * Targets this marine has given up on, by UUID, with the tick the give-up expires. Server only, not saved; pruned as
-     * they expire.
+     * Targets this marine has given up on, by UUID, with the tick the give-up expires. Server only, not saved; pruned
+     * as they expire.
      */
     private final java.util.Map<java.util.UUID, Integer> unreachableTargets = new java.util.HashMap<>();
 
@@ -160,7 +160,9 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     /** The tick this marine last poured water on itself, to check it worked; 0 when not checking. */
     private int bucketCheckTick;
 
-    /** Where a sentry was posted. Kept when the mode changes, so toggling sentry off and on returns to the same post. */
+    /**
+     * Where a sentry was posted. Kept when the mode changes, so toggling sentry off and on returns to the same post.
+     */
     private Option<BlockPos> sentryPosOption = Option.none();
 
     private SentryTargetFilter sentryFilter = new SentryTargetFilter();
@@ -707,7 +709,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     private boolean isPatDownFriend(net.minecraft.world.entity.LivingEntity other) {
-        // Never an enemy: the marine's own target, an attacker the squad called out, or anyone marines are at odds with.
+        // Never an enemy: the marine's own target, an attacker the squad called out, or anyone marines are at odds
+        // with.
         if (
             other == getTarget()
                 || com.human.common.gameplay.entity.living.human.marine.squad.MarineSquads.isCalledOut(this, other)
@@ -735,8 +738,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * The fighting retreat: while the squad falls back (MarineSquads.retreatPoint), half moves toward the camp or leader
-     * while the other half holds and shoots, swapping every two seconds.
+     * The fighting retreat: while the squad falls back (MarineSquads.retreatPoint), half moves toward the camp or
+     * leader while the other half holds and shoots, swapping every two seconds.
      *
      * @return true while this marine's squad is falling back
      */
@@ -1045,9 +1048,10 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     public static final float DAMAGE_VS_XENOS = 1.5F;
 
     /**
-     * Moves a stranded marine ashore: in water {@value #STRANDED_RESCUE_TICKS} ticks without getting anywhere, no fight,
-     * not led, posted or holding, and no player watching or within {@value #STRANDED_NO_PLAYER_RADIUS} blocks. Goes to
-     * dry ground within {@value #STRANDED_SHORE_RADIUS} blocks, or home to its camp. Never loads a chunk to look.
+     * Moves a stranded marine ashore: in water {@value #STRANDED_RESCUE_TICKS} ticks without getting anywhere, no
+     * fight, not led, posted or holding, and no player watching or within {@value #STRANDED_NO_PLAYER_RADIUS} blocks.
+     * Goes to dry ground within {@value #STRANDED_SHORE_RADIUS} blocks, or home to its camp. Never loads a chunk to
+     * look.
      */
     private void tickStrandedRescue() {
         var now = level().getGameTime();
@@ -1215,8 +1219,19 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
             campHomeUsable = isHomeStandable();
         }
 
-        // Watch-checked once a second - the warp waits for nobody to be looking.
-        if (warpHomePending && tickCount % 20 == 0 && !isWatchedByAPlayer()) {
+        // Watch-checked once a second - the warp waits for nobody to be looking, and for the camp's chunks to be
+        // loaded:
+        // the camp check reads thousands of blocks, and in an unloaded chunk each read would load it on the main
+        // thread.
+        if (
+            warpHomePending
+                && tickCount % 20 == 0
+                && level().hasChunksAt(
+                    campHome.offset(-CAMP_PRESENCE_RADIUS, 0, -CAMP_PRESENCE_RADIUS),
+                    campHome.offset(CAMP_PRESENCE_RADIUS, 0, CAMP_PRESENCE_RADIUS)
+                )
+                && !isWatchedByAPlayer()
+        ) {
             warpHomePending = false;
 
             if (!isCampStillThere()) {
@@ -1371,7 +1386,7 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
             com.blib.api.common.perf.v1.BLibPerf.lap(this, "marine.preTickChecks", perfLap);
         }
 
-            // AI level of detail gates the agent only inside the entity tick (see blib$getGOAPGraphOrNull).
+        // AI level of detail gates the agent only inside the entity tick (see blib$getGOAPGraphOrNull).
         inEntityTick = true;
 
         try {
@@ -1448,7 +1463,17 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
      */
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
-        return !hasLeader();
+        if (hasLeader()) {
+            return false;
+        }
+
+        // A patrol member stays until every player is more than 128 blocks away, as vanilla's pillager patrols do;
+        // otherwise a patrol spawned 24-48 blocks out could despawn before it ever reached the player.
+        if (isPatrolMember()) {
+            return distanceToClosestPlayer > 128.0 * 128.0;
+        }
+
+        return true;
     }
 
     @Override
@@ -1471,6 +1496,26 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
             .map(itemStack -> ItemUtil.drop(this, itemStack, true, false))
             .flatMap(Option::toStream)
             .forEach(itemEntity -> level().addFreshEntity(itemEntity));
+
+        // Held and worn items that are not issued kit came from the player (handed over, then equipped from the pack).
+        // Vanilla drops a mob's equipment only by chance, so a hired marine's death used to delete them.
+        for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+            var stack = getItemBySlot(slot);
+
+            if (
+                stack.isEmpty()
+                    || stack.has(HumanDataComponents.MARINE_OWNED.get())
+                    || net.minecraft.world.item.enchantment.EnchantmentHelper.has(
+                        stack,
+                        net.minecraft.world.item.enchantment.EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP
+                    )
+            ) {
+                continue;
+            }
+
+            spawnAtLocation(stack);
+            setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
+        }
     }
 
     @Override
@@ -1480,6 +1525,10 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
         @NotNull MobSpawnType spawnType,
         @Nullable SpawnGroupData spawnGroupData
     ) {
+        if (spawnType == MobSpawnType.PATROL) {
+            patrolMember = true;
+        }
+
         switch (spawnType) {
             case BUCKET,
                 COMMAND,
@@ -1726,11 +1775,41 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
                 }
             }
         }
+
+        this.patrolMember = compoundTag.getBoolean(PATROL_MEMBER_KEY);
+
+        // Kit armour used to be issued without the MARINE_OWNED flag. A marine with no leader can only be wearing its
+        // own kit, so flag it once; dropEquipment then knows it is issued gear and not a player's.
+        if (!compoundTag.getBoolean(KIT_ARMOR_FLAGGED_KEY) && !hasLeader()) {
+            for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+                if (slot.getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR) {
+                    var worn = getItemBySlot(slot);
+
+                    if (!worn.isEmpty()) {
+                        worn.set(HumanDataComponents.MARINE_OWNED.get(), true);
+                    }
+                }
+            }
+        }
+    }
+
+    private static final String KIT_ARMOR_FLAGGED_KEY = "KitArmorFlagged";
+
+    private static final String PATROL_MEMBER_KEY = "PatrolMember";
+
+    /** Spawned as part of a patrol. Saved; keeps it from despawning near players like vanilla patrols. */
+    private boolean patrolMember;
+
+    /** A patrol spawn, or a follower of a squad leader (patrols from before the flag was saved). */
+    public boolean isPatrolMember() {
+        return patrolMember || squadLeaderUUIDOption.isSome();
     }
 
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
+        compoundTag.putBoolean(KIT_ARMOR_FLAGGED_KEY, true);
+        compoundTag.putBoolean(PATROL_MEMBER_KEY, patrolMember);
 
         if (campHome != null) {
             compoundTag.putLong(CAMP_HOME_KEY, campHome.asLong());
@@ -1775,8 +1854,8 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
 
     /**
      * This soldier's faction, normally its type's ({@code SoldierProfiles}). An unhired {@code marine} saved before the
-     * soldier split and wearing W-Y armour is recognised as W-Y; a hired marine always stays USCM. Resolved on first use
-     * on the server only, once armour and leader are loaded.
+     * soldier split and wearing W-Y armour is recognised as W-Y; a hired marine always stays USCM. Resolved on first
+     * use on the server only, once armour and leader are loaded.
      */
     public com.human.common.gameplay.fabrication.Faction faction() {
         var known = faction;
@@ -1936,8 +2015,9 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
     }
 
     /**
-     * Whoever this marine answers to: the employer if hired, otherwise the squad leader. Combat rules ("never shoot your
-     * leader", defend the leader) and {@code MarineHostility.sideOf} use this, so a patrol never turns on its sergeant.
+     * Whoever this marine answers to: the employer if hired, otherwise the squad leader. Combat rules ("never shoot
+     * your leader", defend the leader) and {@code MarineHostility.sideOf} use this, so a patrol never turns on its
+     * sergeant.
      */
     public Option<UUID> getAllegianceUUID() {
         return leaderUUIDOption.isSome() ? leaderUUIDOption : squadLeaderUUIDOption;

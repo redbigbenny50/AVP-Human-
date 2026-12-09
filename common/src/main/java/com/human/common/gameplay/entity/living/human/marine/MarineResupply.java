@@ -43,7 +43,9 @@ public class MarineResupply {
      */
     private static final int SPARE_STACKS = 2;
 
-    /** Rockets and sniper rounds: one stack only, since they are far heavier hitters than any other gun's ammunition. */
+    /**
+     * Rockets and sniper rounds: one stack only, since they are far heavier hitters than any other gun's ammunition.
+     */
     private static final int HEAVY_ORDNANCE_STACKS = 1;
 
     /** Quiet time before a tactical reload, in ticks: three seconds without a target. */
@@ -278,9 +280,10 @@ public class MarineResupply {
     }
 
     /**
-     * Whether this gun should be loaded from the pack now: it is empty, or it is a round-fed gun below {@value
-     * #TACTICAL_RELOAD_FRACTION} full and the marine has had no target for {@value #TACTICAL_RELOAD_QUIET_TICKS} ticks.
-     * Drum and magazine guns only reload empty, since topping up would waste a whole drum.
+     * Whether this gun should be loaded from the pack now: it is empty, or it is a round-fed gun below
+     * {@value #TACTICAL_RELOAD_FRACTION} full and the marine has had no target for
+     * {@value #TACTICAL_RELOAD_QUIET_TICKS} ticks. Drum and magazine guns only reload empty, since topping up would
+     * waste a whole drum.
      */
     private static boolean isEmptyAndReloadable(Marine marine, ItemStack itemStack) {
         if (!(itemStack.getItem() instanceof GunItem gunItem)) {

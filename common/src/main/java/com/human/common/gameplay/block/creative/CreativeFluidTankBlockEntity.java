@@ -20,9 +20,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Creative Fluid Tank (creative only): set to one fluid with its bucket, it supplies that fluid endlessly to
- * pipes and buckets and voids any amount of the same fluid piped in. Other fluids are refused. Unset, it gives
- * and takes nothing but pipes still connect.
+ * The Creative Fluid Tank (creative only): set to one fluid with its bucket, it supplies that fluid endlessly to pipes
+ * and buckets and voids any amount of the same fluid piped in. Other fluids are refused. Unset, it gives and takes
+ * nothing but pipes still connect.
  */
 public class CreativeFluidTankBlockEntity extends BlockEntity implements FluidEndpoint {
 

@@ -10,8 +10,8 @@ import java.nio.file.Path;
 
 /**
  * Client-only display preferences from {@code config/avp_human-client.json}. Must never affect anything a server
- * decides, so nothing is synced. A missing or malformed file is not an error: defaults are used, and a missing one
- * is written for the player to edit.
+ * decides, so nothing is synced. A missing or malformed file is not an error: defaults are used, and a missing one is
+ * written for the player to edit.
  */
 public final class HumanClientConfig {
 
@@ -28,8 +28,8 @@ public final class HumanClientConfig {
     private static boolean loaded;
 
     /**
-     * Both toggles exist because these two effects are the most likely to grate: the boot sweep on every weapon
-     * swap, and the flicker during the overheat lockout.
+     * Both toggles exist because these two effects are the most likely to grate: the boot sweep on every weapon swap,
+     * and the flicker during the overheat lockout.
      */
     public static boolean smartHudBootAnimation() {
         load();

@@ -210,8 +210,7 @@ public class HumanBlocks {
     );
 
     /**
-    /**
-     * A universal canister placed in the world (shift + left-click). No block item: the canister item is its item.
+     * /** A universal canister placed in the world (shift + left-click). No block item: the canister item is its item.
      * Deliberately no requiresCorrectToolForDrops - see {@link com.human.common.gameplay.block.CanisterBlock}.
      */
     public static final BLibHolder<Block> CANISTER_BLOCK = create(

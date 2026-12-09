@@ -385,8 +385,8 @@ public class MetalRecipeProvider {
     }
 
     /**
-     * Bars, chains and ladders for the five metals, and the composite nugget. Bars: six ingots -&gt; 16, like iron bars.
-     * Chain: nugget, ingot, nugget. Ladder: an H of seven ingots -&gt; 8.
+     * Bars, chains and ladders for the five metals, and the composite nugget. Bars: six ingots -&gt; 16, like iron
+     * bars. Chain: nugget, ingot, nugget. Ladder: an H of seven ingots -&gt; 8.
      */
     private static void metalFixtures(RecipeBuilder builder) {
         TagKey<Item> COMPOSITE_NUGGETS = TagKey.create(

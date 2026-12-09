@@ -16,8 +16,8 @@ import org.jetbrains.annotations.Nullable;
 public class HumanClientListener {
 
     /**
-     * The filter the server sent for the marine whose screen is opening. Parked here because it can arrive before
-     * or after the screen is built; the screen takes and clears it when it initialises.
+     * The filter the server sent for the marine whose screen is opening. Parked here because it can arrive before or
+     * after the screen is built; the screen takes and clears it when it initialises.
      */
     private static @Nullable SentryTargetFilter pendingSentryFilter;
 

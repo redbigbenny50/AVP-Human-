@@ -19,8 +19,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * A block that irradiates whatever stands on it: autunite ore, autunite blocks, trinitite and uranium blocks. All four
- * also irradiate players nearby, through the block scan in MixinLivingEntity_RadiationDamage. With the
- * radioactiveItems rule off, player-placed ones give no radiation ({@link #isSilenced}).
+ * also irradiate players nearby, through the block scan in MixinLivingEntity_RadiationDamage. With the radioactiveItems
+ * rule off, player-placed ones give no radiation ({@link #isSilenced}).
  */
 public class RadiatedBlock extends Block {
 

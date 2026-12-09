@@ -20,10 +20,10 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * A player injecting themselves. Every player-usable gene in the syringe goes into one active slot for
- * {@link #DURATION_TICKS} (shown as the Gene Infusion effect); a new injection replaces it. Mutations apply, there is no
- * integrity cost, and it survives death ({@link #carryOver}). It ends when time runs out or on a pure cleanse shot
- * ({@link #cleanseSelf}); milk does not end it, the icon is put back. Game rule {@code humanPlayerGeneInjection}.
- * The slot records exactly which modifiers and mutations it added and removes only those.
+ * {@link #DURATION_TICKS} (shown as the Gene Infusion effect); a new injection replaces it. Mutations apply, there is
+ * no integrity cost, and it survives death ({@link #carryOver}). It ends when time runs out or on a pure cleanse shot
+ * ({@link #cleanseSelf}); milk does not end it, the icon is put back. Game rule {@code humanPlayerGeneInjection}. The
+ * slot records exactly which modifiers and mutations it added and removes only those.
  */
 public final class PlayerGeneInfusion {
 

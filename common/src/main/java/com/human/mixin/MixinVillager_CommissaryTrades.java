@@ -21,10 +21,10 @@ import java.util.HashSet;
 import java.util.List;
 
 /**
- * The commissary offers every trade of each level it reaches, not vanilla's two at random, so the sentry turret
- * and USCM license never depend on luck. A loaded commissary gains missing trades for its levels. Trades match
- * by items only (turret stacks carry a random {@code AZ_ID}), and duplicates are removed on load, keeping the
- * first with its uses.
+ * The commissary offers every trade of each level it reaches, not vanilla's two at random, so the sentry turret and
+ * USCM license never depend on luck. A loaded commissary gains missing trades for its levels. Trades match by items
+ * only (turret stacks carry a random {@code AZ_ID}), and duplicates are removed on load, keeping the first with its
+ * uses.
  */
 @Mixin(Villager.class)
 public abstract class MixinVillager_CommissaryTrades extends AbstractVillager {

@@ -14,8 +14,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The resonator's field drawn as a wire sphere for {@value #SHOW_TICKS} ticks after the wiring tool's
- * shift-click, depth test off so it shows through terrain, fading over its last second. Client only; drawn from
+ * The resonator's field drawn as a wire sphere for {@value #SHOW_TICKS} ticks after the wiring tool's shift-click,
+ * depth test off so it shows through terrain, fading over its last second. Client only; drawn from
  * MixinLevelRenderer_ResonatorSphere. Costs nothing while none is showing.
  */
 public final class ResonatorSphereDisplay {

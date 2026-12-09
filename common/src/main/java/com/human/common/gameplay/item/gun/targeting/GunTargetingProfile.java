@@ -59,8 +59,8 @@ public record GunTargetingProfile(
         private Builder() {}
 
         /**
-         * Size of the acquisition frame in GUI pixels. The frame is the acquisition rule: a target acquires if it projects
-         * inside it, so what the player sees and what the weapon takes always agree at any field of view.
+         * Size of the acquisition frame in GUI pixels. The frame is the acquisition rule: a target acquires if it
+         * projects inside it, so what the player sees and what the weapon takes always agree at any field of view.
          */
         public Builder withFrameSize(int frameWidth, int frameHeight) {
             this.frameWidth = frameWidth;
@@ -69,8 +69,8 @@ public record GunTargetingProfile(
         }
 
         /**
-         * How long a target must stay in the frame before the lock circle completes. A zero-dwell lock would be free and let
-         * the circle strobe between two targets.
+         * How long a target must stay in the frame before the lock circle completes. A zero-dwell lock would be free
+         * and let the circle strobe between two targets.
          */
         public Builder withLockDwellTicks(int lockDwellTicks) {
             this.lockDwellTicks = lockDwellTicks;
@@ -89,8 +89,8 @@ public record GunTargetingProfile(
         }
 
         /**
-         * Fraction of the target's armour a locked shot ignores. Not used yet. Kept per profile so a bolt-on module never
-         * inherits the smartgun's penetration.
+         * Fraction of the target's armour a locked shot ignores. Not used yet. Kept per profile so a bolt-on module
+         * never inherits the smartgun's penetration.
          */
         public Builder withArmourPenetration(float armourPenetration) {
             this.armourPenetration = armourPenetration;
@@ -98,7 +98,8 @@ public record GunTargetingProfile(
         }
 
         /**
-         * Whether the weapon block draws a heat gauge. A gun with no heat leaves no gap: the reserve block below moves up.
+         * Whether the weapon block draws a heat gauge. A gun with no heat leaves no gap: the reserve block below moves
+         * up.
          */
         public Builder withShowWeaponHeat(boolean showWeaponHeat) {
             this.showWeaponHeat = showWeaponHeat;
@@ -106,8 +107,8 @@ public record GunTargetingProfile(
         }
 
         /**
-         * Colour and strength of the tint over the locked target. Strength is a blend: 1.0 is a flat silhouette, about half
-         * keeps the model readable, 0 disables the highlight.
+         * Colour and strength of the tint over the locked target. Strength is a blend: 1.0 is a flat silhouette, about
+         * half keeps the model readable, 0 disables the highlight.
          */
         public Builder withHighlight(int highlightColor, float highlightStrength) {
             this.highlightColor = highlightColor;
@@ -116,8 +117,8 @@ public record GunTargetingProfile(
         }
 
         /**
-         * Sounds are fields: every smart weapon defaults to the shared {@code item/smart_hud/} set, and a weapon wanting its own
-         * names different events here.
+         * Sounds are fields: every smart weapon defaults to the shared {@code item/smart_hud/} set, and a weapon
+         * wanting its own names different events here.
          */
         public Builder withSounds(
             ResourceLocation bootSound,

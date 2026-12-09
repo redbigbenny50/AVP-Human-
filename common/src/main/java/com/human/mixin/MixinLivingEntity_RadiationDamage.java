@@ -175,9 +175,9 @@ public abstract class MixinLivingEntity_RadiationDamage extends Entity implement
     }
 
     /**
-     * The strength of placed radiation sources around the entity, or zero. Kept cheap: players only, once every {@link
-     * #BLOCK_SCAN_INTERVAL_TICKS} ticks with the answer cached, a short {@link #BLOCK_SCAN_RADIUS}, and an early exit
-     * at the strongest possible source.
+     * The strength of placed radiation sources around the entity, or zero. Kept cheap: players only, once every
+     * {@link #BLOCK_SCAN_INTERVAL_TICKS} ticks with the answer cached, a short {@link #BLOCK_SCAN_RADIUS}, and an early
+     * exit at the strongest possible source.
      */
     @Unique
     private int avp_human$scanNearbyRadioactiveBlocks(LivingEntity self) {

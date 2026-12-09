@@ -126,8 +126,8 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
     }
 
     /**
-     * Blocks that hold items (the cryotube controller, drive bays): name, breaker ports, fluid and container contents all
-     * go onto the one dropped item. No explosion condition, which would let a blast destroy what they hold.
+     * Blocks that hold items (the cryotube controller, drive bays): name, breaker ports, fluid and container contents
+     * all go onto the one dropped item. No explosion condition, which would let a blast destroy what they hold.
      */
     private net.minecraft.world.level.storage.loot.LootTable.Builder createCryotubeControllerTable(
         net.minecraft.world.level.block.Block block

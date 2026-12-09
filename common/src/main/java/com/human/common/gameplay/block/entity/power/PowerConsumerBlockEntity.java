@@ -116,7 +116,13 @@ public abstract class PowerConsumerBlockEntity extends PowerNodeBlockEntity impl
         super.onStructurePlaced(mirror, rotation);
 
         if (fusePanel != null) {
-            fusePanel = com.human.common.gameplay.worldgen.structure.StructurePlacement.relink(worldPosition, fusePanel, fusePanelFromOffset, mirror, rotation);
+            fusePanel = com.human.common.gameplay.worldgen.structure.StructurePlacement.relink(
+                worldPosition,
+                fusePanel,
+                fusePanelFromOffset,
+                mirror,
+                rotation
+            );
             setChanged();
         }
     }

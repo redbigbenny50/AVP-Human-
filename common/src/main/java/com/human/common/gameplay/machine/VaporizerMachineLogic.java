@@ -17,8 +17,8 @@ import java.util.List;
 /**
  * The vaporizer: one bucket of liquid and one empty aluminum tank make a filled tank in 10 seconds (cryofluid, lava and
  * the three xeno acids each have their tank). Its tank holds one liquid at a time and refuses any other at the intake.
- * Filled tanks go into the 3 x 3 grid; with all nine full it stops, drawing nothing. A bucket put in the empty-tank slot
- * by hand is poured in and the empty bucket goes to the grid.
+ * Filled tanks go into the 3 x 3 grid; with all nine full it stops, drawing nothing. A bucket put in the empty-tank
+ * slot by hand is poured in and the empty bucket goes to the grid.
  */
 public final class VaporizerMachineLogic implements MachineLogic {
 

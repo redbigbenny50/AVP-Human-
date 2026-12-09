@@ -58,7 +58,8 @@ public class MoveUntilAttackTargetInRangeForEquippedBestWeaponAction {
                 return Action.Signal.ABORT;
             }
 
-            // A sentry's leash holds in a fight too: at the edge it stops and fights from there; if the target stays out
+            // A sentry's leash holds in a fight too: at the edge it stops and fights from there; if the target stays
+            // out
             // of reach, the give-up above releases it and the sentry returns.
             if (isAtSentryLeashEdge(marine, attackTarget)) {
                 pathfinderMob.getNavigation().stop();

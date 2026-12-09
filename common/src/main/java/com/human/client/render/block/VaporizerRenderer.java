@@ -24,8 +24,8 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * The vaporizer: its geo model in its edition's skin, with the real fluid in its tank (texture and colour from the
- * loader, filled to the tank's level) drawn in place of the model's own liquid. Lava glows; nothing else does.
- * The docked aluminum tank at the back shows only while working, filling over each 10-second job.
+ * loader, filled to the tank's level) drawn in place of the model's own liquid. Lava glows; nothing else does. The
+ * docked aluminum tank at the back shows only while working, filling over each 10-second job.
  */
 public class VaporizerRenderer extends AzBlockEntityRenderer<ElectricMachineBlockEntity> implements com.human.client.render.OversizedRender<ElectricMachineBlockEntity> {
 

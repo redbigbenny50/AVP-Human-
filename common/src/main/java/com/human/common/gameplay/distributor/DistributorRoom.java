@@ -11,9 +11,9 @@ import java.util.BitSet;
 
 /**
  * Which blocks of the 33x33x33 area the fog reaches: a flood fill from the block in front of the fan, stopped by
- * full-cube collision shapes, closed doors and trapdoors, the area edge and unloaded chunks (never loaded).
- * Each {@link #step} checks a budget of blocks; the finished room is kept while the next scan runs, so the fog
- * never blinks. Runs on the server and on each client that sees the fog, so no packet carries the room.
+ * full-cube collision shapes, closed doors and trapdoors, the area edge and unloaded chunks (never loaded). Each
+ * {@link #step} checks a budget of blocks; the finished room is kept while the next scan runs, so the fog never blinks.
+ * Runs on the server and on each client that sees the fog, so no packet carries the room.
  */
 public final class DistributorRoom {
 

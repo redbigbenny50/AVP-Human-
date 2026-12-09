@@ -212,8 +212,8 @@ public abstract class MixinLivingEntity_GeneEffects {
     }
 
     /**
-     * Volatile Acid (advanced): bursts in an acid splash on death. At the end of die(), and only if die() killed it, so a
-     * death cancelled by another mod or a second die() call does not splash.
+     * Volatile Acid (advanced): bursts in an acid splash on death. At the end of die(), and only if die() killed it, so
+     * a death cancelled by another mod or a second die() call does not splash.
      */
     @Inject(method = "die", at = @At("TAIL"))
     private void avp_human$volatileAcid(DamageSource damageSource, CallbackInfo ci) {

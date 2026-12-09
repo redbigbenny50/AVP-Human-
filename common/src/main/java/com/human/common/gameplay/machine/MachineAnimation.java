@@ -1,9 +1,9 @@
 package com.human.common.gameplay.machine;
 
 /**
- * A working-front animation played on the machine's own clock. Not an animated block texture: the atlas keeps one
- * frame counter per sprite, so every machine would animate in lockstep. The strips live in {@code textures/machine/},
- * outside the atlas, and the renderer picks the frame from when that machine started working.
+ * A working-front animation played on the machine's own clock. Not an animated block texture: the atlas keeps one frame
+ * counter per sprite, so every machine would animate in lockstep. The strips live in {@code textures/machine/}, outside
+ * the atlas, and the renderer picks the frame from when that machine started working.
  *
  * @param frameTicks  how long each frame shows, in ticks, top of the strip first
  * @param interpolate blend each frame into the next, as vanilla's {@code "interpolate": true} does

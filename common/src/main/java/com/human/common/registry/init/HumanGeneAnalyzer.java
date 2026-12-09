@@ -120,6 +120,7 @@ public final class HumanGeneAnalyzer {
                 (payload, player) -> {
                     if (
                         player.containerMenu instanceof com.human.common.gameplay.gene.machine.analyzer.GeneAnalyzerMenu menu
+                            && menu.stillValid(player)
                             && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
                     ) {
                         menu.print(serverPlayer, payload.genes(), payload.species());

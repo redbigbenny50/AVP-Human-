@@ -13,10 +13,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
 /**
- * Refill hole: fills the dug area back in, chunk by chunk from MIN Y up to MAX Y at the speed it dug, taking blocks from
- * the 3 x 3 fill grid in slot order. Mining and refilling never run together. Costs like {@link QuarryMiner}: a fixed
- * budget per tick, already-solid spots cost no time, block writes without neighbour updates, and at most one small
- * client update per layer.
+ * Refill hole: fills the dug area back in, chunk by chunk from MIN Y up to MAX Y at the speed it dug, taking blocks
+ * from the 3 x 3 fill grid in slot order. Mining and refilling never run together. Costs like {@link QuarryMiner}: a
+ * fixed budget per tick, already-solid spots cost no time, block writes without neighbour updates, and at most one
+ * small client update per layer.
  */
 final class QuarryFiller {
 
@@ -144,7 +144,8 @@ final class QuarryFiller {
             return QuarryTerminalBlockEntity.Status.REFILLING;
         }
 
-        // Out of fill blocks stays NO FILL BLOCKS until some arrive, rather than flickering to REFILLING while the budget
+        // Out of fill blocks stays NO FILL BLOCKS until some arrive, rather than flickering to REFILLING while the
+        // budget
         // builds up.
         if (outOfBlocks) {
             if (nextFillSlot() < 0) {

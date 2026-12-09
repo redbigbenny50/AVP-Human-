@@ -13,9 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One vaporizer conversion for the recipe viewers: one bucket of a liquid plus one empty aluminum tank makes one
- * filled tank. Built from {@link VaporizerMachineLogic#tankFor}, the same method the machine uses, so the viewers
- * always match it. The three acids are listed only when avp_alien is installed.
+ * One vaporizer conversion for the recipe viewers: one bucket of a liquid plus one empty aluminum tank makes one filled
+ * tank. Built from {@link VaporizerMachineLogic#tankFor}, the same method the machine uses, so the viewers always match
+ * it. The three acids are listed only when avp_alien is installed.
  */
 public record VaporizingRecipe(
     Fluid liquid,

@@ -212,7 +212,8 @@ public final class HitScanGunAttackAction implements GunAttackAction {
                 searchBounds,
                 candidate -> !ignored.contains(candidate.getUUID())
                     && !MarineAllyUtil.isMarineAlly(shooter, candidate)
-                    // A marine firing at a xeno carrying a captive must not hit the captive. Player gunfire is unchanged.
+                    // A marine firing at a xeno carrying a captive must not hit the captive. Player gunfire is
+                    // unchanged.
                     && !(shooter instanceof com.human.common.gameplay.entity.living.human.marine.Marine
                         && com.human.compatibility.avp_alien.AlienCaptives.isCarriedOff(candidate))
                     && (candidate.getType() == EntityType.END_CRYSTAL || BLibEntityPredicates.isAlive(candidate))
@@ -368,7 +369,9 @@ public final class HitScanGunAttackAction implements GunAttackAction {
         return dataFluidType(entity);
     }
 
-    /** Nothing bleeds: sparks where the round lands, and no spray on a kill (a turret, a golem of no colour, a boat). */
+    /**
+     * Nothing bleeds: sparks where the round lands, and no spray on a kill (a turret, a golem of no colour, a boat).
+     */
     static final int FLUID_SPARKS = 8;
 
     /** The low 24 bits are the colour itself, from the creature's BLib blood type. */
@@ -382,8 +385,8 @@ public final class HitScanGunAttackAction implements GunAttackAction {
 
     /**
      * Every creature the cases above don't name takes its colour from its BLib blood type
-     * ({@code data/<namespace>/blib_blood/*.json}). A type that doesn't bleed but names a colour gives dry chips of that
-     * colour; one with no colour gives sparks. Blood types load whether or not advancedBlood is on.
+     * ({@code data/<namespace>/blib_blood/*.json}). A type that doesn't bleed but names a colour gives dry chips of
+     * that colour; one with no colour gives sparks. Blood types load whether or not advancedBlood is on.
      */
     private static int dataFluidType(Entity entity) {
         // The dragon is shot through its parts, which are not living things themselves.

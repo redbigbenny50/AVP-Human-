@@ -9,8 +9,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Whether a quarry may work a chunk: never in someone else's claim, never in xenomorph hive territory. Reads
- * BLib's territory API: the owner may mine their own player claim or a faction claim they belong to; hive claims
+ * Whether a quarry may work a chunk: never in someone else's claim, never in xenomorph hive territory. Reads BLib's
+ * territory API: the owner may mine their own player claim or a faction claim they belong to; hive claims
  * ({@code avp_alien:location}) are refused for all. Other protection mods (FTB Chunks etc.) are asked through
  * {@link QuarryProtection}. isClaimed goes first: getClaimants without an index would create claim data.
  */
@@ -30,7 +30,8 @@ public final class QuarryClaims {
     public static Verdict check(ServerLevel level, ChunkPos chunk, @Nullable UUID owner, int y) {
         var verdict = blibVerdict(level, chunk, owner);
 
-        // Every other claim system too (FTB Chunks, WorldGuard on hybrid servers...): ask the game whether the owner may
+        // Every other claim system too (FTB Chunks, WorldGuard on hybrid servers...): ask the game whether the owner
+        // may
         // break a block here. Loaded chunks only; QuarryProtection never loads one.
         if (verdict == Verdict.FREE && !QuarryProtection.check(level, chunk.getMiddleBlockPosition(y), owner)) {
             return Verdict.CLAIMED;

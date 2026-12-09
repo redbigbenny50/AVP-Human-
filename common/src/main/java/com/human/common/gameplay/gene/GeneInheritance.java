@@ -10,10 +10,9 @@ import java.util.Map;
 /**
  * How a bred baby's genes come from its parents. Each gene blends {@value #LEAN_TO_STRONGER} toward the stronger
  * parent, then wobbles between {@value #WOBBLE_MIN} and +{@value #WOBBLE_MAX} of that blend, the upward wobble
- * shrinking near the cap. Integrity is a plain average. Parents' dormant genes count too. In a modified line
- * (one injected parent is enough) kinship adds strain: +{@value #STRAIN_CLOSE} close, +{@value #STRAIN_COUSIN}
- * cousins, halved when unrelated. Strain weakens the wobble and costs up to {@value #STRAIN_INTEGRITY_COST}
- * integrity at birth.
+ * shrinking near the cap. Integrity is a plain average. Parents' dormant genes count too. In a modified line (one
+ * injected parent is enough) kinship adds strain: +{@value #STRAIN_CLOSE} close, +{@value #STRAIN_COUSIN} cousins,
+ * halved when unrelated. Strain weakens the wobble and costs up to {@value #STRAIN_INTEGRITY_COST} integrity at birth.
  */
 public final class GeneInheritance {
 
@@ -96,7 +95,8 @@ public final class GeneInheritance {
             } else {
                 var high = Math.max(va, vb);
                 var low = Math.min(va, vb);
-                // Harvest genes concentrate: both parents carrying one adds the two doses (the cap still clamps), so harvesting
+                // Harvest genes concentrate: both parents carrying one adds the two doses (the cap still clamps), so
+                // harvesting
                 // can be bred toward full strength.
                 var bothCarryHarvest = va > 0 && vb > 0 && Genes.category(gene) == Genes.Category.HARVEST;
                 var blend = bothCarryHarvest ? va + vb : LEAN_TO_STRONGER * high + (1.0 - LEAN_TO_STRONGER) * low;
@@ -110,7 +110,8 @@ public final class GeneInheritance {
                     }
                 }
 
-                // Wobble is a share of the blend's size, so an upward wobble always moves a gene toward "better", weakness
+                // Wobble is a share of the blend's size, so an upward wobble always moves a gene toward "better",
+                // weakness
                 // genes included.
                 value = blend + Math.abs(blend) * wobble;
             }

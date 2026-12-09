@@ -114,7 +114,10 @@ public final class HumanGeneRecombinator {
                 com.human.common.network.packet.C2SNetworkTubePullPayload.TYPE,
                 com.human.common.network.packet.C2SNetworkTubePullPayload.CODEC,
                 (payload, player) -> {
-                    if (player.containerMenu instanceof com.human.common.gameplay.gene.machine.storage.NetworkTubeList.Menu menu) {
+                    if (
+                        player.containerMenu instanceof com.human.common.gameplay.gene.machine.storage.NetworkTubeList.Menu menu
+                            && player.containerMenu.stillValid(player)
+                    ) {
                         menu.pull(payload.index());
                     }
                 }

@@ -24,10 +24,10 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The Gene Analyzer's database screen, laid out to the approved 432x336 mockup: sample tray (filled syringes),
- * paper and black dye, the document output, and the player's inventory. Whoever puts a syringe in the tray owns
- * that scan's discoveries. PRINT DOCUMENT turns one paper and one black dye into one Genetic Research holding
- * only what the printing player knows.
+ * The Gene Analyzer's database screen, laid out to the approved 432x336 mockup: sample tray (filled syringes), paper
+ * and black dye, the document output, and the player's inventory. Whoever puts a syringe in the tray owns that scan's
+ * discoveries. PRINT DOCUMENT turns one paper and one black dye into one Genetic Research holding only what the
+ * printing player knows.
  */
 public class GeneAnalyzerMenu extends AbstractContainerMenu {
 

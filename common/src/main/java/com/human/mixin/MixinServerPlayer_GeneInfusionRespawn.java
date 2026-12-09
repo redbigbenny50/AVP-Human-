@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * A player respawns with their gene infusion still active. Vanilla's {@code restoreFrom} copies neither effects nor
- * the gene manager, so the infusion and its remaining time are copied here, after it. Covers death and the End return.
+ * A player respawns with their gene infusion still active. Vanilla's {@code restoreFrom} copies neither effects nor the
+ * gene manager, so the infusion and its remaining time are copied here, after it. Covers death and the End return.
  */
 @Mixin(ServerPlayer.class)
 public abstract class MixinServerPlayer_GeneInfusionRespawn {

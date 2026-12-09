@@ -13,10 +13,9 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
- * Sneak + left-click with a canister in the main hand places it as a block, keeping its fluid. An event, not the
- * item: vanilla only asks the item ({@code canAttackBlock}) when a block would break, after the mining time. Each
- * loader's left-click event calls {@link #tryPlace}; the cancelled client click still reaches the server, which
- * places it.
+ * Sneak + left-click with a canister in the main hand places it as a block, keeping its fluid. An event, not the item:
+ * vanilla only asks the item ({@code canAttackBlock}) when a block would break, after the mining time. Each loader's
+ * left-click event calls {@link #tryPlace}; the cancelled client click still reaches the server, which places it.
  */
 public final class CanisterPlacement {
 

@@ -77,7 +77,9 @@ public final class MarineSquads {
     /** Xenomorphs catch on after one pull. */
     private static final int XENO_PULL_ALLOWANCE = 1;
 
-    /** Fighting retreat: the squad falls back below this share of its total health, or after losing half its marines. */
+    /**
+     * Fighting retreat: the squad falls back below this share of its total health, or after losing half its marines.
+     */
     private static final float RETREAT_HEALTH_RATIO = 0.4F;
 
     /** How long a triggered retreat holds, in ticks; re-checked every second. */
@@ -132,7 +134,8 @@ public final class MarineSquads {
 
         var now = (int) level.getGameTime();
 
-        // A new server starts fresh: the static map would otherwise keep the old world's squads (and through them the whole
+        // A new server starts fresh: the static map would otherwise keep the old world's squads (and through them the
+        // whole
         // closed world) alive, and the new world's earlier game time would stop the sweep below.
         if (owner.get() != level.getServer()) {
             SQUADS.clear();
@@ -172,7 +175,8 @@ public final class MarineSquads {
     private static @Nullable Object squadKey(Marine marine) {
         var allegiance = marine.getAllegianceUUID();
 
-        // Per dimension, like camp squads, so callouts, formation and retreat points never mix coordinates from two worlds.
+        // Per dimension, like camp squads, so callouts, formation and retreat points never mix coordinates from two
+        // worlds.
         if (allegiance.isSome()) {
             return marine.level().dimension().location() + "#" + allegiance.unwrap();
         }
@@ -238,7 +242,8 @@ public final class MarineSquads {
         var now = (int) marine.level().getGameTime();
         var current = marine.getTarget();
         var sorted = new ArrayList<>(targets);
-        // Self-defence comes first: whatever is hitting this marine outranks the squad's big threat and every cover request.
+        // Self-defence comes first: whatever is hitting this marine outranks the squad's big threat and every cover
+        // request.
         var attacker = marine.getLastHurtByMob();
         var underAttack = attacker != null && marine.tickCount - marine.getLastHurtByMobTimestamp() < 100
             && marine.distanceToSqr(attacker) <= 36.0;
@@ -514,8 +519,8 @@ public final class MarineSquads {
         private Squad() {}
 
         /**
-         * The marine that was hit keys its radio (scrambled chatter) and up to {@code RADIO_REPLIES} squadmates within the
-         * callout radius answer, one after the other.
+         * The marine that was hit keys its radio (scrambled chatter) and up to {@code RADIO_REPLIES} squadmates within
+         * the callout radius answer, one after the other.
          */
         private void radioCallout(Marine caller, int now) {
             if (now < nextRadioTick) {
@@ -579,7 +584,8 @@ public final class MarineSquads {
         }
 
         private void think(int now) {
-            // Only a marine that died counts as a loss for the fighting retreat; one that walked out of loaded chunks also leaves
+            // Only a marine that died counts as a loss for the fighting retreat; one that walked out of loaded chunks
+            // also leaves
             // the squad, and counting it would send the rest running for no reason.
             members.values().removeIf(member -> {
                 var gone = now - member.lastSeen > MEMBER_TIMEOUT || member.marine.isRemoved() || !member.marine.isAlive();
@@ -621,7 +627,8 @@ public final class MarineSquads {
                 }
             }
 
-            // A failed tactic is remembered ten minutes, so the same xeno does not fall for the bait again a minute later.
+            // A failed tactic is remembered ten minutes, so the same xeno does not fall for the bait again a minute
+            // later.
             pulls.values().removeIf(record -> now - record.nextAllowed > (record.failed ? 12000 : 1200));
 
             if (threat == null) {
@@ -645,12 +652,14 @@ public final class MarineSquads {
         }
 
         /**
-         * Formation places, and the fighting retreat: below {@code RETREAT_HEALTH_RATIO} of total health or down to half its
-         * marines, the squad falls back together to its leader or camp (the bounding half-moves-half-fires is in Marine).
+         * Formation places, and the fighting retreat: below {@code RETREAT_HEALTH_RATIO} of total health or down to
+         * half its marines, the squad falls back together to its leader or camp (the bounding half-moves-half-fires is
+         * in Marine).
          */
         private void thinkFormationAndRetreat(int now) {
             formationIndex.clear();
-            // Only marines actually following take a place; a sentry or a marine told to hold would leave a gap in the wedge.
+            // Only marines actually following take a place; a sentry or a marine told to hold would leave a gap in the
+            // wedge.
             var ordered = new ArrayList<Integer>();
 
             for (var member : members.values()) {
@@ -676,7 +685,8 @@ public final class MarineSquads {
                 health += marine.getHealth();
                 maxHealth += marine.getMaxHealth();
 
-                // A hired marine falls back on its leader even if it once belonged to a camp; only a leaderless squad uses its camp.
+                // A hired marine falls back on its leader even if it once belonged to a camp; only a leaderless squad
+                // uses its camp.
                 if (fallBackTo == null) {
                     var home = marine.getCampHome();
 
@@ -688,7 +698,8 @@ public final class MarineSquads {
                 }
             }
 
-            // A fight is over after ten quiet seconds, so a lull between enemies does not wipe the count of marines lost.
+            // A fight is over after ten quiet seconds, so a lull between enemies does not wipe the count of marines
+            // lost.
             if (fighting) {
                 lastFightTick = now;
             } else if (now - lastFightTick > 200) {

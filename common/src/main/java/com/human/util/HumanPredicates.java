@@ -16,7 +16,8 @@ public class HumanPredicates {
                 || livingEntity.getType().is(HumanEntityTypeTags.RADIATION_RESISTANT)
                 // Or if the living entity is immortal...
                 || BLibEntityPredicates.isInvulnerable(livingEntity)
-                // Deliberately not gated on "already has the radiation effect": radiation is an accumulating exposure, so a source
+                // Deliberately not gated on "already has the radiation effect": radiation is an accumulating exposure,
+                // so a source
                 // must keep contributing while present.
                 // Or if the entity is no longer alive...
                 || !livingEntity.isAlive()

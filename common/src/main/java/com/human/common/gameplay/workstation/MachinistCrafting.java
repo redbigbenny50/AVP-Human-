@@ -9,8 +9,8 @@ import java.util.List;
 /**
  * The Machinist's Workbench lists, worked like the electronics workstation ({@link ElectronicsCrafting}). It makes
  * {@code #avp_human:machinist} (base machines and upgrade cards), crafting {@code #avp_human:machinist_parts} on the
- * way when storage lacks them; everything else must already be in storage. Cards are grouped: machine, then battery
- * and charging hub, then sentry.
+ * way when storage lacks them; everything else must already be in storage. Cards are grouped: machine, then battery and
+ * charging hub, then sentry.
  */
 public final class MachinistCrafting {
 

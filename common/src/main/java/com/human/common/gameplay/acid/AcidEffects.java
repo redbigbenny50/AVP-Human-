@@ -19,9 +19,9 @@ import net.minecraft.world.item.Item;
 /**
  * What the acids do to anything standing in them, matching avp_alien's AcidEntityDamageUtil: every 10 ticks, 1
  * {@code avp_alien:acid} damage; boots soak the hit for 3-5 durability, and avp_alien's {@code acid_immune} item and
- * entity tags block it. Nether acid also burns for 5 seconds. Irradiated acid never burns or eats boots: it freezes like
- * powder snow and gives 10 seconds of Radiation, topped up while they stay in. Creative and spectator players are left
- * alone.
+ * entity tags block it. Nether acid also burns for 5 seconds. Irradiated acid never burns or eats boots: it freezes
+ * like powder snow and gives 10 seconds of Radiation, topped up while they stay in. Creative and spectator players are
+ * left alone.
  */
 public final class AcidEffects {
 
@@ -57,8 +57,10 @@ public final class AcidEffects {
         }
 
         if (kind == AcidKind.IRRADIATED) {
-            // Irradiated blood is cold, not acid, so acid immunity does not protect from it: only what cold cannot touch
-            // (FrozenSolid.isImmune) is spared. The radiation is separate: a cryo suit keeps out the freeze but not the radiation.
+            // Irradiated blood is cold, not acid, so acid immunity does not protect from it: only what cold cannot
+            // touch
+            // (FrozenSolid.isImmune) is spared. The radiation is separate: a cryo suit keeps out the freeze but not the
+            // radiation.
             var coldImmune = entity instanceof LivingEntity living && com.human.common.gameplay.freeze.FrozenSolid.isImmune(living);
 
             // Freezes exactly like powder snow, every tick it stands in it; never burns, never eats boots.

@@ -10,8 +10,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The titanium capture cord: like a lead but stronger, and it works on all mobs, including hostiles and villagers.
- * It is how specimens are walked to a cryotank. Held with its own {@link CaptureCordTether}, not vanilla's leash, so a
+ * The titanium capture cord: like a lead but stronger, and it works on all mobs, including hostiles and villagers. It
+ * is how specimens are walked to a cryotank. Held with its own {@link CaptureCordTether}, not vanilla's leash, so a
  * snapped cord drops the cord, never a lead.
  */
 public class TitaniumCaptureCordItem extends Item {

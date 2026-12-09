@@ -27,8 +27,8 @@ import java.util.Set;
  * The chem thrower's reload. With a tank on: remove, then purge (the leftover vapor jets out, {@code purgeJet}),
  * leaving the gun empty. Then one carried kind loads straight away, or two or more open the wheel
  * ({@code ChemWheelScreen}); then insert. Nothing is removed unless a tank can follow; the same vapor may only be
- * swapped below 10%. The server re-checks every step. Switching away mid-reload leaves the gun empty. A tank is
- * used up whole; creative loads free.
+ * swapped below 10%. The server re-checks every step. Switching away mid-reload leaves the gun empty. A tank is used up
+ * whole; creative loads free.
  */
 public final class ChemThrowerReloading {
 
@@ -49,8 +49,8 @@ public final class ChemThrowerReloading {
     private static final double QUICK_CHARGE_PER_LEVEL = 0.2;
 
     /**
-     * Quick Charge speeds the remove and insert, never the purge: 1.0, 0.8, 0.6, 0.4 of the normal time for none /
-     * I / II / III. The clips ({@code ChemThrowerAnimator}) and every timing here follow the same numbers.
+     * Quick Charge speeds the remove and insert, never the purge: 1.0, 0.8, 0.6, 0.4 of the normal time for none / I /
+     * II / III. The clips ({@code ChemThrowerAnimator}) and every timing here follow the same numbers.
      */
     public static double quickChargeScale(net.minecraft.world.level.Level level, ItemStack gun) {
         var quickCharge = com.blib.api.common.enchantment.v1.EnchantmentUtil.getLevel(
@@ -75,10 +75,10 @@ public final class ChemThrowerReloading {
 
     // The trigger on an empty gun with no tanks reaches reload every tick (auto-reload), so "No vapor tank" is
     // sent at most once a second per player.
-       /**
-        * The reload in progress, per player, tied to the one gun that started it, so switching to another chem
-        * thrower never loads the wrong gun.
-        */
+    /**
+     * The reload in progress, per player, tied to the one gun that started it, so switching to another chem thrower
+     * never loads the wrong gun.
+     */
     private record ActiveReload(
         ItemStack gun,
         long endTick
@@ -216,7 +216,8 @@ public final class ChemThrowerReloading {
         }
 
         if (old == null) {
-            // Several kinds on an empty gun, or creative with no tank: nothing here. The client opens the wheel itself on
+            // Several kinds on an empty gun, or creative with no tank: nothing here. The client opens the wheel itself
+            // on
             // the reload key, and the trigger must never pop it up.
             if (kinds.size() == 1) {
                 loadOrAsk(player, gun, kinds, immortal);
@@ -260,8 +261,8 @@ public final class ChemThrowerReloading {
     }
 
     /**
-     * Follows a reload tick by tick. If the gun that started it leaves the hand (another item, another chem
-     * thrower, moved, death), the reload is called off: see {@link #cancel}.
+     * Follows a reload tick by tick. If the gun that started it leaves the hand (another item, another chem thrower,
+     * moved, death), the reload is called off: see {@link #cancel}.
      */
     private static void watch(Player player, ItemStack gun, long endTick) {
         var active = new ActiveReload(gun, endTick);
@@ -290,9 +291,9 @@ public final class ChemThrowerReloading {
     }
 
     /**
-     * Switched away mid-reload: the gun stays empty for the next reload, the item cooldown comes off (it would
-     * lock every chem thrower), the old skin goes and the animation returns to idle. A gun switched away during the
-     * insert keeps its new tank.
+     * Switched away mid-reload: the gun stays empty for the next reload, the item cooldown comes off (it would lock
+     * every chem thrower), the old skin goes and the animation returns to idle. A gun switched away during the insert
+     * keeps its new tank.
      */
     private static void cancel(Player player, ItemStack gun) {
         ACTIVE.remove(player);
@@ -438,7 +439,8 @@ public final class ChemThrowerReloading {
                     return;
                 }
 
-                // Starts where the purge clip holds the gun (left of the crosshair, just below the eye line) and blows out of
+                // Starts where the purge clip holds the gun (left of the crosshair, just below the eye line) and blows
+                // out of
                 // its far side. Camera-relative, so it follows the look up or down.
                 var look = player.getLookAngle();
                 var yaw = Math.toRadians(player.getYRot());
@@ -482,8 +484,8 @@ public final class ChemThrowerReloading {
     }
 
     /**
-     * The trigger pulled on an empty gun, client side (from GunInputHandler). With a choice to make, nothing
-     * opens: the wheel only comes up on the reload key, so it just says to press it.
+     * The trigger pulled on an empty gun, client side (from GunInputHandler). With a choice to make, nothing opens: the
+     * wheel only comes up on the reload key, so it just says to press it.
      */
     public static void onEmptyClient(Player player, ItemStack gun) {
         if (needsChoice(player)) {

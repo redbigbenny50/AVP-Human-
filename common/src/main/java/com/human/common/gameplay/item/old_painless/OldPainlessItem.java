@@ -19,8 +19,8 @@ public class OldPainlessItem extends GunItem {
 
     /**
      * Barrel spin phase: spins while fire is held, stops on release, locks up on overheat. State only - the barrels are
-     * turned procedurally by {@code OldPainlessItemRenderer}; also driving clips put two things on one bone. Kept on the
-     * stack (synced), not in a field, because item instances are shared by every wielder.
+     * turned procedurally by {@code OldPainlessItemRenderer}; also driving clips put two things on one bone. Kept on
+     * the stack (synced), not in a field, because item instances are shared by every wielder.
      */
     private static final int SPIN_PHASE_STOPPED = 0;
 

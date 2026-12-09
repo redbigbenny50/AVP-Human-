@@ -71,7 +71,9 @@ public class MarineHostility {
         return isOnSide(leader.getLastHurtByMob(), otherSide) || isOnSide(leader.getLastHurtMob(), otherSide);
     }
 
-    /** The side an entity belongs to: its leader if it has one, otherwise itself. Null for anything outside the outfit. */
+    /**
+     * The side an entity belongs to: its leader if it has one, otherwise itself. Null for anything outside the outfit.
+     */
     private static @Nullable UUID sideOf(Entity entity) {
         if (entity instanceof Marine marine) {
             // Allegiance, so an unhired patrol still reads as one side: employer if hired, else squad leader.

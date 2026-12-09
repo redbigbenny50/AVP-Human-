@@ -8,8 +8,8 @@ import net.minecraft.world.item.CreativeModeTab;
 import java.util.function.Consumer;
 
 /**
- * Everything that generates, carries, stores or is built into a power machine, in build order. Entries are moved
- * here, not copied (a stack in two tabs shows twice in search). Latex and rubber blocks stay in the Blocks tab.
+ * Everything that generates, carries, stores or is built into a power machine, in build order. Entries are moved here,
+ * not copied (a stack in two tabs shows twice in search). Latex and rubber blocks stay in the Blocks tab.
  */
 public class PowerCreativeModeTabInitializer {
 

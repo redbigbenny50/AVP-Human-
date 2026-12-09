@@ -33,9 +33,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Gene Separator: a centrifuge, 2x2 and 2 tall like the Gene Storage, in bare-metal, W-Y and USCM editions
- * (texture only). Power from any bottom block. Empty tubes go in through an item port on the clockwise outer face
- * of its two bottom side blocks. Broken, it keeps its contents in the dropped item.
+ * The Gene Separator: a centrifuge, 2x2 and 2 tall like the Gene Storage, in bare-metal, W-Y and USCM editions (texture
+ * only). Power from any bottom block. Empty tubes go in through an item port on the clockwise outer face of its two
+ * bottom side blocks. Broken, it keeps its contents in the dropped item.
  */
 public class GeneSeparatorBlock extends HorizontalDirectionalBlock implements EntityBlock, net.minecraft.world.WorldlyContainerHolder, com.human.common.gameplay.power.PowerParts.PartBlock {
 
@@ -56,7 +56,9 @@ public class GeneSeparatorBlock extends HorizontalDirectionalBlock implements En
 
     public static final EnumProperty<GeneStoragePart> PART = EnumProperty.create("part", GeneStoragePart.class);
 
-    /** The bottom blocks are solid machine; the top blocks are the crown and lift, so only their lower half collides. */
+    /**
+     * The bottom blocks are solid machine; the top blocks are the crown and lift, so only their lower half collides.
+     */
     private static final VoxelShape TOP_SHAPE = Block.box(0, 0, 0, 16, 8, 16);
 
     private final Edition edition;

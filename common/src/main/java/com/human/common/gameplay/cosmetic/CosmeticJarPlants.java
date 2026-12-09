@@ -137,7 +137,9 @@ public final class CosmeticJarPlants {
         return state.is(BlockTags.FLOWERS) || state.is(BlockTags.SAPLINGS) || state.is(BlockTags.CROPS);
     }
 
-    /** True for a plant that hangs from above (a spore blossom, hanging roots, vines): it is hung from the jar's lid. */
+    /**
+     * True for a plant that hangs from above (a spore blossom, hanging roots, vines): it is hung from the jar's lid.
+     */
     public static boolean hangs(Block block) {
         return block instanceof SporeBlossomBlock
             || block instanceof HangingRootsBlock

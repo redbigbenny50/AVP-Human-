@@ -67,7 +67,16 @@ public class MixinInventory_InsertAmmoItemsIntoAmmoChest {
 
     @Unique
     private void insertItemIntoAmmoChest(ItemStack ammoChestItemStack, ItemStack toAddItemStack) {
-        var oldAmmoChestItems = ammoChestItemStack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems();
+        var oldAmmoChestItems = ammoChestItemStack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemsCopy(); // copies:
+                                                                                                                                            // the
+                                                                                                                                            // component
+                                                                                                                                            // is
+                                                                                                                                            // immutable
+                                                                                                                                            // and
+                                                                                                                                            // must
+                                                                                                                                            // be
+                                                                                                                                            // set
+                                                                                                                                            // anew
         NonNullList<ItemStack> newAmmoChestItems = NonNullList.create();
 
         int remainingToAdd = toAddItemStack.getCount();

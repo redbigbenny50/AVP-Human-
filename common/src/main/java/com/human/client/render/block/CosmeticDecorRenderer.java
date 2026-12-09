@@ -44,15 +44,18 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
             )
         );
 
-        // Never null for a non-glass bone: BLib's per-bone overrides must hand back the base render type there, or a previous
+        // Never null for a non-glass bone: BLib's per-bone overrides must hand back the base render type there, or a
+        // previous
         // bone's buffer can leak onto the next. entityCutout is the builder's own default.
         builder.setBoneRenderTypeOverrideProvider(CosmeticDecorRenderer::renderType);
 
-        // setBoneVisibilityFilter is only on the base builder and returns the base builder, so it is called for its effect
+        // setBoneVisibilityFilter is only on the base builder and returns the base builder, so it is called for its
+        // effect
         // and the block builder does the building.
         builder.setBoneVisibilityFilter(CosmeticDecorRenderer::hide);
 
-        // See-through parts of one piece (tank walls, a window over vials, a jar's glass over its liquid) are sorted back to
+        // See-through parts of one piece (tank walls, a window over vials, a jar's glass over its liquid) are sorted
+        // back to
         // front together, so glass behind glass blends. Only translucent geometry is held back.
         builder.setTranslucencySorting(true);
 
@@ -60,8 +63,9 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
     }
 
     /**
-     * The model, then for a weapon rack each gun drawn on its mount with the game's own item rendering (FIXED, as an item
-     * frame draws it), so AVP, TACZ and vanilla weapons look as their mod draws them. The guns get the model's turns.
+     * The model, then for a weapon rack each gun drawn on its mount with the game's own item rendering (FIXED, as an
+     * item frame draws it), so AVP, TACZ and vanilla weapons look as their mod draws them. The guns get the model's
+     * turns.
      */
     @Override
     public void render(
@@ -93,7 +97,8 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
             return;
         }
 
-        // Big pieces are drawn even when their own section is off screen, and vanilla and Fabric draw those with no view check,
+        // Big pieces are drawn even when their own section is off screen, and vanilla and Fabric draw those with no
+        // view check,
         // so skip one here when it is wholly behind the camera.
         if (isBig(decor) && behindCamera(decor)) {
             return;
@@ -200,9 +205,9 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
     private static final float WALL_RACK_SHIFT = 1.0F;
 
     /**
-     * Puts an avp_human gun on its mount from its measured pose ({@link GunRackPoses}) instead of the gun's per-gun FIXED
-     * display transform. That transform is undone exactly (scale back, rotate back, translate back), and the +0.5 below
-     * restores the half-pixel shift left by vanilla's -0.5 centring and BLib's +0.5 X/Z.
+     * Puts an avp_human gun on its mount from its measured pose ({@link GunRackPoses}) instead of the gun's per-gun
+     * FIXED display transform. That transform is undone exactly (scale back, rotate back, translate back), and the +0.5
+     * below restores the half-pixel shift left by vanilla's -0.5 centring and BLib's +0.5 X/Z.
      *
      * @return false when this item has no rack pose, so the caller mounts it the old way
      */
@@ -215,7 +220,8 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
     ) {
         var design = decor.block().design();
         var wall = design == com.human.common.gameplay.cosmetic.CosmeticDesign.WALL_WEAPON_RACK;
-        // The armory locker's bays stand guns upright like the racks; the display case's shelves lay them flat, broadside to
+        // The armory locker's bays stand guns upright like the racks; the display case's shelves lay them flat,
+        // broadside to
         // the glass.
         var floor = design == com.human.common.gameplay.cosmetic.CosmeticDesign.VERTICAL_WEAPON_RACK
             || design == com.human.common.gameplay.cosmetic.CosmeticDesign.DUAL_WEAPON_RACK
@@ -238,20 +244,23 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         var size = pose.size();
         float scale;
 
-        // mount: {x, y, z, roll, scale, halfWidth, halfHeight}. Floor guns stand on the bay floor; wall guns sit centred.
+        // mount: {x, y, z, roll, scale, halfWidth, halfHeight}. Floor guns stand on the bay floor; wall guns sit
+        // centred.
         // The size correction shrinks a gun first, then the bay fit works on the corrected length.
         if (floor) {
             poseStack.translate(m[0] / 16F, (m[1] - m[6]) / 16F, m[2] / 16F);
             scale = size * Math.min(FLOOR_RACK_SCALE, e[1] > 0 ? 2 * m[6] / (e[1] * size) : FLOOR_RACK_SCALE);
         } else if (shelf) {
-            // A display shelf: lying flat, centred, kept 1 px in from each end and inside the shelf's height, so long guns never
+            // A display shelf: lying flat, centred, kept 1 px in from each end and inside the shelf's height, so long
+            // guns never
             // reach the shelf above.
             poseStack.translate(m[0] / 16F, m[1] / 16F, m[2] / 16F);
             var fitWidth = e[0] > 0 ? (2 * m[5] - 2) / (e[0] * size) : DISPLAY_SHELF_SCALE;
             var fitHeight = e[1] > 0 ? (2 * m[6] - 1) / (e[1] * size) : DISPLAY_SHELF_SCALE;
             scale = size * Math.min(DISPLAY_SHELF_SCALE, Math.min(fitWidth, fitHeight));
         } else {
-            // Shifted along the rack by WALL_RACK_SHIFT, and long guns kept 1 px in from each end, so they stay on the board.
+            // Shifted along the rack by WALL_RACK_SHIFT, and long guns kept 1 px in from each end, so they stay on the
+            // board.
             poseStack.translate((m[0] + WALL_RACK_SHIFT) / 16F, m[1] / 16F, m[2] / 16F);
             scale = size * Math.min(WALL_RACK_SCALE, e[0] > 0 ? (2 * m[5] - 2) / (e[0] * size) : WALL_RACK_SCALE);
         }
@@ -291,8 +300,8 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
     private static final float SHELF_LIFT = 0.02F;
 
     /**
-     * Per item model: where it really is once drawn as FIXED, as {minX, maxX, minY, maxY, minZ, maxZ} in blocks;
-     * EMPTY = unknown.
+     * Per item model: where it really is once drawn as FIXED, as {minX, maxX, minY, maxY, minZ, maxZ} in blocks; EMPTY
+     * = unknown.
      */
     private static final java.util.Map<net.minecraft.client.resources.model.BakedModel, float[]> ITEM_BOUNDS =
         new java.util.WeakHashMap<>();
@@ -307,8 +316,8 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
 
     /**
      * Stands an item on a shelf board: its real outline is measured from its model, its lowest point put on the shelf's
-     * surface and centred on its spot. A small item may grow up to {@link #SHELF_GROW} times, never past the spot's width
-     * or height. Block-shaped and many flat items would otherwise hang in the air.
+     * surface and centred on its spot. A small item may grow up to {@link #SHELF_GROW} times, never past the spot's
+     * width or height. Block-shaped and many flat items would otherwise hang in the air.
      *
      * @return false when this is not a shelf or the item cannot be measured (it draws itself), so the caller places it
      *         the old way
@@ -375,20 +384,23 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         var bounds = NO_BOUNDS;
 
         if (custom) {
-            // A head or another item that draws itself has no quads to read, so it is drawn once, unseen, and its outline taken
+            // A head or another item that draws itself has no quads to read, so it is drawn once, unseen, and its
+            // outline taken
             // from what it drew.
             var measured = captureBounds(source -> {
                 var pose = new com.mojang.blaze3d.vertex.PoseStack();
-                net.minecraft.client.Minecraft.getInstance().getItemRenderer().render(
-                    stack,
-                    net.minecraft.world.item.ItemDisplayContext.FIXED,
-                    false,
-                    pose,
-                    source,
-                    net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
-                    net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
-                    model
-                );
+                net.minecraft.client.Minecraft.getInstance()
+                    .getItemRenderer()
+                    .render(
+                        stack,
+                        net.minecraft.world.item.ItemDisplayContext.FIXED,
+                        false,
+                        pose,
+                        source,
+                        net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+                        net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+                        model
+                    );
             });
 
             if (measured != null) {
@@ -475,16 +487,22 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
     }
 
     /**
-     * Draws something once into a buffer that only notes where every vertex lands, and returns that outline as
-     * {minX, maxX, minY, maxY, minZ, maxZ} in blocks, or null if nothing was drawn. Callers cache the result per model.
+     * Draws something once into a buffer that only notes where every vertex lands, and returns that outline as {minX,
+     * maxX, minY, maxY, minZ, maxZ} in blocks, or null if nothing was drawn. Callers cache the result per model.
      */
     private static float @org.jetbrains.annotations.Nullable [] captureBounds(
         java.util.function.Consumer<net.minecraft.client.renderer.MultiBufferSource> draw
     ) {
         var bounds = new float[] {
-            Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE
+            Float.MAX_VALUE,
+            -Float.MAX_VALUE,
+            Float.MAX_VALUE,
+            -Float.MAX_VALUE,
+            Float.MAX_VALUE,
+            -Float.MAX_VALUE
         };
         var recorder = new com.mojang.blaze3d.vertex.VertexConsumer() {
+
             @Override
             public com.mojang.blaze3d.vertex.VertexConsumer addVertex(float x, float y, float z) {
                 bounds[0] = Math.min(bounds[0], x);
@@ -554,7 +572,11 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
             if (tall) {
                 pose.translate(0, 1, 0);
                 blocks.renderSingleBlock(
-                    com.human.common.gameplay.cosmetic.CosmeticJarPlants.shown(plant, true), pose, source, JAR_LIGHT, overlay
+                    com.human.common.gameplay.cosmetic.CosmeticJarPlants.shown(plant, true),
+                    pose,
+                    source,
+                    JAR_LIGHT,
+                    overlay
                 );
             }
         });
@@ -571,7 +593,8 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
     /** A piece of four or more blocks: big enough to be cut off when only its own block's section is culled. */
     private static boolean isBig(CosmeticBlockEntity decor) {
         var design = decor.block().design();
-        // The shelving unit claims 4 blocks only so its top shelf takes clicks; it reaches no further than a 2-wide piece,
+        // The shelving unit claims 4 blocks only so its top shelf takes clicks; it reaches no further than a 2-wide
+        // piece,
         // so it keeps the cheaper section culling.
         return design.cells().length >= 4 && design != com.human.common.gameplay.cosmetic.CosmeticDesign.SHELVING_UNIT;
     }
@@ -719,9 +742,9 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
     }
 
     /**
-     * The holotable's projection: glowing translucent columns (the lightning render type), one per sample, height relative
-     * to the map's lowest and highest points; a top face, and sides only where the terrain steps down. Unexplored columns
-     * are not drawn. It turns with the emitter ring about the table's centre.
+     * The holotable's projection: glowing translucent columns (the lightning render type), one per sample, height
+     * relative to the map's lowest and highest points; a top face, and sides only where the terrain steps down.
+     * Unexplored columns are not drawn. It turns with the emitter ring about the table's centre.
      */
     private static void renderHologram(
         CosmeticBlockEntity decor,
@@ -794,8 +817,9 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
     }
 
     /**
-     * The wall display's screen: the given map, or a random one, flat on the screen face (model z = 3.9 px). Read like a
-     * wall map: north on top, west on the left. Dim grid side panels either side; a few blinking contacts on a random map.
+     * The wall display's screen: the given map, or a random one, flat on the screen face (model z = 3.9 px). Read like
+     * a wall map: north on top, west on the left. Dim grid side panels either side; a few blinking contacts on a random
+     * map.
      */
     private static void renderWallMap(
         CosmeticBlockEntity decor,
@@ -892,8 +916,8 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
     }
 
     /**
-     * The briefing table's screen top: the same map as the wall display, lying flat over the 24 px square. Read from the
-     * front like a map on a table: north at the far side (+Z), west on the left (+X).
+     * The briefing table's screen top: the same map as the wall display, lying flat over the 24 px square. Read from
+     * the front like a map on a table: north at the far side (+Z), west on the left (+X).
      */
     private static void renderTableMap(
         CosmeticBlockEntity decor,
@@ -1290,7 +1314,8 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
 
     /**
      * The real plant, drawn with the game's own block model and shrunk to fit: a one-block plant to the jar's width, a
-     * two-tall one to its height with both halves stacked; a hanging one (spore blossom, roots, vines) hangs from the lid.
+     * two-tall one to its height with both halves stacked; a hanging one (spore blossom, roots, vines) hangs from the
+     * lid.
      */
     private void renderJarPlant(
         CosmeticBlockEntity decor,
@@ -1326,7 +1351,8 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         var tall = com.human.common.gameplay.cosmetic.CosmeticJarPlants.isTall(plant);
         var room = JAR_ROOF - JAR_FLOOR - JAR_MARGIN * 2;
         var scale = Math.min((JAR_WIDTH - JAR_MARGIN * 2) / 16F, room / (tall ? 32F : 16F));
-        // Some plants' leaves reach past their block, so the real outline is measured and the plant only ever shrinks further
+        // Some plants' leaves reach past their block, so the real outline is measured and the plant only ever shrinks
+        // further
         // to keep every part inside the glass.
         var bounds = plantBounds(plant, tall);
         float centreX = 0.5F, centreZ = 0.5F, bottom = 0, top = tall ? 2 : 1;
@@ -1363,13 +1389,21 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         poseStack.translate(-centreX, 0, -centreZ);
         var tracked = JAR_TRACKER.start(source);
         blocks.renderSingleBlock(
-            com.human.common.gameplay.cosmetic.CosmeticJarPlants.shown(plant, false), poseStack, tracked, packedLight, overlay
+            com.human.common.gameplay.cosmetic.CosmeticJarPlants.shown(plant, false),
+            poseStack,
+            tracked,
+            packedLight,
+            overlay
         );
 
         if (tall) {
             poseStack.translate(0, 1, 0);
             blocks.renderSingleBlock(
-                com.human.common.gameplay.cosmetic.CosmeticJarPlants.shown(plant, true), poseStack, tracked, packedLight, overlay
+                com.human.common.gameplay.cosmetic.CosmeticJarPlants.shown(plant, true),
+                poseStack,
+                tracked,
+                packedLight,
+                overlay
             );
         }
 
@@ -1378,8 +1412,8 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
     }
 
     /**
-     * An organic item (a bone, rotten flesh, royal jelly, a head) drawn as an item frame draws it: upright in the middle of
-     * the jar, facing its front, shrunk to the jar's width less the margin so it never touches the glass.
+     * An organic item (a bone, rotten flesh, royal jelly, a head) drawn as an item frame draws it: upright in the
+     * middle of the jar, facing its front, shrunk to the jar's width less the margin so it never touches the glass.
      */
     private void renderJarItem(
         CosmeticBlockEntity decor,
@@ -1391,12 +1425,14 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         // one stack per kind of item, made once: no new object per jar per frame
         var stack = JAR_STACKS.computeIfAbsent(held, net.minecraft.world.item.ItemStack::new);
         var itemRenderer = net.minecraft.client.Minecraft.getInstance().getItemRenderer();
-        // FIXED draws a flat item a whole block across and a block-shaped one half a block; it is the item frame that halves
+        // FIXED draws a flat item a whole block across and a block-shaped one half a block; it is the item frame that
+        // halves
         // both, so scale from FIXED's own size.
         var model = itemRenderer.getModel(stack, decor.getLevel(), null, 0);
         var blockShaped = model.isGui3d();
         var scale = (JAR_WIDTH - JAR_MARGIN * 2) / (blockShaped ? 8F : 16F);
-        // A head wider than half a block (ears, a snout) is measured and shrunk further, and every item is centred on its real
+        // A head wider than half a block (ears, a snout) is measured and shrunk further, and every item is centred on
+        // its real
         // outline. Items only ever shrink.
         var bounds = itemBounds(model, stack);
         float centreX = 0, centreY = 0, centreZ = 0;
@@ -1435,7 +1471,12 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
     // ---- a mob living in the jar (see JarSpecimens)
 
     /** A jar's mob as drawn: a copy made from its saved state, never added to the world, and its measured outline. */
-    private record JarMobView(net.minecraft.nbt.CompoundTag source, net.minecraft.world.entity.@org.jetbrains.annotations.Nullable Entity entity, float[] bounds, boolean hovers) {}
+    private record JarMobView(
+        net.minecraft.nbt.CompoundTag source,
+        net.minecraft.world.entity.@org.jetbrains.annotations.Nullable Entity entity,
+        float[] bounds,
+        boolean hovers
+    ) {}
 
     private final java.util.Map<CosmeticBlockEntity, JarMobView> jarMobs = new java.util.WeakHashMap<>();
 
@@ -1449,16 +1490,19 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
 
     private int jarBuildsLeft;
 
-    /** How many idle frames are measured, and how far apart, so a flapping wing or a swinging arm never leaves the glass. */
+    /**
+     * How many idle frames are measured, and how far apart, so a flapping wing or a swinging arm never leaves the
+     * glass.
+     */
     private static final int JAR_MOB_SAMPLES = 16, JAR_MOB_SAMPLE_STEP = 5;
 
     private static final float JAR_MOB_PAD = 0.1F;
 
     /**
      * Draws the jar's mob from a copy that never ticks or moves; only its age runs with the world's clock, which drives
-     * idle animations. Its outline is measured over {@link #JAR_MOB_SAMPLES} moments of that idle and the mob shrunk to fit
-     * all of it inside the glass. Flyers hover mid-jar, everything else sits on the base. A mob whose mod is missing, or
-     * that cannot be drawn outside the world, is simply not drawn.
+     * idle animations. Its outline is measured over {@link #JAR_MOB_SAMPLES} moments of that idle and the mob shrunk to
+     * fit all of it inside the glass. Flyers hover mid-jar, everything else sits on the base. A mob whose mod is
+     * missing, or that cannot be drawn outside the world, is simply not drawn.
      */
     private void renderJarMob(
         CosmeticBlockEntity decor,
@@ -1531,7 +1575,8 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
             return known;
         }
 
-        // A room of jars coming into view builds its mobs a few at a time (each build measures 16 moments of the idle); until
+        // A room of jars coming into view builds its mobs a few at a time (each build measures 16 moments of the idle);
+        // until
         // its turn, a jar shows empty.
         var now = net.minecraft.Util.getMillis() / 50L;
 
@@ -1610,7 +1655,9 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         try {
             for (var sample = 0; sample < JAR_MOB_SAMPLES; sample++) {
                 entity.tickCount = sample * JAR_MOB_SAMPLE_STEP;
-                var bounds = captureBounds(source -> dispatcher.render(entity, 0, 0, 0, 0, 0, new com.mojang.blaze3d.vertex.PoseStack(), source, JAR_LIGHT));
+                var bounds = captureBounds(
+                    source -> dispatcher.render(entity, 0, 0, 0, 0, 0, new com.mojang.blaze3d.vertex.PoseStack(), source, JAR_LIGHT)
+                );
 
                 if (bounds == null) {
                     continue;
@@ -1647,7 +1694,10 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         return union;
     }
 
-    /** A flyer hovers in the middle of the jar: no gravity, a flying animal or a flying path (bees, allays, vexes, blazes). */
+    /**
+     * A flyer hovers in the middle of the jar: no gravity, a flying animal or a flying path (bees, allays, vexes,
+     * blazes).
+     */
     private static boolean hovers(net.minecraft.world.entity.Entity entity) {
         return entity.isNoGravity()
             || entity instanceof net.minecraft.world.entity.animal.FlyingAnimal
@@ -1700,9 +1750,9 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
     private static final int JAR_LIGHT = net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
 
     /**
-     * Draws the jar's contents now, before its glass. Plants and flat items go to block sheets the game holds back until
-     * every block entity is drawn, so the glass (which writes depth) would hide them. Ending those sheets here puts the
-     * contents on screen first; the glass then blends over them.
+     * Draws the jar's contents now, before its glass. Plants and flat items go to block sheets the game holds back
+     * until every block entity is drawn, so the glass (which writes depth) would hide them. Ending those sheets here
+     * puts the contents on screen first; the glass then blends over them.
      */
     private static void flushJarContents(net.minecraft.client.renderer.MultiBufferSource source) {
         // Only the sheets this jar's contents wrote to are ended, so a wall of jars stays cheap.
@@ -1760,11 +1810,11 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
     };
 
     /**
-     * Each piece's fit to the mannequin, as {scaleX, scaleY, scaleZ, liftPx}: every piece at its real size in vanilla's own
-     * places, as on a vanilla armor stand.
+     * Each piece's fit to the mannequin, as {scaleX, scaleY, scaleZ, liftPx}: every piece at its real size in vanilla's
+     * own places, as on a vanilla armor stand.
      * <p>
-     * The lift is a hair, not a fit: worn armor's top faces sit at exactly 25 px, where the mannequin's torso and arms end,
-     * so without it they flicker. Every piece gets the same lift so the set stays lined up.
+     * The lift is a hair, not a fit: worn armor's top faces sit at exactly 25 px, where the mannequin's torso and arms
+     * end, so without it they flicker. Every piece gets the same lift so the set stays lined up.
      */
     private static final float STAND_LIFT = 0.02F;
 
@@ -1852,7 +1902,8 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
                 var fit = STAND_FIT[i];
                 var depth = fit[2];
 
-                // The W-Y edition's chest badge stands 1 px proud of the torso, exactly where a worn chestplate's front face sits, so
+                // The W-Y edition's chest badge stands 1 px proud of the torso, exactly where a worn chestplate's front
+                // face sits, so
                 // on that edition the chestplate is drawn deeper to clear it. Other editions keep their exact fit.
                 if (
                     STAND_SLOTS[i] == net.minecraft.world.entity.EquipmentSlot.CHEST

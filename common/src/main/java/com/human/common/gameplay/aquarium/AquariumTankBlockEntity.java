@@ -24,8 +24,7 @@ import java.util.List;
  * decorations 6 per floor block. Every change is saved and synced, nothing is deleted on unload, and a re-form puts
  * everything back or drops it ({@link AquariumFormation}).
  */
-public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api.common.block.v1.StructurePlacedBlockEntity,
-    com.human.common.gameplay.worldgen.structure.StructureReforms.Reformable, com.human.common.gameplay.ship.ShipMoveAware {
+public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api.common.block.v1.StructurePlacedBlockEntity, com.human.common.gameplay.worldgen.structure.StructureReforms.Reformable, com.human.common.gameplay.ship.ShipMoveAware {
 
     public static final int MAX_FISH = 24;
 
@@ -38,8 +37,8 @@ public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api
     private final List<ItemStack> decor = new ArrayList<>();
 
     /**
-     * Whether {@link #master} came from the saved offset (true) or an older save's world position (false), which is only
-     * right where it was saved - not in a structure or after a ship move.
+     * Whether {@link #master} came from the saved offset (true) or an older save's world position (false), which is
+     * only right where it was saved - not in a structure or after a ship move.
      */
     private boolean masterFromOffset = true;
 
@@ -284,7 +283,9 @@ public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api
             master = worldPosition;
             masterFromOffset = true;
         } else if (com.human.common.gameplay.worldgen.structure.StructurePlacement.turns(mirror, rotation)) {
-            master = worldPosition.offset(com.human.common.gameplay.worldgen.structure.StructurePlacement.turnOffset(master.subtract(worldPosition), mirror, rotation));
+            master = worldPosition.offset(
+                com.human.common.gameplay.worldgen.structure.StructurePlacement.turnOffset(master.subtract(worldPosition), mirror, rotation)
+            );
         } else {
             return;
         }
@@ -318,7 +319,10 @@ public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api
             for (var dx = 0; dx < sx; dx++) {
                 for (var dy = 0; dy < sy; dy++) {
                     for (var dz = 0; dz < sz; dz++) {
-                        if (!(level.getBlockEntity(worldPosition.offset(dx, dy, dz)) instanceof AquariumTankBlockEntity tank) || !tank.master.equals(worldPosition)) {
+                        if (
+                            !(level.getBlockEntity(worldPosition.offset(dx, dy, dz)) instanceof AquariumTankBlockEntity tank)
+                                || !tank.master.equals(worldPosition)
+                        ) {
                             return false;
                         }
                     }

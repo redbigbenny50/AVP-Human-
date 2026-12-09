@@ -29,12 +29,12 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * The Weyland-Yutani building set: 51 blocks of white facility walls with grey and yellow accents, MUTHUR
- * screens, rubber floors and its own framed window. Built like {@link HumanUscmBlocks}. Every block is in the
- * {@code avp_human:faction/wy} item tag, so it is printed only in the fabricator with the W-Y license and never
- * as an individual blueprint. Blocks with a front, flippable walls, axis and floor patterns, lights (level 15),
- * the locker and the window each use their own block class below. Models are hand-written; loot, names and tags
- * come from datagen via {@link #ALL} and {@link #ENGLISH_NAMES}.
+ * The Weyland-Yutani building set: 51 blocks of white facility walls with grey and yellow accents, MUTHUR screens,
+ * rubber floors and its own framed window. Built like {@link HumanUscmBlocks}. Every block is in the
+ * {@code avp_human:faction/wy} item tag, so it is printed only in the fabricator with the W-Y license and never as an
+ * individual blueprint. Blocks with a front, flippable walls, axis and floor patterns, lights (level 15), the locker
+ * and the window each use their own block class below. Models are hand-written; loot, names and tags come from datagen
+ * via {@link #ALL} and {@link #ENGLISH_NAMES}.
  */
 public final class HumanWyBlocks {
 
@@ -178,8 +178,8 @@ public final class HumanWyBlocks {
     );
 
     /**
-     * The W-Y locker's own block entity type. {@link LockerBlockEntity} picks this for the W-Y locker and the USCM
-     * type for USCM lockers, so each type holds only its own set's blocks.
+     * The W-Y locker's own block entity type. {@link LockerBlockEntity} picks this for the W-Y locker and the USCM type
+     * for USCM lockers, so each type holds only its own set's blocks.
      */
     public static final BLibHolder<BlockEntityType<LockerBlockEntity>> LOCKER_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.createHolder(
         "wy_locker",
@@ -203,7 +203,9 @@ public final class HumanWyBlocks {
         shapes(SLAT_FLOOR, "wy_floor_slat_plate", "W-Y Slat Floor", false);
     }
 
-    /** Steel-strength properties from a fresh builder every call, so one block's light level never leaks into another. */
+    /**
+     * Steel-strength properties from a fresh builder every call, so one block's light level never leaks into another.
+     */
     private static BlockBehaviour.Properties steel(int light) {
         var properties = HumanBlockProperties.STEEL_SUPPLIER.get().build();
         return light > 0 ? properties.lightLevel(state -> light) : properties;

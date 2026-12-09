@@ -15,8 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Fixes a "Body has been removed" server crash when a Sable ship breaks apart. Each split piece takes the velocity of
  * the sub-level it came from via {@code kickFromContainingSubLevel}; Sable checks that sub-level is not removed, but
- * replacements such as Oritech-Sable Compat only check null. This guards the shared method: if the source is removed
- * or its body cannot be read, the piece simply starts still. Applied only with Sable installed ({@code SableMixinPlugin}).
+ * replacements such as Oritech-Sable Compat only check null. This guards the shared method: if the source is removed or
+ * its body cannot be read, the piece simply starts still. Applied only with Sable installed ({@code SableMixinPlugin}).
  */
 @Mixin(targets = "dev.ryanhcode.sable.api.SubLevelAssemblyHelper", remap = false)
 public abstract class MixinSubLevelAssemblyHelper_SafeKick {

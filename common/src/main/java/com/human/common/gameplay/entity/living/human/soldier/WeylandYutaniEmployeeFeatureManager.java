@@ -24,7 +24,9 @@ public class WeylandYutaniEmployeeFeatureManager extends HumanFeatureManager {
 
     private static final ResourceLocation FEMALE_OUTFIT = texture("female/outfit/weyland_yutani_employee_female1");
 
-    /** Male or female -> every outfit texture there, sorted. Until the client installs the real listing: the known two. */
+    /**
+     * Male or female -> every outfit texture there, sorted. Until the client installs the real listing: the known two.
+     */
     private static Function<Boolean, List<ResourceLocation>> outfitCatalog = male -> male
         ? List.of(texture("male/outfit/weyland_yutani_employee"), MALE_OUTFIT)
         : List.of(texture("female/outfit/weyland_yutani_employee"), FEMALE_OUTFIT);

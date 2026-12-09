@@ -114,7 +114,8 @@ public class HumanJEIPlugin implements IModPlugin {
     public void registerRecipeCatalysts(@NotNull IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(HumanBlocks.INDUSTRIAL_FURNACE.get()), INDUSTRIAL_FURNACE_TYPE);
 
-        // Electric machines that run vanilla (or our industrial) recipes show as "also made in" on those tabs, and every
+        // Electric machines that run vanilla (or our industrial) recipes show as "also made in" on those tabs, and
+        // every
         // edition of each machine on its own tab.
         registration.addRecipeCatalyst(new ItemStack(HumanBlocks.ELECTRIC_INDUSTRIAL_FURNACE.get()), INDUSTRIAL_FURNACE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(HumanBlocks.ELECTRIC_FURNACE.get()), mezz.jei.api.constants.RecipeTypes.SMELTING);

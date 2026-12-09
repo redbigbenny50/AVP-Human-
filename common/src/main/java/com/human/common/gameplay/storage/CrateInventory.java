@@ -263,8 +263,8 @@ public final class CrateInventory {
     }
 
     /**
-     * The slot a pipe should pull from: the first stack the filter allows, preferring the most worn gear, as pipes
-     * do with chests.
+     * The slot a pipe should pull from: the first stack the filter allows, preferring the most worn gear, as pipes do
+     * with chests.
      */
     public int findForPipe(Predicate<ItemStack> allowed) {
         // The filter runs once per distinct stack, not per slot: up to 1620 slots usually hold a handful of items, and

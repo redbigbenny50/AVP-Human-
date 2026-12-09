@@ -8,8 +8,8 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
- * How a human head looks: the same layers the living human is drawn with (skin, eyes, hair and, for men, a beard),
- * each with its colour.
+ * How a human head looks: the same layers the living human is drawn with (skin, eyes, hair and, for men, a beard), each
+ * with its colour.
  *
  * @param beard the beard variant, or -1 for none (women never have one, as on the living human)
  */

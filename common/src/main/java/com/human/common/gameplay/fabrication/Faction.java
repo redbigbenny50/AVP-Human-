@@ -6,8 +6,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
 /**
- * The two factions whose blocks are printed only in a fabricator. A faction license unlocks everything in the
- * faction's item tag, so a data pack can add to it.
+ * The two factions whose blocks are printed only in a fabricator. A faction license unlocks everything in the faction's
+ * item tag, so a data pack can add to it.
  */
 public enum Faction {
 

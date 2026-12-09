@@ -25,8 +25,8 @@ import org.jetbrains.annotations.Nullable;
  * The shared menu for every tier-1 cooking machine. Input and output items sit at (44, 35) and (116, 35), the inventory
  * at the standard (8, 84). Filter and upgrade slots sit in the panel left of the art, at negative x.
  * <p>
- * Filter slots are ghost slots: a click copies one item from the cursor (or clears with an empty cursor) and never moves
- * a real item. Handled in {@link #clicked} on both sides, so client and server agree without a packet.
+ * Filter slots are ghost slots: a click copies one item from the cursor (or clears with an empty cursor) and never
+ * moves a real item. Handled in {@link #clicked} on both sides, so client and server agree without a packet.
  */
 public class ElectricMachineMenu extends AbstractContainerMenu {
 
@@ -554,8 +554,8 @@ public class ElectricMachineMenu extends AbstractContainerMenu {
     }
 
     /**
-     * One of the Uranium Processor's chambers: only one mod's dust at a time, so a chamber takes an item only when every
-     * other chamber is empty or holds that item. Checked against the menu's own slots so the client agrees.
+     * One of the Uranium Processor's chambers: only one mod's dust at a time, so a chamber takes an item only when
+     * every other chamber is empty or holds that item. Checked against the menu's own slots so the client agrees.
      */
     private class ChamberSlot extends Slot {
 

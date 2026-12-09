@@ -4,8 +4,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Per-gun overheat tuning; a gun with no profile on its {@link GunConfig} has no heat at all. Cooling runs every tick
- * from {@code inventoryTick}, so what matters is {@code heatPerShot} minus {@code passiveCoolingPerTick}: continuous fire
- * overheats in {@code maxHeat / (heatPerShot - passiveCoolingPerTick)} ticks, and below a duty cycle of
+ * from {@code inventoryTick}, so what matters is {@code heatPerShot} minus {@code passiveCoolingPerTick}: continuous
+ * fire overheats in {@code maxHeat / (heatPerShot - passiveCoolingPerTick)} ticks, and below a duty cycle of
  * {@code passiveCoolingPerTick / heatPerShot} the gun never overheats. Rounds per shot are not heat per shot (Old
  * Painless spends six a trigger tick); see {@link GunData} for what each gun was tuned against.
  */
@@ -20,7 +20,10 @@ public record GunHeatProfile(
     float warningThreshold
 ) {
 
-    /** Built, not constructed positionally: most fields are ints in the same range, so name every value at the call site. */
+    /**
+     * Built, not constructed positionally: most fields are ints in the same range, so name every value at the call
+     * site.
+     */
     public static Builder builder() {
         return new Builder();
     }

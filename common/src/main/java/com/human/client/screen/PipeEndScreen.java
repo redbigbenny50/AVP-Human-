@@ -150,8 +150,8 @@ public class PipeEndScreen extends AbstractContainerScreen<PipeEndMenu> {
 
     /**
      * Whether this is a fluid pipe comes from the block at the pipe's position, which reaches the client in data slots
-     * after init runs. So it is re-checked every tick until the real position is in, and the list rebuilt when it changes;
-     * otherwise a fluid pipe listed bucket items that no fluid ever matches.
+     * after init runs. So it is re-checked every tick until the real position is in, and the list rebuilt when it
+     * changes; otherwise a fluid pipe listed bucket items that no fluid ever matches.
      */
     @Override
     protected void containerTick() {
@@ -282,7 +282,8 @@ public class PipeEndScreen extends AbstractContainerScreen<PipeEndMenu> {
         textResults = false;
 
         if (query.isEmpty() && fluidPipe && minecraft != null && minecraft.player != null) {
-            // Nothing typed on a fluid pipe: the fluids of the player's buckets first, as an item pipe lists the player's items.
+            // Nothing typed on a fluid pipe: the fluids of the player's buckets first, as an item pipe lists the
+            // player's items.
             var own = new LinkedHashSet<ResourceLocation>();
 
             for (var stack : minecraft.player.getInventory().items) {
@@ -465,7 +466,8 @@ public class PipeEndScreen extends AbstractContainerScreen<PipeEndMenu> {
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (page == Page.FILTER) {
-            // Only the dimming is wanted: AbstractContainerScreen.renderBackground also calls renderBg, which draws the whole main
+            // Only the dimming is wanted: AbstractContainerScreen.renderBackground also calls renderBg, which draws the
+            // whole main
             // page under the filter page.
             renderTransparentBackground(graphics);
             renderFilterPage(graphics, mouseX, mouseY, partialTick);
@@ -504,7 +506,8 @@ public class PipeEndScreen extends AbstractContainerScreen<PipeEndMenu> {
             var chosen = mode == setting;
             var hovered = inArea(mouseX, mouseY, x, y, MODE_W, 14);
             graphics.fill(x, y, x + MODE_W, y + 14, chosen ? 0xFF2F6F2F : hovered ? 0xFF6A6A6A : 0xFF4A4A4A);
-            // "Output" is 31 px of ink, exactly the button, so it is centred on its ink: vanilla's centring counts the blank column
+            // "Output" is 31 px of ink, exactly the button, so it is centred on its ink: vanilla's centring counts the
+            // blank column
             // after the last letter and would push it a pixel over the edge.
             var label = Component.translatable("message.avp_human.pipe_end." + MODES[mode]);
             var ink = Math.max(0, font.width(label) - 1);

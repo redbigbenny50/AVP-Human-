@@ -33,7 +33,8 @@ public abstract class MixinAzAnimator_CryoPose {
                 return;
             }
 
-            // A mob frozen solid starts no new clips: its pose is held where it froze (MixinAzModelRenderer_FrozenSolid).
+            // A mob frozen solid starts no new clips: its pose is held where it froze
+            // (MixinAzModelRenderer_FrozenSolid).
             if (
                 com.human.client.freeze.FrozenSolidClient.isFrozen(entity)
                     && !com.human.compatibility.avp_predator.HumanPredatorNet.isNettedOnClient(entity)

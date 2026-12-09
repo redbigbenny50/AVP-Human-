@@ -15,9 +15,9 @@ import java.util.List;
 
 /**
  * The Cosmetic Crafter's prebuilt catalogue of raw-material costs, with faction licenses unlocking the faction
- * editions. A faction edition costs the Industrial list plus the faction's materials (W-Y: white plastic and
- * yellow dye; USCM: composite and green dye). Ordered by {@link CosmeticDesign} then {@link CosmeticStyle}, the
- * same on both sides, so an index identifies an entry.
+ * editions. A faction edition costs the Industrial list plus the faction's materials (W-Y: white plastic and yellow
+ * dye; USCM: composite and green dye). Ordered by {@link CosmeticDesign} then {@link CosmeticStyle}, the same on both
+ * sides, so an index identifies an entry.
  */
 public final class CosmeticCatalog {
 
@@ -1091,8 +1091,8 @@ public final class CosmeticCatalog {
     }
 
     /**
-     * Designs added after the last released build (Working Steve, the broken robot chairs). Entries after them
-     * shifted, so old crafters saved with only an index are remapped.
+     * Designs added after the last released build (Working Steve, the broken robot chairs). Entries after them shifted,
+     * so old crafters saved with only an index are remapped.
      */
     private static final java.util.Set<CosmeticDesign> ADDED_SINCE_RELEASE = java.util.EnumSet.of(
         CosmeticDesign.ROBOT_ASSEMBLY_BAY_DRESSED,

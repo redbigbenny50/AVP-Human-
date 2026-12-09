@@ -20,9 +20,9 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * The placed liquid-latex block. Only a source hardens (flowing blocks vanish with it, so a spill never paves the
- * land), on a random tick at {@value #CURE_CHANCE_PER_RANDOM_TICK}: about two minutes on average, in patches.
- * Standing in it gives maximum slowness; landings (no damage, slight bounce) are in {@code FluidFallCushion},
- * since vanilla never asks a liquid about a landing.
+ * land), on a random tick at {@value #CURE_CHANCE_PER_RANDOM_TICK}: about two minutes on average, in patches. Standing
+ * in it gives maximum slowness; landings (no damage, slight bounce) are in {@code FluidFallCushion}, since vanilla
+ * never asks a liquid about a landing.
  */
 public class LatexLiquidBlock extends LiquidBlock {
 
@@ -30,8 +30,8 @@ public class LatexLiquidBlock extends LiquidBlock {
     public static final int SLOWNESS_AMPLIFIER = 5;
 
     /**
-     * Aliens and predators slow only about half, so a latex pool is no xeno trap. No level is exactly 50%: amplifier
-     * 2 (-45%) is the closer one and errs toward letting them out.
+     * Aliens and predators slow only about half, so a latex pool is no xeno trap. No level is exactly 50%: amplifier 2
+     * (-45%) is the closer one and errs toward letting them out.
      */
     public static final int RESISTANT_SLOWNESS_AMPLIFIER = 2;
 

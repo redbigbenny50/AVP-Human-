@@ -30,9 +30,9 @@ public class OldPainlessAnimator extends GunItemAnimator {
 
     /**
      * Deliberately does not call {@code runGunAnimationEvents}, unlike every other gun animator: the barrels are spun
-     * procedurally by {@code OldPainlessItemRenderer} (gBarrel rotZ), and running the clips too makes two things rotate the
-     * same bone, which ghosts. The barrelspin clips still exist but nothing should dispatch them; to switch to clip-driven
-     * barrels, delete the renderer's rotZ code first.
+     * procedurally by {@code OldPainlessItemRenderer} (gBarrel rotZ), and running the clips too makes two things rotate
+     * the same bone, which ghosts. The barrelspin clips still exist but nothing should dispatch them; to switch to
+     * clip-driven barrels, delete the renderer's rotZ code first.
      */
     @Override
     public void setCustomAnimations(ItemStack animatable, float partialTicks) {

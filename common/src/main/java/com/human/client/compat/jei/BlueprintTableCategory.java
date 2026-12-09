@@ -13,8 +13,8 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * JEI's blueprint table tab: item (or chip) and silicon on the left, chip(s) on the right. Input and output
- * cycle in step (a focus link) so the chip shown always belongs to the item shown. See {@link BlueprintTableRecipe}.
+ * JEI's blueprint table tab: item (or chip) and silicon on the left, chip(s) on the right. Input and output cycle in
+ * step (a focus link) so the chip shown always belongs to the item shown. See {@link BlueprintTableRecipe}.
  */
 public final class BlueprintTableCategory implements IRecipeCategory<BlueprintTableRecipe> {
 

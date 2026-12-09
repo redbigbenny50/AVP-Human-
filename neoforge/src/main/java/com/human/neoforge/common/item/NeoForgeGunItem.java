@@ -19,4 +19,13 @@ public class NeoForgeGunItem extends GunItem implements IItemExtension {
     public boolean supportsEnchantment(@NotNull ItemStack stack, Holder<Enchantment> enchantment) {
         return enchantment.is(HumanEnchantmentTags.GUN_ENCHANTMENTS) && !GunItem.isBlockedGunEnchantment(enchantment);
     }
+
+    /**
+     * The enchanting table offers only an enchantment's primary items, and guns are in no vanilla enchantable tag. Same
+     * rule as the anvil, so guns enchant at the table and the anvil like any other weapon, as they do on Fabric.
+     */
+    @Override
+    public boolean isPrimaryItemFor(@NotNull ItemStack stack, @NotNull Holder<Enchantment> enchantment) {
+        return supportsEnchantment(stack, enchantment);
+    }
 }

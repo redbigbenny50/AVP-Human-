@@ -16,8 +16,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * The Gene Storage: the edition's texture, lit while its grid has supply and the _off skin without. A layer draws the
- * 32 carousel vials on the gCarousel bone (so they ride the lift animations), tinted with the gene colour of rack
- * slots 0-31; an empty holder draws nothing.
+ * 32 carousel vials on the gCarousel bone (so they ride the lift animations), tinted with the gene colour of rack slots
+ * 0-31; an empty holder draws nothing.
  */
 public class GeneStorageRenderer extends AzBlockEntityRenderer<GeneStorageBlockEntity> {
 

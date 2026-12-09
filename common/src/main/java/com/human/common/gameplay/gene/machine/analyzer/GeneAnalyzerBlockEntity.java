@@ -34,10 +34,10 @@ import java.util.ArrayList;
 import java.util.UUID;
 
 /**
- * The Gene Analyzer's core: sample tray, scan and clips. Shows its idle look whenever the grid has supply
- * (checked once a second) with no idle draw; draws {@link #SCAN_POWER} per tick only while scanning, advancing only
- * on paid ticks. A finished scan of a syringe discovers its genes and donor for the player who loaded it. Base
- * clips: off / power_on, idle / load, scan (50% speed) / finish; a second track carries progress_50/100.
+ * The Gene Analyzer's core: sample tray, scan and clips. Shows its idle look whenever the grid has supply (checked once
+ * a second) with no idle draw; draws {@link #SCAN_POWER} per tick only while scanning, advancing only on paid ticks. A
+ * finished scan of a syringe discovers its genes and donor for the player who loaded it. Base clips: off / power_on,
+ * idle / load, scan (50% speed) / finish; a second track carries progress_50/100.
  */
 public class GeneAnalyzerBlockEntity extends PowerConsumerBlockEntity {
 
@@ -215,7 +215,8 @@ public class GeneAnalyzerBlockEntity extends PowerConsumerBlockEntity {
             }
             var donor = SyringeItem.donorOf(sample);
             EntityType<?> species = donor == null ? null : EntityType.byString(donor).orElse(null);
-            // Genes are taught only once the donor species is profiled (read alive with the gene reader); otherwise names
+            // Genes are taught only once the donor species is profiled (read alive with the gene reader); otherwise
+            // names
             // stay ???.
             if (GeneDiscoveries.hasProfile(serverLevel.getServer(), player.getUUID(), donor)) {
                 GeneDiscoveries.discover(player, genes, species);
@@ -274,8 +275,8 @@ public class GeneAnalyzerBlockEntity extends PowerConsumerBlockEntity {
     private static final AzCommand<GeneAnalyzerBlockEntity> DNA_FULL = clip(DNA_TRACK, "progress_100", AzPlayBehaviors.HOLD_ON_LAST_FRAME);
 
     /**
-     * Both strands hidden. Only the dna track animates the strands. A held clip, not a cancel: a cancelled track
-     * lets BLib ease them back to full size within a tick.
+     * Both strands hidden. Only the dna track animates the strands. A held clip, not a cancel: a cancelled track lets
+     * BLib ease them back to full size within a tick.
      */
     private static final AzCommand<GeneAnalyzerBlockEntity> DNA_CLEAR = clip(DNA_TRACK, "progress_0", AzPlayBehaviors.HOLD_ON_LAST_FRAME);
 
@@ -317,7 +318,8 @@ public class GeneAnalyzerBlockEntity extends PowerConsumerBlockEntity {
                     }
                 }
                 case SCAN -> {
-                    // The DNA strands belong to the dna track (hidden until half way, see DNA_CLEAR). Coming into view mid-scan,
+                    // The DNA strands belong to the dna track (hidden until half way, see DNA_CLEAR). Coming into view
+                    // mid-scan,
                     // load runs for a moment first.
                     LOAD.dispatchForBlockEntity(this);
                     chain(SCAN, first ? 2 : 30);

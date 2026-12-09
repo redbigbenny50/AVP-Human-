@@ -71,8 +71,10 @@ public class CryotankRenderer implements BlockEntityRenderer<CryotankBlockEntity
             cache.put(tank, cached);
         }
 
-        // A fresh copy starts its frozen pose from the bind pose and blends into the curl, which looks like uncurling. So a
-        // change to the same kind of mob loads the new data into the copy on display (its animator and held pose carry on);
+        // A fresh copy starts its frozen pose from the bind pose and blends into the curl, which looks like uncurling.
+        // So a
+        // change to the same kind of mob loads the new data into the copy on display (its animator and held pose carry
+        // on);
         // only a different mob builds a new copy.
         if (cached != null && cached.source() != tag && tag != null) {
             var shownType = cached.entity().getType();
@@ -86,7 +88,8 @@ public class CryotankRenderer implements BlockEntityRenderer<CryotankBlockEntity
                 shown.load(tag);
                 // Loading puts its weapons back in its hands; a specimen is shown disarmed.
                 com.human.client.render.cryo.CryoDisplay.disarm(shown);
-                // The facing comes from the new data, so a specimen turned in its tank turns on screen (only the copy's position is
+                // The facing comes from the new data, so a specimen turned in its tank turns on screen (only the copy's
+                // position is
                 // kept).
                 var keepYaw = shown.getYRot();
                 shown.moveTo(keepX, keepY, keepZ, keepYaw, 0.0F);
@@ -115,7 +118,8 @@ public class CryotankRenderer implements BlockEntityRenderer<CryotankBlockEntity
             // Shown disarmed: no weapons in hand, no banner (the saved specimen keeps them for thawing).
             com.human.client.render.cryo.CryoDisplay.disarm(made);
 
-            // The copy loads with the position it was captured at, which may be far away; the shadow and name tag light would come
+            // The copy loads with the position it was captured at, which may be far away; the shadow and name tag light
+            // would come
             // from there. Put it at the tank's centre.
             var origin = tank.getBlockPos();
             made.moveTo(
@@ -126,7 +130,8 @@ public class CryotankRenderer implements BlockEntityRenderer<CryotankBlockEntity
                 0.0F
             );
 
-            // Loading restores yRot but not the body rotation, and the model turns by the body, so set body and head to the saved
+            // Loading restores yRot but not the body rotation, and the model turns by the body, so set body and head to
+            // the saved
             // facing (which loading sets toward the player who loaded it).
             if (made instanceof net.minecraft.world.entity.LivingEntity living) {
                 living.setYBodyRot(living.getYRot());
@@ -144,11 +149,13 @@ public class CryotankRenderer implements BlockEntityRenderer<CryotankBlockEntity
         var entity = cached.entity();
         var scale = tank.getScale();
 
-        // Centred in the tank's whole volume, using the size it was captured at (the copy's own box can differ for mobs whose
+        // Centred in the tank's whole volume, using the size it was captured at (the copy's own box can differ for mobs
+        // whose
         // size depends on live state).
         poseStack.pushPose();
 
-        // The copy's size as the BLib renderer will draw it: its own scaleWidth/scaleHeight (applied before the turn, as BLib
+        // The copy's size as the BLib renderer will draw it: its own scaleWidth/scaleHeight (applied before the turn,
+        // as BLib
         // does) and the mob's scale attribute.
         var bodyYaw = entity instanceof net.minecraft.world.entity.LivingEntity living ? living.yBodyRot : entity.getYRot();
         var mobScale = entity instanceof net.minecraft.world.entity.LivingEntity living ? living.getScale() : 1.0F;
@@ -168,8 +175,10 @@ public class CryotankRenderer implements BlockEntityRenderer<CryotankBlockEntity
 
         var turn = (float) Math.toRadians(180.0F - bodyYaw);
 
-        // The fit and seating come from the posed model's measured box (CryoDisplay.bounds), not the hitbox: a curled queen is
-        // taller than her box and her pose does not begin at her feet. The specimen only shrinks further if it must to fit
+        // The fit and seating come from the posed model's measured box (CryoDisplay.bounds), not the hitbox: a curled
+        // queen is
+        // taller than her box and her pose does not begin at her feet. The specimen only shrinks further if it must to
+        // fit
         // inside the glass. The server's fit check is CryoSpecimens.fitScale.
         var box = com.human.client.render.cryo.CryoDisplay.bounds(entity);
         var fitScale = scale;
@@ -184,7 +193,8 @@ public class CryotankRenderer implements BlockEntityRenderer<CryotankBlockEntity
             fitScale = scale * shrink;
         }
 
-        // A pose that names a centre bone (cryo_poses.json) puts that point in the middle of the tank; any other pose puts the
+        // A pose that names a centre bone (cryo_poses.json) puts that point in the middle of the tank; any other pose
+        // puts the
         // middle of its measured box there; a mob not yet measured (first frame) falls back to the captured hitbox.
         var centre = com.human.client.render.cryo.CryoDisplay.centre(entity);
 
@@ -213,7 +223,8 @@ public class CryotankRenderer implements BlockEntityRenderer<CryotankBlockEntity
         try {
             dispatcher.render(entity, 0.0, 0.0, 0.0, 0.0F, 0.0F, poseStack, buffers, packedLight);
         } finally {
-            // Back to true, as vanilla's InventoryScreen restores it: the shadow option is checked separately, so this flag is
+            // Back to true, as vanilla's InventoryScreen restores it: the shadow option is checked separately, so this
+            // flag is
             // always true outside such a draw.
             dispatcher.setRenderShadow(true);
         }

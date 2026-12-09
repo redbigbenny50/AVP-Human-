@@ -13,8 +13,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Draws the titanium capture cord as a braided cable textured from the cord item's rope strip: two perpendicular
- * strips along a sagging curve, like avp_alien's capture chain, anchored where vanilla anchors a lead.
+ * Draws the titanium capture cord as a braided cable textured from the cord item's rope strip: two perpendicular strips
+ * along a sagging curve, like avp_alien's capture chain, anchored where vanilla anchors a lead.
  */
 public final class CaptureCordRopeRenderer {
 

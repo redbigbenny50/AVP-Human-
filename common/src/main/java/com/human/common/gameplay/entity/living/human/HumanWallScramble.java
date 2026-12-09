@@ -8,10 +8,10 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * A slow scramble up the side of a water-filled pit for marines (and any human NPC) that would otherwise be
- * trapped: a 0.6 step and a one-block water jump cannot clear a two-block lip. The human uses the swimming pose
- * and stroke, whose 0.6-tall box fits a narrow gap, and is pushed over the lip at the top. Water only: on land
- * every marine would scale every low wall it bumped.
+ * A slow scramble up the side of a water-filled pit for marines (and any human NPC) that would otherwise be trapped: a
+ * 0.6 step and a one-block water jump cannot clear a two-block lip. The human uses the swimming pose and stroke, whose
+ * 0.6-tall box fits a narrow gap, and is pushed over the lip at the top. Water only: on land every marine would scale
+ * every low wall it bumped.
  */
 public final class HumanWallScramble {
 
@@ -28,8 +28,8 @@ public final class HumanWallScramble {
     private static final int MIN_LIP_HEIGHT = 2;
 
     /**
-     * The lowest lip a stuck human climbs. The water hop only happens when something walks it into the bank, so an
-     * idle marine beside a one-block bank climbs it once stuck for the full window.
+     * The lowest lip a stuck human climbs. The water hop only happens when something walks it into the bank, so an idle
+     * marine beside a one-block bank climbs it once stuck for the full window.
      */
     private static final int MIN_STUCK_LIP_HEIGHT = 1;
 
@@ -177,8 +177,8 @@ public final class HumanWallScramble {
     }
 
     /**
-     * The cases where climbing out is wrong: a hired marine mirroring its leader in the water
-     * (HumanWaterMovement), or one fighting something that is itself in the water. Neither is trapped.
+     * The cases where climbing out is wrong: a hired marine mirroring its leader in the water (HumanWaterMovement), or
+     * one fighting something that is itself in the water. Neither is trapped.
      */
     private static boolean isMeantToBeInWater(AbstractHuman human) {
         var leader = human.getWaterMovementLeaderOrNull();
@@ -193,8 +193,8 @@ public final class HumanWallScramble {
     }
 
     /**
-     * {@return how long this human has been in the water without getting anywhere} Ticks since it last drifted
-     * two blocks; time in water alone would pull out any human that simply swam.
+     * {@return how long this human has been in the water without getting anywhere} Ticks since it last drifted two
+     * blocks; time in water alone would pull out any human that simply swam.
      */
     private static int trackStuckWindow(AbstractHuman human) {
         var window = STUCK.get(human);
@@ -227,8 +227,8 @@ public final class HumanWallScramble {
     }
 
     /**
-     * {@return the Y of the bank's top in {@code direction}, or null when that side is not a climbable bank} The
-     * column beside the body must be solid from the feet to the top, and the top dry with standing room, between
+     * {@return the Y of the bank's top in {@code direction}, or null when that side is not a climbable bank} The column
+     * beside the body must be solid from the feet to the top, and the top dry with standing room, between
      * {@code minimumLipHeight} and {@value #MAX_LIP_HEIGHT} blocks above the feet.
      */
     private static @Nullable Integer findLipTop(AbstractHuman human, Direction direction, int minimumLipHeight) {

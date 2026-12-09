@@ -15,9 +15,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Puts a latched Gigeresque facehugger on the face of our humans and the marine dog. Gigeresque only places huggers
- * for host types in its own head table, so ours sat on top of the head. Uses Gigeresque's face math with avp_alien's
- * head numbers, copied so avp_alien isn't needed. {@code @Pseudo}, {@code require = 0}: no-op without Gigeresque.
+ * Puts a latched Gigeresque facehugger on the face of our humans and the marine dog. Gigeresque only places huggers for
+ * host types in its own head table, so ours sat on top of the head. Uses Gigeresque's face math with avp_alien's head
+ * numbers, copied so avp_alien isn't needed. {@code @Pseudo}, {@code require = 0}: no-op without Gigeresque.
  */
 @Pseudo
 @Mixin(targets = "mods.cybercat.gigeresque.client.entity.model.FacehuggerModelRenderer", remap = false)

@@ -65,8 +65,8 @@ public class GeneManager implements NBTSerializable {
 
     /**
      * A player's injection is temporary: one active slot, 3 days, no stacking (see
-     * {@link com.human.common.gameplay.gene.infusion.PlayerGeneInfusion}). These are the modifiers and engineered mutations
-     * it added, so exactly those come off again. Empty for every mob.
+     * {@link com.human.common.gameplay.gene.infusion.PlayerGeneInfusion}). These are the modifiers and engineered
+     * mutations it added, so exactly those come off again. Empty for every mob.
      */
     private final java.util.List<com.human.common.gameplay.gene.GeneModifierKey> infusionKeys = new java.util.ArrayList<>();
 
@@ -141,9 +141,9 @@ public class GeneManager implements NBTSerializable {
     }
 
     /**
-     * Genes that act over time, run once a second: Regeneration (heals its value per second), Accelerated Growth (babies
-     * age faster) and Rapid Gestation (breeding cooldown scaled by 1 - gene, capped at 0.9). Xenomorph molts, host embryo
-     * time and queen laying are driven from avp_alien.
+     * Genes that act over time, run once a second: Regeneration (heals its value per second), Accelerated Growth
+     * (babies age faster) and Rapid Gestation (breeding cooldown scaled by 1 - gene, capped at 0.9). Xenomorph molts,
+     * host embryo time and queen laying are driven from avp_alien.
      */
     private void tickTimedGenes() {
         if (!entity.isAlive()) {
@@ -182,7 +182,8 @@ public class GeneManager implements NBTSerializable {
             );
         }
 
-        // Night Vision (players): from half the cap, the vanilla effect kept topped up and hidden. Milk clears it for a second
+        // Night Vision (players): from half the cap, the vanilla effect kept topped up and hidden. Milk clears it for a
+        // second
         // at most; it runs out on its own when the gene is gone.
         if (
             entity instanceof net.minecraft.world.entity.player.Player
@@ -309,7 +310,8 @@ public class GeneManager implements NBTSerializable {
             case Gene.Attribute attribute -> {
                 var attributeInstance = entity.getAttribute(attribute.attributeHolder());
 
-                // Xenomorph step height is pinned to the crusher charge and chrysalis roll, so Step Height never touches a xeno. It
+                // Xenomorph step height is pinned to the crusher charge and chrysalis roll, so Step Height never
+                // touches a xeno. It
                 // still shows on the reader.
                 if (attributeInstance != null && gene == Genes.STEP_HEIGHT && entity.getType().is(XENOMORPH_TAG)) {
                     attributeInstance.removeModifier(id);
@@ -373,7 +375,8 @@ public class GeneManager implements NBTSerializable {
     /** Ticks before this harvest action works again (0 = ready). */
     public long getHarvestCooldownRemaining(com.human.common.gameplay.harvest.HarvestGenes.Tool tool) {
         var remaining = harvestReadyAt[tool.ordinal()] - entity.level().getGameTime();
-        // Same guard: structure files can carry a ready time from the build world. Nothing real exceeds COOLDOWN_BASE_TICKS.
+        // Same guard: structure files can carry a ready time from the build world. Nothing real exceeds
+        // COOLDOWN_BASE_TICKS.
         if (remaining > com.human.common.gameplay.harvest.HarvestGenes.COOLDOWN_BASE_TICKS) {
             harvestReadyAt[tool.ordinal()] = 0L;
             return 0L;

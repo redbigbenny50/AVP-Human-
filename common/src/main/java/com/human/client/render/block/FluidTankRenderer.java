@@ -17,8 +17,8 @@ import net.minecraft.world.inventory.InventoryMenu;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Draws a tank block's valves, one on each face with a pipe attached: the in art (green) or out art (red), matching
- * the power flanges. Each edition has its own valve art.
+ * Draws a tank block's valves, one on each face with a pipe attached: the in art (green) or out art (red), matching the
+ * power flanges. Each edition has its own valve art.
  * <p>
  * Valves live in the block entity rather than block states, which would multiply into hundreds of thousands. A block
  * with no pipe returns at once. The tank's fluid is drawn from here too.

@@ -37,10 +37,10 @@ import java.util.Map;
 
 /**
  * The fabricator's core: prints anything it has a blueprint for - its 16 blueprint slots (LOCAL) or drive bays on its
- * grid (NETWORK) - from its own storage plus connected inventories. Faction items need that faction's license.
- * Nothing is taken until a print finishes; then everything is re-checked, connected storage is pulled (all returned if
- * any pull comes up short) and internal storage committed. Power is drawn only while printing; planning runs at the
- * start and end of a print and twice a second with a screen open. Nothing pulled is ever deleted.
+ * grid (NETWORK) - from its own storage plus connected inventories. Faction items need that faction's license. Nothing
+ * is taken until a print finishes; then everything is re-checked, connected storage is pulled (all returned if any pull
+ * comes up short) and internal storage committed. Power is drawn only while printing; planning runs at the start and
+ * end of a print and twice a second with a screen open. Nothing pulled is ever deleted.
  */
 public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
 
@@ -829,9 +829,9 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
     };
 
     /**
-     * This machine's item port as a plain sided container for other mods' item transport (NeoForge item handler,
-     * Fabric item storage), with the same slots and in/out rules as {@link #pipePort()}. Face rules are checked where
-     * it is looked up ({@code PortViews}).
+     * This machine's item port as a plain sided container for other mods' item transport (NeoForge item handler, Fabric
+     * item storage), with the same slots and in/out rules as {@link #pipePort()}. Face rules are checked where it is
+     * looked up ({@code PortViews}).
      */
     private final net.minecraft.world.WorldlyContainer portView = new net.minecraft.world.WorldlyContainer() {
 

@@ -17,14 +17,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinLivingEntity_FrozenAttacker {
 
     /**
-     * A frozen mob that takes a real hit or heavy fall breaks out of the ice ({@link FrozenSolid#onHurt}). Only when the
-     * damage landed, so blocked hits and invulnerability frames do not count.
+     * A frozen mob that takes a real hit or heavy fall breaks out of the ice ({@link FrozenSolid#onHurt}). Only when
+     * the damage landed, so blocked hits and invulnerability frames do not count.
      */
     @Inject(method = "hurt", at = @At("RETURN"))
     private void avp_human$hitBreaksIce(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         if (Boolean.TRUE.equals(cir.getReturnValue())) {
             FrozenSolid.onHurt((LivingEntity) (Object) this, source, amount);
-            // A Frost Coated blow: chill, freeze and wear. After the ice check, so a mob this hit freezes is not broken straight
+            // A Frost Coated blow: chill, freeze and wear. After the ice check, so a mob this hit freezes is not broken
+            // straight
             // back out by it.
             com.human.common.gameplay.cryotech.FrostCoating.afterHit((LivingEntity) (Object) this, source);
         }
@@ -37,7 +38,8 @@ public abstract class MixinLivingEntity_FrozenAttacker {
             return;
         }
 
-        // A mob frozen solid takes no more cold damage (cryofluid, cryo vapor, vanilla freezing, the freeze grenade), so a
+        // A mob frozen solid takes no more cold damage (cryofluid, cryo vapor, vanilla freezing, the freeze grenade),
+        // so a
         // frozen specimen can sit in the fog and be collected alive. Other damage still hurts and can break it out.
         if (FrozenSolid.isColdDamage(source) && FrozenSolid.isFrozen((LivingEntity) (Object) this)) {
             cir.setReturnValue(false);

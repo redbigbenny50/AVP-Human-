@@ -890,7 +890,8 @@ public class HumanItemTagProvider extends FabricTagProvider.ItemTagProvider {
         getOrCreateTagBuilder(foreignItemTag("ad_astra", "freeze_resistant_armor"))
             .addTag(HumanItemTags.MK50_ARMOR);
 
-        // Only proper suits keep cryofluid out - the MK50 or any other hazard suit, as a full set. Ad Astra's freeze tag
+        // Only proper suits keep cryofluid out - the MK50 or any other hazard suit, as a full set. Ad Astra's freeze
+        // tag
         // is optional so this loads without Ad Astra.
         getOrCreateTagBuilder(HumanItemTags.CRYO_PROTECTIVE_ARMOR)
             .addTag(HumanItemTags.MK50_ARMOR)

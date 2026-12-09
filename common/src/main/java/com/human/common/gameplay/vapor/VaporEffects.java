@@ -44,7 +44,9 @@ public final class VaporEffects {
     /** The gun's cryomist: frost added each tick of spraying, so a sprayed player visibly ices over. */
     private static final int CRYOMIST_FROST_PER_TICK = 6;
 
-    /** The chem thrower's cryomist hits for cryofluid's damage plus one; the distributor's fog keeps cryofluid's own. */
+    /**
+     * The chem thrower's cryomist hits for cryofluid's damage plus one; the distributor's fog keeps cryofluid's own.
+     */
     private static final float CRYOMIST_DAMAGE = CryoFreezing.DAMAGE + 1.0F;
 
     private static final TagKey<Item> ACID_IMMUNE_ITEMS = TagKey.create(
@@ -81,8 +83,8 @@ public final class VaporEffects {
     }
 
     /**
-     * As above, with a potency (the chem thrower's POWER enchantment, {@code ChemCone.potency}; 1 for a distributor) that
-     * multiplies the damage and how fast the freeze meter climbs.
+     * As above, with a potency (the chem thrower's POWER enchantment, {@code ChemCone.potency}; 1 for a distributor)
+     * that multiplies the damage and how fast the freeze meter climbs.
      */
     public static void apply(
         ServerLevel level,
@@ -105,10 +107,12 @@ public final class VaporEffects {
         // Irradium freezes exactly as cryo does, and irradiates on top.
         var freezes = kind == VaporKind.CRYO || kind == VaporKind.IRRADIUM;
 
-        // Irradium is not gated on acid immunity: it is cryo that irradiates, not an acid. Cryo immunities still apply through
+        // Irradium is not gated on acid immunity: it is cryo that irradiates, not an acid. Cryo immunities still apply
+        // through
         // FrozenSolid.isImmune, and the radiation effect decides who it reaches.
 
-        // Eggs: any cryo freezes them solid at once (nether eggs die) with no damage, since a hurt egg opens. An egg already
+        // Eggs: any cryo freezes them solid at once (nether eggs die) with no damage, since a hurt egg opens. An egg
+        // already
         // frozen goes the usual way below (thaw clock reset), and a frozen nether egg is not killed by that.
         if (
             freezes
@@ -160,13 +164,15 @@ public final class VaporEffects {
     private static void cryofluid(ServerLevel level, LivingEntity target, @Nullable Entity source, int ticks, float potency) {
         var damage = damageSource(level, HumanDamageTypeKeys.CRYO_VAPOR, source);
 
-        // FrozenSolid.isImmune, not just the vapor's damage type: the alien strain rules refuse CRYOFLUID damage, and that is
+        // FrozenSolid.isImmune, not just the vapor's damage type: the alien strain rules refuse CRYOFLUID damage, and
+        // that is
         // how their cryo immunity reaches the vapor.
         if (FrozenSolid.isImmune(target) || target.isInvulnerableTo(damage)) {
             return;
         }
 
-        // Already frozen solid: the fog only resets the thaw timer, never more damage, so frozen specimens are not ground down.
+        // Already frozen solid: the fog only resets the thaw timer, never more damage, so frozen specimens are not
+        // ground down.
         if (FrozenSolid.isFrozen(target)) {
             FrozenSolid.keepFrozen(target);
             return;

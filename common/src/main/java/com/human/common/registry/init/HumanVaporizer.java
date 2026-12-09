@@ -21,8 +21,8 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 /**
- * The vaporizer: Industrial (crafted), Weyland-Yutani and USCM editions plus one shared invisible top block.
- * Runs on the shared machine code as {@link ElectricMachineKind#VAPORIZER}.
+ * The vaporizer: Industrial (crafted), Weyland-Yutani and USCM editions plus one shared invisible top block. Runs on
+ * the shared machine code as {@link ElectricMachineKind#VAPORIZER}.
  */
 public final class HumanVaporizer {
 

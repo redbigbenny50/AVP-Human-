@@ -58,7 +58,9 @@ public class GeneStorageBlock extends HorizontalDirectionalBlock implements Enti
 
     public static final EnumProperty<GeneStoragePart> PART = EnumProperty.create("part", GeneStoragePart.class);
 
-    /** The bottom blocks are solid machine; the top blocks are the crown and lift, so only their lower half collides. */
+    /**
+     * The bottom blocks are solid machine; the top blocks are the crown and lift, so only their lower half collides.
+     */
     private static final VoxelShape TOP_SHAPE = Block.box(0, 0, 0, 16, 8, 16);
 
     private final Edition edition;

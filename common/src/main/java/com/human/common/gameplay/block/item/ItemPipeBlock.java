@@ -14,8 +14,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The item pipe. Visuals and the flange click are {@link PipeBlock}; its ports are anything that holds items on
- * that face, and its network is {@link ItemPipeSystem}.
+ * The item pipe. Visuals and the flange click are {@link PipeBlock}; its ports are anything that holds items on that
+ * face, and its network is {@link ItemPipeSystem}.
  */
 public class ItemPipeBlock extends PipeBlock {
 

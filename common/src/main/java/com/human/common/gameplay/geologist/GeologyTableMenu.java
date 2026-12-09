@@ -13,8 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The Geology Table's menu, laid out to the approved mockup: input at 44,35, two rows of three outputs at
- * 98/116/134 by 26/44, inventory at 8,84 and hotbar at 8,142 (vanilla 176x166).
+ * The Geology Table's menu, laid out to the approved mockup: input at 44,35, two rows of three outputs at 98/116/134 by
+ * 26/44, inventory at 8,84 and hotbar at 8,142 (vanilla 176x166).
  */
 public class GeologyTableMenu extends AbstractContainerMenu {
 

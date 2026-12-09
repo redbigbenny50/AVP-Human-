@@ -8,11 +8,12 @@ import net.minecraft.core.Direction;
 
 /**
  * The distributor's fog on the client: simple fog particles in the vapor's colour. While the machine is working and the
- * client knows its vapor, it scans the room itself with the server's {@code DistributorRoom} (no packet carries the room)
- * and keeps each puff with a chance equal to the fog's strength there, so the cloud thins at the edges and stops at walls.
+ * client knows its vapor, it scans the room itself with the server's {@code DistributorRoom} (no packet carries the
+ * room) and keeps each puff with a chance equal to the fog's strength there, so the cloud thins at the edges and stops
+ * at walls.
  * <p>
- * Nothing runs beyond 64 blocks or while idle; the scan is budgeted per tick and repeats every 100 ticks, with at most 24
- * particles a tick per distributor.
+ * Nothing runs beyond 64 blocks or while idle; the scan is budgeted per tick and repeats every 100 ticks, with at most
+ * 24 particles a tick per distributor.
  */
 public final class DistributorClientHooks {
 

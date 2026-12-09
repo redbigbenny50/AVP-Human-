@@ -40,8 +40,8 @@ public class IndustrialFurnaceMenu extends AbstractFurnaceMenu {
     }
 
     /**
-     * Shift-clicking a raw ore block sends it to the input slot like any other smeltable. The computed raw-block recipes
-     * are not in the recipe manager, so vanilla's check alone would send it to the hotbar.
+     * Shift-clicking a raw ore block sends it to the input slot like any other smeltable. The computed raw-block
+     * recipes are not in the recipe manager, so vanilla's check alone would send it to the hotbar.
      */
     @Override
     protected boolean canSmelt(net.minecraft.world.item.ItemStack stack) {

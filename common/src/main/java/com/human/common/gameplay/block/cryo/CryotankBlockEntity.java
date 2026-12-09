@@ -18,8 +18,7 @@ import org.jetbrains.annotations.Nullable;
  * Controllers bill and thaw the tanks they serve each tick; a tank with a specimen that no loaded controller has served
  * for two seconds thaws as if its power had failed, so breaking the controller cannot keep a specimen frozen for free.
  */
-public class CryotankBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware,
-    com.blib.api.common.block.v1.StructurePlacedBlockEntity {
+public class CryotankBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware, com.blib.api.common.block.v1.StructurePlacedBlockEntity {
 
     private static final String NBT_MASTER = "master";
 
@@ -62,12 +61,14 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     private int thawTicks;
 
     /**
-     * How far the glass has frosted over, in ticks, out of {@link #thawTicksRequired()}. Rises while running, follows the
-     * thaw down and is 0 when empty, so frosting and thawing both take a thaw's length.
+     * How far the glass has frosted over, in ticks, out of {@link #thawTicksRequired()}. Rises while running, follows
+     * the thaw down and is 0 when empty, so frosting and thawing both take a thaw's length.
      */
     private int frostTicks;
 
-    /** The controller serving this tank; the first to claim it keeps it, so two controllers never both bill or thaw it. */
+    /**
+     * The controller serving this tank; the first to claim it keeps it, so two controllers never both bill or thaw it.
+     */
     private @Nullable BlockPos owner;
 
     /** 1 = kept longest, 9 = first to go when power or batteries run short. */
@@ -108,12 +109,14 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
             return;
         }
 
-        // A tank placed by a structure carries the master and owner positions of the world it was saved in. Once per load, a
+        // A tank placed by a structure carries the master and owner positions of the world it was saved in. Once per
+        // load, a
         // block whose master is not inside its own tank re-forms the tank before anything below trusts isMaster().
         if (!tank.placementChecked) {
             tank.placementChecked = true;
 
-            // A tank turned by a structure re-forms; one turned or moved by anything else (WorldEdit, another mod) is caught by
+            // A tank turned by a structure re-forms; one turned or moved by anything else (WorldEdit, another mod) is
+            // caught by
             // its master no longer being a master of the same size.
             if (tank.structureReform) {
                 tank.structureReform = false;
@@ -139,7 +142,8 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
             return;
         }
 
-        // A controller in an unloaded chunk has not stopped serving, it just is not ticking. Only a loaded controller that is
+        // A controller in an unloaded chunk has not stopped serving, it just is not ticking. Only a loaded controller
+        // that is
         // gone or no longer serving lets the tank thaw.
         if (tank.lastServedBy != null && !level.isLoaded(tank.lastServedBy)) {
             tank.lastServedTick = now;
@@ -224,8 +228,8 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     }
 
     /**
-     * @return true if anything changed. The caller only re-sends blocks whose shape changed; re-sending every block of a
-     *         big tank on each placement while building it would be millions of packets.
+     * @return true if anything changed. The caller only re-sends blocks whose shape changed; re-sending every block of
+     *         a big tank on each placement while building it would be millions of packets.
      */
     boolean setShape(BlockPos master, int sizeX, int sizeY, int sizeZ) {
         if (master.equals(this.master) && sizeX == this.sizeX && sizeY == this.sizeY && sizeZ == this.sizeZ) {
@@ -243,8 +247,8 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
 
     /**
      * True when the saved master cannot be this block's master: this block is not inside the tank-sized box starting
-     * there. Structures save absolute positions, so a tank placed elsewhere or turned fails this. Pure arithmetic, never
-     * reads the world.
+     * there. Structures save absolute positions, so a tank placed elsewhere or turned fails this. Pure arithmetic,
+     * never reads the world.
      */
     boolean hasStaleMaster() {
         if (master == null) {
@@ -258,8 +262,8 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     }
 
     /**
-     * True when the master this block points at is loaded but is not a cryotank master of this tank's size: the tank was
-     * moved by something that does not tell block entities. A master in an unloaded chunk is not judged.
+     * True when the master this block points at is loaded but is not a cryotank master of this tank's size: the tank
+     * was moved by something that does not tell block entities. A master in an unloaded chunk is not judged.
      */
     boolean hasBrokenMaster(net.minecraft.server.level.ServerLevel level) {
         if (master == null || master.equals(worldPosition) || !level.isLoaded(master)) {
@@ -397,8 +401,8 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     }
 
     /**
-     * One tick of frost from the controller: running frosts over, thawing follows the thaw, empty clears. Blocks are only
-     * rewritten when the level steps (four levels), never every tick.
+     * One tick of frost from the controller: running frosts over, thawing follows the thaw, empty clears. Blocks are
+     * only rewritten when the level steps (four levels), never every tick.
      */
     void tickFrost() {
         if (level == null || level.isClientSide || !isMaster()) {
@@ -451,8 +455,8 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     }
 
     /**
-     * Lights every block of the tank while it holds a specimen, darkens it when not. Runs on the master and walks the box;
-     * only when a specimen goes in or out, and only blocks whose light changes are re-sent.
+     * Lights every block of the tank while it holds a specimen, darkens it when not. Runs on the master and walks the
+     * box; only when a specimen goes in or out, and only blocks whose light changes are re-sent.
      */
     private void lightTank(boolean lit) {
         if (level == null || level.isClientSide) {
@@ -522,9 +526,9 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     }
 
     /**
-     * How long a thaw takes: also how long an unpowered tank holds and how long the glass takes to frost or clear. Modelled
-     * as heat loss: {@code 10 s x cube root(tank volume / creature hitbox volume)}, clamped to 5 s - 2 min. Small creature
-     * in a huge tank is slowest; a big specimen in a snug tank breaks out in about 13 s without power.
+     * How long a thaw takes: also how long an unpowered tank holds and how long the glass takes to frost or clear.
+     * Modelled as heat loss: {@code 10 s x cube root(tank volume / creature hitbox volume)}, clamped to 5 s - 2 min.
+     * Small creature in a huge tank is slowest; a big specimen in a snug tank breaks out in about 13 s without power.
      */
     public int thawTicksRequired() {
         var creature = (double) specimenWidth * specimenWidth * specimenHeight;
@@ -562,7 +566,8 @@ public class CryotankBlockEntity extends BlockEntity implements com.human.common
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
 
-        // Links are also saved as offsets, so a tank copied, pasted or moved by anything keeps its master and controller.
+        // Links are also saved as offsets, so a tank copied, pasted or moved by anything keeps its master and
+        // controller.
         // The world positions stay for older versions.
         if (master != null) {
             tag.putLong(NBT_MASTER, master.asLong());

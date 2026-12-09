@@ -24,9 +24,9 @@ public class OldPainlessAnimationDispatcher implements GunAnimationDispatcher {
         .build();
 
     /**
-     * Idempotent, not replay(): {@code runGunAnimationEvents} runs every render frame and a fresh animator (first person,
-     * GUI icon, dropped stack) re-dispatches the current type. replay() restarted the clip each time, so the barrels
-     * hyperspun or span on their own; {@code PLAY_IF_NOT_PLAYING} makes a re-dispatch a no-op.
+     * Idempotent, not replay(): {@code runGunAnimationEvents} runs every render frame and a fresh animator (first
+     * person, GUI icon, dropped stack) re-dispatches the current type. replay() restarted the clip each time, so the
+     * barrels hyperspun or span on their own; {@code PLAY_IF_NOT_PLAYING} makes a re-dispatch a no-op.
      */
     private final AzCommand<ItemStack> SPIN_DOWN = AzCommand.<ItemStack>idempotent()
         .play(AzTarget.track(CONTROLLER_MAIN), ANIMATION_SPIN_DOWN, AzPlayBehaviors.HOLD_ON_LAST_FRAME)

@@ -26,8 +26,8 @@ public class CrateBlockEntity extends BlockEntity {
 
     /**
      * Where the master is, in the crate's own frame: blocks to its right, up, and forward along its facing (as
-     * {@link CrateFootprint} lays them out). Structures rotate the block's facing but not block entity data, so an offset
-     * measured against the facing still points at the master after rotation.
+     * {@link CrateFootprint} lays them out). Structures rotate the block's facing but not block entity data, so an
+     * offset measured against the facing still points at the master after rotation.
      */
     private int masterRight;
 
@@ -47,8 +47,8 @@ public class CrateBlockEntity extends BlockEntity {
 
     /**
      * A loot table still waiting to fill this crate, or null. Works as on a chest: {@code LootTable} (and optionally
-     * {@code LootTableSeed}) fills it the first time anything reaches in. A seed of 0 rolls fresh loot for every copy of a
-     * structure. Only the master block's table counts.
+     * {@code LootTableSeed}) fills it the first time anything reaches in. A seed of 0 rolls fresh loot for every copy
+     * of a structure. Only the master block's table counts.
      */
     private net.minecraft.resources.@Nullable ResourceKey<net.minecraft.world.level.storage.loot.LootTable> lootTable;
 

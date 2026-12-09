@@ -14,8 +14,8 @@ import net.minecraft.world.entity.LivingEntity;
 public class FallBackSensors {
 
     /**
-     * Fraction of a magazine below which a marine starts giving ground. Higher than {@code GunStrategy}'s reload trigger
-     * (0.10F) so it opens distance before the reload starts instead of stepping once and standing still.
+     * Fraction of a magazine below which a marine starts giving ground. Higher than {@code GunStrategy}'s reload
+     * trigger (0.10F) so it opens distance before the reload starts instead of stepping once and standing still.
      */
     public static final float LOW_AMMUNITION_THRESHOLD = 0.25F;
 

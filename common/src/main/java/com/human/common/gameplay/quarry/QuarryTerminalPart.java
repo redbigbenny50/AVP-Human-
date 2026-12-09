@@ -6,10 +6,10 @@ import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The six blocks of a quarry terminal: 3 wide on the bottom against the chunk border, the centre 2 deep and 2
- * tall, the console on top of the front block. FACING is where the front points (toward the placer); the back
- * faces the chunk. CORE is the model's origin (front centre, bottom); the side blocks are mirror images, so which
- * is clockwise does not matter.
+ * The six blocks of a quarry terminal: 3 wide on the bottom against the chunk border, the centre 2 deep and 2 tall, the
+ * console on top of the front block. FACING is where the front points (toward the placer); the back faces the chunk.
+ * CORE is the model's origin (front centre, bottom); the side blocks are mirror images, so which is clockwise does not
+ * matter.
  */
 public enum QuarryTerminalPart implements StringRepresentable {
 

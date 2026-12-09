@@ -162,7 +162,9 @@ public class FusePanelMenu extends AbstractContainerMenu {
         return level.getBlockEntity(getPanelPos()) instanceof FusePanelBlockEntity found ? found : null;
     }
 
-    /** Ids 0..n unbind a device; {@link #BUTTON_CYCLE_PRIORITY} and {@link #BUTTON_SET_PRIORITY} change the priority. */
+    /**
+     * Ids 0..n unbind a device; {@link #BUTTON_CYCLE_PRIORITY} and {@link #BUTTON_SET_PRIORITY} change the priority.
+     */
     @Override
     public boolean clickMenuButton(@NotNull Player player, int id) {
         if (panel == null) {

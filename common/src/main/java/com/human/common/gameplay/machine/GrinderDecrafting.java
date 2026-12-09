@@ -53,7 +53,8 @@ public final class GrinderDecrafting {
             return null;
         }
 
-        // Anything still holding something (a full crate, shulker box, tank with fluid) would lose its contents, so the grinder
+        // Anything still holding something (a full crate, shulker box, tank with fluid) would lose its contents, so the
+        // grinder
         // never takes one. Empty ones decraft as normal.
         if (com.human.common.gameplay.storage.ContentsRules.holdsContents(stack)) {
             return null;

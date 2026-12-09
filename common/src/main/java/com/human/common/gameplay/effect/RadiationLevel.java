@@ -56,8 +56,8 @@ public enum RadiationLevel {
     }
 
     /**
-     * The level for an exposure counter: any exposure at all is {@link #MILD}, and each further {@link
-     * #UNITS_PER_LEVEL} adds a level, up to {@link #FATAL}.
+     * The level for an exposure counter: any exposure at all is {@link #MILD}, and each further
+     * {@link #UNITS_PER_LEVEL} adds a level, up to {@link #FATAL}.
      */
     public static RadiationLevel byExposure(int exposure) {
         if (exposure <= 0) {

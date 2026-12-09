@@ -35,7 +35,26 @@ public class HumanEntityTypeTagProvider extends FabricTagProvider.EntityTypeTagP
         addPredatorHeatTiers();
         addPredatorNetEscapeTier();
         addSoldiers();
+        addFactionUnits();
         addCaptureCordBlacklist();
+    }
+
+    /**
+     * One tag per soldier faction, filled from each unit's profile (SoldierProfiles), so a new unit joins its faction's
+     * tag with no edit here. The marine dog goes with the USCM, whose tactical marines bring it.
+     */
+    private void addFactionUnits() {
+        var uscm = getOrCreateTagBuilder(HumanEntityTypeTags.USCM);
+        var weylandYutani = getOrCreateTagBuilder(HumanEntityTypeTags.WEYLAND_YUTANI);
+
+        for (var type : com.human.common.gameplay.entity.living.human.soldier.SoldierProfiles.types()) {
+            switch (com.human.common.gameplay.entity.living.human.soldier.SoldierProfiles.of(type).faction()) {
+                case USCM -> uscm.add(type);
+                case WY -> weylandYutani.add(type);
+            }
+        }
+
+        uscm.add(HumanEntityTypes.MARINE_DOG.get());
     }
 
     /**
@@ -43,10 +62,12 @@ public class HumanEntityTypeTagProvider extends FabricTagProvider.EntityTypeTagP
      * dependency is needed. Anything absent reads at ambient (the sentry turret and thrown grenade, on purpose).
      */
     private void addPredatorHeatTiers() {
-        // Marines are people: they read exactly as warm as a player does, which is the point of hunting them.
+        // Marines and colonists are people: they read exactly as warm as a player does, which is the point of hunting
+        // them.
         getOrCreateTagBuilder(predatorHeatTag("warm_blooded_large"))
             .add(HumanEntityTypes.MARINE.get())
-            .add(splitSoldiers());
+            .add(splitSoldiers())
+            .add(HumanEntityTypes.COLONIST.get());
 
         getOrCreateTagBuilder(predatorHeatTag("warm_blooded"))
             .add(HumanEntityTypes.MARINE_DOG.get());
@@ -63,8 +84,8 @@ public class HumanEntityTypeTagProvider extends FabricTagProvider.EntityTypeTagP
     }
 
     /**
-     * Pins marines to the medium tier of avp_predator's net escape ladder, the tier the ladder's fallback already
-     * gives them, so a future hitbox change doesn't move it. Raw ResourceLocation: avp_predator is compile-only here.
+     * Pins marines to the medium tier of avp_predator's net escape ladder, the tier the ladder's fallback already gives
+     * them, so a future hitbox change doesn't move it. Raw ResourceLocation: avp_predator is compile-only here.
      */
     private void addPredatorNetEscapeTier() {
         getOrCreateTagBuilder(

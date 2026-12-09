@@ -35,7 +35,8 @@ public final class NeoForgeItemEnergyBridge implements ItemEnergyBridge.Bridge {
         var offer = (int) Math.min(amount, Integer.MAX_VALUE);
         var accepted = energy.receiveEnergy(offer, false);
 
-        // The capability changed the stack in place, but the slot is told anyway so machines get the same signal on both
+        // The capability changed the stack in place, but the slot is told anyway so machines get the same signal on
+        // both
         // loaders.
         if (accepted > 0) {
             slot.set(slot.get());

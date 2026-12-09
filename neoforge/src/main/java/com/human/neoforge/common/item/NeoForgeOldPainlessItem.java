@@ -15,4 +15,10 @@ public class NeoForgeOldPainlessItem extends OldPainlessItem implements IItemExt
     public boolean supportsEnchantment(@NotNull ItemStack stack, Holder<Enchantment> enchantment) {
         return enchantment.is(HumanEnchantmentTags.GUN_ENCHANTMENTS) && !GunItem.isBlockedGunEnchantment(enchantment);
     }
+
+    /** As NeoForgeGunItem: the enchanting table offers only primary items, so the Old Painless enchants there too. */
+    @Override
+    public boolean isPrimaryItemFor(@NotNull ItemStack stack, @NotNull Holder<Enchantment> enchantment) {
+        return supportsEnchantment(stack, enchantment);
+    }
 }

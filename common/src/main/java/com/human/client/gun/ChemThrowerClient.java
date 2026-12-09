@@ -14,9 +14,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The chem thrower on the client: reload key, selection wheel, and the blast. With a tank on, reload goes to the
- * server, which purges then loads the only kind carried or opens the wheel ({@link #onOpenWheel}). An empty gun
- * with several kinds opens {@link ChemWheelScreen} here. The wheel only opens from the reload key. The blast is
- * placeholder dust in the vapor's colour through the cone ({@link S2CChemBlastPayload}).
+ * server, which purges then loads the only kind carried or opens the wheel ({@link #onOpenWheel}). An empty gun with
+ * several kinds opens {@link ChemWheelScreen} here. The wheel only opens from the reload key. The blast is placeholder
+ * dust in the vapor's colour through the cone ({@link S2CChemBlastPayload}).
  */
 public final class ChemThrowerClient {
 

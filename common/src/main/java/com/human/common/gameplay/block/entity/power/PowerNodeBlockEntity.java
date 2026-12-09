@@ -54,8 +54,8 @@ public abstract class PowerNodeBlockEntity extends BlockEntity implements com.hu
     }
 
     /**
-     * Whether this face can ever carry power, regardless of its breaker. Machines take power at the back only, batteries
-     * on every face but the front; the default is every face. A fixed property, not saved, so
+     * Whether this face can ever carry power, regardless of its breaker. Machines take power at the back only,
+     * batteries on every face but the front; the default is every face. A fixed property, not saved, so
      * {@link #setPortClosed} refuses a face that can never connect.
      */
     public boolean canConnectOn(Direction direction) {

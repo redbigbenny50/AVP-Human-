@@ -10,9 +10,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * A faction's whole blueprint collection on one chip: unlocks that faction's blocks in a fabricator. The
- * commissary sells the USCM license and every colonist the W-Y one, 32 diamonds each. The blueprint table
- * refuses to scan a license, so it can never be copied.
+ * A faction's whole blueprint collection on one chip: unlocks that faction's blocks in a fabricator. The commissary
+ * sells the USCM license and every colonist the W-Y one, 32 diamonds each. The blueprint table refuses to scan a
+ * license, so it can never be copied.
  */
 public class FactionLicenseItem extends Item {
 

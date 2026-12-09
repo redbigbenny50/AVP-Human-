@@ -42,8 +42,8 @@ public abstract class MixinAzRendererConfig_CryoIcon {
     }
 
     /**
-     * For humans BLib passes the entity as null and the marine as the animatable, so both are checked; checking only the
-     * entity left a frozen marine's portrait showing just its eyes.
+     * For humans BLib passes the entity as null and the marine as the animatable, so both are checked; checking only
+     * the entity left a frozen marine's portrait showing just its eyes.
      */
     private static boolean avp_human$isIcon(Entity entity, Object animatable) {
         var target = entity != null ? entity : animatable instanceof Entity animatableEntity ? animatableEntity : null;

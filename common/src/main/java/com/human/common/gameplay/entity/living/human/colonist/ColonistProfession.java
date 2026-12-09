@@ -11,10 +11,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.Map;
 
 /**
- * A colonist's job; any mod can add one with {@link ColonistProfessions#register} during setup. The colonist
- * handles the rest: claiming a free workstation within 16 blocks, the outfit, trading, and losing the job when
- * the station breaks. A profession decides only its workstation, outfit, title and trades; per-colonist state goes
- * in {@link ColonistEntity#getProfessionData()}.
+ * A colonist's job; any mod can add one with {@link ColonistProfessions#register} during setup. The colonist handles
+ * the rest: claiming a free workstation within 16 blocks, the outfit, trading, and losing the job when the station
+ * breaks. A profession decides only its workstation, outfit, title and trades; per-colonist state goes in
+ * {@link ColonistEntity#getProfessionData()}.
  */
 public interface ColonistProfession {
 

@@ -67,7 +67,16 @@ public class MixinInventory_InsertRadioactiveItemsIntoLeadChest {
 
     @Unique
     private void insertItemIntoLeadChest(ItemStack leadChestItemStack, ItemStack toAddItemStack) {
-        var oldLeadChestItems = leadChestItemStack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems();
+        var oldLeadChestItems = leadChestItemStack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemsCopy(); // copies:
+                                                                                                                                            // the
+                                                                                                                                            // component
+                                                                                                                                            // is
+                                                                                                                                            // immutable
+                                                                                                                                            // and
+                                                                                                                                            // must
+                                                                                                                                            // be
+                                                                                                                                            // set
+                                                                                                                                            // anew
         NonNullList<ItemStack> newLeadChestItems = NonNullList.create();
 
         int remainingToAdd = toAddItemStack.getCount();

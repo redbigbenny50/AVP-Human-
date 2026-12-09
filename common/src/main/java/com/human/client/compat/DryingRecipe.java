@@ -14,8 +14,8 @@ import java.util.List;
 
 /**
  * Liquids that harden on their own, for JEI and REI: latex and honey source blocks, and a full latex cauldron
- * ({@link LatexLiquidBlock}, {@link HoneyLiquidBlock}, {@link LatexCauldronBlock}). Only source blocks harden. Times are
- * averages at the default random tick speed: about one random tick per 68 seconds per block with a 50% chance each.
+ * ({@link LatexLiquidBlock}, {@link HoneyLiquidBlock}, {@link LatexCauldronBlock}). Only source blocks harden. Times
+ * are averages at the default random tick speed: about one random tick per 68 seconds per block with a 50% chance each.
  */
 public record DryingRecipe(
     Fluid liquid,

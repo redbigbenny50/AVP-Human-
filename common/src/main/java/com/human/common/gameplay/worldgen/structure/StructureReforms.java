@@ -76,7 +76,7 @@ public final class StructureReforms {
             return;
         }
 
-        for (var iterator = pending.iterator(); iterator.hasNext(); ) {
+        for (var iterator = pending.iterator(); iterator.hasNext();) {
             var pos = BlockPos.of(iterator.next());
 
             // Unloaded: forgotten here, queued again by the block entity when its chunk is back.

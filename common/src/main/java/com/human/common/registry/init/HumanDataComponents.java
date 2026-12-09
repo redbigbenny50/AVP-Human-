@@ -29,8 +29,8 @@ public class HumanDataComponents {
     );
 
     /**
-     * The device a wiring tool has selected (device first, then the panel): dimension and position of a block
-     * device. Synced so the tooltip can show it.
+     * The device a wiring tool has selected (device first, then the panel): dimension and position of a block device.
+     * Synced so the tooltip can show it.
      */
     public static final BLibHolder<DataComponentType<net.minecraft.core.GlobalPos>> SELECTED_FUSE_DEVICE = create(
         "selected_fuse_device",
@@ -71,8 +71,8 @@ public class HumanDataComponents {
     );
 
     /**
-     * The closed breaker faces, carried on a broken power block's item so a wired room need not be reconfigured.
-     * Names, not a bitmask, so a change in direction order cannot change their meaning; unknown names are skipped.
+     * The closed breaker faces, carried on a broken power block's item so a wired room need not be reconfigured. Names,
+     * not a bitmask, so a change in direction order cannot change their meaning; unknown names are skipped.
      */
     public static final BLibHolder<DataComponentType<java.util.List<String>>> POWER_PORTS = create(
         "power_ports",
@@ -83,8 +83,9 @@ public class HumanDataComponents {
 
     /**
      * A broken machine's settings (on/off, priority, redstone mode, port faces, output switches, filter, a
-     * distributor's chamber), carried beside its items ({@code minecraft:container}) and fluid ({@link #FLUID_CONTENT}).
-     * Written only when something differs from a new machine, so an untouched one still stacks with a crafted one.
+     * distributor's chamber), carried beside its items ({@code minecraft:container}) and fluid
+     * ({@link #FLUID_CONTENT}). Written only when something differs from a new machine, so an untouched one still
+     * stacks with a crafted one.
      */
     public static final BLibHolder<DataComponentType<net.minecraft.world.item.component.CustomData>> MACHINE_SETTINGS = create(
         "machine_settings",
@@ -126,8 +127,8 @@ public class HumanDataComponents {
     );
 
     /**
-     * The id of a targeting profile fitted by a bolt-on smart module. Synced because the client draws the smart HUD.
-     * An id rather than the whole profile, so balance changes reach existing modules.
+     * The id of a targeting profile fitted by a bolt-on smart module. Synced because the client draws the smart HUD. An
+     * id rather than the whole profile, so balance changes reach existing modules.
      */
     public static final BLibHolder<DataComponentType<ResourceLocation>> SMART_MODULE = create(
         "smart_module",
@@ -208,8 +209,8 @@ public class HumanDataComponents {
     );
 
     /**
-     * The tick the gun last fired, used to spin the barrels down on a timeout: the server never learns that fire
-     * was released, only that C2SGunFirePayload stopped arriving.
+     * The tick the gun last fired, used to spin the barrels down on a timeout: the server never learns that fire was
+     * released, only that C2SGunFirePayload stopped arriving.
      */
     public static final BLibHolder<DataComponentType<Integer>> OLD_PAINLESS_LAST_FIRE_TICK = create(
         "old_painless_last_fire_tick",
@@ -266,8 +267,8 @@ public class HumanDataComponents {
     );
 
     /**
-     * Synced because only the server sets it but the client renders the flash; unsynced, the flash only arrived
-     * when another component happened to change.
+     * Synced because only the server sets it but the client renders the flash; unsynced, the flash only arrived when
+     * another component happened to change.
      */
     public static final BLibHolder<DataComponentType<Integer>> MUZZLE_FLASH_DURATION_IN_TICKS = create(
         "muzzle_flash_duration_in_ticks",
@@ -306,8 +307,8 @@ public class HumanDataComponents {
     );
 
     /**
-     * The Cryo Station's Frost Coating on a melee weapon: hits left, and whether it turned the shimmer on. Synced:
-     * the tooltip counts it down. See {@link com.human.common.gameplay.cryotech.FrostCoating}.
+     * The Cryo Station's Frost Coating on a melee weapon: hits left, and whether it turned the shimmer on. Synced: the
+     * tooltip counts it down. See {@link com.human.common.gameplay.cryotech.FrostCoating}.
      */
     public static final BLibHolder<DataComponentType<com.human.common.gameplay.cryotech.FrostCoating.Coat>> FROST_COATING = create(
         "frost_coating",

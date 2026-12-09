@@ -7,8 +7,8 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
 /**
- * {@code /avp_human debug powerdiag on|off|dump} - an opt-in log of what the grid actually moved. A command rather
- * than a gamerule so it is off on every server start and never syncs to clients.
+ * {@code /avp_human debug powerdiag on|off|dump} - an opt-in log of what the grid actually moved. A command rather than
+ * a gamerule so it is off on every server start and never syncs to clients.
  */
 public class PowerDiagCommand {
 

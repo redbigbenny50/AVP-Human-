@@ -10,9 +10,9 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Carries the wheel's clips ({@code heg.forwardspin}, {@code heg.backspin}, {@code heg.hold}). Nothing dispatches
- * them: {@link com.human.client.render.block.HydroelectricGeneratorRenderer} spins the wheel from world time so
- * neighbouring sections never drift out of phase. To go back to clip-driven spinning, remove the renderer's rotY code.
+ * Carries the wheel's clips ({@code heg.forwardspin}, {@code heg.backspin}, {@code heg.hold}). Nothing dispatches them:
+ * {@link com.human.client.render.block.HydroelectricGeneratorRenderer} spins the wheel from world time so neighbouring
+ * sections never drift out of phase. To go back to clip-driven spinning, remove the renderer's rotY code.
  */
 public class HydroelectricGeneratorAnimator extends AzBlockAnimator<HydroelectricGeneratorBlockEntity> {
 

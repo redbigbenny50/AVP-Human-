@@ -62,8 +62,8 @@ public class CrateBlock extends Block implements EntityBlock {
     }
 
     /**
-     * Turns with a rotated structure (jigsaw camps are placed at random rotations). The block entities keep their master
-     * offsets in the crate's own frame, so they follow this.
+     * Turns with a rotated structure (jigsaw camps are placed at random rotations). The block entities keep their
+     * master offsets in the crate's own frame, so they follow this.
      */
     @Override
     protected @NotNull BlockState rotate(@NotNull BlockState state, @NotNull net.minecraft.world.level.block.Rotation rotation) {

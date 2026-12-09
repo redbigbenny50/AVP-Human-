@@ -22,9 +22,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 
 /**
- * An electric press recipe: one input, an item result, a fluid result, or both (e.g. magma to lava and
- * netherrack). {@code result} and {@code fluid} are each optional but one is required; {@code count} (inputs used,
- * default 1) and {@code time} (ticks, default {@value #DEFAULT_TIME}) are optional.
+ * An electric press recipe: one input, an item result, a fluid result, or both (e.g. magma to lava and netherrack).
+ * {@code result} and {@code fluid} are each optional but one is required; {@code count} (inputs used, default 1) and
+ * {@code time} (ticks, default {@value #DEFAULT_TIME}) are optional.
  */
 public class PressRecipe implements Recipe<SingleRecipeInput> {
 

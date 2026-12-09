@@ -27,9 +27,9 @@ import java.util.WeakHashMap;
  * How a fabricator prints one item from its own storage plus connected storage. Internal storage first; only what is
  * missing is made. Raw materials ({@code #avp_human:fabricator_raw}) are only taken, and only AVP items are crafted.
  * The chip stands in for the printed item's paper blueprint ({@code #avp_human:fabricator_chip_replaces}). Fabricating
- * beats crafting; among crafting recipes the item's own mod wins, then vanilla, then other AVP mods. Conversion
- * recipes are never planned through, holders ({@link ContentsRules}) are never used up unless converted, leftovers go
- * to internal storage, and nothing is committed here.
+ * beats crafting; among crafting recipes the item's own mod wins, then vanilla, then other AVP mods. Conversion recipes
+ * are never planned through, holders ({@link ContentsRules}) are never used up unless converted, leftovers go to
+ * internal storage, and nothing is committed here.
  */
 public final class FabricatorPlanner {
 
@@ -418,7 +418,8 @@ public final class FabricatorPlanner {
                     continue;
                 }
 
-                // The converted item: the first part of the printed item's fabricating recipe, or a crate upgrade's crate.
+                // The converted item: the first part of the printed item's fabricating recipe, or a crate upgrade's
+                // crate.
                 var carries = depth == 0 && (source.fabricating() ? part == 0 : crateTarget);
 
                 need(entry.ingredient(), entry.count() * batches, path, depth + 1, carries);

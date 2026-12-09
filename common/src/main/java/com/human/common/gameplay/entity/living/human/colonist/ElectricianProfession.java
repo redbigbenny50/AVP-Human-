@@ -21,8 +21,8 @@ import java.util.function.Supplier;
 
 /**
  * avp_human's own colonist job, worked at the electronics workstation: sells bulk electronics, buys raw materials and
- * higher-tier electronics. Wears an electrician's jacket and hard hat. Everything bought back is bought for less than it
- * sells, so no trade loop makes emeralds.
+ * higher-tier electronics. Wears an electrician's jacket and hard hat. Everything bought back is bought for less than
+ * it sells, so no trade loop makes emeralds.
  */
 public final class ElectricianProfession implements ColonistProfession {
 
@@ -64,7 +64,8 @@ public final class ElectricianProfession implements ColonistProfession {
     public MerchantOffers createOffers(ColonistEntity colonist) {
         var offers = new MerchantOffers();
 
-        // Sells components in bulk, priced from what each part costs to make at its batch size. Colonists already in a world
+        // Sells components in bulk, priced from what each part costs to make at its batch size. Colonists already in a
+        // world
         // pick up price changes (ColonistEntity reconciles saved offers).
         sell(offers, 2, HumanItems.RESISTOR, 16);
         sell(offers, 2, HumanItems.DIODE, 16);

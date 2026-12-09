@@ -24,8 +24,8 @@ public class CosmeticMachineSound extends AbstractTickableSoundInstance {
     static final double RANGE = 16.0D;
 
     /**
-     * At most this many cosmetic loops play at once, so a hall of running fans does not eat the sound engine's channels;
-     * extra machines stay quiet until a playing one stops.
+     * At most this many cosmetic loops play at once, so a hall of running fans does not eat the sound engine's
+     * channels; extra machines stay quiet until a playing one stops.
      */
     static final int MAX_LOOPS = 6;
 

@@ -568,6 +568,15 @@ public class QuarryTerminalMenu extends AbstractContainerMenu {
             return false;
         }
 
+        // Only the quarry's owner (or an operator) runs it: claims are checked against the owner, so letting anyone
+        // else press the buttons would mine with the owner's land rights. Others can still look. A quarry with no
+        // owner (one placed by a structure) is open to all.
+        var owner = terminal.ownerId();
+
+        if (owner != null && !owner.equals(player.getUUID()) && !player.hasPermissions(2)) {
+            return false;
+        }
+
         if (id == BUTTON_START || id == BUTTON_STOP) {
             terminal.setRunning(id == BUTTON_START);
             return true;

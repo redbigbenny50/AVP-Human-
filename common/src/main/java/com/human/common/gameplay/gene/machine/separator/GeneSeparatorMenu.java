@@ -14,8 +14,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Gene Separator screen's menu. Slots sit at the mockup's cells: the sample, the 9-slot tube bay, the 27-slot output
- * (take only) and the player's inventory.
+ * The Gene Separator screen's menu. Slots sit at the mockup's cells: the sample, the 9-slot tube bay, the 27-slot
+ * output (take only) and the player's inventory.
  */
 public class GeneSeparatorMenu extends AbstractContainerMenu {
 

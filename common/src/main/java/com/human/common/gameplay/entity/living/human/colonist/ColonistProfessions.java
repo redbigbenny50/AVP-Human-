@@ -13,8 +13,8 @@ import java.util.Map;
 /**
  * Every colonist profession, from every mod. avp_human owns the colonist; other mods add jobs.
  * <p>
- * A plain list, not a game registry: a profession is behaviour, never synced or saved by number. Register during
- * mod setup. avp_human's electrician is registered here, so it always exists.
+ * A plain list, not a game registry: a profession is behaviour, never synced or saved by number. Register during mod
+ * setup. avp_human's electrician is registered here, so it always exists.
  */
 public final class ColonistProfessions {
 

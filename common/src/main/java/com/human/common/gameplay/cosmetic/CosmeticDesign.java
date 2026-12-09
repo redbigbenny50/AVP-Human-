@@ -1,10 +1,10 @@
 package com.human.common.gameplay.cosmetic;
 
 /**
- * One cosmetic design from the concept sheets, generated from the design master table (master.py) with the models;
- * edit the table, not this file. Cells are {cx, cy, cz} from the core (first), in model space: +x the facing's
- * clockwise side, +y up, +z back. Designs with screens or LEDs are animated AzureLib models with a block entity; the
- * rest are baked block models. FLOOR pieces stand on the block below, WALL pieces against a wall, CEILING pieces hang.
+ * One cosmetic design from the concept sheets, generated from the design master table (master.py) with the models; edit
+ * the table, not this file. Cells are {cx, cy, cz} from the core (first), in model space: +x the facing's clockwise
+ * side, +y up, +z back. Designs with screens or LEDs are animated AzureLib models with a block entity; the rest are
+ * baked block models. FLOOR pieces stand on the block below, WALL pieces against a wall, CEILING pieces hang.
  */
 public enum CosmeticDesign {
 
@@ -54,13 +54,11 @@ public enum CosmeticDesign {
     OFFICE_CHAIR("office_chair", CosmeticSet.HABITAT, false, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),
     // The model is 28 px tall, so it claims the block above too, or the top shelf can't be clicked.
     SHELVING_UNIT(
-        "shelving_unit",
-        CosmeticSet.HABITAT,
-        true,
-        false,
-        false,
-        Mount.FLOOR,
-        new int[][] { { 0, 0, 0 }, { 1, 0, 0 }, { 0, 1, 0 }, { 1, 1, 0 } }
+        "shelving_unit", CosmeticSet.HABITAT, true, false, false, Mount.FLOOR, new int[][] {
+            { 0, 0, 0 },
+            { 1, 0, 0 },
+            { 0, 1, 0 },
+            { 1, 1, 0 } }
     ),
     VENDING_MACHINE("vending_machine", CosmeticSet.HABITAT, true, true, false, Mount.FLOOR, new int[][] { { 0, 0, 0 }, { 0, 1, 0 } }),
     SMALL_TABLE("small_table", CosmeticSet.HABITAT, false, false, false, Mount.FLOOR, new int[][] { { 0, 0, 0 } }),

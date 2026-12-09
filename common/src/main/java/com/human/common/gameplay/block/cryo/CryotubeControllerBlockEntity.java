@@ -52,8 +52,8 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
     public static final int MAX_SERVED_BLOCKS = 15 * 15 * 15;
 
     /**
-     * And never more than 8 tanks, whichever limit comes first, or 3,375 separate 1x1x1 tubes would fit under the
-     * block cap. 8 is tier 1.
+     * And never more than 8 tanks, whichever limit comes first, or 3,375 separate 1x1x1 tubes would fit under the block
+     * cap. 8 is tier 1.
      */
     public static final int MAX_SERVED_TANKS = 8;
 
@@ -457,8 +457,8 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
     }
 
     /**
-     * One tank, one controller. A tank another controller serves is left to it unless that controller is gone; an
-     * owner in an unloaded chunk is not gone, or tanks would change hands on every chunk load.
+     * One tank, one controller. A tank another controller serves is left to it unless that controller is gone; an owner
+     * in an unloaded chunk is not gone, or tanks would change hands on every chunk load.
      */
     private boolean claim(Level level, CryotankBlockEntity tank) {
         var owner = tank.getOwner();

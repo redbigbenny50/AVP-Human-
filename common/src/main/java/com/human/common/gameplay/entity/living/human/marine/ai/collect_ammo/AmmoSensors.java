@@ -10,9 +10,9 @@ import com.just.core.functional.option.Option;
 import net.minecraft.world.entity.item.ItemEntity;
 
 /**
- * Dropped ammunition a marine can use: only ammo one of its guns fires, within {@value #SEARCH_RADIUS} blocks,
- * and only while not fighting, unless the marine is dry, which may break off for ammo within
- * {@value #DRY_SEARCH_RADIUS} blocks. Reads the shared EntitySenseCache item scan, so sensing costs nothing extra.
+ * Dropped ammunition a marine can use: only ammo one of its guns fires, within {@value #SEARCH_RADIUS} blocks, and only
+ * while not fighting, unless the marine is dry, which may break off for ammo within {@value #DRY_SEARCH_RADIUS} blocks.
+ * Reads the shared EntitySenseCache item scan, so sensing costs nothing extra.
  */
 public final class AmmoSensors {
 

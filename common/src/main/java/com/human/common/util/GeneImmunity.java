@@ -7,10 +7,10 @@ import com.human.common.model.GeneCarrier;
 import net.minecraft.world.entity.Entity;
 
 /**
- * Resistance genes at 100% make a mob immune, exactly like a naturally immune one (below that they only cut
- * damage, see GeneResistanceHurtUtil). Cold: never freezes (CryoFreezing.isImmune, LivingEntity.canFreeze). Fire:
- * fire-immune like a blaze (Entity.fireImmune). Acid: untouched by acid liquid and vapor (AcidEffects,
- * VaporEffects). "100%" means the gene's reduction reaches 1.
+ * Resistance genes at 100% make a mob immune, exactly like a naturally immune one (below that they only cut damage, see
+ * GeneResistanceHurtUtil). Cold: never freezes (CryoFreezing.isImmune, LivingEntity.canFreeze). Fire: fire-immune like
+ * a blaze (Entity.fireImmune). Acid: untouched by acid liquid and vapor (AcidEffects, VaporEffects). "100%" means the
+ * gene's reduction reaches 1.
  */
 public final class GeneImmunity {
 

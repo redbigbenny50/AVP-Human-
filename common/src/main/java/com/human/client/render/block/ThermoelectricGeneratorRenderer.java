@@ -11,8 +11,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The fan holds still when off and spins at 50%, 100% or 200% speed for low, medium and max power. It turns opposite
- * to the wind rotor ({@code fan_spin} runs to -360), so the sign is carried here.
+ * The fan holds still when off and spins at 50%, 100% or 200% speed for low, medium and max power. It turns opposite to
+ * the wind rotor ({@code fan_spin} runs to -360), so the sign is carried here.
  */
 public class ThermoelectricGeneratorRenderer extends AzBlockEntityRenderer<ThermoelectricGeneratorBlockEntity> {
 

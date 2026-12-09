@@ -79,8 +79,8 @@ public class MarineInventoryContainer implements Container {
     }
 
     /**
-     * Re-files every slot in the inventory's item index. Menu code may change live stacks and only report a change, which
-     * leaves the index (read by {@code hasItem} and the AI's sensors) stale, so a marine could miss its own gear.
+     * Re-files every slot in the inventory's item index. Menu code may change live stacks and only report a change,
+     * which leaves the index (read by {@code hasItem} and the AI's sensors) stale, so a marine could miss its own gear.
      */
     @Override
     public void setChanged() {

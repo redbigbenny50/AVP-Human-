@@ -21,8 +21,8 @@ import java.util.List;
 
 /**
  * The Cryo Station's tab on JEI, REI and EMI (through BLib's shared viewer layer), one page per job, read from
- * {@link CryoStationJob} so it always matches the station: a powder snow bucket, or a water bucket plus Cryogel, to Cryofluid, slime ball to
- * Cryogel, and a melee weapon plus Cryogel to the same weapon, Frost Coated.
+ * {@link CryoStationJob} so it always matches the station: a powder snow bucket, or a water bucket plus Cryogel, to
+ * Cryofluid, slime ball to Cryogel, and a melee weapon plus Cryogel to the same weapon, Frost Coated.
  */
 public final class CryoViewers {
 
@@ -96,7 +96,8 @@ public final class CryoViewers {
                     List.of(
                         ViewerSlot.of(coated)
                             .withTooltip(
-                                Component.literal(FrostCoating.HITS + " hits: 1.5x damage to mobs weak to cold,").withStyle(ChatFormatting.AQUA),
+                                Component.literal(FrostCoating.HITS + " hits: 1.5x damage to mobs weak to cold,")
+                                    .withStyle(ChatFormatting.AQUA),
                                 Component.literal("chills, puts out fire, may freeze a weak mob solid.").withStyle(ChatFormatting.AQUA)
                             )
                     ),

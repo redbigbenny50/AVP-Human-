@@ -16,8 +16,8 @@ import java.util.WeakHashMap;
  * The quarry's three working loops, each placed on its part of the machine and moved with it every tick: BIT at the
  * bottom of the cutter (it falls away into the pit as it digs), HEAD at the drill head on its gantry, and ARMS at the
  * head only while it travels to the next chunk. BIT and HEAD play while the terminal is WORKING; each stops when the
- * quarry stops, is broken or the player moves beyond {@link #RANGE}. The clips are seamless ten-second loops.
- * Played at volume {@value #VOLUME}, heard out to about {@code 16 x volume} blocks.
+ * quarry stops, is broken or the player moves beyond {@link #RANGE}. The clips are seamless ten-second loops. Played at
+ * volume {@value #VOLUME}, heard out to about {@code 16 x volume} blocks.
  */
 public class QuarryDrillSound extends AbstractTickableSoundInstance {
 

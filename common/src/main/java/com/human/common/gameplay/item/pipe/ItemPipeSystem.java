@@ -327,7 +327,8 @@ public final class ItemPipeSystem {
 
     /**
      * The wiring tool's pipe readout: what is and isn't working. Read-only: every end uses the network's own port() and
-     * mode(), sources are only peeked, and a receiving end's free space is not checked (item ports have no test insert).
+     * mode(), sources are only peeked, and a receiving end's free space is not checked (item ports have no test
+     * insert).
      *
      * @param level the level
      * @param pipe  the clicked pipe
@@ -568,9 +569,9 @@ public final class ItemPipeSystem {
 
         /**
          * One round. Items go to the highest-priority accepting ends first (Auto: machines Normal, storage Low), then
-         * machines before storage, then in turn. Both-set storage gives to other storage only at a higher priority.
-         * The most worn matching item goes first. Filters, priorities and kinds are read once per round, and a source
-         * with nothing to move sleeps, doubling up to a second.
+         * machines before storage, then in turn. Both-set storage gives to other storage only at a higher priority. The
+         * most worn matching item goes first. Filters, priorities and kinds are read once per round, and a source with
+         * nothing to move sleeps, doubling up to a second.
          */
         void transfer(ServerLevel level) {
             if (ends.size() < 2) {

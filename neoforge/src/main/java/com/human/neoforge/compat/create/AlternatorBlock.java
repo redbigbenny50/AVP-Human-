@@ -61,8 +61,8 @@ public class AlternatorBlock extends HorizontalKineticBlock implements IBE<Alter
     }
 
     /**
-     * Create only re-forms the network when this says the states differ, and its own test compares rotation axes,
-     * which are always upright here. A wrench turn moves which sides have shafts, so facing must count; the LED doesn't.
+     * Create only re-forms the network when this says the states differ, and its own test compares rotation axes, which
+     * are always upright here. A wrench turn moves which sides have shafts, so facing must count; the LED doesn't.
      */
     @Override
     protected boolean areStatesKineticallyEquivalent(BlockState oldState, BlockState newState) {

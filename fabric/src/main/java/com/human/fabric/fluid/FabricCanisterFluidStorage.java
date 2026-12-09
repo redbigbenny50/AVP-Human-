@@ -13,9 +13,8 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 
 /**
  * The universal canister as Fabric Transfer API fluid storage. Fabric counts 81 droplets per millibucket and the
- * canister stores millibuckets, so every transfer rounds down to whole millibuckets first (else the remainder is
- * lost). The stack is never edited directly: {@code getUpdatedVariant} describes the new canister and the context
- * swaps it in.
+ * canister stores millibuckets, so every transfer rounds down to whole millibuckets first (else the remainder is lost).
+ * The stack is never edited directly: {@code getUpdatedVariant} describes the new canister and the context swaps it in.
  */
 public final class FabricCanisterFluidStorage extends SingleVariantItemStorage<FluidVariant> {
 

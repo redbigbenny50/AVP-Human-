@@ -13,8 +13,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The Uranium Processor: its geo model in the edition's skin plus a full-bright glow pass by machine state - OFF
- * nothing, ON the green power LED, WORKING the LED, screen bars, amber lamps and chamber heat. The glow sheets
- * share the model's UV space (see {@link AzOverlayTextureLayer}).
+ * nothing, ON the green power LED, WORKING the LED, screen bars, amber lamps and chamber heat. The glow sheets share
+ * the model's UV space (see {@link AzOverlayTextureLayer}).
  */
 public class UraniumProcessorRenderer extends AzBlockEntityRenderer<ElectricMachineBlockEntity> {
 

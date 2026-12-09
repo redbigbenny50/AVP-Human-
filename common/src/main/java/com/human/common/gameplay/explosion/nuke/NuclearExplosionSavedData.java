@@ -16,9 +16,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The carving progress of every unfinished nuclear explosion, per dimension. Otherwise an in-flight explosion lives only
- * in memory, and any world unload (logging out in single-player) leaves a half-dug crater. Restarting is not an option:
- * the terrain transform reads the block it replaces, so a second pass changes the crater. Only resuming works.
+ * The carving progress of every unfinished nuclear explosion, per dimension. Otherwise an in-flight explosion lives
+ * only in memory, and any world unload (logging out in single-player) leaves a half-dug crater. Restarting is not an
+ * option: the terrain transform reads the block it replaces, so a second pass changes the crater. Only resuming works.
  * <p>
  * The stored state is tiny (id, centre, two ints, the opaque cursor array); callbacks are lambdas, so the consumer
  * rebuilds the explosion and then restores the cursor state into it.
@@ -58,8 +58,8 @@ public class NuclearExplosionSavedData extends SavedData {
 
     /**
      * The three-argument factory on purpose: the two-argument one is a NeoForge patch that passes a null data-fix type,
-     * which crashes on unpatched vanilla (Fabric). Which type is named barely matters, since the file is stamped with the
-     * current data version and never needs fixing.
+     * which crashes on unpatched vanilla (Fabric). Which type is named barely matters, since the file is stamped with
+     * the current data version and never needs fixing.
      */
     public static NuclearExplosionSavedData get(ServerLevel level) {
         return level.getDataStorage()

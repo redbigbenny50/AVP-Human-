@@ -5,8 +5,8 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 import java.util.function.Consumer;
 
 /**
- * Names and screen text for the Cosmetic Crafter and its catalogue. Faction editions keep the concept sheet's own
- * names (USCM Field Workbench, W-Y Medical Cart...). Every screen label fits its frame at full size.
+ * Names and screen text for the Cosmetic Crafter and its catalogue. Faction editions keep the concept sheet's own names
+ * (USCM Field Workbench, W-Y Medical Cart...). Every screen label fits its frame at full size.
  */
 public final class EnUsCosmeticProvider {
 

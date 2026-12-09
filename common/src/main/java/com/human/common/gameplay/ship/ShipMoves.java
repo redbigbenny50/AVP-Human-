@@ -15,9 +15,9 @@ import java.util.function.Function;
 
 /**
  * The two halves of a batch move (see {@link ShipMove}) so moving ships never break power, fluid or item systems.
- * {@link #begin} runs before any block moves: records the batch and takes the cable port modes (saved per
- * position level-wide). {@link #finish} runs after: hands each moved block entity the move and writes the port
- * modes back at the turned positions. One pass per half; runs only when a ship is built or lands.
+ * {@link #begin} runs before any block moves: records the batch and takes the cable port modes (saved per position
+ * level-wide). {@link #finish} runs after: hands each moved block entity the move and writes the port modes back at the
+ * turned positions. One pass per half; runs only when a ship is built or lands.
  */
 public final class ShipMoves {
 

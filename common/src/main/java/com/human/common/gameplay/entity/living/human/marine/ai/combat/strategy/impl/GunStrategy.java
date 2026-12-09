@@ -45,14 +45,14 @@ public class GunStrategy implements WeaponStrategy {
     private static final double NEUTRAL_CROWD_CONTROL_SCORE = 0.5;
 
     /**
-     * Projectiles per second at which the crowd-control term reaches half strength; near a rifle's rate, so rifles
-     * and miniguns separate.
+     * Projectiles per second at which the crowd-control term reaches half strength; near a rifle's rate, so rifles and
+     * miniguns separate.
      */
     private static final double CROWD_CONTROL_HALF_POINT = 10.0;
 
     /**
-     * Inside this distance a spin-up weapon becomes the wrong tool: something closing in arrives before the barrels
-     * are up to speed.
+     * Inside this distance a spin-up weapon becomes the wrong tool: something closing in arrives before the barrels are
+     * up to speed.
      */
     private static final double CLOSE_QUARTERS_DISTANCE_IN_BLOCKS = 8.0;
 
@@ -185,13 +185,15 @@ public class GunStrategy implements WeaponStrategy {
                     return;
                 }
 
-                // Never a rocket danger-close: its blast spares only marines. Checked here as well as in scoring, for the ticks
+                // Never a rocket danger-close: its blast spares only marines. Checked here as well as in scoring, for
+                // the ticks
                 // before the weapon choice catches up.
                 if (isRocketLauncher(itemStack) && isDangerClose(mob, target)) {
                     return;
                 }
 
-                // Cheap trigger and sight tests first (sight is cached per tick); the costly line-of-fire scan only runs when
+                // Cheap trigger and sight tests first (sight is cached per tick); the costly line-of-fire scan only
+                // runs when
                 // actually firing.
                 if (!canPullTrigger(mob, blackboard) || !mob.getSensing().hasLineOfSight(target)) {
                     return;
@@ -278,6 +280,11 @@ public class GunStrategy implements WeaponStrategy {
      * @return true when the marine must not shoot through or blow up {@code other}
      */
     public static boolean isFriendly(Mob mob, LivingEntity other) {
+        // A soldier of a faction at war with this one is fair game, grenades included (SoldierFactions).
+        if (com.human.common.gameplay.entity.living.human.soldier.SoldierFactions.atWar(mob, other)) {
+            return false;
+        }
+
         if (other instanceof net.minecraft.world.entity.player.Player player) {
             return !player.isSpectator();
         }
@@ -376,8 +383,8 @@ public class GunStrategy implements WeaponStrategy {
     }
 
     /**
-     * How well this weapon handles several enemies: projectiles per second. Neutral against a lone target, growing
-     * as more enemies arrive, so it never drags a marine off a precise weapon in a duel.
+     * How well this weapon handles several enemies: projectiles per second. Neutral against a lone target, growing as
+     * more enemies arrive, so it never drags a marine off a precise weapon in a duel.
      */
     private double computeCrowdControlScore(ReadableWorldState worldState, ItemStack itemStack) {
         if (!(itemStack.getItem() instanceof GunItem gunItem)) {
@@ -461,8 +468,8 @@ public class GunStrategy implements WeaponStrategy {
     }
 
     /**
-     * Runs the reload state machine. Returns true while the marine is swapping magazines and must not fire. Once
-     * begun it runs to completion.
+     * Runs the reload state machine. Returns true while the marine is swapping magazines and must not fire. Once begun
+     * it runs to completion.
      */
     private static boolean tickReload(Mob mob, Blackboard blackboard, GunItem gunItem, ItemStack itemStack) {
         var reloadFinishTick = blackboard.getOrDefault(RELOAD_FINISH_TICK, NOT_RELOADING);
@@ -580,9 +587,9 @@ public class GunStrategy implements WeaponStrategy {
     }
 
     /**
-     * Turns the marine's body to face its target. The arms follow {@code yBodyRot}, which for a standing mob only
-     * comes within 75 degrees of the head ({@code BodyRotationControl}), so the gun pointed off-aim. {@code yBodyRotO}
-     * is left alone so the renderer still interpolates.
+     * Turns the marine's body to face its target. The arms follow {@code yBodyRot}, which for a standing mob only comes
+     * within 75 degrees of the head ({@code BodyRotationControl}), so the gun pointed off-aim. {@code yBodyRotO} is
+     * left alone so the renderer still interpolates.
      */
     private static void squareBodyToAim(Mob mob) {
         mob.yBodyRot = mob.getYRot();

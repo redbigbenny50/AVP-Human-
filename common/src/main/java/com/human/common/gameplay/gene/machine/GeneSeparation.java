@@ -14,9 +14,8 @@ import java.util.List;
 
 /**
  * The Gene Separator's work, kept apart from the block so the preview and the run agree. One tube per gene with
- * everything the syringe had of it; mutations and defects get their own tubes. With fewer empty tubes or slots
- * than genes it separates the first ones and leaves the rest in the syringe. 8 seconds plus 1 per gene; costs no
- * integrity.
+ * everything the syringe had of it; mutations and defects get their own tubes. With fewer empty tubes or slots than
+ * genes it separates the first ones and leaves the rest in the syringe. 8 seconds plus 1 per gene; costs no integrity.
  */
 public final class GeneSeparation {
 
@@ -73,8 +72,8 @@ public final class GeneSeparation {
     }
 
     /**
-     * After a run: removes the first {@code separated} genes from the syringe (every entry of each) and keeps the
-     * rest with the donor. Empties the syringe when no gene is left.
+     * After a run: removes the first {@code separated} genes from the syringe (every entry of each) and keeps the rest
+     * with the donor. Empties the syringe when no gene is left.
      */
     public static void removeSeparated(ItemStack syringe, int separated) {
         var contents = syringe.get(HumanDataComponents.SYRINGE_CONTENTS.get());

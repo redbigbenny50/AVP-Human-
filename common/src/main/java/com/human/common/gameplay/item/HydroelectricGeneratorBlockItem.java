@@ -17,7 +17,10 @@ public class HydroelectricGeneratorBlockItem extends BlockItem {
         super(com.human.common.registry.init.HumanBlocks.HYDROELECTRIC_GENERATOR.get(), new Properties());
     }
 
-    /** Returning null refuses the placement, so every early-out returns the untouched context instead (vanilla behaviour). */
+    /**
+     * Returning null refuses the placement, so every early-out returns the untouched context instead (vanilla
+     * behaviour).
+     */
     @Override
     public @Nullable BlockPlaceContext updatePlacementContext(BlockPlaceContext context) {
         var level = context.getLevel();

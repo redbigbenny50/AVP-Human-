@@ -112,8 +112,8 @@ public class MeleeWeaponStrategy implements WeaponStrategy {
     }
 
     /**
-     * How long to wait between swings, from the weapon's attack speed. {@code ATTACK_SPEED} is attacks per second, so the
-     * gap is {@code 20 / speed} ticks (a tactical knife at 2.2 swings every 9 ticks), clamped to the bounds above.
+     * How long to wait between swings, from the weapon's attack speed. {@code ATTACK_SPEED} is attacks per second, so
+     * the gap is {@code 20 / speed} ticks (a tactical knife at 2.2 swings every 9 ticks), clamped to the bounds above.
      */
     private static int computeAttackDelayInTicks(double attackSpeed) {
         if (attackSpeed <= 0.0) {

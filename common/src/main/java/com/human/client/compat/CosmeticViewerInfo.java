@@ -18,9 +18,8 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
- * Cosmetic furniture information pages (what right-clicking a piece does), registered once through BLib's
- * viewer bridge so JEI, REI and EMI each show them natively. The crafter's recipe tab stays in each viewer's own
- * plugin.
+ * Cosmetic furniture information pages (what right-clicking a piece does), registered once through BLib's viewer bridge
+ * so JEI, REI and EMI each show them natively. The crafter's recipe tab stays in each viewer's own plugin.
  */
 public final class CosmeticViewerInfo {
 

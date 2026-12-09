@@ -91,8 +91,8 @@ public class HumanSoundEvents {
     public static final BLibHolder<SoundEvent> WEAPON_OLD_PAINLESS_SHOOT_START = create("item.weapon.old_painless.shoot_start");
 
     /**
-     * Named for the system, not the weapon: every smart tracker shares these. A gun wanting its own voice names different
-     * events on its targeting profile.
+     * Named for the system, not the weapon: every smart tracker shares these. A gun wanting its own voice names
+     * different events on its targeting profile.
      */
     public static final BLibHolder<SoundEvent> SMART_HUD_ACQUIRE = create("item.smart_hud.acquire");
 
@@ -174,8 +174,8 @@ public class HumanSoundEvents {
     public static final BLibHolder<SoundEvent> QUARRY_ARMS = create("block.quarry.arms_move");
 
     /**
-     * The chem thrower's spray: a fade-in when the trigger goes down, a seamless loop while held, a fade-out on release.
-     * Client ChemThrowerSound.
+     * The chem thrower's spray: a fade-in when the trigger goes down, a seamless loop while held, a fade-out on
+     * release. Client ChemThrowerSound.
      */
     public static final BLibHolder<SoundEvent> WEAPON_CHEM_THROWER_START = create("item.weapon.chem_thrower.start");
 

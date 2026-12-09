@@ -122,8 +122,8 @@ public class HumanWaterMovement {
     }
 
     /**
-     * Server only, from {@code updateSwimming}. Keeps the synced swimming flag and pose in step with the mode; that hook
-     * runs every tick regardless of AI, so a marine with {@code NoAI} still gets the right pose.
+     * Server only, from {@code updateSwimming}. Keeps the synced swimming flag and pose in step with the mode; that
+     * hook runs every tick regardless of AI, so a marine with {@code NoAI} still gets the right pose.
      */
     public void updateSwimming() {
         var swimming = mode == Mode.SURFACE

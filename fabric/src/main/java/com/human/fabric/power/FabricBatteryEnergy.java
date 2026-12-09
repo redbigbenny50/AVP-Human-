@@ -10,8 +10,8 @@ import team.reborn.energy.api.EnergyStorage;
 /**
  * The battery pack and nuclear battery as Team Reborn Energy items on Fabric, so our charging hub
  * ({@link FabricItemEnergyBridge}) and other mods can fill and drain them. Each transfer works on a copy and exchanges
- * the context's item inside the caller's transaction, so an aborted transfer changes nothing; a drained nuclear cell
- * is extracted (consumed) instead.
+ * the context's item inside the caller's transaction, so an aborted transfer changes nothing; a drained nuclear cell is
+ * extracted (consumed) instead.
  */
 public final class FabricBatteryEnergy implements EnergyStorage {
 

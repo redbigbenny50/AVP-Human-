@@ -13,8 +13,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Leaves out a bottom-layer block that has nothing to stand on (a lantern over a dip would otherwise hang in the air).
- * Jigsaw placement never asks a block whether it can stay, so this does. Only the lowest layer is checked, since only it
- * stands on the world; higher blocks stand on the structure's own, not placed yet.
+ * Jigsaw placement never asks a block whether it can stay, so this does. Only the lowest layer is checked, since only
+ * it stands on the world; higher blocks stand on the structure's own, not placed yet.
  */
 public class GroundSupportProcessor extends StructureProcessor {
 

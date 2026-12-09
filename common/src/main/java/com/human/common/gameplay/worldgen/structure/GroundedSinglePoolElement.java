@@ -18,10 +18,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 
 /**
- * A single-piece pool element that reports its own {@code ground_level_delta} from the pool file. Vanilla's
- * always reports one block above the file bottom, but the mining camps have nine layers under their grass (at
- * y 9), so terrain blending carved a pit eight blocks deep round them. With 10 (y 9 plus vanilla's one) the grass
- * is treated as ground.
+ * A single-piece pool element that reports its own {@code ground_level_delta} from the pool file. Vanilla's always
+ * reports one block above the file bottom, but the mining camps have nine layers under their grass (at y 9), so terrain
+ * blending carved a pit eight blocks deep round them. With 10 (y 9 plus vanilla's one) the grass is treated as ground.
  */
 public class GroundedSinglePoolElement extends SinglePoolElement {
 

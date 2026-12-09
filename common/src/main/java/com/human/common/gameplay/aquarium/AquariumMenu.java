@@ -16,8 +16,8 @@ import org.jetbrains.annotations.NotNull;
  * The aquarium's menu: a decorations table and a fish table (fish shown as buckets) that scroll and grow with the tank,
  * above the player's inventory.
  * <p>
- * A view of the tank master's two lists: the first {@link #DECOR_MAX} indices are decorations, the next {@link
- * #FISH_MAX} fish. Slots past capacity are inactive; scrolling uses menu buttons, so it needs no packets.
+ * A view of the tank master's two lists: the first {@link #DECOR_MAX} indices are decorations, the next
+ * {@link #FISH_MAX} fish. Slots past capacity are inactive; scrolling uses menu buttons, so it needs no packets.
  */
 public class AquariumMenu extends AbstractContainerMenu {
 
@@ -362,7 +362,9 @@ public class AquariumMenu extends AbstractContainerMenu {
 
         @Override
         public boolean stillValid(@NotNull Player player) {
-            return !tank.isRemoved() && player.distanceToSqr(tank.getBlockPos().getCenter()) <= 64.0;
+            // Still the tank's master too: when a block is added or broken while this is open, the contents move to the
+            // new master, and anything put into this block afterwards would be stranded and later lost.
+            return !tank.isRemoved() && tank.isMaster() && player.distanceToSqr(tank.getBlockPos().getCenter()) <= 64.0;
         }
 
         @Override

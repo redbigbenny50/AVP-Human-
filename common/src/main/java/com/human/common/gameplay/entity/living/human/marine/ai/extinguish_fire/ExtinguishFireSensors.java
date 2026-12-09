@@ -27,9 +27,9 @@ public class ExtinguishFireSensors {
     );
 
     /**
-     * Whether a burning marine reaches for its bucket: not in a fight unless below 40% health, never while a squadmate is
-     * patting it down, and never where water is known not to work (MarineBucketMemory). Otherwise it swaps its gun for the
-     * bucket every time it catches fire, which against blazes is every few seconds.
+     * Whether a burning marine reaches for its bucket: not in a fight unless below 40% health, never while a squadmate
+     * is patting it down, and never where water is known not to work (MarineBucketMemory). Otherwise it swaps its gun
+     * for the bucket every time it catches fire, which against blazes is every few seconds.
      */
     public static final Sensor.Mono<Marine, Boolean> SHOULD_USE_BUCKET_ON_FIRE = Sensors.lazyCompose(
         StateKey.sensed("should_use_bucket_on_fire"),

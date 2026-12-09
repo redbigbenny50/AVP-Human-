@@ -27,7 +27,10 @@ public class LatexTapBlockEntity extends BlockEntity {
 
     private int dripTimer;
 
-    /** The cauldron below is looked for once a second, not every tick: it only changes when a player places or breaks one. */
+    /**
+     * The cauldron below is looked for once a second, not every tick: it only changes when a player places or breaks
+     * one.
+     */
     private static final int CAULDRON_CHECK_INTERVAL_TICKS = 20;
 
     private int cauldronCheckCooldown;

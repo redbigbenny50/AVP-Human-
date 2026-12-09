@@ -42,12 +42,16 @@ public final class GeneDefects {
         return container.getActiveGeneMap().getValue(defect) >= CARRIED;
     }
 
-    /** The line's integrity as the decay levels read it (0 healthy; below -1 / -2 / -3 is Unstable / Volatile / Fatal). */
+    /**
+     * The line's integrity as the decay levels read it (0 healthy; below -1 / -2 / -3 is Unstable / Volatile / Fatal).
+     */
     public static double integrity(GeneContainer container) {
         return container.getActiveGeneMap().getValue(Genes.GENETIC_INTEGRITY);
     }
 
-    /** Rolls a newborn for a defect once its genes are final. Only for Unstable or worse, and never a defect it carries. */
+    /**
+     * Rolls a newborn for a defect once its genes are final. Only for Unstable or worse, and never a defect it carries.
+     */
     public static void rollAtBirth(GeneContainer newborn, RandomSource random) {
         var integrity = integrity(newborn);
         double chance;

@@ -14,8 +14,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
- * An opt-in log of what the power grid actually moved, in its own file, to verify a real base conserves power. Off costs
- * one boolean read per grid per tick. When on, a grid writes when its numbers change, plus a heartbeat every
+ * An opt-in log of what the power grid actually moved, in its own file, to verify a real base conserves power. Off
+ * costs one boolean read per grid per tick. When on, a grid writes when its numbers change, plus a heartbeat every
  * {@value #HEARTBEAT_TICKS} ticks so a steady state still shows.
  */
 public final class PowerDiagnostics {
@@ -129,7 +129,8 @@ public final class PowerDiagnostics {
 
         var unmet = Math.max(0L, demand - delivered);
 
-        // The invariant: power delivered plus power stored can only come from power generated plus power drawn from stores.
+        // The invariant: power delivered plus power stored can only come from power generated plus power drawn from
+        // stores.
         // Arrivals above sources means the grid created power, the one fault this log exists to catch.
         var arrived = delivered + toStores;
         var sources = generated + fromStores;

@@ -9,10 +9,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * Everything a marine deals lands at {@value Marine#DAMAGE_VS_YAUTJA}x on a yautja and
- * {@value Marine#DAMAGE_VS_XENOS}x on any avp_alien creature. Applied at the top of {@code LivingEntity.hurt},
- * before armour and the alien caliber rules. Victims are matched by registry id, so neither sibling mod needs to
- * be installed.
+ * Everything a marine deals lands at {@value Marine#DAMAGE_VS_YAUTJA}x on a yautja and {@value Marine#DAMAGE_VS_XENOS}x
+ * on any avp_alien creature. Applied at the top of {@code LivingEntity.hurt}, before armour and the alien caliber
+ * rules. Victims are matched by registry id, so neither sibling mod needs to be installed.
  */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity_MarineDamageBonus {

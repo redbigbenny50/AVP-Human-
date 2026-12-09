@@ -16,8 +16,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The invisible seat a player rides on cosmetic seating. It sits exactly at the cushion top: vanilla puts a rider's feet
- * 0.6 below the seat point, so the hips land on the cushion. Never saved; it removes itself once empty or when its
+ * The invisible seat a player rides on cosmetic seating. It sits exactly at the cushion top: vanilla puts a rider's
+ * feet 0.6 below the seat point, so the hips land on the cushion. Never saved; it removes itself once empty or when its
  * furniture is gone. Standing up puts the player in front of the furniture when that spot is clear.
  */
 public class CosmeticSeatEntity extends Entity {

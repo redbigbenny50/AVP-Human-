@@ -11,9 +11,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Hardened latex: a cushion that absorbs the whole fall but returns only {@value #BOUNCE_FACTOR} of the impact, so
- * you hop a little and settle (slime returns all of it). A crouching player gets the plain vanilla landing, as on
- * slime. Unlike slime it does not slow walkers; the wall hold is per-entity state kept outside this class.
+ * Hardened latex: a cushion that absorbs the whole fall but returns only {@value #BOUNCE_FACTOR} of the impact, so you
+ * hop a little and settle (slime returns all of it). A crouching player gets the plain vanilla landing, as on slime.
+ * Unlike slime it does not slow walkers; the wall hold is per-entity state kept outside this class.
  */
 public class LatexBlock extends Block {
 

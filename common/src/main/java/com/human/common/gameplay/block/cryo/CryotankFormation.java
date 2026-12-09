@@ -12,12 +12,12 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Forms cryotanks: a solid box of cryotank blocks on a square base, up to 15x15x15; a single block is a 1x1x1 tank.
- * Any other cluster shape (an L, a hole, a 1x3 footprint) leaves every block its own 1x1x1 tank.
+ * Forms cryotanks: a solid box of cryotank blocks on a square base, up to 15x15x15; a single block is a 1x1x1 tank. Any
+ * other cluster shape (an L, a hole, a 1x3 footprint) leaves every block its own 1x1x1 tank.
  * <p>
- * Runs on every place and break, never from a tick, and never skips: it loads the chunks it needs (at most 4). Specimens
- * are lifted out and put back into whichever new tank covers their old master if it is free and big enough; only a
- * specimen with nowhere to go is released, awake, at its old tank.
+ * Runs on every place and break, never from a tick, and never skips: it loads the chunks it needs (at most 4).
+ * Specimens are lifted out and put back into whichever new tank covers their old master if it is free and big enough;
+ * only a specimen with nowhere to go is released, awake, at its old tank.
  */
 public final class CryotankFormation {
 
@@ -174,9 +174,9 @@ public final class CryotankFormation {
     }
 
     /**
-     * Repairs a tank whose saved positions belong to another place, e.g. one placed or rotated by a structure. Each block
-     * holding a specimen but no longer its own master becomes its own master again, so {@link #reform} collects the
-     * specimen, then the cluster is re-formed. The controller on the conduits reclaims the tank on its next scan.
+     * Repairs a tank whose saved positions belong to another place, e.g. one placed or rotated by a structure. Each
+     * block holding a specimen but no longer its own master becomes its own master again, so {@link #reform} collects
+     * the specimen, then the cluster is re-formed. The controller on the conduits reclaims the tank on its next scan.
      */
     public static void repairStale(ServerLevel level, BlockPos start) {
         if (!(level.getBlockState(start).getBlock() instanceof CryotankBlock)) {

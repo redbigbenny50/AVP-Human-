@@ -11,10 +11,10 @@ import com.just.ai.goap.condition.expression.Expressions;
 public class FallBackActions {
 
     /**
-     * Backs away from whatever is charging while the gun runs dry. Takes only MOVE, so the combat plan keeps
-     * firing alongside. "Is it charging" is a plan-time precondition only: at runtime it would end the plan at the
-     * six-block charge distance, short of the eight it aims for. Low ammo and having a target are runtime, so the
-     * retreat ends when the reload completes or the attacker dies.
+     * Backs away from whatever is charging while the gun runs dry. Takes only MOVE, so the combat plan keeps firing
+     * alongside. "Is it charging" is a plan-time precondition only: at runtime it would end the plan at the six-block
+     * charge distance, short of the eight it aims for. Low ammo and having a target are runtime, so the retreat ends
+     * when the reload completes or the attacker dies.
      */
     public static final Action<Marine> FALL_BACK_FROM_ATTACK_TARGET = BLibAction.<Marine>builder("FallBackFromAttackTargetAction")
         .addMasks(ActionMasks.MOVE)

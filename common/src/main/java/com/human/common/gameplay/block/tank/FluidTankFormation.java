@@ -24,8 +24,8 @@ import java.util.Set;
  * toggled. The region is the same-edition blocks within reach plus every tank reaching into it; it is split greedily
  * from the lowest corner into the widest squares that fit, never mixing two fluids. Old fluid is shared out by volume;
  * what does not fit is lost, as in Create. Block states are written only where something changed, and
- * {@link FluidTankBlock} ignores changes where the block stays a tank, so stamping never re-triggers forming.
- * A re-form loads the few chunks it needs: skipping them could lose a broken controller's fluid.
+ * {@link FluidTankBlock} ignores changes where the block stays a tank, so stamping never re-triggers forming. A re-form
+ * loads the few chunks it needs: skipping them could lose a broken controller's fluid.
  */
 public final class FluidTankFormation {
 
@@ -155,8 +155,8 @@ public final class FluidTankFormation {
     }
 
     /**
-     * The region to re-form: flood-fills same-edition blocks from the seeds inside the reach box, then adds the whole of
-     * every existing tank those blocks belong to.
+     * The region to re-form: flood-fills same-edition blocks from the seeds inside the reach box, then adds the whole
+     * of every existing tank those blocks belong to.
      */
     private static @Nullable Set<BlockPos> collectRegion(Level level, BlockPos origin, Block block, List<BlockPos> seeds) {
         var region = new HashSet<BlockPos>();

@@ -28,11 +28,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Cosmetic Crafter's core. Like the fabricator it draws raw materials from its input box and the network,
- * and a faction license (in its slot, the player's inventory or network storage) unlocks that faction's styles,
- * checked when CRAFT is pressed. Each item is paid for when it finishes (input first, then network, all or
- * nothing); nothing is ever deleted. Power from the back only, drawn only while crafting with room for the
- * result. No per-tick storage reads.
+ * The Cosmetic Crafter's core. Like the fabricator it draws raw materials from its input box and the network, and a
+ * faction license (in its slot, the player's inventory or network storage) unlocks that faction's styles, checked when
+ * CRAFT is pressed. Each item is paid for when it finishes (input first, then network, all or nothing); nothing is ever
+ * deleted. Power from the back only, drawn only while crafting with room for the result. No per-tick storage reads.
  */
 public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
 
@@ -246,8 +245,8 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
     }
 
     /**
-     * Whether one craft's materials are here. Two parts that could use the same stack count against the same stock,
-     * as the paying step does.
+     * Whether one craft's materials are here. Two parts that could use the same stack count against the same stock, as
+     * the paying step does.
      */
     private boolean affordable(CosmeticCatalog.Entry entry, List<Stored> connected) {
         return plan(entry, connected) != null;
@@ -479,8 +478,8 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
 
     /**
      * The item port as a plain sided container for other mods' item transport (NeoForge item handler, Fabric item
-     * storage): the same slots and rules our pipes get through {@link #pipePort()}. Face rules are checked where it
-     * is looked up ({@code PortViews}).
+     * storage): the same slots and rules our pipes get through {@link #pipePort()}. Face rules are checked where it is
+     * looked up ({@code PortViews}).
      */
     private final net.minecraft.world.WorldlyContainer portView = new net.minecraft.world.WorldlyContainer() {
 

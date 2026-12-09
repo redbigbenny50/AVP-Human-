@@ -169,8 +169,8 @@ public class HumanREIClient implements REIClientPlugin {
     }
 
     /**
-     * Without avp_alien, everything made from xeno blood (acid tanks, buckets, fluids) is hidden, so nobody looks up
-     * an item they could never make. Matched by id, items and fluids alike.
+     * Without avp_alien, everything made from xeno blood (acid tanks, buckets, fluids) is hidden, so nobody looks up an
+     * item they could never make. Matched by id, items and fluids alike.
      */
     @Override
     public void registerEntries(me.shedaniel.rei.api.client.registry.entry.EntryRegistry registry) {

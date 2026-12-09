@@ -43,7 +43,8 @@ public final class GeneStorageNetwork {
     private GeneStorageNetwork() {}
 
     public static synchronized void join(Level level, Member member) {
-        // Server only: in singleplayer the client's copy has the same dimension key and must never be mistaken for the real one.
+        // Server only: in singleplayer the client's copy has the same dimension key and must never be mistaken for the
+        // real one.
         if (level.isClientSide()) {
             return;
         }

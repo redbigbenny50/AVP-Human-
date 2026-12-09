@@ -6,8 +6,8 @@ import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Frozen solid (see {@link FrozenSolid}). Each tick: no sideways motion unless a lead, capture cord or capture
- * chain is pulling it (it still falls), and fire thaws it. Returning false from the tick removes a 1.21 effect.
+ * Frozen solid (see {@link FrozenSolid}). Each tick: no sideways motion unless a lead, capture cord or capture chain is
+ * pulling it (it still falls), and fire thaws it. Returning false from the tick removes a 1.21 effect.
  */
 public class FrozenSolidStatusEffect extends MobEffect {
 

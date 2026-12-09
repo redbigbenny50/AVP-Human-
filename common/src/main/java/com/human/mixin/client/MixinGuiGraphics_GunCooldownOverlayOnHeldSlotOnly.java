@@ -31,7 +31,8 @@ public class MixinGuiGraphics_GunCooldownOverlayOnHeldSlotOnly {
         ItemCooldowns cooldowns,
         Item item,
         float partialTick,
-        // The target method's own parameters, appended: a @Redirect handler may declare them after the redirected call's,
+        // The target method's own parameters, appended: a @Redirect handler may declare them after the redirected
+        // call's,
         // which is the only way to reach the ItemStack being decorated.
         Font font,
         ItemStack itemStack,

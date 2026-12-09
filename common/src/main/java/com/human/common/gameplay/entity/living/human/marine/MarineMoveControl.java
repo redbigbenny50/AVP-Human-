@@ -5,10 +5,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
 
 /**
- * A move control that strafes at a chosen speed. Vanilla's strafe hardcodes 0.25, too slow for a marine backing
- * away, and strafing is the only mode that leaves {@code yRot} alone (so it can move one way while facing
- * another). Strafe inputs are scaled to the speed as walking does: vanilla feeds them raw, so the same modifier
- * used to strafe much faster than it walked.
+ * A move control that strafes at a chosen speed. Vanilla's strafe hardcodes 0.25, too slow for a marine backing away,
+ * and strafing is the only mode that leaves {@code yRot} alone (so it can move one way while facing another). Strafe
+ * inputs are scaled to the speed as walking does: vanilla feeds them raw, so the same modifier used to strafe much
+ * faster than it walked.
  */
 public class MarineMoveControl extends MoveControl {
 

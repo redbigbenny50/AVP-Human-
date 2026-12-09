@@ -69,7 +69,8 @@ public interface PipeItemAccess {
 
         /**
          * Whether this is a machine rather than storage, for routing: machines default to Normal priority and storage
-         * to Low, and machines win ties. Storage is chests, barrels, shulker boxes, hoppers and other mods' inventories.
+         * to Low, and machines win ties. Storage is chests, barrels, shulker boxes, hoppers and other mods'
+         * inventories.
          *
          * @return whether this port belongs to a machine
          */

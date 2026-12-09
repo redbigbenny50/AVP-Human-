@@ -18,9 +18,9 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 /**
- * The quarry: the terminal in its three editions, the frame block and the containment field. The drill head, shaft
- * and gantry are drawn by the terminal's renderer, not registered. The bare terminal is crafted; W-Y and USCM come from
- * the fabricator.
+ * The quarry: the terminal in its three editions, the frame block and the containment field. The drill head, shaft and
+ * gantry are drawn by the terminal's renderer, not registered. The bare terminal is crafted; W-Y and USCM come from the
+ * fabricator.
  */
 public final class HumanQuarry {
 

@@ -100,9 +100,10 @@ public enum ElectricMachineKind {
         }
     },
     /**
-     * The vaporizer: a bucket of liquid into an empty aluminum tank makes a filled tank in 10 seconds; 8-bucket tank, 45 FE/t
-     * only while working. Two blocks tall: power from the bottom only, liquid intake on the front of the bottom block, empty
-     * tanks in the top, filled tanks out of the left and right of the top block. See {@link VaporizerMachineLogic}.
+     * The vaporizer: a bucket of liquid into an empty aluminum tank makes a filled tank in 10 seconds; 8-bucket tank,
+     * 45 FE/t only while working. Two blocks tall: power from the bottom only, liquid intake on the front of the bottom
+     * block, empty tanks in the top, filled tanks out of the left and right of the top block. See
+     * {@link VaporizerMachineLogic}.
      */
     VAPORIZER(
         "vaporizer", 45L, HumanSoundEvents.MACHINE_VAPORIZER, Layout.VAPORIZER, Animations.NONE, Tank.VAPORIZER, Faces.IN_TOP_OUT_LEFT_RIGHT
@@ -114,8 +115,8 @@ public enum ElectricMachineKind {
         }
     },
     /**
-     * The Uranium Processor: a four-chamber lead centrifuge turning uranium dust into ingots, one dust per chamber per run.
-     * Our autunite needs all four chambers for one ingot ({@code avp_human:uranium_processing}); any other mod's
+     * The Uranium Processor: a four-chamber lead centrifuge turning uranium dust into ingots, one dust per chamber per
+     * run. Our autunite needs all four chambers for one ingot ({@code avp_human:uranium_processing}); any other mod's
      * {@code c:dusts/uranium} makes that mod's smelting result per chamber. 60 FE/t, power on the back.
      */
     URANIUM_PROCESSOR(
@@ -128,9 +129,10 @@ public enum ElectricMachineKind {
         }
     },
     /**
-     * The distributor, an industrial fog machine: 30 FE/t, only while pouring. The vapor chamber, modes and room scan live
-     * in {@link com.human.common.gameplay.distributor.DistributorBlockEntity}; this logic only says "pour this tick". Fan on
-     * the front, liquid in on the top, tanks in on the left and right, power on the back. It has its own working sound.
+     * The distributor, an industrial fog machine: 30 FE/t, only while pouring. The vapor chamber, modes and room scan
+     * live in {@link com.human.common.gameplay.distributor.DistributorBlockEntity}; this logic only says "pour this
+     * tick". Fan on the front, liquid in on the top, tanks in on the left and right, power on the back. It has its own
+     * working sound.
      */
     DISTRIBUTOR(
         "electric_distributor", 30L, HumanSoundEvents.MACHINE_DISTRIBUTOR, Layout.DISTRIBUTOR, Animations.DISTRIBUTOR, Tank.DISTRIBUTOR, Faces.IN_LEFT_RIGHT
@@ -171,9 +173,10 @@ public enum ElectricMachineKind {
         }
 
         /**
-         * The Uranium Processor: four chamber wells round the rotor, the bolt, then one output. The top chamber is the ordinary
-         * input; the other three are extra inputs after every other slot, so no existing machine's slot numbers (or saved
-         * inventories) move. Wells at (44, 20), (25, 39), (63, 39), (44, 58); bolt at (98, 41); output at (116, 40).
+         * The Uranium Processor: four chamber wells round the rotor, the bolt, then one output. The top chamber is the
+         * ordinary input; the other three are extra inputs after every other slot, so no existing machine's slot
+         * numbers (or saved inventories) move. Wells at (44, 20), (25, 39), (63, 39), (44, 58); bolt at (98, 41);
+         * output at (116, 40).
          */
         public static final Layout URANIUM_PROCESSOR = new Layout(
             45,
@@ -190,15 +193,17 @@ public enum ElectricMachineKind {
         public static final Layout FURNACE = new Layout(44, 35, new int[][] { { 116, 35 } }, 83, 35);
 
         /**
-         * The bucket icon on top, the fill slot under it, the item output under that: wells at (132, 31) and (132, 51), the input
-         * in the press frame at (49, 41), the bolt's top at row 37.
+         * The bucket icon on top, the fill slot under it, the item output under that: wells at (132, 31) and (132, 51),
+         * the input in the press frame at (49, 41), the bolt's top at row 37.
          */
         public static final Layout PRESS = new Layout(49, 41, new int[][] { { 133, 52 } }, 88, 37, 133, 32);
 
         /** Stacked like the press: input at (79, 33), wells at (128, 31) and (128, 51), bucket icon rows 16-28. */
         public static final Layout HYDRATOR = new Layout(80, 34, new int[][] { { 129, 52 } }, 106, 34, 129, 32);
 
-        /** The freezer: the input in the middle of the snowflake, the output right of the bolt (x 103). No fill slot. */
+        /**
+         * The freezer: the input in the middle of the snowflake, the output right of the bolt (x 103). No fill slot.
+         */
         public static final Layout FREEZER = new Layout(50, 35, new int[][] { { 134, 35 } }, 103, 35);
 
         /** The grinder: the input between the wheels, a 3 x 3 output block. Measured from the texture. */
@@ -221,8 +226,8 @@ public enum ElectricMachineKind {
         );
 
         /**
-         * The vaporizer: the empty-tank well under the tube, the bolt between, a 3 x 3 grid of filled tanks on the right.
-         * Item position is one pixel inside each well.
+         * The vaporizer: the empty-tank well under the tube, the bolt between, a 3 x 3 grid of filled tanks on the
+         * right. Item position is one pixel inside each well.
          */
         public static final Layout VAPORIZER = new Layout(
             53,
@@ -243,8 +248,9 @@ public enum ElectricMachineKind {
         );
 
         /**
-         * The distributor: just the tank slot on the right (item position 130, 37). No outputs; the bolt is parked off screen so
-         * the shared screen never draws or hovers it, and the distributor screen shows its status on the chamber instead.
+         * The distributor: just the tank slot on the right (item position 130, 37). No outputs; the bolt is parked off
+         * screen so the shared screen never draws or hovers it, and the distributor screen shows its status on the
+         * chamber instead.
          */
         public static final Layout DISTRIBUTOR = new Layout(131, 38, new int[0][], -1000, -1000);
 
@@ -278,8 +284,8 @@ public enum ElectricMachineKind {
      * @param capacity millibuckets
      * @param output   true when the machine makes fluid (pipes and containers take it out); false when it uses fluid
      * @param gaugeX   the gauge's inside, measured from the art
-     * @param overlay  fluid sprites are {@code textures/gui/container/fluid/<overlay>_<fluid>_overlay.png}; a fluid without
-     *                 one is drawn from its own texture
+     * @param overlay  fluid sprites are {@code textures/gui/container/fluid/<overlay>_<fluid>_overlay.png}; a fluid
+     *                 without one is drawn from its own texture
      */
     public record Tank(
         int capacity,
@@ -306,7 +312,10 @@ public enum ElectricMachineKind {
         /** 8 buckets, shown in the vessel outline on the left of the art (inside: 17 x 33). */
         static final Tank VAPORIZER = new Tank(DEFAULT_CAPACITY, false, 17, 27, 17, 33, "vaporizer");
 
-        /** The distributor's liquid in: 8 buckets, the tall tank on the left (inside x 19-33, y 24-68), filled from the top. */
+        /**
+         * The distributor's liquid in: 8 buckets, the tall tank on the left (inside x 19-33, y 24-68), filled from the
+         * top.
+         */
         static final Tank DISTRIBUTOR = new Tank(DEFAULT_CAPACITY, false, 19, 24, 15, 45, "distributor");
     }
 
@@ -468,8 +477,9 @@ public enum ElectricMachineKind {
     }
 
     /**
-     * Menu values a machine adds after the shared ones ({@code ElectricMachineBlockEntity.DATA_COUNT}): the distributor's
-     * chamber, vapor, mode, MUTHUR command and sensor. Both sides build the menu from this, so the counts always match.
+     * Menu values a machine adds after the shared ones ({@code ElectricMachineBlockEntity.DATA_COUNT}): the
+     * distributor's chamber, vapor, mode, MUTHUR command and sensor. Both sides build the menu from this, so the counts
+     * always match.
      */
     public int extraDataCount() {
         return this == DISTRIBUTOR ? com.human.common.gameplay.distributor.DistributorBlockEntity.EXTRA_COUNT : 0;

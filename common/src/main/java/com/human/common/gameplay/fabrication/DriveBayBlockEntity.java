@@ -27,9 +27,9 @@ import java.util.List;
 
 /**
  * The drive bay. Blueprints always live here, never on an SSD: each SSD unlocks 16 slots, up to 4 for 64. Removing one
- * greys slots from the bottom (blueprints stay, but cannot print). Fabricators find bays through their shared power grid
- * ({@link #onGridOf}); power is drawn only while a fabricator reads. Breaking it drops one item that carries everything
- * ({@link #collectImplicitComponents}), protected like a full crate.
+ * greys slots from the bottom (blueprints stay, but cannot print). Fabricators find bays through their shared power
+ * grid ({@link #onGridOf}); power is drawn only while a fabricator reads. Breaking it drops one item that carries
+ * everything ({@link #collectImplicitComponents}), protected like a full crate.
  */
 public class DriveBayBlockEntity extends PowerConsumerBlockEntity {
 

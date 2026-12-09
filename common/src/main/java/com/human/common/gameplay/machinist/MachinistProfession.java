@@ -25,9 +25,9 @@ import java.util.function.Supplier;
 
 /**
  * The Machinist, worked at the Machinist's Workbench. Sells machine parts, furniture catalogues, Volume 3 of the manual
- * and two of the four machine upgrade cards (never turret cards); buys steel, magnets, raw monazite, motors and
- * machine blocks; last trade is the W-Y faction license. The two cards come from the colonist's UUID so they never
- * change when offers are reconciled; the recipe viewers show all four.
+ * and two of the four machine upgrade cards (never turret cards); buys steel, magnets, raw monazite, motors and machine
+ * blocks; last trade is the W-Y faction license. The two cards come from the colonist's UUID so they never change when
+ * offers are reconciled; the recipe viewers show all four.
  */
 public final class MachinistProfession implements ColonistProfession {
 

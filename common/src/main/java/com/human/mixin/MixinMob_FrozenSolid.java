@@ -56,12 +56,14 @@ public abstract class MixinMob_FrozenSolid {
 
     /**
      * Lets a lead go on a frozen mob, hostiles included, so it can be dragged away (vanilla refuses leads on every
-     * Enemy). Adds Mob's own copy of {@code Leashable.canHaveALeashAttachedToIt}, the one check {@code Entity.interact}
-     * makes before tying a lead; it keeps vanilla's rule and only adds "or is frozen solid".
+     * Enemy). Mob.canBeLeashed is the rule Leashable.canHaveALeashAttachedToIt asks, the one check Entity.interact
+     * makes before tying a lead. An injection, not a merged override: a merged method is not renamed on Fabric, so the
+     * old override was never called there.
      */
-    public boolean canHaveALeashAttachedToIt() {
-        var self = (Mob) (Object) this;
-
-        return (self.canBeLeashed() || FrozenSolid.isFrozen(self)) && !self.isLeashed();
+    @Inject(method = "canBeLeashed", at = @At("HEAD"), cancellable = true)
+    private void avp_human$frozenCanBeLeashed(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> callback) {
+        if (FrozenSolid.isFrozen((Mob) (Object) this)) {
+            callback.setReturnValue(true);
+        }
     }
 }

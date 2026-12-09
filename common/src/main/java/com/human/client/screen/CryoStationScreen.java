@@ -16,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.NotNull;
 
-
 /**
  * The Cryo Station's screen, positioned to the approved mockup: vanilla frame and inventory, a grey title row over a
  * MUTHUR-green panel, and three tabs down the left (Cryofluid, Cryogel, Frost Coating). The panel holds two inputs
@@ -177,7 +176,17 @@ public class CryoStationScreen extends AbstractContainerScreen<CryoStationMenu> 
         }
 
         if (job.bottomUsed() && menu.bottom().isEmpty()) {
-            graphics.blit(TEXTURE, left + CryoStationMenu.BOTTOM_X, top + CryoStationMenu.BOTTOM_Y, GHOST_U, GHOST_GEL * 16, 16, 16, 256, 256);
+            graphics.blit(
+                TEXTURE,
+                left + CryoStationMenu.BOTTOM_X,
+                top + CryoStationMenu.BOTTOM_Y,
+                GHOST_U,
+                GHOST_GEL * 16,
+                16,
+                16,
+                256,
+                256
+            );
         }
 
         var status = menu.status();
@@ -311,7 +320,10 @@ public class CryoStationScreen extends AbstractContainerScreen<CryoStationMenu> 
         graphics.pose().popPose();
     }
 
-    private record Line(Component text, int colour) {}
+    private record Line(
+        Component text,
+        int colour
+    ) {}
 
     private static Line statusLine(CryoStationJob job, CryoStationMenu.Status status) {
         return switch (status) {

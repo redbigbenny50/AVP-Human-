@@ -7,8 +7,9 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * The colonist's textures: the marines' tint pipeline with the colonist's own skin, clothes, hair and beard. Jumpsuits
- * are random (the profession comes from the armour): every texture in {@code textures/entity/colonist/<male|female>/outfit/}
- * is in the pool, and each colonist's pick comes from its id, so it never changes and needs no sync.
+ * are random (the profession comes from the armour): every texture in
+ * {@code textures/entity/colonist/<male|female>/outfit/} is in the pool, and each colonist's pick comes from its id, so
+ * it never changes and needs no sync.
  * <p>
  * The pool is listed on the client by {@link #installOutfitCatalog}, called at client start-up.
  */

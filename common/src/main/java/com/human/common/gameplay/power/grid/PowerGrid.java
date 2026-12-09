@@ -35,8 +35,8 @@ public class PowerGrid {
     private final List<Offer<PowerNode.PowerConsumer>> demandBuffer;
 
     /**
-     * Two output buffers on purpose: {@code chargeStores} passes its list back into {@code drawFromProducers}, and a shared
-     * buffer would be cleared mid-iteration, leaving producers unbilled and minting power.
+     * Two output buffers on purpose: {@code chargeStores} passes its list back into {@code drawFromProducers}, and a
+     * shared buffer would be cleared mid-iteration, leaving producers unbilled and minting power.
      */
     private final List<Offer<PowerNode.PowerProducer>> unusedBuffer;
 
@@ -53,8 +53,8 @@ public class PowerGrid {
     private int diagnosticTicks;
 
     /**
-     * Generation offered on the last tick this grid ran, so machines can ask "is there power here?" without polling every
-     * producer again.
+     * Generation offered on the last tick this grid ran, so machines can ask "is there power here?" without polling
+     * every producer again.
      */
     private long lastSupply;
 
@@ -172,7 +172,8 @@ public class PowerGrid {
         // Step 4: deliver, and count what was really taken.
         var delivered = distribute(demand, budget, totalDemand, shortageTurn++);
 
-        // Step 5: pay for exactly what was delivered, producers first, stores only for the rest. Store power withdrawn in
+        // Step 5: pay for exactly what was delivered, producers first, stores only for the rest. Store power withdrawn
+        // in
         // step 3 that a consumer declined must go back, or power is destroyed.
         var fromProducers = Math.min(delivered, totalSupply);
         var storePowerUsed = Math.max(0L, delivered - fromProducers);
@@ -184,7 +185,8 @@ public class PowerGrid {
             returnToStores(unspentStorePower);
         }
 
-        // Generation nobody wanted tops up storage, extracted from producers as the stores accept it. Store totals are only
+        // Generation nobody wanted tops up storage, extracted from producers as the stores accept it. Store totals are
+        // only
         // measured for the diagnostics log, and only when it is on.
         var diagnostics = PowerDiagnostics.isEnabled();
         var storedBefore = diagnostics ? totalStored() : 0L;
@@ -301,9 +303,12 @@ public class PowerGrid {
             ordered.sort(Comparator.comparingInt(entry -> entry.node().getPowerPriority()));
         }
 
-        // Machines on PowerConsumerBlockEntity take their full request or nothing, so a proportional share in a shortage is
-        // always refused. A second pass gives what the split left to the band's consumers that got nothing, each its full
-        // request while it fits, from a turn that rotates every tick. A consumer that took part power is never offered twice.
+        // Machines on PowerConsumerBlockEntity take their full request or nothing, so a proportional share in a
+        // shortage is
+        // always refused. A second pass gives what the split left to the band's consumers that got nothing, each its
+        // full
+        // request while it fits, from a turn that rotates every tick. A consumer that took part power is never offered
+        // twice.
         var accepted = new long[ordered.size()];
         var index = 0;
 
@@ -410,7 +415,9 @@ public class PowerGrid {
         }
     }
 
-    /** Takes what the producers could not cover, primaries before reserves. The sort is skipped when all share a band. */
+    /**
+     * Takes what the producers could not cover, primaries before reserves. The sort is skipped when all share a band.
+     */
     private long drawFromStores(long needed, long criticalShortfall) {
         var remaining = needed;
         var drawn = 0L;
@@ -437,7 +444,8 @@ public class PowerGrid {
             remaining -= extracted;
         }
 
-        // Pass 2: emergency reserves, only for what Critical machines still lack. distribute() serves Critical first, so
+        // Pass 2: emergency reserves, only for what Critical machines still lack. distribute() serves Critical first,
+        // so
         // reserve power can never reach a Normal or Low machine.
         var reserveAllowance = Math.min(remaining, Math.max(0L, criticalShortfall - drawn));
 

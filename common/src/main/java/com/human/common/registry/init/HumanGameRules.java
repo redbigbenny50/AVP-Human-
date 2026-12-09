@@ -64,9 +64,9 @@ public final class HumanGameRules {
         );
 
     /**
-     * {@code true}: enchantments in {@code #avp_human:gun_blocked} (Infinity and Mending by default) are refused by guns
-     * and stripped from any that have them. {@code false}: guns take Infinity or Mending, never both, as with bows.
-     * Infinity on a gun reloads without using ammo while at least one is carried. See GunEnchantmentControl.
+     * {@code true}: enchantments in {@code #avp_human:gun_blocked} (Infinity and Mending by default) are refused by
+     * guns and stripped from any that have them. {@code false}: guns take Infinity or Mending, never both, as with
+     * bows. Infinity on a gun reloads without using ammo while at least one is carried. See GunEnchantmentControl.
      */
     public static final GameRules.Key<GameRules.BooleanValue> GUN_ENCHANTMENT_CONTROL = MixinGameRulesAccessor
         .blib$register(

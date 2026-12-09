@@ -39,8 +39,8 @@ public class DeskTerminalMenu extends AbstractContainerMenu {
     }
 
     /**
-     * Still at the terminal, the terminal is still there, and it still has power; a terminal that loses power closes
-     * on everyone using it.
+     * Still at the terminal, the terminal is still there, and it still has power; a terminal that loses power closes on
+     * everyone using it.
      */
     @Override
     public boolean stillValid(@NotNull Player player) {

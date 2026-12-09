@@ -20,7 +20,8 @@ public final class HumanPredatorNet {
     }
 
     /**
-     * Whether the mob is bound in avp_predator's Veritanium Shackles, which switch the GOAP agent off like the net does.
+     * Whether the mob is bound in avp_predator's Veritanium Shackles, which switch the GOAP agent off like the net
+     * does.
      */
     public static boolean isShackled(Entity entity) {
         if (!AVPPredator.MOD.isLoaded()) {

@@ -2079,7 +2079,7 @@
           "elements": [
             {
               "type": "text",
-              "text": "Pick up to three by three chunks on WORK AREA and start it. The frame goes up round them from the frame blocks in its slots.",
+              "text": "Pick up to three by three chunks on WORK AREA and start it. Only its owner or an operator can work its controls.",
               "spacing_after": 4
             },
             {

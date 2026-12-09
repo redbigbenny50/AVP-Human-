@@ -26,7 +26,8 @@ public class MarineSquadLeadershipDecorator implements MarineSquadDecorator {
                 continue;
             }
 
-            // setSquadLeader, not setLeader: the leader slot is the hiring player, so a marine there makes the patrol member
+            // setSquadLeader, not setLeader: the leader slot is the hiring player, so a marine there makes the patrol
+            // member
             // unhireable and its inventory unopenable.
             marine.setSquadLeader(leader);
         }

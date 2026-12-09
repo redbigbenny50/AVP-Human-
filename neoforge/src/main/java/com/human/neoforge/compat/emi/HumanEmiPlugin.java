@@ -35,8 +35,9 @@ import java.util.List;
 
 /**
  * avp_human in EMI, as its own plugin, since EMI reads JEI plugins only when JEI is installed too. The same tabs as JEI
- * and REI, built from the same shared lists (com.human.client.compat), so the viewers never disagree. NeoForge only.
- * Fluid amounts are in millibuckets, EMI's unit on NeoForge.
+ * and REI, built from the same shared lists (com.human.client.compat), so the viewers never disagree. Fluid amounts are
+ * in millibuckets, EMI's unit on NeoForge. Fabric has its own copy (com.human.fabric.compat.emi) that differs only in
+ * the fluid unit; a change to one plugin belongs in both.
  */
 @EmiEntrypoint
 public final class HumanEmiPlugin implements EmiPlugin {
@@ -147,7 +148,8 @@ public final class HumanEmiPlugin implements EmiPlugin {
         var recipes = registry.getRecipeManager();
         var level = Minecraft.getInstance().level;
 
-        // The industrial furnace: its own JSON recipes plus every mod's raw ore block -> metal block (RawBlockSmelting),
+        // The industrial furnace: its own JSON recipes plus every mod's raw ore block -> metal block
+        // (RawBlockSmelting),
         // as in the JEI and REI tabs. The furnace cooks at twice the recipe speed.
         try {
             var industrialRecipes =

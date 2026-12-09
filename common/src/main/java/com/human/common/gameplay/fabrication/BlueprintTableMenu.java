@@ -13,8 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The blueprint table's screen: the item to scan, the raw silicon, and the chip that comes out. The scan runs
- * only on {@link #SCAN_BUTTON}, sent after the screen's two-press confirm; the server re-checks everything.
+ * The blueprint table's screen: the item to scan, the raw silicon, and the chip that comes out. The scan runs only on
+ * {@link #SCAN_BUTTON}, sent after the screen's two-press confirm; the server re-checks everything.
  */
 public class BlueprintTableMenu extends AbstractContainerMenu {
 

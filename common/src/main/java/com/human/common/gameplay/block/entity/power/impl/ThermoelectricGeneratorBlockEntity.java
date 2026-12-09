@@ -27,10 +27,14 @@ import java.util.Set;
  */
 public class ThermoelectricGeneratorBlockEntity extends PowerNodeBlockEntity implements PowerNode.PowerProducer {
 
-    /** Power per hot plate. A face is simply hot or cold, with no grading by heat source, so output is easy to predict. */
+    /**
+     * Power per hot plate. A face is simply hot or cold, with no grading by heat source, so output is easy to predict.
+     */
     public static final long HEAT_PER_PLATE = 200L;
 
-    /** The plated faces: the four sides and the bottom. UP is the cable connection, so heat on top counts for nothing. */
+    /**
+     * The plated faces: the four sides and the bottom. UP is the cable connection, so heat on top counts for nothing.
+     */
     private static final Direction[] PLATED_FACES = {
         Direction.NORTH,
         Direction.EAST,
@@ -64,8 +68,8 @@ public class ThermoelectricGeneratorBlockEntity extends PowerNodeBlockEntity imp
     private PowerMode cachedMode = PowerMode.OFF;
 
     /**
-     * Set by a neighbour update so the next tick re-reads the plates, instead of the output lagging up to {@value
-     * #SENSE_INTERVAL_TICKS} ticks. Read on the tick, so the re-read never runs inside another block's update.
+     * Set by a neighbour update so the next tick re-reads the plates, instead of the output lagging up to
+     * {@value #SENSE_INTERVAL_TICKS} ticks. Read on the tick, so the re-read never runs inside another block's update.
      */
     private boolean senseNow = true;
 

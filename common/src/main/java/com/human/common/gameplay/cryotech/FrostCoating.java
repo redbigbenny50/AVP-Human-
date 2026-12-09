@@ -33,10 +33,11 @@ import java.util.List;
 
 /**
  * The Cryo Station's Frost Coating for any melee weapon, for one Cryogel. It lasts {@link #HITS} landed hits (shown in
- * the tooltip; recoating tops it up), deals {@link #DAMAGE_MULTIPLIER}x damage to mobs in {@code avp_human:weak_to_cold}
- * unless tagged {@link #COLD_RESISTANT}, and every hit chills, puts out fire and may freeze a mob at or below
- * {@link #FREEZE_HEALTH} health ({@link #FREEZE_CHANCE} chance, via {@link FrozenSolid#forceFreeze}). Cold-immune mobs
- * take none of it. Applied in {@code MixinLivingEntity_FrostCoating} (damage) and {@code MixinLivingEntity_FrozenAttacker}.
+ * the tooltip; recoating tops it up), deals {@link #DAMAGE_MULTIPLIER}x damage to mobs in
+ * {@code avp_human:weak_to_cold} unless tagged {@link #COLD_RESISTANT}, and every hit chills, puts out fire and may
+ * freeze a mob at or below {@link #FREEZE_HEALTH} health ({@link #FREEZE_CHANCE} chance, via
+ * {@link FrozenSolid#forceFreeze}). Cold-immune mobs take none of it. Applied in {@code MixinLivingEntity_FrostCoating}
+ * (damage) and {@code MixinLivingEntity_FrozenAttacker}.
  */
 public final class FrostCoating {
 
@@ -66,7 +67,10 @@ public final class FrostCoating {
      * What a weapon carries: the hits left, and whether the coating turned on its shimmer (so it only takes off a
      * shimmer it put there).
      */
-    public record Coat(int hits, boolean shimmer) {
+    public record Coat(
+        int hits,
+        boolean shimmer
+    ) {
 
         public static final Codec<Coat> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
@@ -112,7 +116,9 @@ public final class FrostCoating {
         var modifiers = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
 
         for (var entry : modifiers.modifiers()) {
-            if (entry.attribute().is(Attributes.ATTACK_DAMAGE) && entry.slot().test(EquipmentSlot.MAINHAND) && entry.modifier().amount() > 0) {
+            if (
+                entry.attribute().is(Attributes.ATTACK_DAMAGE) && entry.slot().test(EquipmentSlot.MAINHAND) && entry.modifier().amount() > 0
+            ) {
                 return true;
             }
         }
@@ -148,7 +154,9 @@ public final class FrostCoating {
     private static @Nullable ItemStack weaponOf(DamageSource source) {
         if (
             !(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker
-                || !(source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO))
+                || !(source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK) || source.is(
+                    DamageTypes.MOB_ATTACK_NO_AGGRO
+                ))
         ) {
             return null;
         }

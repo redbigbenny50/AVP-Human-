@@ -40,8 +40,9 @@ public interface PipeFluidAccess {
         Object storage();
 
         /**
-         * Whether this is a machine rather than storage, for routing: machines default to Normal priority, storage to Low, and
-         * machines win ties. Other mods' fluid blocks count as storage unless the player sets the end's priority.
+         * Whether this is a machine rather than storage, for routing: machines default to Normal priority, storage to
+         * Low, and machines win ties. Other mods' fluid blocks count as storage unless the player sets the end's
+         * priority.
          *
          * @return whether this port belongs to a machine
          */
@@ -59,7 +60,8 @@ public interface PipeFluidAccess {
             return new EndpointPort(endpoint, side, pos);
         }
 
-        // The quarry's liquid port is part of the terminal with no block entity of its own, so open it as our own tank: the
+        // The quarry's liquid port is part of the terminal with no block entity of its own, so open it as our own tank:
+        // the
         // loader's fluid API reports an empty tank as having nothing to give, and the pipe end would resolve to off.
         var quarryPort = com.human.common.gameplay.quarry.QuarryTerminalBlock.liquidPort(level, pos, level.getBlockState(pos), side);
 

@@ -16,9 +16,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The Gene Recombinator: the edition's texture, plus the fluid (vials, chamber layers, output) tinted in the
- * gene's colour. Fluid texels are clear in the skins; a layer draws each fluid cube on its own bone so the clips
- * still move and scale it.
+ * The Gene Recombinator: the edition's texture, plus the fluid (vials, chamber layers, output) tinted in the gene's
+ * colour. Fluid texels are clear in the skins; a layer draws each fluid cube on its own bone so the clips still move
+ * and scale it.
  */
 public class GeneRecombinatorRenderer extends AzBlockEntityRenderer<GeneRecombinatorBlockEntity> {
 

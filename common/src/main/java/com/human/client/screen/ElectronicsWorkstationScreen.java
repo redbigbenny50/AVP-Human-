@@ -24,8 +24,8 @@ import java.util.Map;
 
 /**
  * The electronics workstation's screen: items to craft (3 x 3 with a scrollbar) and the result on the left, the parts
- * list on the right (amber rows are short in storage, names on hover), the status line under it, and storage below.
- * The parts list is planned on the client from the synced storage with the server's own {@link ElectronicsCrafting}.
+ * list on the right (amber rows are short in storage, names on hover), the status line under it, and storage below. The
+ * parts list is planned on the client from the synced storage with the server's own {@link ElectronicsCrafting}.
  * <p>
  * Tabs down the left filter only the items-to-craft grid (by {@link HumanItemTags#WORKSTATION_GENERATORS}); they sit
  * inside the screen's width ({@link ElectronicsWorkstationMenu#FRAME_X}) so recipe viewers never cover them.
@@ -575,8 +575,8 @@ public class ElectronicsWorkstationScreen extends AbstractContainerScreen<Electr
     }
 
     /**
-     * Whether an item shows on a tab. The Machinist's Workbench overrides the tab methods below with its own two (Machines,
-     * Upgrades); the layout, list and drawing are shared.
+     * Whether an item shows on a tab. The Machinist's Workbench overrides the tab methods below with its own two
+     * (Machines, Upgrades); the layout, list and drawing are shared.
      */
     protected boolean onTab(ItemStack item, int tab) {
         var generators = item.is(HumanItemTags.WORKSTATION_GENERATORS);

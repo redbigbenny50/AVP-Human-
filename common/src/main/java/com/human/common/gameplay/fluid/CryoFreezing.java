@@ -9,9 +9,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Cryofluid freezes anything in it unless it wears a full set from the {@code cryo_protective_armor} tag (the MK50, plus
- * Ad Astra's {@code freeze_resistant_armor}); leather does not help. It drives vanilla's freeze meter at a net +2 a tick
- * (twice powder snow), then deals {@value #DAMAGE} every {@value #DAMAGE_INTERVAL_TICKS} ticks. Immune: the
+ * Cryofluid freezes anything in it unless it wears a full set from the {@code cryo_protective_armor} tag (the MK50,
+ * plus Ad Astra's {@code freeze_resistant_armor}); leather does not help. It drives vanilla's freeze meter at a net +2
+ * a tick (twice powder snow), then deals {@value #DAMAGE} every {@value #DAMAGE_INTERVAL_TICKS} ticks. Immune: the
  * {@code cryofluid_immune} tag, and anything invulnerable to the cryofluid damage type (how alien strain rules apply).
  */
 public final class CryoFreezing {

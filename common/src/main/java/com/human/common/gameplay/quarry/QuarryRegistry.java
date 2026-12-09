@@ -45,8 +45,9 @@ public final class QuarryRegistry extends SavedData {
     private long lastPrune = Long.MIN_VALUE;
 
     /**
-     * Drops areas whose terminal is gone (removed by WorldEdit, /setblock or another mod), which would otherwise reserve
-     * their chunks forever. Only loaded positions are judged. At most once every 10 s, and only when a quarry asks.
+     * Drops areas whose terminal is gone (removed by WorldEdit, /setblock or another mod), which would otherwise
+     * reserve their chunks forever. Only loaded positions are judged. At most once every 10 s, and only when a quarry
+     * asks.
      */
     private void prune(ServerLevel level) {
         var now = level.getGameTime();

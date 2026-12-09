@@ -10,8 +10,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The chem thrower's blast: a cone along the aim out to {@value #LENGTH} blocks, each slice a rounded square
  * ({@link VaporShape#square}) growing from 1 block wide at the nozzle to 3 at the end, the last block fading into the
- * lingering cloud ({@code ChemCloud}). Like the distributor's fog it stops at the first block the fog treats as a
- * wall, and the cloud forms in front of it.
+ * lingering cloud ({@code ChemCloud}). Like the distributor's fog it stops at the first block the fog treats as a wall,
+ * and the cloud forms in front of it.
  */
 public final class ChemCone {
 
@@ -79,7 +79,9 @@ public final class ChemCone {
         ) > 0 ? FLAME_FAR_HALF : FAR_HALF;
     }
 
-    /** How far the blast reaches before a wall, up to {@link #LENGTH}. Never loads a chunk: an unloaded block is a wall. */
+    /**
+     * How far the blast reaches before a wall, up to {@link #LENGTH}. Never loads a chunk: an unloaded block is a wall.
+     */
     public static double reach(Level level, Vec3 nozzle, Vec3 direction) {
         var cursor = new BlockPos.MutableBlockPos();
 

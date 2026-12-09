@@ -25,8 +25,8 @@ import java.util.Set;
 
 /**
  * Lets trees at a mining camp's edge keep branches and canopy over the camp's open ground, instead of being sliced by
- * the camp's saved air. Only camp air in open sky (above every camp block in its column) yields, and only to parts of
- * a tree rooted outside the camp; trees in the yard are cleared whole. Reads are checked with {@code hasChunk} (unseen
+ * the camp's saved air. Only camp air in open sky (above every camp block in its column) yields, and only to parts of a
+ * tree rooted outside the camp; trees in the yard are cleared whole. Reads are checked with {@code hasChunk} (unseen
  * counts as not a tree), only the chunk being placed is processed, and searches are bounded and memoised.
  */
 public class MiningCampEdgeTreesProcessor extends StructureProcessor {
@@ -211,8 +211,8 @@ public class MiningCampEdgeTreesProcessor extends StructureProcessor {
         }
 
         /**
-         * Whether this log's tree stands outside the camp: its trunk base is outside the footprint. If the tree is too big to
-         * explore fully, any log outside counts, the safe side for keeping edge trees.
+         * Whether this log's tree stands outside the camp: its trunk base is outside the footprint. If the tree is too
+         * big to explore fully, any log outside counts, the safe side for keeping edge trees.
          */
         boolean isRootedOutside(BlockPos start) {
             var cached = logRooting.get(start);

@@ -17,10 +17,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Every gene, its cap and the one operation it is dosed in. A Prime donor maxes a gene in 8 draws (Strong 12,
- * Average 16, Weak 32; see {@link GeneTier}); genes accept negatives down to minus the cap. ADDITIVE genes are
- * flat amounts, MULTIPLICATIVE ones fractions (0.25 = 25%). The caps are the tuning dials: species values and
- * doses are generated from {@link #cap} and the tier.
+ * Every gene, its cap and the one operation it is dosed in. A Prime donor maxes a gene in 8 draws (Strong 12, Average
+ * 16, Weak 32; see {@link GeneTier}); genes accept negatives down to minus the cap. ADDITIVE genes are flat amounts,
+ * MULTIPLICATIVE ones fractions (0.25 = 25%). The caps are the tuning dials: species values and doses are generated
+ * from {@link #cap} and the tier.
  */
 public class Genes {
 
@@ -320,8 +320,8 @@ public class Genes {
     public static final Gene INK = harvest("ink");
 
     /**
-     * Called from Human.initialize during registration. Also registers the harvest-gene items, recipe, synced flag
-     * and packets (HumanHarvest).
+     * Called from Human.initialize during registration. Also registers the harvest-gene items, recipe, synced flag and
+     * packets (HumanHarvest).
      */
     public static void initialize() {
         com.human.common.registry.init.HumanHarvest.initialize();

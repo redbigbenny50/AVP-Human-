@@ -131,7 +131,8 @@ public class GeneSplicerBlock extends HorizontalDirectionalBlock implements Enti
                 level.setBlock(part.fromCore(pos, facing), state.setValue(PART, part), Block.UPDATE_ALL);
             }
         }
-        // The core linked to the grid when placed, before these blocks existed; cables at their faces can only reach it now.
+        // The core linked to the grid when placed, before these blocks existed; cables at their faces can only reach it
+        // now.
         if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             com.human.common.gameplay.power.PowerSystem.get(serverLevel).relink(serverLevel, pos);
         }
@@ -310,7 +311,8 @@ public class GeneSplicerBlock extends HorizontalDirectionalBlock implements Enti
 
     /**
      * The genetic machines take power from the bottom only (any of their bottom blocks); a back port would sit over the
-     * models' counters. The core's own faces are its block entity's ({@code canConnectOn}); this answers for the others.
+     * models' counters. The core's own faces are its block entity's ({@code canConnectOn}); this answers for the
+     * others.
      */
     @Override
     public @Nullable BlockPos coreThrough(

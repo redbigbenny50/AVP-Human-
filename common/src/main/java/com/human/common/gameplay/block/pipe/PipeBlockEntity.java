@@ -13,10 +13,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A pipe that touches a port, fluid or item. It holds nothing. Per face it keeps the mode its flange shows
- * ({@link #IN} green, {@link #OUT} red, {@link #BOTH} yellow, set by its network), the player's setting
- * ({@link #AUTO}, {@link #PULL}, {@link #PUSH}, {@link #SET_BOTH}, {@link #OFF}) and a {@link PipeFilter}.
- * {@link #effective} combines what the block allows with the setting.
+ * A pipe that touches a port, fluid or item. It holds nothing. Per face it keeps the mode its flange shows ({@link #IN}
+ * green, {@link #OUT} red, {@link #BOTH} yellow, set by its network), the player's setting ({@link #AUTO},
+ * {@link #PULL}, {@link #PUSH}, {@link #SET_BOTH}, {@link #OFF}) and a {@link PipeFilter}. {@link #effective} combines
+ * what the block allows with the setting.
  */
 public abstract class PipeBlockEntity extends BlockEntity implements com.human.common.gameplay.ship.ShipMoveAware, com.blib.api.common.block.v1.facade.FacadeCoverHolder, com.blib.api.common.block.v1.StructurePlacedBlockEntity {
 

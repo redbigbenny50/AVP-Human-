@@ -45,8 +45,8 @@ public final class GeneRecombination {
     private GeneRecombination() {}
 
     /**
-     * True for a tube whose gene is already at its cap: the machine can add nothing, so its network storage list leaves it
-     * out. A tube put in by hand is still refused with AT_CAP.
+     * True for a tube whose gene is already at its cap: the machine can add nothing, so its network storage list leaves
+     * it out. A tube put in by hand is still refused with AT_CAP.
      */
     public static boolean atCap(GeneTubeItem.Contents contents) {
         var gene = GeneRegistry.getValueOrNull(contents.gene());

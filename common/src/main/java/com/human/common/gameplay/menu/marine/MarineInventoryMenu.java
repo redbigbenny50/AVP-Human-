@@ -143,8 +143,8 @@ public class MarineInventoryMenu extends AbstractContainerMenu {
     }
 
     /**
-     * Handles a press in the command row, through vanilla's container-button packet (already validated against the
-     * open menu), so a new command is just another case here.
+     * Handles a press in the command row, through vanilla's container-button packet (already validated against the open
+     * menu), so a new command is just another case here.
      */
     @Override
     public boolean clickMenuButton(@NotNull Player player, int buttonId) {

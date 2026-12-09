@@ -22,10 +22,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One Geology Table job, chosen by input: assay (an ore block: its loot table rolled as Fortune III, at least two
- * of its main drop, plus one roll for at most one impurity from {@code results}, chances added), sieve (gravel and
- * sand) or crack (a geode), where every result rolls on its own. JSON-driven; a result's {@code chance} defaults
- * to 1 and {@code min}/{@code max} to the stack count. {@code priority} breaks ties: ore-specific lists at 0, the
+ * One Geology Table job, chosen by input: assay (an ore block: its loot table rolled as Fortune III, at least two of
+ * its main drop, plus one roll for at most one impurity from {@code results}, chances added), sieve (gravel and sand)
+ * or crack (a geode), where every result rolls on its own. JSON-driven; a result's {@code chance} defaults to 1 and
+ * {@code min}/{@code max} to the stack count. {@code priority} breaks ties: ore-specific lists at 0, the
  * {@code #c:ores} catch-all at -1.
  */
 public class GeologyRecipe implements Recipe<SingleRecipeInput> {

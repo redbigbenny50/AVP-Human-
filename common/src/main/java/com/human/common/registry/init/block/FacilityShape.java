@@ -5,9 +5,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 /**
- * A slab, stairs or wall cut from a W-Y or USCM facility block. Kept in its own list ({@code SHAPES}) because
- * shapes need vanilla tags and a doubled slab drops two. Only made on the stonecutter from the licensed base block,
- * so the fabricator-only faction rule still holds.
+ * A slab, stairs or wall cut from a W-Y or USCM facility block. Kept in its own list ({@code SHAPES}) because shapes
+ * need vanilla tags and a doubled slab drops two. Only made on the stonecutter from the licensed base block, so the
+ * fabricator-only faction rule still holds.
  */
 public record FacilityShape(
     BLibHolder<Block> block,

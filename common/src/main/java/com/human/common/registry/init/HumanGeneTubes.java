@@ -8,8 +8,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 
 /**
- * Gene tubes. The Separator fills one tube per gene with all of that gene's doses; filled tubes stack to 16 when
- * gene, value and donor match. Registered from Genes.initialize.
+ * Gene tubes. The Separator fills one tube per gene with all of that gene's doses; filled tubes stack to 16 when gene,
+ * value and donor match. Registered from Genes.initialize.
  */
 public final class HumanGeneTubes {
 

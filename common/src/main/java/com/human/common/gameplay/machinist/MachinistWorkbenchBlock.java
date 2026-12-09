@@ -10,8 +10,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Machinist's Workbench: stonecutter-style with Machines and Upgrades tabs, building base machines and
- * upgrade cards from its storage, crafting basic parts on the way (see
+ * The Machinist's Workbench: stonecutter-style with Machines and Upgrades tabs, building base machines and upgrade
+ * cards from its storage, crafting basic parts on the way (see
  * {@link com.human.common.gameplay.workstation.MachinistCrafting}). Unpowered, keeps its storage when broken, and is
  * the Machinist colonist's job site.
  */

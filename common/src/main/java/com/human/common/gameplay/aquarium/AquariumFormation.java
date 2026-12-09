@@ -83,7 +83,8 @@ public final class AquariumFormation {
             var state = level.getBlockState(pos);
 
             if (state.getBlock() instanceof AquariumTankBlock block) {
-                // The same block in a new state: onPlace/onRemove do nothing, the block entity survives, and UPDATE_CLIENTS without
+                // The same block in a new state: onPlace/onRemove do nothing, the block entity survives, and
+                // UPDATE_CLIENTS without
                 // neighbour updates keeps this from cascading (as the cryotank).
                 var look = isBox
                     ? block.shapeState(true, facing, pos.getX() - minX, pos.getY() - minY, pos.getZ() - minZ, sx, sy, sz)

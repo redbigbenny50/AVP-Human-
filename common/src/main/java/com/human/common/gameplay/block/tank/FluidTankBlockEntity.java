@@ -73,8 +73,9 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
     private byte pipes;
 
     /**
-     * This block's own top and bottom port settings: top in-only and bottom out-only by default, stepped through in, out
-     * and both by a bare-hand click ({@link #cyclePort}). Kept per block, not in the controller, so it survives re-forming.
+     * This block's own top and bottom port settings: top in-only and bottom out-only by default, stepped through in,
+     * out and both by a bare-hand click ({@link #cyclePort}). Kept per block, not in the controller, so it survives
+     * re-forming.
      */
     private byte topPort = PORT_IN;
 
@@ -111,7 +112,8 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
             return null;
         }
 
-        // A tank can span chunks. With the controller's chunk unloaded this block simply has no tank for now; the lookup
+        // A tank can span chunks. With the controller's chunk unloaded this block simply has no tank for now; the
+        // lookup
         // must not load that chunk.
         var controllerPos = getControllerPos();
 
@@ -188,8 +190,8 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
     }
 
     /**
-     * Moved with a ship. The whole tank moved, so the offset still points at the controller, unless the batch was turned,
-     * when the offset turns too.
+     * Moved with a ship. The whole tank moved, so the offset still points at the controller, unless the batch was
+     * turned, when the offset turns too.
      */
     @Override
     public void onShipMove(com.human.common.gameplay.ship.ShipMove move) {
@@ -200,8 +202,8 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
     }
 
     /**
-     * After the whole batch: a turned tank's controller is no longer on the expected corner, so it re-forms (fluid shared
-     * by volume, nothing spilled), and every block re-checks its valves.
+     * After the whole batch: a turned tank's controller is no longer on the expected corner, so it re-forms (fluid
+     * shared by volume, nothing spilled), and every block re-checks its valves.
      */
     @Override
     public void afterShipMove(com.human.common.gameplay.ship.ShipMove move) {
@@ -215,8 +217,8 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
     }
 
     /**
-     * Placed by a turned or mirrored structure: the controller offset and pipe faces turn with it. A tank wider than one
-     * block is then re-formed once all of it is loaded, like a turned ship (see {@link #structureReform}).
+     * Placed by a turned or mirrored structure: the controller offset and pipe faces turn with it. A tank wider than
+     * one block is then re-formed once all of it is loaded, like a turned ship (see {@link #structureReform}).
      */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
@@ -263,7 +265,9 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
                 for (var dz = 0; dz < width; dz++) {
                     var pos = worldPosition.offset(dx, dy, dz);
 
-                    if (!(level.getBlockEntity(pos) instanceof FluidTankBlockEntity tank) || !tank.getControllerPos().equals(worldPosition)) {
+                    if (
+                        !(level.getBlockEntity(pos) instanceof FluidTankBlockEntity tank) || !tank.getControllerPos().equals(worldPosition)
+                    ) {
                         return false;
                     }
                 }
@@ -321,8 +325,8 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
     }
 
     /**
-     * Sides allow both ways and the attached pipe's flange picks (AUTO/BOTH both, INPUT in, EXTRACT out, OFF nothing; see
-     * PipeBlockEntity.effective). The top and bottom use their own setting ({@link #port}).
+     * Sides allow both ways and the attached pipe's flange picks (AUTO/BOTH both, INPUT in, EXTRACT out, OFF nothing;
+     * see PipeBlockEntity.effective). The top and bottom use their own setting ({@link #port}).
      */
     @Override
     public boolean canFill(@Nullable Direction side) {
@@ -441,8 +445,8 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
     }
 
     /**
-     * Saves and syncs the controller. Comparators are told only when the 0-15 signal changes, so a pipe filling every tick
-     * does not update the neighbours of all 800 blocks of a big tank.
+     * Saves and syncs the controller. Comparators are told only when the 0-15 signal changes, so a pipe filling every
+     * tick does not update the neighbours of all 800 blocks of a big tank.
      */
     @Override
     public void notifyContentChanged() {

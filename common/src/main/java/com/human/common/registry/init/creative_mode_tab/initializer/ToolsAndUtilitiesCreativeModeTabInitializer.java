@@ -53,7 +53,8 @@ public class ToolsAndUtilitiesCreativeModeTabInitializer {
         CreativeModeTabUtil.accept(output, com.human.common.registry.init.HumanGeneSplicer.USCM_GENE_SPLICER_ITEM);
         CreativeModeTabUtil.accept(output, HumanItems.CANISTER);
 
-        // One full canister for every fluid that fits one, any mod's included, read from the fluid registry when the tab is
+        // One full canister for every fluid that fits one, any mod's included, read from the fluid registry when the
+        // tab is
         // built. The legacy water, lava and latex canisters are left out on purpose.
         for (var fluid : UniversalCanisterItem.canisterFluids()) {
             CreativeModeTabUtil.accept(output, UniversalCanisterItem.filled(fluid, UniversalCanisterItem.CAPACITY));

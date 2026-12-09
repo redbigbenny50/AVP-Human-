@@ -10,8 +10,8 @@ import java.util.List;
 
 /**
  * Draws only the part of each quad below a horizontal plane, so the fabricator's print builds up from the bottom. Works
- * on any vertex stream; positions arrive camera-relative and world-aligned, so "below" is just a smaller y. Each quad is
- * clipped (Sutherland-Hodgman) and re-emitted as one or two quads with attributes interpolated along the cut. Call
+ * on any vertex stream; positions arrive camera-relative and world-aligned, so "below" is just a smaller y. Each quad
+ * is clipped (Sutherland-Hodgman) and re-emitted as one or two quads with attributes interpolated along the cut. Call
  * {@link #flush()} after drawing so the last quad goes out.
  */
 public final class ClippingVertexConsumer implements VertexConsumer {
@@ -60,9 +60,9 @@ public final class ClippingVertexConsumer implements VertexConsumer {
     }
 
     /**
-     * A buffer source whose every buffer is clipped at {@code clipY}; flush the returned list after drawing. Vanilla ends
-     * the previous buffer when another render type is asked for, so pending quads are flushed before any buffer is handed
-     * out. One clipper per render type, reused.
+     * A buffer source whose every buffer is clipped at {@code clipY}; flush the returned list after drawing. Vanilla
+     * ends the previous buffer when another render type is asked for, so pending quads are flushed before any buffer is
+     * handed out. One clipper per render type, reused.
      */
     public static MultiBufferSource wrap(MultiBufferSource buffers, float clipY, List<ClippingVertexConsumer> opened) {
         var byType = new java.util.HashMap<RenderType, ClippingVertexConsumer>();

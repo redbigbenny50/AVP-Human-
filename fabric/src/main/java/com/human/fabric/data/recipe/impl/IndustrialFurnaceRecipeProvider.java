@@ -254,7 +254,9 @@ public class IndustrialFurnaceRecipeProvider {
             .into(HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS.get());
 
         for (var dyeColor : DyeColor.values()) {
-            industrialFurnaceSmelting(BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(dyeColor.getName() + "_stained_glass")))
+            industrialFurnaceSmelting(
+                BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(dyeColor.getName() + "_stained_glass"))
+            )
                 .withCategory(RecipeCategory.BUILDING_BLOCKS)
                 .withExperience(0.1f)
                 .withCookingTime(100)

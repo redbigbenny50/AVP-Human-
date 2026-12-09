@@ -213,8 +213,8 @@ public class AcidLiquidBlock extends LiquidBlock {
     }
 
     /**
-     * {@code entityInside} runs for every block an entity overlaps, so only one counts: the one at the feet, or the
-     * one at the eyes when the feet are out of it.
+     * {@code entityInside} runs for every block an entity overlaps, so only one counts: the one at the feet, or the one
+     * at the eyes when the feet are out of it.
      */
     private boolean isCountedBlock(Level level, BlockPos pos, Entity entity) {
         var feet = entity.blockPosition();

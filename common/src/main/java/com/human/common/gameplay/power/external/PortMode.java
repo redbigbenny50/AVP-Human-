@@ -1,6 +1,8 @@
 package com.human.common.gameplay.power.external;
 
-/** How a cable face treats the other mod's block it touches: red = power out of our system, green = in, yellow = both. */
+/**
+ * How a cable face treats the other mod's block it touches: red = power out of our system, green = in, yellow = both.
+ */
 public enum PortMode {
 
     /** Follow the other block: a machine is powered, a generator feeds in, a two-way block is used as a battery. */

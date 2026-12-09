@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.List;
 
 /**
- * Opens a {@link StructurePlacement} for one template placement so our block entities can re-point links within
- * the same structure (see BLib's {@code StructurePlacedBlockEntity}). Only records; placement is unchanged.
+ * Opens a {@link StructurePlacement} for one template placement so our block entities can re-point links within the
+ * same structure (see BLib's {@code StructurePlacedBlockEntity}). Only records; placement is unchanged.
  */
 @Mixin(StructureTemplate.class)
 public abstract class MixinStructureTemplate_StructurePlacement {

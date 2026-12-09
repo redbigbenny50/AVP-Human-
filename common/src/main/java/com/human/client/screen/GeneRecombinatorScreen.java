@@ -29,9 +29,9 @@ import java.util.Locale;
 /**
  * The Gene Recombinator screen, built to the approved mockup's exact positions (384x330).
  * <p>
- * Doses count in the stronger vial's tier (about Prime 8, Strong 12, Average 16, Weak 32 draws to the cap); the 8
- * DOSES segments show the sample's share of the cap. Undiscovered genes show as ???. Names wider than their frame
- * scroll inside it ({@link TerminalText}).
+ * Doses count in the stronger vial's tier (about Prime 8, Strong 12, Average 16, Weak 32 draws to the cap); the 8 DOSES
+ * segments show the sample's share of the cap. Undiscovered genes show as ???. Names wider than their frame scroll
+ * inside it ({@link TerminalText}).
  */
 public class GeneRecombinatorScreen extends AbstractContainerScreen<GeneRecombinatorMenu> {
 

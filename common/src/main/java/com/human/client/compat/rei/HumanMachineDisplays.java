@@ -37,9 +37,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * REI tabs for every avp_human machine with its own recipes, the same set as JEI's
- * ({@code HumanMachineCategories}). One display class serves every machine (items, and fluids in the loader's own
- * units); one category class lays them out: inputs left, arrow, outputs right, in rows of three.
+ * REI tabs for every avp_human machine with its own recipes, the same set as JEI's ({@code HumanMachineCategories}).
+ * One display class serves every machine (items, and fluids in the loader's own units); one category class lays them
+ * out: inputs left, arrow, outputs right, in rows of three.
  */
 public final class HumanMachineDisplays {
 
@@ -262,8 +262,8 @@ public final class HumanMachineDisplays {
     }
 
     /**
-     * The blueprint table: scan (item + 1 silicon = its chip) and copy (chip + 2 silicon = 2 chips). The item and
-     * chip lists match in length and order and REI cycles on one clock, so the chip shown matches the item. See
+     * The blueprint table: scan (item + 1 silicon = its chip) and copy (chip + 2 silicon = 2 chips). The item and chip
+     * lists match in length and order and REI cycles on one clock, so the chip shown matches the item. See
      * {@link com.human.client.compat.BlueprintTableRecipe}.
      */
     public static MachineDisplay blueprintTable(com.human.client.compat.BlueprintTableRecipe recipe) {

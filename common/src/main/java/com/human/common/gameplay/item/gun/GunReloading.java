@@ -179,8 +179,7 @@ public class GunReloading {
                 case ItemConsumptionResult.Partial partial -> {
                     remainingAmountToConsume = partial.remainingAmount;
                 }
-                case ItemConsumptionResult.None none -> {
-                }
+                case ItemConsumptionResult.None none -> {}
             }
         }
 
@@ -224,8 +223,13 @@ public class GunReloading {
 
         var remainingAmountToConsume = amountToConsume;
 
-        for (var itemStack : container.nonEmptyItems()) {
-            if (!itemStack.is(ammunitionItem.asItem())) {
+        // Edit a copy and set it back: the contents component is immutable, and shrinking its stacks in place left the
+        // client's ammo-chest tooltip showing the old counts (the slot never re-synced).
+        var items = net.minecraft.core.NonNullList.withSize(27, ItemStack.EMPTY);
+        container.copyInto(items);
+
+        for (var itemStack : items) {
+            if (itemStack.isEmpty() || !itemStack.is(ammunitionItem.asItem())) {
                 continue;
             }
 
@@ -238,11 +242,20 @@ public class GunReloading {
             remainingAmountToConsume -= consumeCount;
 
             if (remainingAmountToConsume == 0) {
-                return ItemConsumptionResult.Full.INSTANCE;
+                break;
             }
         }
 
-        return new ItemConsumptionResult.Partial(remainingAmountToConsume);
+        if (consume && remainingAmountToConsume != amountToConsume) {
+            ammoChestStack.set(
+                net.minecraft.core.component.DataComponents.CONTAINER,
+                net.minecraft.world.item.component.ItemContainerContents.fromItems(items)
+            );
+        }
+
+        return remainingAmountToConsume == 0
+            ? ItemConsumptionResult.Full.INSTANCE
+            : new ItemConsumptionResult.Partial(remainingAmountToConsume);
     }
 
     public sealed interface ItemConsumptionResult {

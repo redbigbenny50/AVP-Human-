@@ -207,7 +207,10 @@ public final class AquariumFishSwim {
             turnRate = 240.0 / Math.max(1.0, halfLength);
         }
 
-        /** Insets the tank's box by this creature's half length (any facing) and half height; a box too small centres it. */
+        /**
+         * Insets the tank's box by this creature's half length (any facing) and half height; a box too small centres
+         * it.
+         */
         void fit(double x0, double x1, double y0, double y1, double z0, double z1) {
             var turnsInX = x1 - x0 >= halfLength * 2.0;
             var turnsInZ = z1 - z0 >= halfLength * 2.0;

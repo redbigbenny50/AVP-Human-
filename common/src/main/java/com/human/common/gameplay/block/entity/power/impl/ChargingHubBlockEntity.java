@@ -13,8 +13,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The charging hub: a smaller power store that also charges an item resting on its angled plate. The full-size store
- * is {@link BatteryBlockEntity}.
+ * The charging hub: a smaller power store that also charges an item resting on its angled plate. The full-size store is
+ * {@link BatteryBlockEntity}.
  */
 public class ChargingHubBlockEntity extends PowerStorageBlockEntity {
 

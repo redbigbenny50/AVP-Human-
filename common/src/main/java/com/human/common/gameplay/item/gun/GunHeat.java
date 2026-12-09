@@ -22,15 +22,15 @@ import net.minecraft.world.level.Level;
 public final class GunHeat {
 
     /**
-     * The warning pulses by being re-sent then cleared on alternate phases of this period; the vanilla action bar has no
-     * blink of its own, only a slow fade.
+     * The warning pulses by being re-sent then cleared on alternate phases of this period; the vanilla action bar has
+     * no blink of its own, only a slow fade.
      */
     private static final int WARNING_FLASH_PERIOD_IN_TICKS = 20;
 
     /**
-     * Current heat, worked out from the stored heat and the game time it was set (GUN_HEAT_TICK). The stack changes only
-     * when a shot adds heat: rewriting it every tick to cool made the server resend the slot and re-test advancement
-     * criteria, causing stutter. Cools by {@link GunHeatProfile#passiveCoolingPerTick()}, or
+     * Current heat, worked out from the stored heat and the game time it was set (GUN_HEAT_TICK). The stack changes
+     * only when a shot adds heat: rewriting it every tick to cool made the server resend the slot and re-test
+     * advancement criteria, causing stutter. Cools by {@link GunHeatProfile#passiveCoolingPerTick()}, or
      * {@link GunHeatProfile#overheatedCoolingPerTick()} while overheated until zero; also cools in a chest.
      */
     public static int getHeat(ItemStack stack, Level level) {
@@ -65,8 +65,8 @@ public final class GunHeat {
     }
 
     /**
-     * Ticks since the heat was set. No timestamp (an old stack) or one later than now (from another world) counts as long
-     * cooled, so a gun can never be stuck hot.
+     * Ticks since the heat was set. No timestamp (an old stack) or one later than now (from another world) counts as
+     * long cooled, so a gun can never be stuck hot.
      */
     private static long elapsedTicks(ItemStack stack, Level level) {
         var setAt = stack.get(HumanDataComponents.GUN_HEAT_TICK.get());
@@ -99,7 +99,8 @@ public final class GunHeat {
         }
 
         stack.set(HumanDataComponents.GUN_OVERHEATED.get(), true);
-        // The quench: vanilla's lava-meets-water hiss. Played server-side to everyone nearby (null excluded player), shooter
+        // The quench: vanilla's lava-meets-water hiss. Played server-side to everyone nearby (null excluded player),
+        // shooter
         // and marines included, and only on the shot that crosses the ceiling, so once per overheat.
         level.playSound(
             null,
@@ -158,9 +159,9 @@ public final class GunHeat {
     }
 
     /**
-     * Smoke that thins as the barrels cool: density follows the heat fraction, so it cannot outlive the cooldown. Sent with
-     * {@code ServerLevel.sendParticles} so everyone tracking sees it. Only while held (called from inventoryTick with
-     * {@code selected}).
+     * Smoke that thins as the barrels cool: density follows the heat fraction, so it cannot outlive the cooldown. Sent
+     * with {@code ServerLevel.sendParticles} so everyone tracking sees it. Only while held (called from inventoryTick
+     * with {@code selected}).
      */
     public static void tickSmoke(Entity holder, ItemStack stack, GunHeatProfile profile) {
         if (!(holder.level() instanceof ServerLevel serverLevel)) {
@@ -176,7 +177,8 @@ public final class GunHeat {
         // Rescaled so the visible band spans 0..1 rather than starting a third of the way up.
         var intensity = (heatFraction - profile.smokeThreshold()) / (1.0F - profile.smokeThreshold());
 
-        // Interval, not count: fewer bursts less often reads as thinning; a lower count just flickers. Every other tick at
+        // Interval, not count: fewer bursts less often reads as thinning; a lower count just flickers. Every other tick
+        // at
         // full heat, about once a second when nearly cool.
         var interval = Math.max(2, Math.round(2.0F + (1.0F - intensity) * 18.0F));
 
@@ -190,7 +192,8 @@ public final class GunHeat {
         var y = holder.getEyeY() - 0.15D;
         var z = holder.getZ() + forward.z;
 
-        // Always plain SMOKE, not LARGE_SMOKE: vanilla smoke has no size control, so the smaller type is the only way to keep
+        // Always plain SMOKE, not LARGE_SMOKE: vanilla smoke has no size control, so the smaller type is the only way
+        // to keep
         // puffs small. An overheated gun emits two puffs per interval instead.
         var count = isOverheated(stack, holder.level()) ? 2 : 1;
 

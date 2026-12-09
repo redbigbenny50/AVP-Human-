@@ -68,8 +68,8 @@ public class SentryTurretMenu extends AbstractContainerMenu {
     public static final int BUTTON_SET_REDSTONE = 20;
 
     /**
-     * Client only: true while the Targeting page is shown. A slot's position is fixed, so the page switches every slot off
-     * rather than moving them.
+     * Client only: true while the Targeting page is shown. A slot's position is fixed, so the page switches every slot
+     * off rather than moving them.
      */
     private boolean slotsHidden;
 

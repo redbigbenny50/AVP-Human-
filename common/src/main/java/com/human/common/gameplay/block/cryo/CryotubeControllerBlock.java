@@ -29,8 +29,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The cryotube controller, one block per edition (ferroaluminum, steel, W-Y, USCM). Ports are fixed by its facing: top
- * takes cryofluid, back takes power, left, right and bottom are cryoconduit ports; the front is the screen.
- * Right-click opens it, sneak-right-click on the back toggles the breaker, and a cryofluid bucket or canister fills it.
+ * takes cryofluid, back takes power, left, right and bottom are cryoconduit ports; the front is the screen. Right-click
+ * opens it, sneak-right-click on the back toggles the breaker, and a cryofluid bucket or canister fills it.
  */
 public class CryotubeControllerBlock extends PowerNodeEntityBlock<CryotubeControllerBlockEntity> implements CryoConduitEndpoint {
 
@@ -79,8 +79,8 @@ public class CryotubeControllerBlock extends PowerNodeEntityBlock<CryotubeContro
     }
 
     /**
-     * Breaking the controller drops its batteries and hub chip. Only when the block goes: turning it (a FACING change) is
-     * the same block and must not spill anything. Unloading never calls this.
+     * Breaking the controller drops its batteries and hub chip. Only when the block goes: turning it (a FACING change)
+     * is the same block and must not spill anything. Unloading never calls this.
      */
     @Override
     protected void onRemove(
@@ -119,7 +119,8 @@ public class CryotubeControllerBlock extends PowerNodeEntityBlock<CryotubeContro
         @NotNull InteractionHand hand,
         @NotNull BlockHitResult hitResult
     ) {
-        // The wiring tool always reaches its own logic (readout, fuse binding, toggles) - see PowerNodeEntityBlock#useItemOn.
+        // The wiring tool always reaches its own logic (readout, fuse binding, toggles) - see
+        // PowerNodeEntityBlock#useItemOn.
         if (isWiringTool(stack)) {
             return net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }

@@ -7,9 +7,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import java.util.List;
 
 /**
- * Text that always fits its frame. A value wider than its frame scrolls inside it (hold, slide to the end, hold,
- * slide back), clipped to the frame; lists use {@link #joinFit}. The clip takes the screen's absolute origin because
- * vanilla 1.21.1 {@code GuiGraphics.enableScissor} ignores the pose.
+ * Text that always fits its frame. A value wider than its frame scrolls inside it (hold, slide to the end, hold, slide
+ * back), clipped to the frame; lists use {@link #joinFit}. The clip takes the screen's absolute origin because vanilla
+ * 1.21.1 {@code GuiGraphics.enableScissor} ignores the pose.
  */
 public final class TerminalText {
 

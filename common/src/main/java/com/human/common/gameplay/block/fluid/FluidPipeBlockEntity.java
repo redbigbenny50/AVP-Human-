@@ -18,8 +18,8 @@ public class FluidPipeBlockEntity extends PipeBlockEntity {
     }
 
     /**
-     * Per face, the game time an intake end (FluidIntakePort) may take its next bucket. Not saved: after a reload the first
-     * bucket comes straight away.
+     * Per face, the game time an intake end (FluidIntakePort) may take its next bucket. Not saved: after a reload the
+     * first bucket comes straight away.
      */
     private final long[] intakeReadyAt = new long[6];
 

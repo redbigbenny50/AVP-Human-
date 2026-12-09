@@ -107,8 +107,7 @@ public class DeskTerminalBlock extends PowerNodeEntityBlock<DeskTerminalBlockEnt
     }
 
     /**
-     * Right-click opens the terminal (the turrets on the network); sneak-right-click is the usual power-port
-     * toggle.
+     * Right-click opens the terminal (the turrets on the network); sneak-right-click is the usual power-port toggle.
      */
     @Override
     protected @NotNull net.minecraft.world.InteractionResult useWithoutItem(

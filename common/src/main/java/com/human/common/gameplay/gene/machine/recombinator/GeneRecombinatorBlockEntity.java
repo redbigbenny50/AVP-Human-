@@ -192,7 +192,8 @@ public class GeneRecombinatorBlockEntity extends PowerConsumerBlockEntity {
     @Override
     public boolean canConnectOn(Direction direction) {
         var state = getBlockState();
-        // Genetic machines take power from the bottom only: a back port would sit over the models' counters. Every bottom
+        // Genetic machines take power from the bottom only: a back port would sit over the models' counters. Every
+        // bottom
         // block takes a cable for this core (see the block's coreThrough).
         return direction == Direction.DOWN;
     }

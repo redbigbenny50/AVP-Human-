@@ -13,9 +13,9 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The Cryo Station's screen: a MUTHUR panel with three tabs ({@link CryoStationJob}), a top and a bottom input joined to
- * one output, a progress bar, and two hint lines. Hand use only: the station keeps nothing, so its slots go back to the
- * player on close, and a job runs only while the screen is open, advanced on the server from
+ * The Cryo Station's screen: a MUTHUR panel with three tabs ({@link CryoStationJob}), a top and a bottom input joined
+ * to one output, a progress bar, and two hint lines. Hand use only: the station keeps nothing, so its slots go back to
+ * the player on close, and a job runs only while the screen is open, advanced on the server from
  * {@link #broadcastChanges()} once a game tick, as on the Geneticist Station.
  */
 public class CryoStationMenu extends AbstractContainerMenu {

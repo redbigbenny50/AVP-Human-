@@ -9,9 +9,9 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * A marine inventory slot that refuses to give up issued gear. Gear flagged {@code MARINE_OWNED} (also kept out
- * of death drops) can be seen but not taken or overwritten; anything the player handed over acts like a chest
- * slot. The flag is a data component, so the client predicts the lock instead of snapping back.
+ * A marine inventory slot that refuses to give up issued gear. Gear flagged {@code MARINE_OWNED} (also kept out of
+ * death drops) can be seen but not taken or overwritten; anything the player handed over acts like a chest slot. The
+ * flag is a data component, so the client predicts the lock instead of snapping back.
  */
 public class MarineInventorySlot extends Slot {
 
@@ -60,8 +60,8 @@ public class MarineInventorySlot extends Slot {
     }
 
     /**
-     * Judged on what is already in the slot: swapping something over issued gear would destroy it as surely as
-     * taking it.
+     * Judged on what is already in the slot: swapping something over issued gear would destroy it as surely as taking
+     * it.
      */
     @Override
     public boolean mayPlace(@NotNull ItemStack itemStack) {

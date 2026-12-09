@@ -111,9 +111,9 @@ public class OldPainlessItemRenderer extends MuzzledGunItemRenderer {
 
     /**
      * The only driver of gBarrel's spin; don't also drive it from the barrelspin clips, or two rotations fight and the
-     * model ghosts. Ramps with the server's spin phase: up to full over {@value #SPIN_UP_TICKS} ticks while spinning up,
-     * full while looping, coasting down over {@value #SPIN_DOWN_TICKS} ticks once stopped. The angle is accumulated, not
-     * derived from game time, so speed changes don't make it jump.
+     * model ghosts. Ramps with the server's spin phase: up to full over {@value #SPIN_UP_TICKS} ticks while spinning
+     * up, full while looping, coasting down over {@value #SPIN_DOWN_TICKS} ticks once stopped. The angle is
+     * accumulated, not derived from game time, so speed changes don't make it jump.
      */
     private static float barrelRotation(ItemStack itemStack, long gameTime) {
         if (gameTime == Long.MIN_VALUE) {

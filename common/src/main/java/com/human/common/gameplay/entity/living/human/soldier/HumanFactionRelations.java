@@ -8,9 +8,9 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * How the human factions stand with each other. NEUTRAL is the normal marine rule: ignore each other until one
- * attacks. HOSTILE means on sight: never allies, and they hunt each other ({@code MarineGOAP.isHunted}). Every
- * pair starts NEUTRAL; the future faction system changes pairs through {@link #set}.
+ * How the human factions stand with each other. NEUTRAL is the normal marine rule: ignore each other until one attacks.
+ * HOSTILE means on sight: never allies, and they hunt each other ({@code MarineGOAP.isHunted}). Every pair starts
+ * NEUTRAL; the future faction system changes pairs through {@link #set}.
  */
 public final class HumanFactionRelations {
 
@@ -21,6 +21,11 @@ public final class HumanFactionRelations {
     }
 
     private static final Map<Faction, Map<Faction, Relation>> TABLE = new EnumMap<>(Faction.class);
+
+    /** Forgets every set relation when the server stops, so one world's relations never carry into the next. */
+    public static synchronized void clear() {
+        TABLE.clear();
+    }
 
     private HumanFactionRelations() {}
 
@@ -46,7 +51,6 @@ public final class HumanFactionRelations {
 
     /** Whether two soldiers' factions are at war. Anything that is not a soldier is never at war here. */
     public static boolean areHostile(Entity a, Entity b) {
-        return a instanceof Marine first && b instanceof Marine second
-            && between(first.faction(), second.faction()) == Relation.HOSTILE;
+        return a instanceof Marine && b instanceof Marine && SoldierFactions.atWar(a, b);
     }
 }

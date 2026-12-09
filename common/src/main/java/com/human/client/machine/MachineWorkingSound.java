@@ -9,9 +9,9 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
 
 /**
- * One machine's working loop. A single looping sound instead of one clip per cycle, since re-triggered clips land up
- * to a tick late and the gaps are audible. Starts on the same tick as the animation clock ({@link MachineClientHooks})
- * and stops itself when the machine stops, breaks, or the player leaves range.
+ * One machine's working loop. A single looping sound instead of one clip per cycle, since re-triggered clips land up to
+ * a tick late and the gaps are audible. Starts on the same tick as the animation clock ({@link MachineClientHooks}) and
+ * stops itself when the machine stops, breaks, or the player leaves range.
  */
 public class MachineWorkingSound extends AbstractTickableSoundInstance {
 

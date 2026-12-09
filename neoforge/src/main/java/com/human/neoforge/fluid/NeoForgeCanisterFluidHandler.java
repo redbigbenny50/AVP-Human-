@@ -30,7 +30,8 @@ public final class NeoForgeCanisterFluidHandler implements IFluidHandlerItem {
             HumanItems.CANISTER.get()
         );
 
-        // Fluid endpoints as blocks: each face's rule comes from the endpoint (FluidEndpoint.canFill/canDrain), e.g. a placed
+        // Fluid endpoints as blocks: each face's rule comes from the endpoint (FluidEndpoint.canFill/canDrain), e.g. a
+        // placed
         // canister fills through its top and drains through its bottom.
         event.registerBlockEntity(
             Capabilities.FluidHandler.BLOCK,
@@ -67,7 +68,8 @@ public final class NeoForgeCanisterFluidHandler implements IFluidHandlerItem {
             event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type, NeoForgeFluidEndpointHandler::forSide);
         }
 
-        // The quarry terminal's liquid port has no block entity of its own, so it is registered on the blocks and resolved to
+        // The quarry terminal's liquid port has no block entity of its own, so it is registered on the blocks and
+        // resolved to
         // the terminal's tank.
         event.registerBlock(
             Capabilities.FluidHandler.BLOCK,

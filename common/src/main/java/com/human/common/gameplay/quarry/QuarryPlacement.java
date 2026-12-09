@@ -11,9 +11,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Where a quarry terminal may stand, shared by the block and the placement hologram so they never disagree. The
- * terminal's back row sits against the frame ring one block outside the chunk, so the block
- * {@link #AREA_OFFSET} behind the core must be the first block of a chunk; otherwise the player is told how far to
- * move.
+ * terminal's back row sits against the frame ring one block outside the chunk, so the block {@link #AREA_OFFSET} behind
+ * the core must be the first block of a chunk; otherwise the player is told how far to move.
  */
 public final class QuarryPlacement {
 
@@ -69,8 +68,8 @@ public final class QuarryPlacement {
     }
 
     /**
-     * Blocks the terminal must move along {@code back} so {@code first} becomes a chunk's first block seen from
-     * outside (0th when back points south/east, 15th when north/west). The smaller of the two moves.
+     * Blocks the terminal must move along {@code back} so {@code first} becomes a chunk's first block seen from outside
+     * (0th when back points south/east, 15th when north/west). The smaller of the two moves.
      */
     static int shiftToEdge(BlockPos first, Direction back) {
         var coordinate = back.getAxis() == Direction.Axis.X ? first.getX() : first.getZ();
