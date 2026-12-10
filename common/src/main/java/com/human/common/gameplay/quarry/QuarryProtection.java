@@ -29,7 +29,8 @@ public interface QuarryProtection {
             return true;
         }
 
-        return Holder.get().mayBreak(level, pos, owner);
+        // Asked as a question, so a covered pipe in the area doesn't lose its facade cover to the check.
+        return com.blib.api.common.block.v1.BlockBreakQuery.ask(() -> Holder.get().mayBreak(level, pos, owner));
     }
 
     /** The owner's real name where the server knows it, so claim mods that work by name still match. */

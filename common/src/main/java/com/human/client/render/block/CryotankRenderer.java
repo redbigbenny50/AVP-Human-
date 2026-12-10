@@ -35,7 +35,7 @@ public class CryotankRenderer implements BlockEntityRenderer<CryotankBlockEntity
      * The world these caches were built in. Joining another world (or rejoining after changing resource packs) starts
      * them over, so a pack's new cryo_poses.json or a re-sized mob texture is picked up.
      */
-    private static Object cachedFor;
+    private static java.lang.ref.WeakReference<Object> cachedFor = new java.lang.ref.WeakReference<>(null);
 
     public CryotankRenderer(BlockEntityRendererProvider.Context context) {}
 
@@ -52,8 +52,9 @@ public class CryotankRenderer implements BlockEntityRenderer<CryotankBlockEntity
             return;
         }
 
-        if (cachedFor != tank.getLevel()) {
-            cachedFor = tank.getLevel();
+        // Weakly held: a strong reference kept the last world's whole client level in memory after leaving it.
+        if (cachedFor.get() != tank.getLevel()) {
+            cachedFor = new java.lang.ref.WeakReference<>(tank.getLevel());
             cache.clear();
             com.human.client.render.cryo.CryoPose.clear();
             com.human.client.render.cryo.FrostTextureScale.clear();

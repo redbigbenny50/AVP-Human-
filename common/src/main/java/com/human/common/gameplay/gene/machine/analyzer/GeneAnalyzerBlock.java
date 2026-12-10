@@ -160,6 +160,7 @@ public class GeneAnalyzerBlock extends HorizontalDirectionalBlock implements Ent
         @NotNull BlockState state,
         @NotNull Player player
     ) {
+        com.human.common.gameplay.block.WrongToolDrops.dropIfWrongTool(level, pos, state, player);
         // Creative skips the loot table; a machine holding anything still drops with it.
         if (!level.isClientSide) {
             var corePos = state.getValue(PART) == GeneAnalyzerPart.CORE ? pos : corePos(pos, state);

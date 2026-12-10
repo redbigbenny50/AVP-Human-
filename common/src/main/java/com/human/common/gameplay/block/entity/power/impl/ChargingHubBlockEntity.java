@@ -73,12 +73,17 @@ public class ChargingHubBlockEntity extends PowerStorageBlockEntity {
         tickPad();
     }
 
+    /** The saved entry of an item from a mod that is not installed, kept until the slot is used. */
+    private @org.jetbrains.annotations.Nullable net.minecraft.nbt.CompoundTag padItemUnread;
+
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
 
         if (!padItem.isEmpty()) {
             tag.put(NBT_PAD_ITEM, padItem.save(registries));
+        } else if (padItemUnread != null) {
+            tag.put(NBT_PAD_ITEM, padItemUnread.copy());
         }
     }
 
@@ -88,5 +93,12 @@ public class ChargingHubBlockEntity extends PowerStorageBlockEntity {
         padItem = tag.contains(NBT_PAD_ITEM, net.minecraft.nbt.Tag.TAG_COMPOUND)
             ? ItemStack.parseOptional(registries, tag.getCompound(NBT_PAD_ITEM))
             : ItemStack.EMPTY;
+        // An item whose mod is not installed reads as nothing: its saved entry is kept and written back while the
+        // slot stays empty, so it returns if the mod does.
+        padItemUnread = padItem.isEmpty() && tag.contains(NBT_PAD_ITEM, net.minecraft.nbt.Tag.TAG_COMPOUND) && !tag.getCompound(
+            NBT_PAD_ITEM
+        ).isEmpty()
+            ? tag.getCompound(NBT_PAD_ITEM).copy()
+            : null;
     }
 }

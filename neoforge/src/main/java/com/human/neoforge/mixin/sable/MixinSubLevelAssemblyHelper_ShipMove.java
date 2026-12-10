@@ -1,51 +1,37 @@
 package com.human.neoforge.mixin.sable;
 
 import com.human.common.gameplay.ship.ShipMoves;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.ArrayDeque;
-import java.util.Deque;
 
 /**
  * Create Aeronautics ships: Sable moves every block of a ship (building it and landing it) through
  * {@code SubLevelAssemblyHelper.moveBlocks}. This wraps that call with {@link ShipMoves#begin} and
  * {@link ShipMoves#finish}, so moved fuse panels, cryotanks, pipes and cables keep their links and face settings.
- * Applied only with Sable installed ({@code SableMixinPlugin}); a stack, not a field, in case one move starts another.
+ * Applied only with Sable installed ({@code SableMixinPlugin}). Wrapping the whole call (rather than a HEAD and a
+ * RETURN inject sharing a static stack) means each move keeps its own batch, and a move that throws can no longer leave
+ * its batch, and the level it holds, stuck in memory for the rest of the session.
  */
 @Mixin(targets = "dev.ryanhcode.sable.api.SubLevelAssemblyHelper", remap = false)
 public abstract class MixinSubLevelAssemblyHelper_ShipMove {
 
-    @Unique
-    private static final Deque<ShipMoves.Batch> avp_human$batches = new ArrayDeque<>();
-
-    @Inject(method = "moveBlocks", at = @At("HEAD"), remap = false)
-    private static void avp_human$beginShipMove(
+    @WrapMethod(method = "moveBlocks", remap = false)
+    private static void avp_human$wrapShipMove(
         ServerLevel level,
         SubLevelAssemblyHelper.AssemblyTransform transform,
         Iterable<BlockPos> blocks,
-        CallbackInfo callbackInfo
+        Operation<Void> original
     ) {
-        avp_human$batches.push(ShipMoves.begin(level, blocks));
-    }
+        var batch = ShipMoves.begin(level, blocks);
 
-    @Inject(method = "moveBlocks", at = @At("RETURN"), remap = false)
-    private static void avp_human$finishShipMove(
-        ServerLevel level,
-        SubLevelAssemblyHelper.AssemblyTransform transform,
-        Iterable<BlockPos> blocks,
-        CallbackInfo callbackInfo
-    ) {
-        var batch = avp_human$batches.poll();
+        original.call(level, transform, blocks);
 
-        if (batch != null) {
-            ShipMoves.finish(batch, transform.getLevel(), transform.getRotation(), transform::apply);
-        }
+        // Only after a move that finished: a move that threw has no reliable new positions to restore links at, so
+        // its batch is simply dropped (as the old RETURN inject never ran either).
+        ShipMoves.finish(batch, transform.getLevel(), transform.getRotation(), transform::apply);
     }
 }

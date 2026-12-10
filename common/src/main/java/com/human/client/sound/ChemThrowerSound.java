@@ -33,6 +33,10 @@ public class ChemThrowerSound extends AbstractTickableSoundInstance {
 
     private static final Map<Integer, ChemThrowerSound> ACTIVE = new HashMap<>();
 
+    /** The world the map's entries belong to; entity ids mean nothing in another one. */
+    private static java.lang.ref.WeakReference<net.minecraft.client.multiplayer.ClientLevel> activeLevel =
+        new java.lang.ref.WeakReference<>(null);
+
     private final Entity shooter;
 
     private final SoundInstance start;
@@ -62,10 +66,16 @@ public class ChemThrowerSound extends AbstractTickableSoundInstance {
             return;
         }
 
+        if (level != activeLevel.get()) {
+            ACTIVE.clear();
+            activeLevel = new java.lang.ref.WeakReference<>(level);
+        }
+
         var now = level.getGameTime();
         var playing = ACTIVE.get(shooterId);
 
-        if (playing != null && !playing.isStopped()) {
+        // A loop the sound engine refused or dropped never stops itself; start a new one rather than staying silent.
+        if (playing != null && !playing.isStopped() && minecraft.getSoundManager().isActive(playing)) {
             playing.lastBlast = now;
             return;
         }

@@ -64,7 +64,7 @@ public abstract class MixinGigFacehuggerModelRenderer_HumanFace {
 
         var bodyYaw = Mth.rotLerp(partialTick, host.yBodyRotO, host.yBodyRot);
         var headYaw = Mth.rotLerp(partialTick, host.yHeadRotO, host.yHeadRot) - bodyYaw;
-        var headPitch = Mth.rotLerp(partialTick, host.getXRot(), host.xRotO);
+        var headPitch = Mth.rotLerp(partialTick, host.xRotO, host.getXRot());
 
         poseStack.mulPose(Axis.YN.rotationDegrees(bodyYaw));
         poseStack.translate(pivotX, pivotY - host.getBbHeight(), -pivotZ);

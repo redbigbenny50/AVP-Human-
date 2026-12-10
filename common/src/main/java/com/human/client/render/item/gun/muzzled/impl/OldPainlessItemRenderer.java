@@ -120,12 +120,23 @@ public class OldPainlessItemRenderer extends MuzzledGunItemRenderer {
             return 0.0F;
         }
 
+        var spin = spinFor(itemStack, gameTime);
         var phase = itemStack.getOrDefault(HumanDataComponents.OLD_PAINLESS_SPIN_PHASE.get(), 0);
+
+        // The spin-up ramp starts when this client first sees the gun spinning up, on this client's clock. It used to
+        // subtract the server's holder tick count from the world's game time, two different clocks, so the ramp jumped
+        // straight to full speed (or stayed still in a young world).
+        if (phase == 1) {
+            if (spin.spinUpStart == Long.MIN_VALUE) {
+                spin.spinUpStart = gameTime;
+            }
+        } else {
+            spin.spinUpStart = Long.MIN_VALUE;
+        }
+
         var speed = switch (phase) {
             case 1 -> {
-                // Ramp across the shoot delay. lastFireTick is stamped every tick the trigger is held, so the
-                // elapsed count restarts cleanly on each fresh pull.
-                var elapsed = gameTime - itemStack.getOrDefault(HumanDataComponents.OLD_PAINLESS_LAST_FIRE_TICK.get(), 0);
+                var elapsed = gameTime - spin.spinUpStart;
                 yield (float) Math.min(1.0D, Math.max(0.0D, elapsed / (double) SPIN_UP_TICKS));
             }
             case 2 -> 1.0F;
@@ -136,34 +147,71 @@ public class OldPainlessItemRenderer extends MuzzledGunItemRenderer {
         };
 
         if (speed <= 0.0F) {
-            accumulatedAngle = 0.0D;
-            lastGameTime = gameTime;
+            spin.angle = 0.0D;
+            spin.lastGameTime = gameTime;
             return 0.0F;
         }
 
         // Advance once per tick, not per frame: the prerender runs every render frame, which would make the spin
         // speed depend on framerate.
-        var elapsedTicks = gameTime - lastGameTime;
+        var elapsedTicks = gameTime - spin.lastGameTime;
 
         if (elapsedTicks > 0L) {
-            lastGameTime = gameTime;
-            accumulatedAngle = (accumulatedAngle + BARREL_SPIN_RADIANS_PER_TICK * speed * elapsedTicks) % (Math.PI * 2.0D);
+            spin.lastGameTime = gameTime;
+            spin.angle = (spin.angle + BARREL_SPIN_RADIANS_PER_TICK * speed * Math.min(elapsedTicks, 20L)) % (Math.PI * 2.0D);
         }
 
-        return (float) accumulatedAngle;
+        return (float) spin.angle;
     }
+
+    /** One gun's spin on this client. */
+    private static final class Spin {
+
+        private double angle;
+
+        private long lastGameTime;
+
+        private long spinUpStart = Long.MIN_VALUE;
+
+        private long lastSeen;
+    }
+
+    /**
+     * Each gun's own spin, by its animation id (the shared item id for a gun with none). One shared angle meant an idle
+     * Old Painless anywhere in view reset it every frame, freezing a spinning one.
+     */
+    private static final java.util.Map<UUID, Spin> SPINS = new java.util.HashMap<>();
+
+    private static Spin spinFor(ItemStack itemStack, long gameTime) {
+        var id = itemStack.get(com.blib.mod.common.registry.init.BLibDataComponents.AZ_ID.get());
+        var key = id != null ? id : SHARED_SPIN_KEY;
+
+        // Forget guns not drawn for a while, and everything when the clock went back (another world).
+        if (gameTime % 200L == 0L || gameTime < lastPruneTime) {
+            SPINS.values().removeIf(spin -> gameTime - spin.lastSeen > 200L || gameTime < spin.lastSeen);
+        }
+        lastPruneTime = gameTime;
+
+        var spin = SPINS.computeIfAbsent(key, k -> {
+            var fresh = new Spin();
+            fresh.lastGameTime = gameTime;
+            return fresh;
+        });
+        spin.lastSeen = gameTime;
+        return spin;
+    }
+
+    private static final UUID SHARED_SPIN_KEY = UUID.nameUUIDFromBytes(
+        "avp_human:old_painless_spin".getBytes(java.nio.charset.StandardCharsets.UTF_8)
+    );
+
+    private static long lastPruneTime;
 
     /** Matches GunData.OLD_PAINLESS's shoot delay of 20 ticks - full speed as the first round fires. */
     private static final int SPIN_UP_TICKS = 20;
 
     /** Coast-down length, about animation.barrelspindown's 13.3 ticks. */
     private static final int SPIN_DOWN_TICKS = 14;
-
-    /** Integrated angle - see barrelRotation. Static because the renderer is a singleton per item type. */
-    private static double accumulatedAngle;
-
-    /** The tick the angle last advanced on, so per-frame calls advance it only once per tick. */
-    private static long lastGameTime;
 
     /**
      * True only for the four in-hand transforms; everything else renders a still gun.

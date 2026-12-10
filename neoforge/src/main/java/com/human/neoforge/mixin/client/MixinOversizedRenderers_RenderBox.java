@@ -29,7 +29,10 @@ import org.spongepowered.asm.mixin.Mixin;
         VaporizerRenderer.class,
         // Cosmetic Crafter (3x2x2) and the big cosmetic pieces: without these Embeddium culls them by their core block.
         com.human.client.render.block.CosmeticCrafterRenderer.class,
-        com.human.client.render.block.CosmeticDecorRenderer.class
+        com.human.client.render.block.CosmeticDecorRenderer.class,
+        // A joined aquarium spans up to 25 x 23 x 25 blocks; without this its water and fish vanished with its core
+        // block.
+        com.human.client.render.block.AquariumTankRenderer.class
     }
 )
 public abstract class MixinOversizedRenderers_RenderBox {

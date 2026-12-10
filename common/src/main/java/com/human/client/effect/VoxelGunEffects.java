@@ -119,6 +119,8 @@ public final class VoxelGunEffects {
         KILL_JETS.clear();
         KILL_SPLATS.clear();
         GunKillBloodEffect.clear();
+        // A game time from the last world; kept, the flash stayed lit in a world whose clock is behind it.
+        localMuzzleFlashEndTick = 0L;
     }
 
     public static void render(PoseStack poseStack, MultiBufferSource buffers, Vec3 cameraPosition, float partialTick) {

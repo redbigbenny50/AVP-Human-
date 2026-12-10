@@ -62,6 +62,15 @@ public class PowerDiagCommand {
 
         source.sendSuccess(() -> Component.literal("Snapshot marked in " + file), true);
 
+        // Logging that was off goes off again once the next tick (the snapshot) has been written, as described above.
+        if (!wasEnabled) {
+            var root = logsRoot(source);
+            com.blib.api.common.server.v1.ServerScheduler.schedule(
+                () -> PowerDiagnostics.setEnabled(false, root),
+                java.time.Duration.ofMillis(100)
+            );
+        }
+
         return 1;
     }
 

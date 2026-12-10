@@ -35,6 +35,17 @@ public final class ItemPipeSystem {
 
     private static final Map<ServerLevel, ItemPipeSystem> SYSTEMS = new WeakHashMap<>();
 
+    /**
+     * Drops every level's networks when the server stops. The map is weak, but each network's port buffer holds block
+     * entities, which hold their level, so the entries were never collected and a closed single-player world stayed in
+     * memory for the rest of the session.
+     */
+    public static void clear() {
+        synchronized (SYSTEMS) {
+            SYSTEMS.clear();
+        }
+    }
+
     private final Set<BlockPos> portPipes = new HashSet<>();
 
     /**

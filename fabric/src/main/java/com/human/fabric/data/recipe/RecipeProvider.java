@@ -36,6 +36,8 @@ public class RecipeProvider extends FabricRecipeProvider {
     public void buildRecipes(RecipeOutput recipeOutput) {
         var builder = RecipeBuilder.with(Human.MOD, recipeOutput, this::withConditions);
         IndustrialFurnaceRecipeBuilder.ensureRegistration(recipeOutput);
+        // The melts not in the furnace's own map (glass, latex); this provider was never called before.
+        com.human.fabric.data.recipe.impl.IndustrialFurnaceRecipeProvider.provide(recipeOutput);
 
         // Emptying a gun keeps its components, which a JSON recipe cannot express - hence a special recipe.
         SpecialRecipeBuilder.special(GunUnloadRecipe::new)

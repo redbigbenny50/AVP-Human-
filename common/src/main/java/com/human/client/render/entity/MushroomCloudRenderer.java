@@ -67,7 +67,8 @@ public class MushroomCloudRenderer extends EntityRenderer<MushroomCloudEntity> {
         int packedLight
     ) {
         var cloudlets = cloudletsFor(entity);
-        cloudlets.tickTo(entity, entity.tickCount);
+        // The cloud's age, not this client's tick count for it: the same on every client and across a relog.
+        cloudlets.tickTo(entity, entity.age());
         if (!cloudlets.cloudlets.isEmpty()) {
             var vertices = bufferSource.getBuffer(CLOUDLET_RENDER_TYPE);
             var matrix = poseStack.last().pose();
@@ -114,9 +115,15 @@ public class MushroomCloudRenderer extends EntityRenderer<MushroomCloudEntity> {
         }
 
         var level = entity.level();
-        var now = entity.tickCount;
+        // The world clock, not the cloud's age: each new cloud starts at age 0, so after the first one the gap never
+        // reached the interval and pruning stopped. A clock that went back (a new world) prunes at once.
+        var now = (int) level.getGameTime();
 
-        if (lastCachePruneTick != Integer.MIN_VALUE && now - lastCachePruneTick < CACHE_PRUNE_INTERVAL_IN_TICKS) {
+        if (
+            lastCachePruneTick != Integer.MIN_VALUE
+                && now >= lastCachePruneTick
+                && now - lastCachePruneTick < CACHE_PRUNE_INTERVAL_IN_TICKS
+        ) {
             return;
         }
 

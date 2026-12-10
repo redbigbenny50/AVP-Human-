@@ -29,10 +29,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The joinable lab aquarium tank. Tank blocks form one tank when they fill a solid box, up to 20 wide x 20 deep x 18
- * tall; the frame, glass and housings show only on the outside. The top row lights at {@link #LIGHT}, the rest at
- * {@link #LIGHT_BODY}. The six booleans (set by {@link AquariumFormation}) say which faces join the same tank;
- * {@link #FACING}, the master's, puts the base readout on the front.
+ * The joinable lab aquarium tank. Tank blocks form one tank when they fill a solid box, up to 25 wide x 25 deep x 23
+ * tall (AquariumFormation); the frame, glass and housings show only on the outside. The top row lights at
+ * {@link #LIGHT}, the rest at {@link #LIGHT_BODY}. The six booleans (set by {@link AquariumFormation}) say which faces
+ * join the same tank; {@link #FACING}, the master's, puts the base readout on the front.
  */
 public class AquariumTankBlock extends BaseEntityBlock {
 
@@ -150,11 +150,13 @@ public class AquariumTankBlock extends BaseEntityBlock {
         if (!next.is(this) && level instanceof ServerLevel serverLevel) {
             // Nothing is lost: the master's fish and decorations are lifted out before the block entity goes, and go
             // back into the re-formed tank; only what no longer fits drops as items.
-            var held = level.getBlockEntity(pos) instanceof AquariumTankBlockEntity tank && tank.isMaster()
-                ? tank.takeAll()
-                : java.util.List.<ItemStack>of();
+            var master = level.getBlockEntity(pos) instanceof AquariumTankBlockEntity tank && tank.isMaster() ? tank : null;
+            var held = master != null ? master.takeAll() : java.util.List.<ItemStack>of();
+            var unread = master != null
+                ? master.takeUnread()
+                : new net.minecraft.nbt.ListTag[] { new net.minecraft.nbt.ListTag(), new net.minecraft.nbt.ListTag() };
             super.onRemove(state, level, pos, next, moving);
-            AquariumFormation.reformAround(serverLevel, pos, held);
+            AquariumFormation.reformAround(serverLevel, pos, held, unread);
             return;
         }
 
@@ -206,7 +208,8 @@ public class AquariumTankBlock extends BaseEntityBlock {
 
         var tank = block.master();
 
-        // A fish bucket: the fish goes in, the player keeps an empty bucket.
+        // A fish bucket or full net: it goes into the tank whole, as through the menu, and comes back whole however it
+        // leaves (menu, scoop, breaking the tank). Handing back an empty one here made a free bucket or net each cycle.
         if (AquariumCreatures.isFishBucket(stack)) {
             if (!level.isClientSide) {
                 if (!tank.fits(stack)) {
@@ -222,7 +225,6 @@ public class AquariumTankBlock extends BaseEntityBlock {
                     player.displayClientMessage(Component.translatable("message.avp_human.aquarium.full_fish", tank.fishCapacity()), true);
                 } else {
                     tank.addFish(stack.copyWithCount(1));
-                    // an egg is spent one at a time; a bucket or net becomes its empty self
                     AquariumCreatures.spend(player, hand, stack);
 
                     level.playSound(null, pos, SoundEvents.BUCKET_EMPTY_FISH, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -237,14 +239,9 @@ public class AquariumTankBlock extends BaseEntityBlock {
             if (!level.isClientSide) {
                 var fish = tank.removeLastFish();
 
-                // a bucket carries a bucketed fish out; a net-caught creature comes out in its own full net
-                if (AquariumCreatures.needsBucket(fish)) {
-                    stack.shrink(1);
-                }
-
-                if (stack.isEmpty()) {
-                    player.setItemInHand(hand, fish);
-                } else if (!player.getInventory().add(fish)) {
+                // The tank kept the full bucket or net, so it comes back as it went in; the empty bucket in hand only
+                // asks for it, and is kept.
+                if (!player.getInventory().add(fish)) {
                     player.drop(fish, false);
                 }
 

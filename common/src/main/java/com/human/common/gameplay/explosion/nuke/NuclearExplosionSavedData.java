@@ -5,7 +5,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -43,6 +42,16 @@ public class NuclearExplosionSavedData extends SavedData {
 
     private static final String NBT_CURSOR_STATE = "CursorState";
 
+    private static final String NBT_DRAINS = "Drains";
+
+    /** A crater still being drained of water; restarted from the start on load (draining twice changes nothing). */
+    public record PendingDrain(
+        UUID id,
+        net.minecraft.core.BlockPos center,
+        int radius,
+        int depth
+    ) {}
+
     /**
      * Everything needed to rebuild an interrupted explosion and put it back where it stopped.
      *
@@ -67,7 +76,7 @@ public class NuclearExplosionSavedData extends SavedData {
                 new SavedData.Factory<>(
                     NuclearExplosionSavedData::new,
                     NuclearExplosionSavedData::load,
-                    DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES
+                    null
                 ),
                 FILE_ID
             );
@@ -103,10 +112,48 @@ public class NuclearExplosionSavedData extends SavedData {
             );
         }
 
+        var drainTags = compoundTag.getList(NBT_DRAINS, Tag.TAG_COMPOUND);
+
+        for (var i = 0; i < drainTags.size(); i++) {
+            var entry = drainTags.getCompound(i);
+
+            if (!entry.hasUUID(NBT_ID)) {
+                continue;
+            }
+
+            var id = entry.getUUID(NBT_ID);
+            savedData.pendingDrains.put(
+                id,
+                new PendingDrain(
+                    id,
+                    new net.minecraft.core.BlockPos(entry.getInt(NBT_CENTER_X), entry.getInt(NBT_CENTER_Y), entry.getInt(NBT_CENTER_Z)),
+                    entry.getInt(NBT_RADIUS),
+                    entry.getInt("Depth")
+                )
+            );
+        }
+
         return savedData;
     }
 
     private final Map<UUID, PendingExplosion> pendingExplosions = new LinkedHashMap<>();
+
+    private final Map<UUID, PendingDrain> pendingDrains = new LinkedHashMap<>();
+
+    public void recordDrain(UUID id, net.minecraft.core.BlockPos center, int radius, int depth) {
+        pendingDrains.put(id, new PendingDrain(id, center.immutable(), radius, depth));
+        setDirty();
+    }
+
+    public void forgetDrain(UUID id) {
+        if (pendingDrains.remove(id) != null) {
+            setDirty();
+        }
+    }
+
+    public List<PendingDrain> pendingDrains() {
+        return List.copyOf(pendingDrains.values());
+    }
 
     /**
      * Records the progress of an explosion, overwriting any earlier snapshot of the same one. Called once per carving
@@ -147,6 +194,25 @@ public class NuclearExplosionSavedData extends SavedData {
         }
 
         compoundTag.put(NBT_EXPLOSIONS, listTag);
+
+        var drainTags = new ListTag();
+
+        for (var drain : pendingDrains.values()) {
+            var entry = new CompoundTag();
+
+            entry.putUUID(NBT_ID, drain.id());
+            entry.putInt(NBT_CENTER_X, drain.center().getX());
+            entry.putInt(NBT_CENTER_Y, drain.center().getY());
+            entry.putInt(NBT_CENTER_Z, drain.center().getZ());
+            entry.putInt(NBT_RADIUS, drain.radius());
+            entry.putInt("Depth", drain.depth());
+
+            drainTags.add(entry);
+        }
+
+        if (!drainTags.isEmpty()) {
+            compoundTag.put(NBT_DRAINS, drainTags);
+        }
 
         return compoundTag;
     }

@@ -253,9 +253,17 @@ public class CryotankBlock extends BaseEntityBlock implements CryoConduitEndpoin
     }
 
     /**
-     * Who broke which tank block - set by {@link #playerWillDestroy}, read once by {@link #onRemove}. Server thread.
+     * Who broke which tank block - set by {@link #playerWillDestroy}, read once by {@link #onRemove} in the same tick.
+     * Server thread. Keyed with the dimension, and stamped with the game time, so a break another mod cancelled can't
+     * later name that player for a break at the same spot.
      */
-    private static final java.util.Map<BlockPos, String> BREAKERS = new java.util.HashMap<>();
+    private static final java.util.Map<BlockPos, Breaker> BREAKERS = new java.util.HashMap<>();
+
+    private record Breaker(
+        String name,
+        net.minecraft.resources.ResourceKey<Level> dimension,
+        long gameTime
+    ) {}
 
     @Override
     public @NotNull BlockState playerWillDestroy(
@@ -265,7 +273,10 @@ public class CryotankBlock extends BaseEntityBlock implements CryoConduitEndpoin
         @NotNull Player player
     ) {
         if (!level.isClientSide) {
-            BREAKERS.put(pos.immutable(), player.getGameProfile().getName());
+            // Stale entries (cancelled breaks) go first, so the map can't grow.
+            var now = level.getGameTime();
+            BREAKERS.values().removeIf(entry -> entry.gameTime() != now);
+            BREAKERS.put(pos.immutable(), new Breaker(player.getGameProfile().getName(), level.dimension(), now));
         }
 
         return super.playerWillDestroy(level, pos, state, player);
@@ -276,7 +287,10 @@ public class CryotankBlock extends BaseEntityBlock implements CryoConduitEndpoin
      * thing is reported, since the game only says who broke a block for players.
      */
     private static void logBreak(ServerLevel level, BlockPos pos) {
-        var breaker = BREAKERS.remove(pos);
+        var entry = BREAKERS.remove(pos);
+        var breaker = entry != null && entry.dimension() == level.dimension() && entry.gameTime() == level.getGameTime()
+            ? entry.name()
+            : null;
 
         if (
             !(level.getBlockEntity(pos) instanceof CryotankBlockEntity block)

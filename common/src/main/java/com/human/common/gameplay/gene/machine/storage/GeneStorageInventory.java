@@ -5,7 +5,6 @@ import com.human.common.registry.init.HumanGeneTubes;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 
@@ -171,15 +170,23 @@ public class GeneStorageInventory extends SimpleContainer {
         for (int i = 0; i < SIZE; i++) {
             items.set(i, getItem(i));
         }
-        ContainerHelper.saveAllItems(tag, items, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(tag, items, true, registries, itemsUnread);
         tag.putBoolean("AutoSort", autoSort);
         tag.putString("AutoSortMode", autoSortMode.name());
         return tag;
     }
 
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag itemsUnread = new net.minecraft.nbt.ListTag();
+
+    /** The kept removed-mod entries, carried in the dropped block item (see UnreadItems.carry). */
+    public net.minecraft.nbt.ListTag itemsUnread() {
+        return itemsUnread;
+    }
+
     public void load(CompoundTag tag, HolderLookup.Provider registries) {
         var items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, items, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag, items, registries, itemsUnread);
         sorting = true;
         try {
             for (int i = 0; i < SIZE; i++) {

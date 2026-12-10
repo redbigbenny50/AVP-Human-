@@ -22,6 +22,11 @@ public final class WeylandYutaniEmployeeOutfits {
 
     private WeylandYutaniEmployeeOutfits() {}
 
+    /** Relists on the next request; called after a resource reload (HumanClientCacheReset). */
+    public static synchronized void forget() {
+        listedFor = null;
+    }
+
     public static synchronized List<ResourceLocation> forSex(boolean isMale) {
         var manager = Minecraft.getInstance().getResourceManager();
 

@@ -32,7 +32,8 @@ public class NukeRenderer<T extends Entity> extends EntityRenderer<T> {
         MultiBufferSource bufferSource,
         int lightLevel
     ) {
-        if (nukeEntity instanceof PrimedNuke primedNuke) {
+        // A fuse at or below zero is the second before the blast: the nuke has gone off and is no longer drawn.
+        if (nukeEntity instanceof PrimedNuke primedNuke && primedNuke.getFuse() > 0) {
             poseStack.pushPose();
             poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
             poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));

@@ -36,13 +36,24 @@ public class ChemBlastGunAttackAction implements GunAttackAction {
 
     private static final double FEED_DISTANCE_SQR = 1.0;
 
-    /** Each shooter's cloud being fed. Weak, so a shooter who leaves drops out. */
-    private static final Map<Entity, ChemCloud> CLOUDS = Collections.synchronizedMap(new WeakHashMap<>());
+    /**
+     * Each shooter's cloud being fed. Weak keys, so a shooter who leaves drops out; the cloud is held weakly too,
+     * because it holds its shooter, and a value that holds its own key keeps the entry (and the shooter's level) alive
+     * for good.
+     */
+    private static final Map<Entity, java.lang.ref.WeakReference<ChemCloud>> CLOUDS =
+        Collections.synchronizedMap(new WeakHashMap<>());
 
     /** When each shooter last started a NEW cloud (game time). */
     private static final Map<Entity, Long> LAST_SPAWN = Collections.synchronizedMap(new WeakHashMap<>());
 
     private ChemBlastGunAttackAction() {}
+
+    /** Forgets every shooter when the server stops. */
+    public static void clear() {
+        CLOUDS.clear();
+        LAST_SPAWN.clear();
+    }
 
     @Override
     public GunShootResult shoot(GunAttackConfig gunAttackConfig) {
@@ -109,7 +120,8 @@ public class ChemBlastGunAttackAction implements GunAttackAction {
 
         // The lingering end - pulled back a little from the wall so it does not sit inside it.
         var cloudAt = nozzle.add(direction.scale(Math.max(0.0D, reach - farHalf * 0.5D)));
-        var cloud = CLOUDS.get(shooter);
+        var held = CLOUDS.get(shooter);
+        var cloud = held == null ? null : held.get();
         var now = level.getGameTime();
         var lastSpawn = LAST_SPAWN.getOrDefault(shooter, Long.MIN_VALUE / 2);
 
@@ -125,7 +137,7 @@ public class ChemBlastGunAttackAction implements GunAttackAction {
             cloud = new ChemCloud(level, shooter, kind, cloudAt.x, cloudAt.y, cloudAt.z, (float) farHalf, lingerTicks);
             cloud.setPotency(potency);
             level.addFreshEntity(cloud);
-            CLOUDS.put(shooter, cloud);
+            CLOUDS.put(shooter, new java.lang.ref.WeakReference<>(cloud));
             LAST_SPAWN.put(shooter, now);
         }
 

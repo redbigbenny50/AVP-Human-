@@ -56,7 +56,14 @@ public enum AcidKind {
      * Irradiated acid always takes nether resin, turning it to netherrack.
      */
     public boolean canEat(BlockState state) {
-        if (state.isAir()) {
+        // Nothing that holds things and nothing protected, as avp_alien's acid: poured acid ate shulker boxes and every
+        // machine, with no drops.
+        if (
+            state.isAir()
+                || state.hasBlockEntity()
+                || state.is(com.blib.api.common.tag.v1.BLibBlockTags.SHOULD_NOT_BE_DESTROYED)
+                || state.getBlock().defaultDestroyTime() < 0
+        ) {
             return false;
         }
 

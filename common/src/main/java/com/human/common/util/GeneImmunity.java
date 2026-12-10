@@ -46,9 +46,13 @@ public final class GeneImmunity {
             return false;
         }
 
-        return carrier.getOrCreateGeneManager()
-            .getGeneContainer()
-            .getActiveGeneMap()
-            .getValue(gene, GeneOperationType.MULTIPLICATIVE) >= FULL;
+        var genes = carrier.getOrCreateGeneManager().getGeneContainer().getActiveGeneMap();
+
+        // Most mobs carry no genes; this runs from fireImmune and canFreeze many times a tick, so skip the lookup.
+        if (genes.isEmpty()) {
+            return false;
+        }
+
+        return genes.getValue(gene, GeneOperationType.MULTIPLICATIVE) >= FULL;
     }
 }

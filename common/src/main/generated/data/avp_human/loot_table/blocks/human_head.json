@@ -4,7 +4,8 @@
     {
       "function": "minecraft:copy_components",
       "include": [
-        "avp_human:human_head_look"
+        "avp_human:human_head_look",
+        "minecraft:custom_data"
       ],
       "source": "block_entity"
     }

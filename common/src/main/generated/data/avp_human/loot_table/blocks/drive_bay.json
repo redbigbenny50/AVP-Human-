@@ -13,7 +13,8 @@
                 "minecraft:custom_name",
                 "avp_human:power_ports",
                 "avp_human:fluid_content",
-                "minecraft:container"
+                "minecraft:container",
+                "minecraft:custom_data"
               ],
               "source": "block_entity"
             }

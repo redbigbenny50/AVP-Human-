@@ -11,7 +11,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.NotNull;
@@ -57,7 +56,7 @@ public final class GeneDiscoveries extends SavedData {
     private static final SavedData.Factory<GeneDiscoveries> FACTORY = new SavedData.Factory<>(
         GeneDiscoveries::new,
         GeneDiscoveries::load,
-        DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES
+        null
     );
 
     public static GeneDiscoveries get(MinecraftServer server) {

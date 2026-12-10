@@ -1,6 +1,5 @@
 package com.human.client.render.cryo;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HierarchicalModel;
@@ -13,7 +12,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Matrix4f;
 
 /**
  * The frost overlay on vanilla-model mobs frozen in a cryotank or frozen solid. Like avp_predator's
@@ -50,11 +48,6 @@ public class FrostOverlayLayer<T extends Entity, M extends EntityModel<T>> exten
         var scale = FrostTextureScale.forEntity(entity, this::textureFor);
         // Translucent and see-through, as on the Az path - see AzFrostOverlay.FROST_COLOUR.
         var type = RenderType.entityTranslucent(TEXTURE);
-        var scaling = scale != 1.0F;
-
-        if (scaling) {
-            RenderSystem.setTextureMatrix(new Matrix4f().scale(scale, scale, 1.0F));
-        }
 
         poseStack.pushPose();
 
@@ -66,7 +59,9 @@ public class FrostOverlayLayer<T extends Entity, M extends EntityModel<T>> exten
 
         getParentModel().renderToBuffer(
             poseStack,
-            buffers.getBuffer(type),
+            // The frost keeps one density on every mob: its coordinates are scaled on the way into the buffer (the
+            // texture matrix this used was ignored by the entity shader, and its batch flush cost a draw per mob).
+            com.blib.api.client.render.v1.ScaledUvVertexConsumer.of(buffers.getBuffer(type), scale),
             packedLight,
             OverlayTexture.NO_OVERLAY,
             AzFrostOverlay.FROST_COLOUR
@@ -74,14 +69,6 @@ public class FrostOverlayLayer<T extends Entity, M extends EntityModel<T>> exten
         restoreHatParts(hidden);
 
         poseStack.popPose();
-
-        if (scaling) {
-            if (buffers instanceof MultiBufferSource.BufferSource source) {
-                source.endBatch(type);
-            }
-
-            RenderSystem.resetTextureMatrix();
-        }
     }
 
     /** {@code getTextureLocation} is protected on the layer, so it is reached through a method reference. */

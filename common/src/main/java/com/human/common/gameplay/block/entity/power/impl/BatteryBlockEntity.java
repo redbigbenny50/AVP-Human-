@@ -173,6 +173,11 @@ public class BatteryBlockEntity extends PowerStorageBlockEntity implements MenuP
     private void onUpgradesChanged() {
         recountUpgrades();
         setChanged();
+
+        // The client reads ARMORED for its own mining speed, so it needs the new upgrades at once.
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
     }
 
     @Override
@@ -409,6 +414,9 @@ public class BatteryBlockEntity extends PowerStorageBlockEntity implements MenuP
     // Save / load / carry in the item
     // ------------------------------------------------------------------------------------------------------------
 
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag upgradesUnread = new net.minecraft.nbt.ListTag();
+
     @Override
     protected void loadBeforeStorage(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         for (var index = 0; index < UPGRADE_SLOTS; index++) {
@@ -416,7 +424,7 @@ public class BatteryBlockEntity extends PowerStorageBlockEntity implements MenuP
         }
 
         if (tag.contains(NBT_UPGRADES)) {
-            ContainerHelper.loadAllItems(tag.getCompound(NBT_UPGRADES), upgrades, registries);
+            com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag.getCompound(NBT_UPGRADES), upgrades, registries, upgradesUnread);
         }
 
         recountUpgrades();
@@ -426,7 +434,10 @@ public class BatteryBlockEntity extends PowerStorageBlockEntity implements MenuP
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
 
-        tag.put(NBT_UPGRADES, ContainerHelper.saveAllItems(new CompoundTag(), upgrades, registries));
+        tag.put(
+            NBT_UPGRADES,
+            com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(new CompoundTag(), upgrades, true, registries, upgradesUnread)
+        );
         tag.putInt(NBT_RESERVE, reserveIndex);
         tag.putInt(NBT_REDSTONE, redstoneControl.ordinal());
         tag.putInt(NBT_ALARM, alarmIndex);
@@ -449,6 +460,8 @@ public class BatteryBlockEntity extends PowerStorageBlockEntity implements MenuP
     @Override
     protected void collectImplicitComponents(DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);
+        // Removed-mod entries ride along in the dropped item and come back when it is placed (UnreadItems.carry).
+        com.blib.api.common.inventory.v1.UnreadItems.carry(components, java.util.Map.of("upgradesUnread", upgradesUnread));
 
         // Only when an upgrade is fitted, so an empty battery still stacks with a new one (like the breaker layout in
         // PowerNodeBlockEntity).
@@ -471,6 +484,11 @@ public class BatteryBlockEntity extends PowerStorageBlockEntity implements MenuP
         }
 
         super.applyImplicitComponents(componentInput);
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            componentInput.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "upgradesUnread",
+            upgradesUnread
+        );
     }
 
     @Override

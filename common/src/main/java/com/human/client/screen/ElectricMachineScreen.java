@@ -293,6 +293,11 @@ public class ElectricMachineScreen extends AbstractContainerScreen<ElectricMachi
         }
     }
 
+    /** Forgets which overlays exist; after a resource reload a pack may add or remove one (HumanClientCacheReset). */
+    public static void forgetOverlays() {
+        OVERLAY_EXISTS.clear();
+    }
+
     private static @org.jetbrains.annotations.Nullable ResourceLocation overlayFor(String machine, FluidContent content) {
         var fluidName = BuiltInRegistries.FLUID.getKey(content.fluid()).getPath();
         var location = HumanResources.location("textures/gui/container/fluid/" + machine + "_" + fluidName + "_overlay.png");

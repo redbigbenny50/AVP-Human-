@@ -400,7 +400,9 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
 
     private boolean running;
 
-    private long lastPoweredTick = Long.MIN_VALUE;
+    // Half of Long.MIN_VALUE: "never" must stay far in the past when subtracted from a game time. Long.MIN_VALUE
+    // itself overflows to a negative number there, which reads as "just now" forever.
+    private long lastPoweredTick = Long.MIN_VALUE / 2;
 
     private void updateRunning(Level level) {
         var now = isPrinting() && level.getGameTime() - lastPoweredTick <= RUNNING_GRACE_TICKS;
@@ -954,15 +956,29 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
         }
     }
 
+    /** The saved entry of an item from a mod that is not installed, kept until the slot is used. */
+    private @org.jetbrains.annotations.Nullable net.minecraft.nbt.CompoundTag outputUnread;
+
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("Storage", ContainerHelper.saveAllItems(new CompoundTag(), storage, true, registries));
-        tag.put("Blueprints", ContainerHelper.saveAllItems(new CompoundTag(), blueprints, true, registries));
-        tag.put("Upgrades", ContainerHelper.saveAllItems(new CompoundTag(), upgrades, true, registries));
+        tag.put(
+            "Storage",
+            com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(new CompoundTag(), storage, true, registries, storageUnread)
+        );
+        tag.put(
+            "Blueprints",
+            com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(new CompoundTag(), blueprints, true, registries, blueprintsUnread)
+        );
+        tag.put(
+            "Upgrades",
+            com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(new CompoundTag(), upgrades, true, registries, upgradesUnread)
+        );
 
         if (!output.isEmpty()) {
             tag.put("Output", output.save(registries));
+        } else if (outputUnread != null) {
+            tag.put("Output", outputUnread.copy());
         }
 
         tag.putString("Priority", priority.name());
@@ -981,6 +997,15 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
         tag.putBoolean("Running", running);
     }
 
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag storageUnread = new net.minecraft.nbt.ListTag();
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag blueprintsUnread = new net.minecraft.nbt.ListTag();
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag upgradesUnread = new net.minecraft.nbt.ListTag();
+
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
@@ -988,10 +1013,16 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
         fill(storage);
         fill(blueprints);
         fill(upgrades);
-        ContainerHelper.loadAllItems(tag.getCompound("Storage"), storage, registries);
-        ContainerHelper.loadAllItems(tag.getCompound("Blueprints"), blueprints, registries);
-        ContainerHelper.loadAllItems(tag.getCompound("Upgrades"), upgrades, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag.getCompound("Storage"), storage, registries, storageUnread);
+        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag.getCompound("Blueprints"), blueprints, registries, blueprintsUnread);
+        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag.getCompound("Upgrades"), upgrades, registries, upgradesUnread);
         output = tag.contains("Output") ? ItemStack.parseOptional(registries, tag.getCompound("Output")) : ItemStack.EMPTY;
+        // An item whose mod is not installed reads as nothing: its saved entry is kept and written back while the
+        // slot stays empty, so it returns if the mod does.
+        outputUnread = output.isEmpty() && tag.contains("Output", net.minecraft.nbt.Tag.TAG_COMPOUND) && !tag.getCompound("Output")
+            .isEmpty()
+                ? tag.getCompound("Output").copy()
+                : null;
 
         try {
             priority = tag.contains("Priority") ? MachinePriority.valueOf(tag.getString("Priority")) : MachinePriority.DEFAULT;
@@ -1028,6 +1059,11 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
     @Override
     protected void collectImplicitComponents(DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);
+        // Removed-mod entries ride along in the dropped item and come back when it is placed (UnreadItems.carry).
+        com.blib.api.common.inventory.v1.UnreadItems.carry(
+            components,
+            java.util.Map.of("storageUnread", storageUnread, "blueprintsUnread", blueprintsUnread, "upgradesUnread", upgradesUnread)
+        );
 
         if (isEmpty()) {
             return;
@@ -1045,6 +1081,21 @@ public class FabricatorBlockEntity extends PowerConsumerBlockEntity {
     @Override
     protected void applyImplicitComponents(BlockEntity.@NotNull DataComponentInput input) {
         super.applyImplicitComponents(input);
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "storageUnread",
+            storageUnread
+        );
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "blueprintsUnread",
+            blueprintsUnread
+        );
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "upgradesUnread",
+            upgradesUnread
+        );
 
         var contents = input.get(DataComponents.CONTAINER);
 

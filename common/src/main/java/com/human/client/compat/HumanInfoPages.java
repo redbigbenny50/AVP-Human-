@@ -234,12 +234,6 @@ public final class HumanInfoPages {
             "Creative-mode testing blocks. Not obtainable in survival."
         );
         page(
-            "electrician_uniform_30",
-            new String[] { "electrician_hard_hat", "electrician_jacket" },
-            "Electrician Uniform",
-            "Worn by the Electrician colonist. Not obtainable by players."
-        );
-        page(
             "gene_reader_31",
             new String[] { "gene_reader" },
             "Gene Reader",
@@ -457,12 +451,6 @@ public final class HumanInfoPages {
             "- Storage must already hold what it cannot craft: machine blocks, desk terminals, electronics, tanks, canisters, industrial glass, plastic and the like.",
             "- The Machinist colonist's job site. Draws no power, and keeps its storage when broken."
         );
-        page(
-            "machinist_uniform_56",
-            new String[] { "machinist_welding_mask", "machinist_coveralls", "machinist_coverall_legs" },
-            "Machinist Uniform",
-            "Worn by the Machinist colonist. Not obtainable by players."
-        );
         // Volume 3: the Machinist sells it, junkyard machinists keep one, machine supply chests rarely hold one.
         page(
             "building_better_worlds_3_57",
@@ -488,12 +476,6 @@ public final class HumanInfoPages {
             new String[] { "geode" },
             "Geode",
             "Found now and then by sieving gravel and sand at a Geology Table, and sold by the Geologist. Crack it open on the table for amethyst, quartz and a chance of a gem."
-        );
-        page(
-            "geologist_uniform_60",
-            new String[] { "geologist_hard_hat", "geologist_coat", "geologist_trousers" },
-            "Geologist Uniform",
-            "Worn by the Geologist colonist. Not obtainable by players."
         );
         // The Cryo Station, Frost Coating, and the Cryotech's outfit.
         page(

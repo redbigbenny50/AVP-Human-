@@ -466,12 +466,19 @@ public class GeneStorageBlockEntity extends PowerConsumerBlockEntity implements 
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);
         com.human.common.gameplay.storage.KeptContents.collect(components, rack);
+        // Removed-mod entries ride along in the dropped item and come back when it is placed.
+        com.blib.api.common.inventory.v1.UnreadItems.carry(components, java.util.Map.of("itemsUnread", rack.itemsUnread()));
     }
 
     @Override
     protected void applyImplicitComponents(net.minecraft.world.level.block.entity.BlockEntity.@NotNull DataComponentInput input) {
         super.applyImplicitComponents(input);
         com.human.common.gameplay.storage.KeptContents.apply(input.get(net.minecraft.core.component.DataComponents.CONTAINER), rack);
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "itemsUnread",
+            rack.itemsUnread()
+        );
     }
 
     @Override

@@ -57,24 +57,49 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
     ) {
         return net.minecraft.world.level.storage.loot.LootTable.lootTable()
             .withPool(
-                applyExplosionCondition(
-                    block,
-                    net.minecraft.world.level.storage.loot.LootPool.lootPool()
-                        .setRolls(net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(1.0F))
-                        .add(
-                            net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(block)
-                                .apply(
-                                    net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction
-                                        .copyComponents(
-                                            net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction.Source.BLOCK_ENTITY
-                                        )
-                                        .include(net.minecraft.core.component.DataComponents.CUSTOM_NAME)
-                                        .include(com.human.common.registry.init.HumanDataComponents.STORED_POWER.get())
-                                        .include(com.human.common.registry.init.HumanDataComponents.POWER_PORTS.get())
-                                        .include(net.minecraft.core.component.DataComponents.CONTAINER)
-                                )
-                        )
-                )
+                net.minecraft.world.level.storage.loot.LootPool.lootPool()
+                    .setRolls(net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(1.0F))
+                    .add(
+                        net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(block)
+                            .apply(
+                                net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction
+                                    .copyComponents(
+                                        net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction.Source.BLOCK_ENTITY
+                                    )
+                                    .include(net.minecraft.core.component.DataComponents.CUSTOM_NAME)
+                                    .include(com.human.common.registry.init.HumanDataComponents.STORED_POWER.get())
+                                    .include(com.human.common.registry.init.HumanDataComponents.POWER_PORTS.get())
+                                    .include(net.minecraft.core.component.DataComponents.CONTAINER)
+                                    .include(net.minecraft.core.component.DataComponents.CUSTOM_DATA)
+                            )
+                    )
+            );
+    }
+
+    /**
+     * The shulker-box table without its explosion roll: these chests never spill, so a blast that failed the roll
+     * deleted the chest and everything in it.
+     */
+    private net.minecraft.world.level.storage.loot.LootTable.Builder createKeptChestTable(
+        net.minecraft.world.level.block.Block block
+    ) {
+        return net.minecraft.world.level.storage.loot.LootTable.lootTable()
+            .withPool(
+                net.minecraft.world.level.storage.loot.LootPool.lootPool()
+                    .setRolls(net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(1.0F))
+                    .add(
+                        net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(block)
+                            .apply(
+                                net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction
+                                    .copyComponents(
+                                        net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction.Source.BLOCK_ENTITY
+                                    )
+                                    .include(net.minecraft.core.component.DataComponents.CUSTOM_NAME)
+                                    .include(net.minecraft.core.component.DataComponents.CONTAINER)
+                                    .include(net.minecraft.core.component.DataComponents.LOCK)
+                                    .include(net.minecraft.core.component.DataComponents.CONTAINER_LOOT)
+                            )
+                    )
             );
     }
 
@@ -120,6 +145,7 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
                                     .include(net.minecraft.core.component.DataComponents.CUSTOM_NAME)
                                     .include(com.human.common.registry.init.HumanDataComponents.POWER_PORTS.get())
                                     .include(net.minecraft.core.component.DataComponents.CONTAINER)
+                                    .include(net.minecraft.core.component.DataComponents.CUSTOM_DATA)
                             )
                     )
             );
@@ -147,14 +173,15 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
                                     .include(com.human.common.registry.init.HumanDataComponents.POWER_PORTS.get())
                                     .include(com.human.common.registry.init.HumanDataComponents.FLUID_CONTENT.get())
                                     .include(net.minecraft.core.component.DataComponents.CONTAINER)
+                                    .include(net.minecraft.core.component.DataComponents.CUSTOM_DATA)
                             )
                     )
             );
     }
 
     /**
-     * Machines drop carrying their name, slots and cards ({@code minecraft:container}), tank and settings. No explosion
-     * condition: a block holding items must never be destroyed outright by a blast.
+     * Machines drop carrying their name, breaker layout, slots and cards ({@code minecraft:container}), tank and
+     * settings. No explosion condition: a block holding items must never be destroyed outright by a blast.
      */
     private net.minecraft.world.level.storage.loot.LootTable.Builder createKeptMachineTable(
         net.minecraft.world.level.block.Block block
@@ -171,9 +198,13 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
                                         net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction.Source.BLOCK_ENTITY
                                     )
                                     .include(net.minecraft.core.component.DataComponents.CUSTOM_NAME)
+                                    // The breaker layout, as the power code promises; it was left off, so closed
+                                    // breakers were lost.
+                                    .include(com.human.common.registry.init.HumanDataComponents.POWER_PORTS.get())
                                     .include(net.minecraft.core.component.DataComponents.CONTAINER)
                                     .include(com.human.common.registry.init.HumanDataComponents.FLUID_CONTENT.get())
                                     .include(com.human.common.registry.init.HumanDataComponents.MACHINE_SETTINGS.get())
+                                    .include(net.minecraft.core.component.DataComponents.CUSTOM_DATA)
                             )
                     )
             );
@@ -199,6 +230,7 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
                                         .include(net.minecraft.core.component.DataComponents.CUSTOM_NAME)
                                         .include(com.human.common.registry.init.HumanDataComponents.STORED_POWER.get())
                                         .include(com.human.common.registry.init.HumanDataComponents.POWER_PORTS.get())
+                                        .include(net.minecraft.core.component.DataComponents.CUSTOM_DATA)
                                 )
                         )
                 )
@@ -265,6 +297,7 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
                 net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction
                     .copyComponents(net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction.Source.BLOCK_ENTITY)
                     .include(com.human.common.registry.init.HumanDataComponents.HUMAN_HEAD_LOOK.get())
+                    .include(net.minecraft.core.component.DataComponents.CUSTOM_DATA)
             )
         );
         // The controller keeps its cryofluid, hub chip and breaker on a break, like every power machine.
@@ -531,8 +564,8 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
         add(CoreBlocks.DEEPSLATE_TITANIUM_ORE, block -> createOreDrop(block, HumanItems.RAW_TITANIUM.get()));
         add(CoreBlocks.DEEPSLATE_ZINC_ORE, block -> createOreMultiDrop(block, HumanItems.RAW_ZINC.get(), 2, 5));
         add(CoreBlocks.GALENA_ORE, block -> createOreDrop(block, HumanItems.RAW_GALENA.get()));
-        add(HumanBlocks.LEAD_CHEST, this::createShulkerBoxDrop);
-        add(HumanBlocks.AMMO_CHEST, this::createShulkerBoxDrop);
+        add(HumanBlocks.LEAD_CHEST, this::createKeptChestTable);
+        add(HumanBlocks.AMMO_CHEST, this::createKeptChestTable);
         add(CoreBlocks.LITHIUM_ORE, block -> createOreMultiDrop(block, HumanItems.LITHIUM_DUST.get(), 2, 4));
         add(CoreBlocks.MONAZITE_ORE, block -> createOreDrop(block, HumanItems.RAW_MONAZITE.get()));
         add(CoreBlocks.ZINC_ORE, block -> createOreMultiDrop(block, HumanItems.RAW_ZINC.get(), 2, 5));

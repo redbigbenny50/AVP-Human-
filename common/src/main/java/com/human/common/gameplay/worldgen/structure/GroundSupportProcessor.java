@@ -39,7 +39,10 @@ public class GroundSupportProcessor extends StructureProcessor {
             return relativeBlockInfo;
         }
 
-        return relativeBlockInfo.state().canSurvive(level, relativeBlockInfo.pos()) ? relativeBlockInfo : null;
+        // Tested as it will be placed: the template mirrors and turns the state only after the processors run, so a
+        // wall-mounted block would otherwise be checked against the wrong side.
+        var placed = relativeBlockInfo.state().mirror(settings.getMirror()).rotate(settings.getRotation());
+        return placed.canSurvive(level, relativeBlockInfo.pos()) ? relativeBlockInfo : null;
     }
 
     @Override

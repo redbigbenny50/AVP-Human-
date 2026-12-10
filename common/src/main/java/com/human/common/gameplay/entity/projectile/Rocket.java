@@ -73,8 +73,11 @@ public class Rocket extends ThrowableProjectile {
     protected void onHit(@NotNull HitResult hitResult) {
         super.onHit(hitResult);
         var level = level();
+        // A marine's rocket follows mobGriefing (MOB checks it), as its grenades do; a player's keeps BLOCK.
         var explosionInteraction = HumanPropertyAccess.INSTANCE.get(HumanProperties.Weapons.BULLETS_DAMAGE_BLOCKS_ENABLED)
-            ? Level.ExplosionInteraction.BLOCK
+            ? (getOwner() instanceof net.minecraft.world.entity.player.Player
+                ? Level.ExplosionInteraction.BLOCK
+                : Level.ExplosionInteraction.MOB)
             : Level.ExplosionInteraction.NONE;
 
         if (!level.isClientSide) {
@@ -118,11 +121,14 @@ public class Rocket extends ThrowableProjectile {
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
+        // super keeps the owner across a save, so a reloaded rocket still spares marine allies.
+        super.readAdditionalSaveData(tag);
         this.tickCount = tag.getShort(TICK_COUNT_KEY);
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
         tag.putShort(TICK_COUNT_KEY, (short) tickCount);
     }
 

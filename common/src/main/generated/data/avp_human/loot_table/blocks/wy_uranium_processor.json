@@ -11,9 +11,11 @@
               "function": "minecraft:copy_components",
               "include": [
                 "minecraft:custom_name",
+                "avp_human:power_ports",
                 "minecraft:container",
                 "avp_human:fluid_content",
-                "avp_human:machine_settings"
+                "avp_human:machine_settings",
+                "minecraft:custom_data"
               ],
               "source": "block_entity"
             }

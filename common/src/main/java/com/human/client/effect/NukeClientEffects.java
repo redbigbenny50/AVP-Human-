@@ -232,8 +232,22 @@ public class NukeClientEffects {
             }
 
             var visualBase = findVisualBase(level, Vec3.atCenterOf(pending.center));
+
+            // A real fallback: only when the server's own cloud isn't here (a player beyond its tracking range).
+            // Spawned every time, it drew a second, different cloud over the first for everyone nearby.
+            if (hasSyncedCloudNear(level, visualBase, pending.radius)) {
+                continue;
+            }
+
             spawnLocalCloud(level, pending, visualBase);
         }
+    }
+
+    /** A cloud the server sent (local fallback clouds have negative ids) near the blast. */
+    private static boolean hasSyncedCloudNear(ClientLevel level, Vec3 base, int radius) {
+        var reach = Math.max(16.0D, radius);
+        var box = new net.minecraft.world.phys.AABB(base, base).inflate(reach, Math.max(64.0D, reach), reach);
+        return !level.getEntitiesOfClass(MushroomCloudEntity.class, box, cloud -> cloud.getId() >= 0).isEmpty();
     }
 
     private static void spawnLocalCloud(ClientLevel level, PendingCloudVisual pending, Vec3 visualBase) {

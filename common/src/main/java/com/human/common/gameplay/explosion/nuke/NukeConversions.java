@@ -80,7 +80,18 @@ public final class NukeConversions {
         int index = 0;
 
         for (var element : list.getAsJsonArray()) {
-            var rule = parseRule(file, index++, element);
+            // A malformed value (a list where a name goes, text where a number goes) throws from Gson's getters. One
+            // such typo used to fail the whole reload, at world load or on /reload; it is logged and skipped instead.
+            Rule rule;
+
+            try {
+                rule = parseRule(file, index, element);
+            } catch (RuntimeException exception) {
+                Human.LOGGER.error("[Nuke] {} entry {}: could not be read ({}), skipped", file, index, exception.toString());
+                rule = null;
+            }
+
+            index++;
 
             if (rule != null) {
                 rules.add(rule);
@@ -286,7 +297,11 @@ public final class NukeConversions {
             var result = exact.get(block);
 
             if (result == null) {
-                for (var rule : tagged) {
+                // From the end, so a later rule wins, as for exact blocks: a pack loaded after the base file can re-map
+                // a tag the base file already covers.
+                for (var i = tagged.size() - 1; i >= 0; i--) {
+                    var rule = tagged.get(i);
+
                     if (state.is(rule.tag())) {
                         result = rule.result();
                         break;

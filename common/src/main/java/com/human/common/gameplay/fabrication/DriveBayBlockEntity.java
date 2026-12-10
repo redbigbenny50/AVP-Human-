@@ -13,7 +13,6 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
@@ -346,9 +345,18 @@ public class DriveBayBlockEntity extends PowerConsumerBlockEntity {
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put(NBT_SSDS, ContainerHelper.saveAllItems(new CompoundTag(), ssds, true, registries));
-        tag.put(NBT_BLUEPRINTS, ContainerHelper.saveAllItems(new CompoundTag(), blueprints, true, registries));
+        tag.put(NBT_SSDS, com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(new CompoundTag(), ssds, true, registries, ssdsUnread));
+        tag.put(
+            NBT_BLUEPRINTS,
+            com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(new CompoundTag(), blueprints, true, registries, blueprintsUnread)
+        );
     }
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag ssdsUnread = new net.minecraft.nbt.ListTag();
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag blueprintsUnread = new net.minecraft.nbt.ListTag();
 
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
@@ -356,8 +364,13 @@ public class DriveBayBlockEntity extends PowerConsumerBlockEntity {
 
         clear(ssds);
         clear(blueprints);
-        ContainerHelper.loadAllItems(tag.getCompound(NBT_SSDS), ssds, registries);
-        ContainerHelper.loadAllItems(tag.getCompound(NBT_BLUEPRINTS), blueprints, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag.getCompound(NBT_SSDS), ssds, registries, ssdsUnread);
+        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(
+            tag.getCompound(NBT_BLUEPRINTS),
+            blueprints,
+            registries,
+            blueprintsUnread
+        );
 
         // Client copies carry the lights too; a save never contains them.
         supplied = tag.getBoolean(NBT_SUPPLIED);
@@ -381,6 +394,11 @@ public class DriveBayBlockEntity extends PowerConsumerBlockEntity {
     @Override
     protected void collectImplicitComponents(DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);
+        // Removed-mod entries ride along in the dropped item and come back when it is placed (UnreadItems.carry).
+        com.blib.api.common.inventory.v1.UnreadItems.carry(
+            components,
+            java.util.Map.of("ssdsUnread", ssdsUnread, "blueprintsUnread", blueprintsUnread)
+        );
 
         if (isEmpty()) {
             return;
@@ -402,6 +420,16 @@ public class DriveBayBlockEntity extends PowerConsumerBlockEntity {
     @Override
     protected void applyImplicitComponents(BlockEntity.@NotNull DataComponentInput input) {
         super.applyImplicitComponents(input);
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "ssdsUnread",
+            ssdsUnread
+        );
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "blueprintsUnread",
+            blueprintsUnread
+        );
 
         var contents = input.get(DataComponents.CONTAINER);
 

@@ -39,7 +39,7 @@ public class ItemInWorldSensor<S extends ItemStrategy, R extends ItemStrategyRes
         Marine marine,
         ReadableWorldState worldState
     ) {
-        var bestScore = -Double.MIN_VALUE;
+        var bestScore = Double.NEGATIVE_INFINITY;
         ItemEntity bestItemEntity = null;
         S bestStrategy = null;
 

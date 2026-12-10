@@ -288,13 +288,22 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock, ne
                     com.human.common.registry.init.HumanDataComponents.ARMOR_CASE_CONTAINER.get(),
                     com.human.common.gameplay.component.ArmorCaseContainerContents.EMPTY
                 );
-                var head = stand.setStandArmor(net.minecraft.world.entity.EquipmentSlot.HEAD, contents.head().copy());
-                var chest = stand.setStandArmor(net.minecraft.world.entity.EquipmentSlot.CHEST, contents.chest().copy());
-                var legs = stand.setStandArmor(net.minecraft.world.entity.EquipmentSlot.LEGS, contents.legs().copy());
-                var feet = stand.setStandArmor(net.minecraft.world.entity.EquipmentSlot.FEET, contents.feet().copy());
+                // A slot holding a removed mod's piece is skipped: the stand's piece would go over it.
+                var head = contents.isUnread("head")
+                    ? contents.head()
+                    : stand.setStandArmor(net.minecraft.world.entity.EquipmentSlot.HEAD, contents.head().copy());
+                var chest = contents.isUnread("chest")
+                    ? contents.chest()
+                    : stand.setStandArmor(net.minecraft.world.entity.EquipmentSlot.CHEST, contents.chest().copy());
+                var legs = contents.isUnread("legs")
+                    ? contents.legs()
+                    : stand.setStandArmor(net.minecraft.world.entity.EquipmentSlot.LEGS, contents.legs().copy());
+                var feet = contents.isUnread("feet")
+                    ? contents.feet()
+                    : stand.setStandArmor(net.minecraft.world.entity.EquipmentSlot.FEET, contents.feet().copy());
                 stack.set(
                     com.human.common.registry.init.HumanDataComponents.ARMOR_CASE_CONTAINER.get(),
-                    new com.human.common.gameplay.component.ArmorCaseContainerContents(head, chest, legs, feet)
+                    contents.withPieces(head, chest, legs, feet)
                 );
                 level.playSound(
                     null,
@@ -625,13 +634,8 @@ public class CosmeticBlock extends CosmeticMultiblock implements EntityBlock, ne
             if (!level.isClientSide) {
                 var fish = tank.removeLastTankFish();
 
-                if (com.human.common.gameplay.aquarium.AquariumCreatures.needsBucket(fish)) {
-                    stack.shrink(1);
-                }
-
-                if (stack.isEmpty()) {
-                    player.setItemInHand(hand, fish);
-                } else if (!player.getInventory().add(fish)) {
+                // Stored whole (see AquariumCreatures.spend), so it comes back whole and the bucket in hand is kept.
+                if (!player.getInventory().add(fish)) {
                     player.drop(fish, false);
                 }
 

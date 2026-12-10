@@ -138,7 +138,25 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
         }
     };
 
-    private final SimpleContainer upgrades = new SimpleContainer(UPGRADE_SLOTS);
+    /** One card per slot, as in the machines: the speed bonus counts slots, so cards must never merge into one. */
+    private final SimpleContainer upgrades = new SimpleContainer(UPGRADE_SLOTS) {
+
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
+    };
+
+    /** Saved entries for items whose mod is not installed, one list per container: kept and written back. */
+    private final net.minecraft.nbt.ListTag storageUnread = new net.minecraft.nbt.ListTag();
+
+    private final net.minecraft.nbt.ListTag framesUnread = new net.minecraft.nbt.ListTag();
+
+    private final net.minecraft.nbt.ListTag upgradesUnread = new net.minecraft.nbt.ListTag();
+
+    private final net.minecraft.nbt.ListTag enchantsUnread = new net.minecraft.nbt.ListTag();
+
+    private final net.minecraft.nbt.ListTag fillsUnread = new net.minecraft.nbt.ListTag();
 
     /**
      * One enchantment slot, since Fortune and Silk Touch don't combine: an enchanted book with Fortune at any level, or
@@ -169,6 +187,16 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
 
     /** The dig itself. */
     private final QuarryMiner miner = new QuarryMiner(this);
+
+    /**
+     * Unloaded or broken: the seal on its chunk lifts now rather than whenever the garbage collector runs. Its fields
+     * are saved with it, so they come back with the chunk.
+     */
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        QuarryDigSeal.clear(miner);
+    }
 
     /** REFILL HOLE. Never runs at the same time as the dig. */
     private final QuarryFiller filler = new QuarryFiller(this);
@@ -466,7 +494,9 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     private int viewers;
 
     /** Game time of the last tick the grid paid for; the screen goes dark a moment after it stops. */
-    private long lastPoweredTick = Long.MIN_VALUE;
+    // Half of Long.MIN_VALUE: "never" must stay far in the past when subtracted from a game time. Long.MIN_VALUE
+    // itself overflows to a negative number there, which reads as "just now" forever.
+    private long lastPoweredTick = Long.MIN_VALUE / 2;
 
     public QuarryTerminalBlockEntity(BlockPos pos, BlockState state) {
         super(HumanQuarry.QUARRY_TERMINAL_BLOCK_ENTITY.get(), pos, state);
@@ -1655,8 +1685,11 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
         setChanged();
     }
 
+    /** Speed cards only: the quarry reads no other card, so an efficiency or redstone card here would do nothing. */
     public boolean mayPlaceUpgrade(int slot, ItemStack stack) {
-        return MachineUpgrades.mayPlace(upgrades, slot, stack);
+        return stack.getItem() instanceof com.human.common.gameplay.power.upgrade.UpgradeCardItem card
+            && card.getCard() == UpgradeCard.SPEED
+            && MachineUpgrades.mayPlace(upgrades, slot, stack);
     }
 
     /** Each speed card takes 4 s off the 20 s per chunk layer, down to 4 s. */
@@ -1700,6 +1733,11 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
 
         stack.applyComponents(collectComponents());
         net.minecraft.world.level.block.Block.popResource(level, at, stack);
+
+        // Mined drops still waiting for storage room spill out; the item could not carry them, so they were lost.
+        for (var waiting : miner.takeOverflow()) {
+            net.minecraft.world.level.block.Block.popResource(level, at, waiting);
+        }
     }
 
     /** Set by the block when a creative player breaks it - see {@link #dropAsItem}. */
@@ -1712,6 +1750,27 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     @Override
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);
+        // Removed-mod entries ride along in the dropped item and come back when it is placed (UnreadItems.carry).
+        // The tank's liquid rides along too (saved as for the block), or a full 128-bucket tank was lost on a break.
+        com.blib.api.common.inventory.v1.UnreadItems.carry(
+            components,
+            mapWithFluid(
+                java.util.Map.of(
+                    "storageUnread",
+                    storageUnread,
+                    "framesUnread",
+                    framesUnread,
+                    "upgradesUnread",
+                    upgradesUnread,
+                    "enchantsUnread",
+                    enchantsUnread,
+                    "fillsUnread",
+                    fillsUnread
+                ),
+                "unreadTankFluid",
+                carriedTankFluid()
+            )
+        );
         com.human.common.gameplay.storage.KeptContents.collect(components, storage, frames, upgrades, enchants, fills);
 
         var saved = settings.save();
@@ -1727,6 +1786,49 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     @Override
     protected void applyImplicitComponents(net.minecraft.world.level.block.entity.BlockEntity.@NotNull DataComponentInput input) {
         super.applyImplicitComponents(input);
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "storageUnread",
+            storageUnread
+        );
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "framesUnread",
+            framesUnread
+        );
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "upgradesUnread",
+            upgradesUnread
+        );
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "enchantsUnread",
+            enchantsUnread
+        );
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "fillsUnread",
+            fillsUnread
+        );
+        if (
+            com.blib.api.common.inventory.v1.UnreadItems.restoreTag(
+                input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+                "unreadTankFluid"
+            ) instanceof net.minecraft.nbt.CompoundTag keptFluid
+        ) {
+            // A liquid that is installed goes back in the tank; one whose mod is gone is kept as saved.
+            var keptId = net.minecraft.resources.ResourceLocation.tryParse(keptFluid.getString("TankFluid"));
+            var keptType = keptId == null ? null : net.minecraft.core.registries.BuiltInRegistries.FLUID.getOptional(keptId).orElse(null);
+
+            if (keptType != null && keptType != net.minecraft.world.level.material.Fluids.EMPTY) {
+                tank.setContentSilently(
+                    com.human.common.gameplay.fluid.FluidContent.of(keptType, Math.clamp(keptFluid.getInt("TankAmount"), 0, TANK_CAPACITY))
+                );
+            } else {
+                unreadTankFluid = keptFluid;
+            }
+        }
         com.human.common.gameplay.storage.KeptContents.apply(
             input.get(net.minecraft.core.component.DataComponents.CONTAINER),
             storage,
@@ -2003,11 +2105,11 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("Storage", storage.createTag(registries));
-        tag.put("Frames", frames.createTag(registries));
-        tag.put("Upgrades", upgrades.createTag(registries));
-        tag.put("Enchants", enchants.createTag(registries));
-        tag.put("Fills", fills.createTag(registries));
+        tag.put("Storage", com.blib.api.common.inventory.v1.UnreadItems.saveContainer(storage, registries, storageUnread));
+        tag.put("Frames", com.blib.api.common.inventory.v1.UnreadItems.saveContainer(frames, registries, framesUnread));
+        tag.put("Upgrades", com.blib.api.common.inventory.v1.UnreadItems.saveContainer(upgrades, registries, upgradesUnread));
+        tag.put("Enchants", com.blib.api.common.inventory.v1.UnreadItems.saveContainer(enchants, registries, enchantsUnread));
+        tag.put("Fills", com.blib.api.common.inventory.v1.UnreadItems.saveContainer(fills, registries, fillsUnread));
         tag.putBoolean("FillRunning", fillRunning);
         tag.putInt("RefillMin", refillMin);
         tag.putInt("RefillMax", refillMax);
@@ -2031,16 +2133,58 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
             tag.putString("TankFluid", net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(tank.getContent().fluid()).toString());
             tag.putInt("TankAmount", tank.getContent().amount());
         }
+
+        com.human.common.gameplay.fluid.UnreadFluid.writeBack(tag, unreadTankFluid, tank.getContent().isEmpty());
+    }
+
+    /** A saved liquid whose mod is not installed, kept until the tank is used (see UnreadFluid). */
+    private @org.jetbrains.annotations.Nullable net.minecraft.nbt.CompoundTag unreadTankFluid;
+
+    /** The tank's liquid for the dropped item: what it holds, or the kept unreadable one, in the block's save keys. */
+    private @org.jetbrains.annotations.Nullable net.minecraft.nbt.CompoundTag carriedTankFluid() {
+        if (tank.getContent().isEmpty()) {
+            return unreadTankFluid;
+        }
+
+        var carried = new CompoundTag();
+        carried.putString("TankFluid", net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(tank.getContent().fluid()).toString());
+        carried.putInt("TankAmount", tank.getContent().amount());
+        return carried;
     }
 
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
-        storage.fromTag(tag.getList("Storage", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
-        frames.fromTag(tag.getList("Frames", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
-        upgrades.fromTag(tag.getList("Upgrades", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
-        enchants.fromTag(tag.getList("Enchants", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
-        fills.fromTag(tag.getList("Fills", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
+        com.blib.api.common.inventory.v1.UnreadItems.loadContainer(
+            storage,
+            tag.getList("Storage", net.minecraft.nbt.Tag.TAG_COMPOUND),
+            registries,
+            storageUnread
+        );
+        com.blib.api.common.inventory.v1.UnreadItems.loadContainer(
+            frames,
+            tag.getList("Frames", net.minecraft.nbt.Tag.TAG_COMPOUND),
+            registries,
+            framesUnread
+        );
+        com.blib.api.common.inventory.v1.UnreadItems.loadContainer(
+            upgrades,
+            tag.getList("Upgrades", net.minecraft.nbt.Tag.TAG_COMPOUND),
+            registries,
+            upgradesUnread
+        );
+        com.blib.api.common.inventory.v1.UnreadItems.loadContainer(
+            enchants,
+            tag.getList("Enchants", net.minecraft.nbt.Tag.TAG_COMPOUND),
+            registries,
+            enchantsUnread
+        );
+        com.blib.api.common.inventory.v1.UnreadItems.loadContainer(
+            fills,
+            tag.getList("Fills", net.minecraft.nbt.Tag.TAG_COMPOUND),
+            registries,
+            fillsUnread
+        );
         fillRunning = tag.getBoolean("FillRunning");
         refillMin = tag.contains("RefillMin") ? tag.getInt("RefillMin") : Integer.MIN_VALUE;
         refillMax = tag.contains("RefillMax") ? tag.getInt("RefillMax") : Integer.MIN_VALUE;
@@ -2057,6 +2201,7 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
         miner.load(tag.getCompound("Miner"), registries);
         // An unknown liquid (its mod removed since) loads as empty rather than failing, as the canister does.
         var tankId = net.minecraft.resources.ResourceLocation.tryParse(tag.getString("TankFluid"));
+        unreadTankFluid = com.human.common.gameplay.fluid.UnreadFluid.keep(tag, "TankFluid", "TankAmount");
         var tankContent = tankId == null
             ? com.human.common.gameplay.fluid.FluidContent.EMPTY
             : com.human.common.gameplay.fluid.FluidContent.of(
@@ -2126,5 +2271,19 @@ public class QuarryTerminalBlockEntity extends PowerConsumerBlockEntity {
         super.onStructurePlaced(mirror, rotation);
         owner = null;
         setChanged();
+    }
+
+    private static java.util.Map<String, net.minecraft.nbt.Tag> mapWithFluid(
+        java.util.Map<String, net.minecraft.nbt.ListTag> lists,
+        String fluidName,
+        @org.jetbrains.annotations.Nullable net.minecraft.nbt.CompoundTag fluid
+    ) {
+        var all = new java.util.HashMap<String, net.minecraft.nbt.Tag>(lists);
+
+        if (fluid != null) {
+            all.put(fluidName, fluid);
+        }
+
+        return all;
     }
 }

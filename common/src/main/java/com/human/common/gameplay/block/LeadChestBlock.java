@@ -165,6 +165,7 @@ public class LeadChestBlock extends AbstractChestBlock<LeadChestBlockEntity> imp
 
     @Override
     public @NotNull BlockState playerWillDestroy(Level level, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull Player player) {
+        com.human.common.gameplay.block.WrongToolDrops.dropIfWrongTool(level, pos, state, player);
         var blockEntity = level.getBlockEntity(pos);
         if (
             blockEntity instanceof LeadChestBlockEntity leadChestBlockEntity && !level.isClientSide && player.isCreative()

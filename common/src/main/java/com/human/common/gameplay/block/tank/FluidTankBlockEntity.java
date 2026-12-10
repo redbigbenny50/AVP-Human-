@@ -143,6 +143,7 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
         width = 0;
         height = 0;
         content = FluidContent.EMPTY;
+        unreadFluid = null;
         lastSignal = -1;
         setChanged();
     }
@@ -457,7 +458,14 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
         }
 
         controller.setChanged();
-        controller.sync();
+
+        // Sent once at the end of the tick, with the tick's final amount: several fills and drains in one tick (pipes
+        // on more than one port) each sent the whole block entity. The client still sees every tick's exact amount.
+        if (controller.level != null && !controller.level.isClientSide) {
+            PENDING_SYNC.add(controller);
+        } else {
+            controller.sync();
+        }
 
         var signal = controller.signal();
 
@@ -483,6 +491,38 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
     private static byte readPort(CompoundTag tag, String key, byte fallback) {
         var read = tag.contains(key) ? tag.getByte(key) : fallback;
         return read >= PORT_IN && read <= PORT_BOTH ? read : fallback;
+    }
+
+    /** Controllers whose content changed this tick; synced by {@link #flushSyncs}. Server thread. */
+    private static final java.util.Set<FluidTankBlockEntity> PENDING_SYNC =
+        java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+
+    /** End of a level's tick: syncs that level's changed tanks once each. */
+    public static void flushSyncs(net.minecraft.world.level.Level level) {
+        if (PENDING_SYNC.isEmpty() || level.isClientSide) {
+            return;
+        }
+
+        var iterator = PENDING_SYNC.iterator();
+
+        while (iterator.hasNext()) {
+            var tank = iterator.next();
+
+            if (tank.level != level) {
+                continue;
+            }
+
+            iterator.remove();
+
+            if (!tank.isRemoved()) {
+                tank.sync();
+            }
+        }
+    }
+
+    /** Server stop. */
+    public static void clearPendingSyncs() {
+        PENDING_SYNC.clear();
     }
 
     private void sync() {
@@ -524,7 +564,24 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
                 tag.putString(NBT_FLUID, BuiltInRegistries.FLUID.getKey(content.fluid()).toString());
                 tag.putInt(NBT_AMOUNT, content.amount());
             }
+
+            com.human.common.gameplay.fluid.UnreadFluid.writeBack(tag, unreadFluid, content.isEmpty());
         }
+    }
+
+    /** A saved liquid whose mod is not installed, kept until the tank is used (see UnreadFluid). */
+    private @org.jetbrains.annotations.Nullable CompoundTag unreadFluid;
+
+    /** For {@link FluidTankFormation}: carried to the new controller when the tank re-forms. */
+    @org.jetbrains.annotations.Nullable
+    CompoundTag unreadFluid() {
+        return unreadFluid;
+    }
+
+    /** For {@link FluidTankFormation} only. */
+    void setUnreadFluid(@org.jetbrains.annotations.Nullable CompoundTag unreadFluid) {
+        this.unreadFluid = unreadFluid;
+        setChanged();
     }
 
     @Override
@@ -547,8 +604,9 @@ public class FluidTankBlockEntity extends BlockEntity implements FluidEndpoint, 
         windows = !tag.contains(NBT_WINDOWS) || tag.getBoolean(NBT_WINDOWS);
 
         var id = ResourceLocation.tryParse(tag.getString(NBT_FLUID));
+        unreadFluid = width > 0 ? com.human.common.gameplay.fluid.UnreadFluid.keep(tag, NBT_FLUID, NBT_AMOUNT) : null;
 
-        // A fluid whose mod was removed loads as empty rather than failing.
+        // A fluid whose mod was removed loads as empty rather than failing, and is kept (unreadFluid).
         content = id == null || width <= 0
             ? FluidContent.EMPTY
             : clamp(FluidContent.of(BuiltInRegistries.FLUID.get(id), tag.getInt(NBT_AMOUNT)), width, height);

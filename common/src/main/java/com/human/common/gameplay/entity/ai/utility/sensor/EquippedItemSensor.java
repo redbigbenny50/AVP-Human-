@@ -41,7 +41,7 @@ public class EquippedItemSensor<S extends ItemStrategy, R extends ItemStrategyRe
         LivingEntity livingEntity,
         ReadableWorldState worldState
     ) {
-        var bestScore = -Double.MIN_VALUE;
+        var bestScore = Double.NEGATIVE_INFINITY;
         EquipmentSlot bestEquipmentSlot = null;
         S bestStrategy = null;
 

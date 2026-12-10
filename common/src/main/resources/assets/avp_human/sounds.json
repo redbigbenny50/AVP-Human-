@@ -33,7 +33,7 @@
         "type": "event"
       }
     ],
-    "subtitle": "subtitles.item.armor.equip_titanium"
+    "subtitle": "subtitles.item.armor.equip_steel"
   },
   "item.armor.equip_tactical": {
     "sounds": [

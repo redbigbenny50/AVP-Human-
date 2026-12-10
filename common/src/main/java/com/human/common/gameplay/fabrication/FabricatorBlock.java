@@ -148,6 +148,7 @@ public class FabricatorBlock extends HorizontalDirectionalBlock implements Entit
         @NotNull BlockState state,
         @NotNull Player player
     ) {
+        com.human.common.gameplay.block.WrongToolDrops.dropIfWrongTool(level, pos, state, player);
         if (!level.isClientSide) {
             var core = corePos(pos, state);
 

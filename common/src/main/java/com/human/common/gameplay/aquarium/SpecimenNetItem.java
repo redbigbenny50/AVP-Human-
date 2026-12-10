@@ -191,6 +191,15 @@ public class SpecimenNetItem extends Item {
         }
 
         if (player.level() instanceof ServerLevel level) {
+            // Riders and leads stay behind, as for the specimen jar: the save would otherwise carry the riders, which
+            // dismount into the world when it is discarded and come out a second time when it is released.
+            target.ejectPassengers();
+            target.stopRiding();
+
+            if (target instanceof net.minecraft.world.entity.Leashable leashed && leashed.isLeashed()) {
+                leashed.dropLeash(true, true);
+            }
+
             var saved = new CompoundTag();
             target.saveWithoutId(saved);
             var data = new CompoundTag();

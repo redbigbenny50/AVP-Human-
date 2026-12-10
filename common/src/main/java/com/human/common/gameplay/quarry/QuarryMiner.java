@@ -139,6 +139,7 @@ final class QuarryMiner {
         sectionSkips = 0;
         bedrockFloorY = Integer.MIN_VALUE;
         refusedBlocks = 0;
+        refusedHere.clear();
         carry = 0.0D;
         travelTicks = 0;
         finished = false;
@@ -758,7 +759,7 @@ final class QuarryMiner {
             return Result.DONE;
         }
 
-        if (!QuarryProtection.check(level, at, terminal.ownerId())) {
+        if (!mayBreak(level, at)) {
             // Counted, so the chunk's log line shows if a claim or protection mod refused blocks.
             refusedBlocks++;
             return Result.DONE;
@@ -862,6 +863,13 @@ final class QuarryMiner {
         terminal.contentsChanged();
     }
 
+    /** Hands over and forgets the drops still waiting for storage room (the terminal is being broken). */
+    List<ItemStack> takeOverflow() {
+        var taken = new ArrayList<>(overflow);
+        overflow.clear();
+        return taken;
+    }
+
     /** Pushes held-over drops into storage; true when nothing is left waiting. */
     private boolean flushOverflow() {
         if (overflow.isEmpty()) {
@@ -911,6 +919,29 @@ final class QuarryMiner {
 
     /** How many blocks a claim or protection mod refused in this chunk - for the log line. */
     private int refusedBlocks;
+
+    /**
+     * Blocks a claim or protection mod refused in this chunk, so the checks after (the left-over pass, the next layer's
+     * look) don't ask again: each ask fires a break event that every claim mod handles. Cleared when the drill moves to
+     * another chunk or the area starts over, so a claim changed since is asked about afresh. Not saved.
+     */
+    private final it.unimi.dsi.fastutil.longs.LongOpenHashSet refusedHere = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+
+    /** The protection check, remembering refusals for this chunk. */
+    private boolean mayBreak(ServerLevel level, BlockPos at) {
+        var key = at.asLong();
+
+        if (refusedHere.contains(key)) {
+            return false;
+        }
+
+        if (QuarryProtection.check(level, at, terminal.ownerId())) {
+            return true;
+        }
+
+        refusedHere.add(key);
+        return false;
+    }
 
     /** How many all-air sections were skipped in this chunk - for the log line. */
     private int sectionSkips;
@@ -1007,7 +1038,7 @@ final class QuarryMiner {
             return false;
         }
 
-        return QuarryProtection.check(level, at, terminal.ownerId());
+        return mayBreak(level, at);
     }
 
     /** One log line every time the drill leaves a chunk, saying why. */
@@ -1042,6 +1073,7 @@ final class QuarryMiner {
         sectionSkips = 0;
         bedrockFloorY = Integer.MIN_VALUE;
         refusedBlocks = 0;
+        refusedHere.clear();
         carry = 0.0D;
         travelTicks = (int) Math.ceil(Math.max(0.0D, depth) / RISE_PER_TICK) + (int) Math.ceil(16.0D / TRAVEL_PER_TICK);
 

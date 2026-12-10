@@ -39,6 +39,31 @@ public class PipeFlangeRenderer<T extends PipeBlockEntity> implements BlockEntit
         this.yellow = HumanResources.location(textures + "_yellow");
     }
 
+    /**
+     * Only a pipe with a port flange is drawn. Every pipe has this renderer, and the game positions and lights each one
+     * every frame before render() can say it has nothing; here it is skipped before any of that.
+     */
+    @Override
+    public boolean shouldRender(@NotNull T pipe, @NotNull net.minecraft.world.phys.Vec3 cameraPos) {
+        var state = pipe.getBlockState();
+
+        if (!(state.getBlock() instanceof PipeBlock)) {
+            return false;
+        }
+
+        for (var face : Direction.values()) {
+            if (PipeBlock.side(state, face) == PipeBlock.Side.PORT) {
+                var mode = pipe.getMode(face);
+
+                if (mode == PipeBlockEntity.IN || mode == PipeBlockEntity.OUT || mode == PipeBlockEntity.BOTH) {
+                    return BlockEntityRenderer.super.shouldRender(pipe, cameraPos);
+                }
+            }
+        }
+
+        return false;
+    }
+
     @Override
     public void render(
         @NotNull T pipe,

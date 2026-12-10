@@ -1,301 +1,67 @@
 package com.human.fabric.data.recipe.impl;
 
-import com.blib.fabric.data.recipe.builder.RecipeBuilder;
 import com.human.common.registry.init.block.CoreBlocks;
 import com.human.common.registry.init.block.HumanIndustrialGlassBlocks;
-import com.human.common.registry.init.block.HumanPlasticBlocks;
-import com.human.common.registry.tag.HumanItemTags;
 import com.human.fabric.data.recipe.builder.IndustrialFurnaceRecipeBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.recipes.RecipeCategory;
-import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.ItemLike;
 
-public class IndustrialFurnaceRecipeProvider {
+/**
+ * The Industrial Furnace melts that are not in {@code IndustrialFurnaceRecipe.MELTING_RECIPES} (whose recipes
+ * {@code IndustrialFurnaceRecipeBuilder.ensureRegistration} writes): any glass back to industrial glass, and latex to
+ * rubber. Before, this provider was never called and its builders were never saved, so these 34 recipes existed only as
+ * old leftover files that a clean datagen run would have deleted. Same ids as those files.
+ */
+public final class IndustrialFurnaceRecipeProvider {
 
-    public static void provide(RecipeBuilder builder) {
-        provideIndustrialGlass();
+    private IndustrialFurnaceRecipeProvider() {}
 
-        // Latex -> Rubber. Only the industrial furnace does it, which makes it worth building before the power tree.
-        industrialFurnaceSmelting(CoreBlocks.LATEX_BLOCK.get())
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.3f)
-            .withCookingTime(200)
-            .into(CoreBlocks.RUBBER_BLOCK.get());
+    public static void provide(RecipeOutput output) {
+        var industrialGlass = HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS.get().asItem();
 
-        // Stone Recipes
-        industrialFurnaceSmelting(Items.COBBLESTONE)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.STONE);
-
-        industrialFurnaceSmelting(Items.COBBLED_DEEPSLATE)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.DEEPSLATE);
-
-        industrialFurnaceSmelting(Items.QUARTZ_BLOCK)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.SMOOTH_QUARTZ);
-
-        industrialFurnaceSmelting(Items.STONE)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.SMOOTH_STONE);
-
-        industrialFurnaceSmelting(Items.BASALT)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.SMOOTH_BASALT);
-
-        // Sandstone Recipes
-        industrialFurnaceSmelting(Items.SANDSTONE)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.SMOOTH_SANDSTONE);
-
-        industrialFurnaceSmelting(Items.RED_SANDSTONE)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.SMOOTH_RED_SANDSTONE);
-
-        // Cracked Bricks Recipes
-        industrialFurnaceSmelting(Items.STONE_BRICKS)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.CRACKED_STONE_BRICKS);
-
-        industrialFurnaceSmelting(Items.DEEPSLATE_BRICKS)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.CRACKED_DEEPSLATE_BRICKS);
-
-        industrialFurnaceSmelting(Items.DEEPSLATE_TILES)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.CRACKED_DEEPSLATE_TILES);
-
-        industrialFurnaceSmelting(Items.POLISHED_BLACKSTONE_BRICKS)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.CRACKED_POLISHED_BLACKSTONE_BRICKS);
-
-        industrialFurnaceSmelting(Items.NETHER_BRICKS)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.CRACKED_NETHER_BRICKS);
-
-        // Terracotta Recipes - All colors
-        industrialFurnaceSmelting(Items.WHITE_TERRACOTTA)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.WHITE_GLAZED_TERRACOTTA);
-
-        industrialFurnaceSmelting(Items.ORANGE_TERRACOTTA)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.ORANGE_GLAZED_TERRACOTTA);
-
-        industrialFurnaceSmelting(Items.MAGENTA_TERRACOTTA)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.MAGENTA_GLAZED_TERRACOTTA);
-
-        industrialFurnaceSmelting(Items.LIGHT_BLUE_TERRACOTTA)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.LIGHT_BLUE_GLAZED_TERRACOTTA);
-
-        industrialFurnaceSmelting(Items.YELLOW_TERRACOTTA)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.YELLOW_GLAZED_TERRACOTTA);
-
-        industrialFurnaceSmelting(Items.LIME_TERRACOTTA)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.LIME_GLAZED_TERRACOTTA);
-
-        industrialFurnaceSmelting(Items.PINK_TERRACOTTA)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.PINK_GLAZED_TERRACOTTA);
-
-        industrialFurnaceSmelting(Items.GRAY_TERRACOTTA)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.GRAY_GLAZED_TERRACOTTA);
-
-        industrialFurnaceSmelting(Items.LIGHT_GRAY_TERRACOTTA)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.LIGHT_GRAY_GLAZED_TERRACOTTA);
-
-        industrialFurnaceSmelting(Items.CYAN_TERRACOTTA)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.CYAN_GLAZED_TERRACOTTA);
-
-        industrialFurnaceSmelting(Items.PURPLE_TERRACOTTA)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.PURPLE_GLAZED_TERRACOTTA);
-
-        industrialFurnaceSmelting(Items.BLUE_TERRACOTTA)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.BLUE_GLAZED_TERRACOTTA);
-
-        industrialFurnaceSmelting(Items.BROWN_TERRACOTTA)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.BROWN_GLAZED_TERRACOTTA);
-
-        industrialFurnaceSmelting(Items.GREEN_TERRACOTTA)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.GREEN_GLAZED_TERRACOTTA);
-
-        industrialFurnaceSmelting(Items.RED_TERRACOTTA)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.RED_GLAZED_TERRACOTTA);
-
-        industrialFurnaceSmelting(Items.BLACK_TERRACOTTA)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.BLACK_GLAZED_TERRACOTTA);
-
-        // Miscellaneous Recipes
-        industrialFurnaceSmelting(Items.WET_SPONGE)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.15f)
-            .withCookingTime(100)
-            .into(Items.SPONGE);
-
-        industrialFurnaceSmelting(Items.SAND)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.GLASS);
-
-        industrialFurnaceSmelting(Items.RED_SAND)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.GLASS);
-
-        industrialFurnaceSmelting(Items.MUD)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(Items.CLAY);
-
-        industrialFurnaceSmelting(Items.CLAY)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.35f)
-            .withCookingTime(100)
-            .into(Items.TERRACOTTA);
-
-        // Alien Recipes
-        // A resin block is four resin balls, which the long way (slime balls, polymer, crafting) make one plastic
-        // block, so cooking the block whole gives the same result in fewer steps. Every strain's base resin counts.
-        industrialFurnaceSmelting(HumanItemTags.RESIN_BLOCKS, "resin_blocks")
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(HumanPlasticBlocks.DYE_COLOR_TO_PLASTIC.get(DyeColor.GREEN).get());
-    }
-
-    /**
-     * Everything a blast furnace turns into clear Industrial Glass, the Industrial Furnace does too: glass, every
-     * stained glass and every dyed Industrial Glass.
-     */
-    private static void provideIndustrialGlass() {
-        industrialFurnaceSmelting(Items.GLASS)
-            .withCategory(RecipeCategory.BUILDING_BLOCKS)
-            .withExperience(0.1f)
-            .withCookingTime(100)
-            .into(HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS.get());
+        melt(output, Items.GLASS, industrialGlass, 0.1F, 100);
 
         for (var dyeColor : DyeColor.values()) {
-            industrialFurnaceSmelting(
-                BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(dyeColor.getName() + "_stained_glass"))
-            )
-                .withCategory(RecipeCategory.BUILDING_BLOCKS)
-                .withExperience(0.1f)
-                .withCookingTime(100)
-                .into(HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS.get());
-
-            industrialFurnaceSmelting(HumanIndustrialGlassBlocks.DYE_COLOR_TO_INDUSTRIAL_GLASS.get(dyeColor).get())
-                .withCategory(RecipeCategory.BUILDING_BLOCKS)
-                .withExperience(0.1f)
-                .withCookingTime(100)
-                .into(HumanIndustrialGlassBlocks.INDUSTRIAL_GLASS.get());
+            melt(
+                output,
+                BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(dyeColor.getName() + "_stained_glass")),
+                industrialGlass,
+                0.1F,
+                100
+            );
+            melt(
+                output,
+                HumanIndustrialGlassBlocks.DYE_COLOR_TO_INDUSTRIAL_GLASS.get(dyeColor).get().asItem(),
+                industrialGlass,
+                0.1F,
+                100
+            );
         }
+
+        // Latex -> Rubber. Only the industrial furnace does it, which makes it worth building before the power tree.
+        melt(output, CoreBlocks.LATEX_BLOCK.get().asItem(), CoreBlocks.RUBBER_BLOCK.get().asItem(), 0.3F, 200);
     }
 
-    /** Tag-input variant: a tag has no item to derive the recipe id from, so the caller names it. */
-    private static IndustrialFurnaceRecipeBuilder industrialFurnaceSmelting(TagKey<Item> tag, String name) {
-        IndustrialFurnaceRecipeBuilder builder = IndustrialFurnaceRecipeBuilder.smelting(
-            Ingredient.of(tag),
-            RecipeCategory.MISC,
-            HumanPlasticBlocks.DYE_COLOR_TO_PLASTIC.get(DyeColor.GREEN).get(),
-            0.1f,
-            100
+    private static void melt(RecipeOutput output, Item input, Item result, float experience, int cookingTime) {
+        var id = ResourceLocation.fromNamespaceAndPath(
+            "avp_human",
+            BuiltInRegistries.ITEM.getKey(result).getPath() + "_from_" + BuiltInRegistries.ITEM.getKey(input).getPath()
+                + "_industrial_furnace"
         );
 
-        builder.group(name);
-
-        return builder;
-    }
-
-    private static IndustrialFurnaceRecipeBuilder industrialFurnaceSmelting(ItemLike item) {
-        IndustrialFurnaceRecipeBuilder builder = IndustrialFurnaceRecipeBuilder.smelting(
-            Ingredient.of(item),
-            RecipeCategory.MISC,
-            item,
-            0.1f,
-            100
+        IndustrialFurnaceRecipeBuilder.emit(
+            output,
+            id,
+            Ingredient.of(input),
+            result,
+            IndustrialFurnaceRecipeBuilder.unlockedByHaving(input),
+            experience,
+            cookingTime
         );
-
-        builder.unlockedBy(RecipeProvider.getHasName(item), RecipeProvider.has(item));
-
-        return builder;
     }
 }

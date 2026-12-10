@@ -71,7 +71,7 @@ public final class CryoViewers {
                 CRYO_STATION,
                 List.of(ViewerSlot.of(new ItemStack(Items.SLIME_BALL))),
                 List.of(ViewerSlot.of(gel)),
-                List.of(Component.literal("Cryogel tab: a slime ball - no blue ice."), handOnly),
+                List.of(Component.literal("Cryogel tab: a plain slime ball - no blue ice needed here."), handOnly),
                 CryoStationJob.CRYOGEL.ticks()
             )
         );

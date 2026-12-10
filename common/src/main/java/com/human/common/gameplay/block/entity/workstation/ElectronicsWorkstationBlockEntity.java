@@ -140,26 +140,36 @@ public class ElectronicsWorkstationBlockEntity extends BlockEntity implements Wo
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
-        ContainerHelper.saveAllItems(tag, items, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(tag, items, true, registries, itemsUnread);
     }
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag itemsUnread = new net.minecraft.nbt.ListTag();
 
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
         items.clear();
-        ContainerHelper.loadAllItems(tag, items, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag, items, registries, itemsUnread);
     }
 
     // The workstation keeps its storage when broken, like the machines.
     @Override
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);
+        // Removed-mod entries ride along in the dropped item and come back when it is placed (UnreadItems.carry).
+        com.blib.api.common.inventory.v1.UnreadItems.carry(components, java.util.Map.of("itemsUnread", itemsUnread));
         com.human.common.gameplay.storage.KeptContents.collect(components, this);
     }
 
     @Override
     protected void applyImplicitComponents(net.minecraft.world.level.block.entity.BlockEntity.@NotNull DataComponentInput input) {
         super.applyImplicitComponents(input);
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "itemsUnread",
+            itemsUnread
+        );
         com.human.common.gameplay.storage.KeptContents.apply(input.get(net.minecraft.core.component.DataComponents.CONTAINER), this);
     }
 

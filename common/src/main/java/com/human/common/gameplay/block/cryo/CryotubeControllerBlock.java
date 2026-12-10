@@ -5,7 +5,6 @@ import com.human.common.gameplay.fluid.FluidContainerInteractions;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -76,26 +75,6 @@ public class CryotubeControllerBlock extends PowerNodeEntityBlock<CryotubeContro
     @Override
     public @Nullable BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
         return new CryotubeControllerBlockEntity(pos, state);
-    }
-
-    /**
-     * Breaking the controller drops its batteries and hub chip. Only when the block goes: turning it (a FACING change)
-     * is the same block and must not spill anything. Unloading never calls this.
-     */
-    @Override
-    protected void onRemove(
-        @NotNull BlockState state,
-        @NotNull Level level,
-        @NotNull BlockPos pos,
-        @NotNull BlockState newState,
-        boolean movedByPiston
-    ) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CryotubeControllerBlockEntity controller) {
-            Containers.dropContents(level, pos, controller.getBatteries());
-            Containers.dropContents(level, pos, controller.getHub());
-        }
-
-        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override

@@ -28,7 +28,11 @@ public class HumanREIClient implements REIClientPlugin {
             )
         );
         registry.add(
-            new HumanMachineDisplays.MachineCategory(HumanMachineDisplays.DRYING, net.minecraft.world.level.block.Blocks.HONEY_BLOCK)
+            new HumanMachineDisplays.MachineCategory(
+                HumanMachineDisplays.DRYING,
+                net.minecraft.world.level.block.Blocks.HONEY_BLOCK,
+                net.minecraft.network.chat.Component.literal("Drying")
+            )
         );
         registry.addWorkstations(HumanMachineDisplays.DRYING, EntryStacks.of(net.minecraft.world.level.block.Blocks.CAULDRON));
         // Genetics: the harvest genes and the substance bucket.

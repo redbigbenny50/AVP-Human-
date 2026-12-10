@@ -1285,9 +1285,9 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
 
         if (stillWater && distanceToSqr(pos.getCenter()) <= 9.0) {
             level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-            getInventory().addItem(net.minecraft.world.item.Items.WATER_BUCKET);
+            keepOrDrop(new ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
         } else {
-            getInventory().addItem(net.minecraft.world.item.Items.BUCKET);
+            keepOrDrop(new ItemStack(net.minecraft.world.item.Items.BUCKET));
         }
 
         // The action left the emptied bucket in hand; it is accounted for above, so do not keep both.
@@ -1600,6 +1600,23 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
         skinColor.set(com.human.common.gameplay.util.SkinColorGenerator.random(random));
     }
 
+    /**
+     * Puts a stack into this marine's inventory, and drops at its feet whatever does not fit. Adding and ignoring the
+     * result deleted a bucket whenever the inventory had filled up.
+     */
+    public void keepOrDrop(ItemStack stack) {
+        var result = getInventory().addItemStack(stack.copy());
+        var kept = switch (result) {
+            case com.blib.api.common.inventory.v1.BLibInventory.AddResult.Success ignored -> stack.getCount();
+            case com.blib.api.common.inventory.v1.BLibInventory.AddResult.Partial partial -> partial.count();
+            default -> 0;
+        };
+
+        if (kept < stack.getCount()) {
+            spawnAtLocation(stack.copyWithCount(stack.getCount() - kept));
+        }
+    }
+
     @Override
     protected @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand interactionHand) {
         var itemStack = player.getItemInHand(interactionHand);
@@ -1679,8 +1696,12 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
                 if (!level().isClientSide) {
                     var item = new ItemStack(itemStack.getItem(), 1);
                     item.applyComponents(itemStack.getComponents());
-                    itemStack.consume(1, player);
-                    inventory.addItemStack(item);
+
+                    // Added first, and only taken from the player once it is in: with a full inventory it was taken
+                    // and then lost.
+                    if (inventory.addItemStack(item) instanceof com.blib.api.common.inventory.v1.BLibInventory.AddResult.Success) {
+                        itemStack.consume(1, player);
+                    }
                 }
 
                 return InteractionResult.sidedSuccess(level().isClientSide);
@@ -1731,7 +1752,20 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
         if (compoundTag.contains(NBT_INVENTORY)) {
             BLibInventory.CODEC.decode(BLibCodecs.Schema.NBT, compoundTag.get(NBT_INVENTORY))
                 .inspectErr(tag -> Human.LOGGER.error("Failed to load tag '{}'. Tag: {}", NBT_INVENTORY, tag))
-                .ifOk(loadedInventory -> Arrays.stream(loadedInventory.getSerializedItemStacks()).forEach(inventory::addItemStack));
+                .ifOk(loadedInventory -> {
+                    // Replaces what is there: loading onto a live marine (a command, a transition) added the saved
+                    // stacks on top of its current ones, doubling them.
+                    inventory.clear();
+
+                    // In saved order, never merged; anything that no longer fits goes through the normal add.
+                    for (var stack : loadedInventory.getSerializedItemStacks()) {
+                        if (!stack.isEmpty() && !inventory.placeInFirstEmptySlot(stack)) {
+                            inventory.addItemStack(stack);
+                        }
+                    }
+                    // A removed mod's items are kept as saved, so they come back if the mod does.
+                    inventory.keepUnreadFrom(loadedInventory);
+                });
         }
 
         // Older saves never stored the mode, so it is only read when present.
@@ -1778,14 +1812,16 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
 
         this.patrolMember = compoundTag.getBoolean(PATROL_MEMBER_KEY);
 
-        // Kit armour used to be issued without the MARINE_OWNED flag. A marine with no leader can only be wearing its
-        // own kit, so flag it once; dropEquipment then knows it is issued gear and not a player's.
+        // Kit armour used to be issued without the MARINE_OWNED flag. Armour on a marine with no leader is assumed to
+        // be its own kit and flagged once; dropEquipment then knows it is issued gear and not a player's. A named or
+        // enchanted piece was most likely handed over by a player (a dismissed marine can still wear it), so it is left
+        // unflagged and keeps dropping on death.
         if (!compoundTag.getBoolean(KIT_ARMOR_FLAGGED_KEY) && !hasLeader()) {
             for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
                 if (slot.getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR) {
                     var worn = getItemBySlot(slot);
 
-                    if (!worn.isEmpty()) {
+                    if (!worn.isEmpty() && !worn.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME) && !worn.isEnchanted()) {
                         worn.set(HumanDataComponents.MARINE_OWNED.get(), true);
                     }
                 }
@@ -2088,6 +2124,18 @@ public class Marine extends AbstractHuman implements BLibInventoryHolder, Entity
      * released with the leader, so dismissed marines don't pile up in the world.
      */
     public void endContract() {
+        // Gear the player handed over and the marine then put on (worn armour, a held weapon) goes back to them: the
+        // pack is checked before dismissal, but equipped items are not, and a dismissed marine can despawn with them.
+        // Equipping moves a stack out of the pack, so nothing here is also in the pack.
+        for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+            var stack = getItemBySlot(slot);
+
+            if (!stack.isEmpty() && !stack.getOrDefault(HumanDataComponents.MARINE_OWNED.get(), false)) {
+                spawnAtLocation(stack);
+                setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
+            }
+        }
+
         removeLeader();
         setMode(MarineMode.FOLLOW);
         // Forgotten here, unlike endSentry: a dismissed marine has no reason to remember a post it was set by someone

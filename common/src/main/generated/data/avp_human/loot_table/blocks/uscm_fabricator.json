@@ -21,7 +21,8 @@
               "include": [
                 "minecraft:custom_name",
                 "avp_human:power_ports",
-                "minecraft:container"
+                "minecraft:container",
+                "minecraft:custom_data"
               ],
               "source": "block_entity"
             }

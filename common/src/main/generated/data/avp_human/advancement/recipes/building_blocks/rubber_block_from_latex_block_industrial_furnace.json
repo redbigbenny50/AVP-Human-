@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_red_industrial_glass": {
+    "has_item": {
       "conditions": {
         "items": [
           {
-            "items": "avp_human:red_industrial_glass"
+            "items": "avp_human:latex_block"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "avp_human:red_industrial_glass_wall_from_red_industrial_glass"
+        "recipe": "avp_human:rubber_block_from_latex_block_industrial_furnace"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_red_industrial_glass"
+      "has_item"
     ]
   ],
   "rewards": {
     "recipes": [
-      "avp_human:red_industrial_glass_wall_from_red_industrial_glass"
+      "avp_human:rubber_block_from_latex_block_industrial_furnace"
     ]
   }
 }

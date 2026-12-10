@@ -322,6 +322,27 @@ public final class FrozenSolid {
      */
     public static final String FROZEN_LEASH_TAG = "avp_human.frozen_leash";
 
+    /** Set while {@link #vanillaCanBeLeashed} asks the lead rule, so the frozen exception stays out of the answer. */
+    private static final ThreadLocal<Boolean> ASKING_VANILLA_LEASH_RULE = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    /** {@return whether the lead rule is being asked without the frozen exception} See MixinMob_FrozenSolid. */
+    public static boolean isAskingVanillaLeashRule() {
+        return ASKING_VANILLA_LEASH_RULE.get();
+    }
+
+    /**
+     * {@return whether this mob could take a lead if it were not frozen} The mixins let any frozen mob take one, so
+     * asking canBeLeashed() while it is frozen always says yes; this asks the mob's own rule instead.
+     */
+    public static boolean vanillaCanBeLeashed(net.minecraft.world.entity.Mob mob) {
+        ASKING_VANILLA_LEASH_RULE.set(Boolean.TRUE);
+        try {
+            return mob.canBeLeashed();
+        } finally {
+            ASKING_VANILLA_LEASH_RULE.set(Boolean.FALSE);
+        }
+    }
+
     /** Called by the effect each tick, so a frozen mob loaded from a save is synced too. */
     public static void track(LivingEntity target) {
         if (!target.level().isClientSide) {

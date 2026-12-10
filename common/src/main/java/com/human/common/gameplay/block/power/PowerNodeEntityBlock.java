@@ -18,6 +18,19 @@ import org.jetbrains.annotations.Nullable;
 
 public abstract class PowerNodeEntityBlock<T extends PowerNodeBlockEntity & PowerNode> extends BaseEntityBlock {
 
+    /** A power block broken with the wrong tool still drops itself with its charge and contents (WrongToolDrops). */
+    @Override
+    public @NotNull BlockState playerWillDestroy(
+        @NotNull Level level,
+        @NotNull BlockPos pos,
+        @NotNull BlockState state,
+        @NotNull net.minecraft.world.entity.player.Player player
+    ) {
+        com.human.common.gameplay.block.WrongToolDrops.dropIfWrongTool(level, pos, state, player);
+
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
     /**
      * Holding the wiring tool skips the block's own right-click (SKIP_DEFAULT_BLOCK_INTERACTION) so the tool's useOn
      * always sees it; otherwise blocks with screens, like the desk terminal, swallow the click and binding fails.

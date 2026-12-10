@@ -151,6 +151,27 @@ public class HydroelectricGeneratorRenderer extends AzBlockEntityRenderer<Hydroe
             return;
         }
 
+        // Worked out at most once a second per section and kept on the block entity: the wheel-start test walks back
+        // along the axle, so doing it every frame for every section cost the square of the wheel's length.
+        var now = level.getGameTime();
+
+        if (
+            blockEntity.platesCheckedAt == Long.MIN_VALUE || now - blockEntity.platesCheckedAt >= 20L || now < blockEntity.platesCheckedAt
+        ) {
+            blockEntity.platesCheckedAt = now;
+            blockEntity.leftPlateJoined = isJoined(level, blockEntity, state, true);
+            blockEntity.rightPlateJoined = isJoined(level, blockEntity, state, false);
+        }
+
+        plate.setHidden(leftSide ? blockEntity.leftPlateJoined : blockEntity.rightPlateJoined);
+    }
+
+    private static boolean isJoined(
+        net.minecraft.world.level.Level level,
+        HydroelectricGeneratorBlockEntity blockEntity,
+        net.minecraft.world.level.block.state.BlockState state,
+        boolean leftSide
+    ) {
         var axle = state.getValue(HydroelectricGeneratorBlock.FACING).getClockWise();
         var neighbour = blockEntity.getBlockPos().relative(leftSide ? axle.getOpposite() : axle);
 
@@ -159,15 +180,13 @@ public class HydroelectricGeneratorRenderer extends AzBlockEntityRenderer<Hydroe
         // "The later of the two along +axle" is the neighbour for the right plate and this section for the left one; a
         // plate
         // hides only when the neighbour is a section and that later one is not itself a wheel start.
-        var joined = HydroelectricGeneratorBlockEntity.isSection(level, neighbour, state)
+        return HydroelectricGeneratorBlockEntity.isSection(level, neighbour, state)
             && !HydroelectricGeneratorBlockEntity.isWheelStart(
                 level,
                 leftSide ? blockEntity.getBlockPos() : neighbour,
                 state,
                 axle
             );
-
-        plate.setHidden(joined);
     }
 
     /**

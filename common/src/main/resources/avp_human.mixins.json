@@ -48,6 +48,7 @@
     "MixinLootContext_Accessor",
     "MixinMob_CaptureCordInteract",
     "MixinMob_FrozenSolid",
+    "MixinMob_FrozenLeashOverrides",
     "MixinMob_GeneCarrier",
     "MixinOwnableEntity_NPCOwnerPatch",
     "MixinPlayerList_GeneDiscoveries",

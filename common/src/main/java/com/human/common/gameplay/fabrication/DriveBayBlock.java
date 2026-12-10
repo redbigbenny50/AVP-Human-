@@ -140,6 +140,7 @@ public class DriveBayBlock extends HorizontalDirectionalBlock implements EntityB
         @NotNull BlockState state,
         @NotNull Player player
     ) {
+        com.human.common.gameplay.block.WrongToolDrops.dropIfWrongTool(level, pos, state, player);
         if (!level.isClientSide && player.isCreative() && level.getBlockEntity(pos) instanceof DriveBayBlockEntity bay && !bay.isEmpty()) {
             var stack = new ItemStack(this);
 

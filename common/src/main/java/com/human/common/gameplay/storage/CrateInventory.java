@@ -375,28 +375,53 @@ public final class CrateInventory {
             list.add(slots[slot].save(registries, tag));
         }
 
+        for (var entry : unread) {
+            list.add(entry.copy());
+        }
+
         return list;
     }
+
+    /**
+     * Saved entries for items whose mod is not installed. Vanilla parsing turns them into nothing and the next save
+     * would delete them for good; kept here and written back on every save, they come back if the mod does. Never
+     * shown, counted or dropped.
+     */
+    private final ListTag unread = new ListTag();
 
     public void load(ListTag list, HolderLookup.Provider registries) {
         java.util.Arrays.fill(slots, ItemStack.EMPTY);
         java.util.Arrays.fill(indexed, null);
         occupied.clear();
         slotsByItem.clear();
+        unread.clear();
 
         for (int i = 0; i < list.size(); i++) {
             var tag = list.getCompound(i);
             var slot = tag.getInt("Slot");
 
-            if (slot < 0 || slot >= slots.length) {
+            if (slot < 0 || slot >= slots.length || tag.size() <= 1) {
                 continue;
             }
 
-            var stack = ItemStack.parseOptional(registries, tag);
+            var stack = ItemStack.parse(registries, tag).orElse(ItemStack.EMPTY);
 
-            if (!stack.isEmpty()) {
-                put(slot, stack);
+            if (stack.isEmpty()) {
+                unread.add(tag.copy());
+                continue;
             }
+
+            // A kept entry whose mod came back can find its old slot taken since: the first free one instead.
+            if (occupied.get(slot)) {
+                slot = occupied.nextClearBit(0);
+
+                if (slot >= slots.length) {
+                    unread.add(tag.copy());
+                    continue;
+                }
+            }
+
+            put(slot, stack);
         }
 
         version++;
@@ -414,6 +439,10 @@ public final class CrateInventory {
                 leftovers.add(stack.copyWithCount(stack.getCount() - moved));
             }
         }
+
+        // Items from a removed mod travel with the rest.
+        unread.addAll(other.unread.copy());
+        other.unread.clear();
 
         return leftovers;
     }

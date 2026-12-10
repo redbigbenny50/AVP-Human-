@@ -20,6 +20,16 @@ public class GeneMap {
 
     private final Map<GeneModifierKey, Double> geneMap;
 
+    /**
+     * Saved entries whose gene does not resolve now (a loot or product gene for an item whose mod is not installed).
+     * Kept and written back unchanged, so they come back if the mod does; never applied.
+     */
+    private final net.minecraft.nbt.ListTag unread = new net.minecraft.nbt.ListTag();
+
+    public net.minecraft.nbt.ListTag unread() {
+        return unread;
+    }
+
     public GeneMap() {
         this.dirtyKeys = new HashSet<>();
         this.geneMap = new Object2DoubleArrayMap<>();
@@ -107,6 +117,7 @@ public class GeneMap {
     }
 
     public void clear() {
+        unread.clear();
         setDirty();
         geneMap.clear();
     }

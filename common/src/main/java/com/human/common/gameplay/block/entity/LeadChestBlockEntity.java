@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -89,16 +88,21 @@ public class LeadChestBlockEntity extends RandomizableContainerBlockEntity imple
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (!this.trySaveLootTable(tag)) {
-            ContainerHelper.saveAllItems(tag, this.itemStacks, false, registries);
+            // Always written, as the ammo chest does: with nothing readable left the list was skipped, and the kept
+            // removed-mod entries went with it on the next load.
+            com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(tag, this.itemStacks, true, registries, itemStacksUnread);
         }
     }
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag itemStacksUnread = new net.minecraft.nbt.ListTag();
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.itemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         if (!this.tryLoadLootTable(tag) && tag.contains("Items", 9)) {
-            ContainerHelper.loadAllItems(tag, this.itemStacks, registries);
+            com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag, this.itemStacks, registries, itemStacksUnread);
         }
     }
 

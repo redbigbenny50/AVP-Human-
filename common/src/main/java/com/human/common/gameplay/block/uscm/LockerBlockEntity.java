@@ -77,9 +77,12 @@ public class LockerBlockEntity extends RandomizableContainerBlockEntity {
         super.saveAdditional(tag, registries);
 
         if (!trySaveLootTable(tag)) {
-            net.minecraft.world.ContainerHelper.saveAllItems(tag, items, registries);
+            com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(tag, items, true, registries, itemsUnread);
         }
     }
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag itemsUnread = new net.minecraft.nbt.ListTag();
 
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
@@ -87,7 +90,7 @@ public class LockerBlockEntity extends RandomizableContainerBlockEntity {
         items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
 
         if (!tryLoadLootTable(tag)) {
-            net.minecraft.world.ContainerHelper.loadAllItems(tag, items, registries);
+            com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag, items, registries, itemsUnread);
         }
     }
 

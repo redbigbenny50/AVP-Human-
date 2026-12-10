@@ -12,7 +12,6 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -859,7 +858,10 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("Items", ContainerHelper.saveAllItems(new CompoundTag(), items, true, registries));
+        tag.put(
+            "Items",
+            com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(new CompoundTag(), items, true, registries, itemsUnread)
+        );
         tag.putInt("Target", target);
         // Save the target by item as well: catalogue numbers move whenever designs are added in the middle.
         var targetEntry = CosmeticCatalog.get(target);
@@ -874,6 +876,9 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
         tag.putBoolean("Free", free);
     }
 
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag itemsUnread = new net.minecraft.nbt.ListTag();
+
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
@@ -882,7 +887,7 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
             items.set(slot, ItemStack.EMPTY);
         }
 
-        ContainerHelper.loadAllItems(tag.getCompound("Items"), items, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag.getCompound("Items"), items, registries, itemsUnread);
         if (tag.contains("TargetItem")) {
             var id = net.minecraft.resources.ResourceLocation.tryParse(tag.getString("TargetItem"));
             var entry = id == null ? null : CosmeticCatalog.byResult(id);
@@ -912,6 +917,8 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
     @Override
     protected void collectImplicitComponents(DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);
+        // Removed-mod entries ride along in the dropped item and come back when it is placed (UnreadItems.carry).
+        com.blib.api.common.inventory.v1.UnreadItems.carry(components, java.util.Map.of("itemsUnread", itemsUnread));
 
         if (!isEmpty()) {
             components.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
@@ -921,6 +928,11 @@ public class CosmeticCrafterBlockEntity extends PowerConsumerBlockEntity {
     @Override
     protected void applyImplicitComponents(BlockEntity.@NotNull DataComponentInput input) {
         super.applyImplicitComponents(input);
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "itemsUnread",
+            itemsUnread
+        );
 
         var contents = input.get(DataComponents.CONTAINER);
 

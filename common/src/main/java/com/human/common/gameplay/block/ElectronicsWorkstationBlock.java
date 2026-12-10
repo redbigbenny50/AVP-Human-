@@ -66,6 +66,7 @@ public class ElectronicsWorkstationBlock extends HorizontalDirectionalBlock impl
         @NotNull BlockState state,
         @NotNull net.minecraft.world.entity.player.Player player
     ) {
+        com.human.common.gameplay.block.WrongToolDrops.dropIfWrongTool(level, pos, state, player);
         if (level.getBlockEntity(pos) instanceof ElectronicsWorkstationBlockEntity workstation) {
             com.human.common.gameplay.storage.KeptContents.dropCreative(level, pos, player, this, workstation, !workstation.isEmpty());
         }

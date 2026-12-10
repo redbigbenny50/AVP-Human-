@@ -18,9 +18,22 @@ public class GeneSerializationUtil {
             for (var i = 0; i < listTag.size(); i++) {
                 var elementTag = listTag.getCompound(i);
 
-                GeneBonusDataEntry.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, elementTag))
-                    .resultOrPartial(Human.LOGGER::error)
-                    .ifPresent(entry -> geneMap.add(new GeneModifierKey(entry.id(), entry.operation()), entry.value()));
+                var parsed = GeneBonusDataEntry.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, elementTag))
+                    .resultOrPartial(Human.LOGGER::error);
+
+                if (parsed.isEmpty()) {
+                    continue;
+                }
+
+                var entry = parsed.get();
+
+                // A gene that does not resolve (its item's mod removed) would be dropped by add and gone on the next
+                // save: kept as saved instead.
+                if (com.human.common.gameplay.gene.GeneRegistry.getValueOrNull(entry.id()) == null) {
+                    geneMap.unread().add(elementTag.copy());
+                } else {
+                    geneMap.add(new GeneModifierKey(entry.id(), entry.operation()), entry.value());
+                }
             }
         }
     }
@@ -33,6 +46,10 @@ public class GeneSerializationUtil {
             GeneBonusDataEntry.CODEC.encodeStart(NbtOps.INSTANCE, geneEntry)
                 .resultOrPartial(Human.LOGGER::error)
                 .ifPresent(listTag::add);
+        }
+
+        for (var entry : geneMap.unread()) {
+            listTag.add(entry.copy());
         }
 
         compoundTag.put(geneListKey, listTag);

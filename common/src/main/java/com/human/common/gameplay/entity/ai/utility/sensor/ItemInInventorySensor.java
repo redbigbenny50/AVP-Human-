@@ -39,7 +39,7 @@ public class ItemInInventorySensor<S extends ItemStrategy, R extends ItemStrateg
         T livingEntityWithInventory,
         ReadableWorldState worldState
     ) {
-        var bestScore = -Double.MIN_VALUE;
+        var bestScore = Double.NEGATIVE_INFINITY;
         BLibInventory.Entry bestEntry = null;
         S bestStrategy = null;
 

@@ -32,6 +32,31 @@ public class CableFlangeRenderer implements BlockEntityRenderer<CableBlockEntity
 
     public CableFlangeRenderer(BlockEntityRendererProvider.Context context) {}
 
+    /**
+     * Only a cable with a flange is drawn. Every cable has this renderer, and the game positions and lights each one
+     * every frame before render() can say it has nothing; here it is skipped before any of that.
+     */
+    @Override
+    public boolean shouldRender(@NotNull CableBlockEntity cable, @NotNull net.minecraft.world.phys.Vec3 cameraPos) {
+        var state = cable.getBlockState();
+
+        if (!(state.getBlock() instanceof CableBlock)) {
+            return false;
+        }
+
+        for (var face : Direction.values()) {
+            if (state.getValue(CableBlock.PROPERTY_BY_DIRECTION.get(face))) {
+                var mode = cable.getMode(face);
+
+                if (mode == CableBlockEntity.IN || mode == CableBlockEntity.OUT || mode == CableBlockEntity.BOTH) {
+                    return BlockEntityRenderer.super.shouldRender(cable, cameraPos);
+                }
+            }
+        }
+
+        return false;
+    }
+
     @Override
     public void render(
         @NotNull CableBlockEntity cable,

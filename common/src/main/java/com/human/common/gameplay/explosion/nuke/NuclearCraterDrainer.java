@@ -33,10 +33,14 @@ public class NuclearCraterDrainer {
 
     private int index = 0;
 
-    private NuclearCraterDrainer(ServerLevel level, List<BlockPos> columns, int floorY) {
+    /** This drain's entry in the saved data, dropped when it finishes; a reload restarts what is left there. */
+    private final java.util.UUID id;
+
+    private NuclearCraterDrainer(ServerLevel level, List<BlockPos> columns, int floorY, java.util.UUID id) {
         this.level = level;
         this.columns = columns;
         this.floorY = floorY;
+        this.id = id;
     }
 
     /**
@@ -44,6 +48,17 @@ public class NuclearCraterDrainer {
      * the centre upward.
      */
     public static void drain(ServerLevel level, BlockPos center, int radius, int depth) {
+        var id = java.util.UUID.randomUUID();
+        NuclearExplosionSavedData.get(level).recordDrain(id, center, radius, depth);
+        drain(level, center, radius, depth, id);
+    }
+
+    /** Restarts a drain a reload interrupted (from {@code NuclearExplosionUtil.resumeUnfinishedExplosions}). */
+    public static void resume(ServerLevel level, NuclearExplosionSavedData.PendingDrain drain) {
+        drain(level, drain.center(), drain.radius(), drain.depth(), drain.id());
+    }
+
+    private static void drain(ServerLevel level, BlockPos center, int radius, int depth, java.util.UUID id) {
         var radiusSquared = radius * radius;
         var columns = new ArrayList<BlockPos>();
 
@@ -59,7 +74,7 @@ public class NuclearCraterDrainer {
 
         var floorY = Math.max(level.getMinBuildHeight(), center.getY() - depth);
 
-        new NuclearCraterDrainer(level, columns, floorY).scheduleNextCycle();
+        new NuclearCraterDrainer(level, columns, floorY, id).scheduleNextCycle();
     }
 
     private void scheduleNextCycle() {
@@ -103,6 +118,8 @@ public class NuclearCraterDrainer {
 
         if (index < columns.size()) {
             scheduleNextCycle();
+        } else {
+            NuclearExplosionSavedData.get(level).forgetDrain(id);
         }
     }
 }

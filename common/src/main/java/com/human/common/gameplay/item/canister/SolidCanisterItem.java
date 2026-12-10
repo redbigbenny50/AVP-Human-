@@ -98,7 +98,9 @@ public class SolidCanisterItem extends BlockItem {
 
         var hitState = context.getLevel().getBlockState(hitPos);
 
-        if (CanisterItem.isFluidPickupAction(player, hitState)) {
+        // Powder snow only: any bucket pickup counted, so a water or lava source was drained and turned into powder
+        // snow (infinite powder snow from water).
+        if (hitState.is(net.minecraft.world.level.block.Blocks.POWDER_SNOW) && CanisterItem.isFluidPickupAction(player, hitState)) {
             return handlePowderSnowPickup(player, context.getLevel(), context.getItemInHand(), hitPos, hitState);
         }
 

@@ -35,13 +35,16 @@ public final class FluidTankFormation {
         BlockPos controller,
         FluidContent content,
         int blockCount,
-        boolean windows
+        boolean windows,
+        @Nullable net.minecraft.nbt.CompoundTag unreadFluid
     ) {}
 
+    /** {@code unreadFluid}: a removed mod's liquid the old tank kept; it moves whole to one new tank. */
     private record OldTank(
         FluidContent content,
         int blockCount,
-        boolean windows
+        boolean windows,
+        @Nullable net.minecraft.nbt.CompoundTag unreadFluid
     ) {}
 
     private record NewTank(
@@ -136,7 +139,8 @@ public final class FluidTankFormation {
                     new OldTank(
                         controller.getContent(),
                         controller.getWidth() * controller.getWidth() * controller.getHeight(),
-                        controller.hasWindows()
+                        controller.hasWindows(),
+                        controller.unreadFluid()
                     )
                 );
             }
@@ -144,7 +148,10 @@ public final class FluidTankFormation {
 
         // A broken CONTROLLER's block entity is already gone: its tank's fluid comes from what it captured.
         if (removed != null && !oldTanks.containsKey(removed.controller())) {
-            oldTanks.put(removed.controller(), new OldTank(removed.content(), removed.blockCount(), removed.windows()));
+            oldTanks.put(
+                removed.controller(),
+                new OldTank(removed.content(), removed.blockCount(), removed.windows(), removed.unreadFluid())
+            );
         }
 
         var newTanks = partition(region, oldControllerOf, oldTanks);
@@ -363,6 +370,22 @@ public final class FluidTankFormation {
 
         var capacity = FluidTankBlockEntity.capacityOf(tank.width(), tank.height());
         var content = tank.fluid() == Fluids.EMPTY ? FluidContent.EMPTY : FluidContent.of(tank.fluid(), (int) Math.min(amount, capacity));
+
+        // A removed mod's liquid can't be shared out, so it goes whole to the first empty new tank holding part of the
+        // old one, and is then taken off the old tank so a split can't copy it. Lost before: re-forming dropped it.
+        net.minecraft.nbt.CompoundTag unread = null;
+
+        if (content.isEmpty()) {
+            for (var key : landed.keySet()) {
+                var old = oldTanks.get(key);
+
+                if (old != null && old.unreadFluid() != null) {
+                    unread = old.unreadFluid();
+                    oldTanks.put(key, new OldTank(old.content(), old.blockCount(), old.windows(), null));
+                    break;
+                }
+            }
+        }
         var hasWindows = windows == null || windows;
 
         for (var dy = 0; dy < tank.height(); dy++) {
@@ -376,6 +399,7 @@ public final class FluidTankFormation {
 
                     if (pos.equals(tank.corner())) {
                         member.setController(tank.width(), tank.height(), content, hasWindows);
+                        member.setUnreadFluid(unread);
                     } else {
                         member.setMember(tank.corner());
                     }

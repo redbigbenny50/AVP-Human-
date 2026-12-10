@@ -17,7 +17,8 @@
               "include": [
                 "minecraft:custom_name",
                 "avp_human:stored_power",
-                "avp_human:power_ports"
+                "avp_human:power_ports",
+                "minecraft:custom_data"
               ],
               "source": "block_entity"
             }

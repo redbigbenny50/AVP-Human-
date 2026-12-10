@@ -187,6 +187,7 @@ public class QuarryTerminalBlock extends HorizontalDirectionalBlock implements E
         @NotNull BlockState state,
         @NotNull Player player
     ) {
+        com.human.common.gameplay.block.WrongToolDrops.dropIfWrongTool(level, pos, state, player);
         if (
             !level.isClientSide && player.isCreative() && level.getBlockEntity(
                 brainPos(pos, state)

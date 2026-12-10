@@ -38,8 +38,12 @@ public abstract class MixinAnimal_GeneCarrier extends AgeableMob implements Gene
     @Unique
     private static final double avp_human$BONUS_EMBRYO_CROWD_RADIUS = 32.0;
 
-    @Inject(at = @At("HEAD"), method = "spawnChildFromBreeding")
-    public void avp_human$spawnChildFromBreeding(ServerLevel level, Animal mate, CallbackInfo ci) {
+    /**
+     * Bonus babies are born once the vanilla baby is going ahead: here, rather than at the start of breeding, so that
+     * on NeoForge a breeding another mod cancels (its baby event) gets no bonus babies either.
+     */
+    @Unique
+    private void avp_human$birthBonusEmbryos(ServerLevel level, Animal mate) {
         if (level.getGameRules().getBoolean(HumanGameRules.BONUS_EMBRYO_CROWD_CAP)) {
             var crowd = level.getEntities(
                 getType(),
@@ -66,6 +70,13 @@ public abstract class MixinAnimal_GeneCarrier extends AgeableMob implements Gene
             return;
         }
 
+        avp_human$inheritGenes(mate, baby);
+        avp_human$birthBonusEmbryos(level, mate);
+    }
+
+    /** The baby takes both parents' genes and may not survive a decayed line. */
+    @Unique
+    private void avp_human$inheritGenes(Animal mate, AgeableMob baby) {
         var geneCarrier = (GeneCarrier) baby;
 
         var babyGeneContainer = geneCarrier.getOrCreateGeneManager().getGeneContainer();
@@ -110,7 +121,9 @@ public abstract class MixinAnimal_GeneCarrier extends AgeableMob implements Gene
         if (ageablemob != null) {
             ageablemob.setBaby(true);
             ageablemob.moveTo(getX(), getY(), getZ(), 0.0F, 0.0F);
-            finalizeSpawnChildFromBreeding(level, mate, ageablemob);
+            // Genes only, not vanilla's finalize: that awarded the breeding stat, advancement trigger and 1-7 XP again
+            // for every bonus baby.
+            avp_human$inheritGenes(mate, ageablemob);
             level.addFreshEntityWithPassengers(ageablemob);
         }
 

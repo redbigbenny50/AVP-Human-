@@ -89,7 +89,11 @@ public final class SmartHudState {
 
     private static float healthGhost = -1.0F;
 
-    private static long lastChaseMillis;
+    // One clock per chase: both run in the same frame, so a shared clock gave the second an elapsed time of 0 and the
+    // health ghost never trailed down.
+    private static long lastBoxChaseMillis;
+
+    private static long lastHealthChaseMillis;
 
     /** Half-life in milliseconds: how long the chase takes to close half the remaining gap. Lower is snappier. */
     private static final float BOX_HALF_LIFE_MILLIS = 55.0F;
@@ -97,7 +101,9 @@ public final class SmartHudState {
     private static final float HEALTH_HALF_LIFE_MILLIS = 220.0F;
 
     public static float[] chaseBox(float[] destination) {
-        var elapsed = elapsedMillis();
+        var now = System.currentTimeMillis();
+        var elapsed = elapsedMillis(lastBoxChaseMillis, now);
+        lastBoxChaseMillis = now;
 
         if (boxChase == null || boxChase.length != destination.length) {
             boxChase = destination.clone();
@@ -119,7 +125,9 @@ public final class SmartHudState {
 
     /** The ghost bar only trails downward; healing snaps it straight to the new value. */
     public static float chaseHealth(float fraction) {
-        var elapsed = elapsedMillis();
+        var now = System.currentTimeMillis();
+        var elapsed = elapsedMillis(lastHealthChaseMillis, now);
+        lastHealthChaseMillis = now;
 
         if (healthGhost < 0.0F || fraction > healthGhost) {
             healthGhost = fraction;
@@ -136,13 +144,8 @@ public final class SmartHudState {
         healthGhost = -1.0F;
     }
 
-    private static float elapsedMillis() {
-        var now = System.currentTimeMillis();
-        var elapsed = lastChaseMillis == 0L ? 16L : Math.min(200L, now - lastChaseMillis);
-
-        lastChaseMillis = now;
-
-        return elapsed;
+    private static float elapsedMillis(long last, long now) {
+        return last == 0L ? 16L : Math.max(0L, Math.min(200L, now - last));
     }
 
     public static void reset() {

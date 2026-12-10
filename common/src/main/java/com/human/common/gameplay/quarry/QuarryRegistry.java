@@ -42,7 +42,9 @@ public final class QuarryRegistry extends SavedData {
     /** Ticks between stale-entry sweeps. */
     private static final long PRUNE_TICKS = 200L;
 
-    private long lastPrune = Long.MIN_VALUE;
+    // Half of Long.MIN_VALUE: "never" must stay far in the past when subtracted from a game time. Long.MIN_VALUE
+    // itself overflows to a negative number there, which reads as "just now" forever.
+    private long lastPrune = Long.MIN_VALUE / 2;
 
     /**
      * Drops areas whose terminal is gone (removed by WorldEdit, /setblock or another mod), which would otherwise

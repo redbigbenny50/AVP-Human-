@@ -37,6 +37,14 @@ public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api
     private final List<ItemStack> decor = new ArrayList<>();
 
     /**
+     * Saved fish and decorations whose item no longer exists (its mod was removed), kept as they were saved and written
+     * back unchanged, so putting the mod back brings them back. Not shown, counted or dropped meanwhile.
+     */
+    private final ListTag unreadFish = new ListTag();
+
+    private final ListTag unreadDecor = new ListTag();
+
+    /**
      * Whether {@link #master} came from the saved offset (true) or an older save's world position (false), which is
      * only right where it was saved - not in a structure or after a ship move.
      */
@@ -190,6 +198,30 @@ public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api
     }
 
     /**
+     * The saved entries of removed mods' items (see {@link #unreadFish}), removed - they move with the fish on a
+     * re-form or a break. Fish first, then decorations.
+     */
+    public ListTag[] takeUnread() {
+        var out = new ListTag[] { unreadFish.copy(), unreadDecor.copy() };
+        unreadFish.clear();
+        unreadDecor.clear();
+        setChanged();
+        return out;
+    }
+
+    /** Takes back entries from {@link #takeUnread}; they are kept whatever the capacity, as they are not counted. */
+    public void putBackUnread(ListTag[] unread) {
+        unreadFish.addAll(unread[0]);
+        unreadDecor.addAll(unread[1]);
+        setChanged();
+    }
+
+    /** Whether {@link #takeUnread} gave anything. */
+    public static boolean hasUnread(ListTag[] unread) {
+        return !unread[0].isEmpty() || !unread[1].isEmpty();
+    }
+
+    /**
      * Puts held items back after a re-form, as far as capacity allows.
      *
      * @return what did not fit (to be dropped, never deleted)
@@ -240,8 +272,8 @@ public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api
         tag.putInt("SizeX", sx);
         tag.putInt("SizeY", sy);
         tag.putInt("SizeZ", sz);
-        tag.put("Fish", save(fish, registries));
-        tag.put("Decor", save(decor, registries));
+        tag.put("Fish", save(fish, unreadFish, registries));
+        tag.put("Decor", save(decor, unreadDecor, registries));
     }
 
     @Override
@@ -259,15 +291,17 @@ public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api
 
         structureReform = tag.getBoolean("StructureReform");
 
-        // Data replaced in a live world (WorldEdit pasting, a command): check the tank once its chunks load.
-        if (level != null) {
-            com.human.common.gameplay.worldgen.structure.StructureReforms.joined(this, level, worldPosition);
-        }
         sx = Math.max(1, tag.getInt("SizeX"));
         sy = Math.max(1, tag.getInt("SizeY"));
         sz = Math.max(1, tag.getInt("SizeZ"));
-        load(tag.getList("Fish", Tag.TAG_COMPOUND), fish, registries);
-        load(tag.getList("Decor", Tag.TAG_COMPOUND), decor, registries);
+        load(tag.getList("Fish", Tag.TAG_COMPOUND), fish, unreadFish, registries);
+        load(tag.getList("Decor", Tag.TAG_COMPOUND), decor, unreadDecor, registries);
+
+        // Data replaced in a live world (WorldEdit pasting, a command): check the tank once its chunks load. Last, so
+        // the check sees the size just loaded rather than the old one.
+        if (level != null) {
+            com.human.common.gameplay.worldgen.structure.StructureReforms.joined(this, level, worldPosition);
+        }
     }
 
     // ---- structures and ships
@@ -435,7 +469,7 @@ public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api
         }
     }
 
-    private static ListTag save(List<ItemStack> items, HolderLookup.Provider registries) {
+    private static ListTag save(List<ItemStack> items, ListTag unread, HolderLookup.Provider registries) {
         var list = new ListTag();
 
         for (var item : items) {
@@ -444,14 +478,26 @@ public class AquariumTankBlockEntity extends BlockEntity implements com.blib.api
             }
         }
 
+        for (var entry : unread) {
+            list.add(entry.copy());
+        }
+
         return list;
     }
 
-    private static void load(ListTag list, List<ItemStack> into, HolderLookup.Provider registries) {
+    private static void load(ListTag list, List<ItemStack> into, ListTag unread, HolderLookup.Provider registries) {
         into.clear();
+        unread.clear();
 
         for (int i = 0; i < list.size(); i++) {
-            ItemStack.parse(registries, list.getCompound(i)).ifPresent(into::add);
+            var entry = list.getCompound(i);
+            var parsed = ItemStack.parse(registries, entry);
+
+            if (parsed.isPresent()) {
+                into.add(parsed.get());
+            } else {
+                unread.add(entry.copy());
+            }
         }
     }
 

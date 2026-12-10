@@ -159,8 +159,10 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
     }
 
     /**
-     * Placed by a structure: each bound device in the same structure follows to its new spot, others are unbound. Bound
-     * sentries are dropped, since structure-placed entities get new ids.
+     * Placed by a structure: each bound device turns with the structure, so devices placed with it stay bound. Links
+     * saved from older world positions are kept only for devices inside the saved structure; links saved as offsets are
+     * always kept (a device not saved with the structure leaves a binding to an empty spot). Bound sentries are
+     * dropped, since structure-placed entities get new ids.
      */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {
@@ -526,9 +528,12 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
         }
 
         tag.put(NBT_SENTRIES, sentryList);
-        tag.put(NBT_UPGRADES, upgrades.createTag(registries));
+        tag.put(NBT_UPGRADES, com.blib.api.common.inventory.v1.UnreadItems.saveContainer(upgrades, registries, upgradesUnread));
         tag.putString(NBT_PRIORITY, priority.id());
     }
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag upgradesUnread = new net.minecraft.nbt.ListTag();
 
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
@@ -560,7 +565,12 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
             }
         }
 
-        upgrades.fromTag(tag.getList(NBT_UPGRADES, Tag.TAG_COMPOUND), registries);
+        com.blib.api.common.inventory.v1.UnreadItems.loadContainer(
+            upgrades,
+            tag.getList(NBT_UPGRADES, Tag.TAG_COMPOUND),
+            registries,
+            upgradesUnread
+        );
         priority = MachinePriority.byId(tag.getString(NBT_PRIORITY));
     }
 
@@ -569,6 +579,8 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
     @Override
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);
+        // Removed-mod entries ride along in the dropped item and come back when it is placed (UnreadItems.carry).
+        com.blib.api.common.inventory.v1.UnreadItems.carry(components, java.util.Map.of("upgradesUnread", upgradesUnread));
 
         if (!upgrades.isEmpty()) {
             var all = net.minecraft.core.NonNullList.withSize(upgrades.getContainerSize(), ItemStack.EMPTY);
@@ -597,6 +609,11 @@ public class FusePanelBlockEntity extends PowerNodeBlockEntity implements PowerN
     @Override
     protected void applyImplicitComponents(net.minecraft.world.level.block.entity.BlockEntity.@NotNull DataComponentInput input) {
         super.applyImplicitComponents(input);
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "upgradesUnread",
+            upgradesUnread
+        );
 
         var contents = input.get(net.minecraft.core.component.DataComponents.CONTAINER);
 

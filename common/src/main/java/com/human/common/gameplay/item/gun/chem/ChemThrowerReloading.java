@@ -260,6 +260,11 @@ public final class ChemThrowerReloading {
         ServerScheduler.schedule(() -> afterPurge(player, gun), Duration.ofMillis(unloadTicks * 50L));
     }
 
+    /** The reload carries on while the gun is in either hand: one in the off hand used to count as switched away. */
+    private static boolean holds(Player player, ItemStack gun) {
+        return player.getMainHandItem() == gun || player.getOffhandItem() == gun;
+    }
+
     /**
      * Follows a reload tick by tick. If the gun that started it leaves the hand (another item, another chem thrower,
      * moved, death), the reload is called off: see {@link #cancel}.
@@ -276,7 +281,7 @@ public final class ChemThrowerReloading {
                 return; // finished, cancelled, or replaced by the next step
             }
 
-            if (player.isRemoved() || !player.isAlive() || player.getMainHandItem() != active.gun()) {
+            if (player.isRemoved() || !player.isAlive() || !holds(player, active.gun())) {
                 cancel(player, active.gun());
                 return;
             }
@@ -331,7 +336,7 @@ public final class ChemThrowerReloading {
         var active = ACTIVE.get(player);
 
         // Only the gun that started this reload, still in the hand (the watch already called it off otherwise).
-        if (player.isRemoved() || !player.isAlive() || player.getMainHandItem() != gun || active == null || active.gun() != gun) {
+        if (player.isRemoved() || !player.isAlive() || !holds(player, gun) || active == null || active.gun() != gun) {
             return;
         }
 
@@ -402,7 +407,7 @@ public final class ChemThrowerReloading {
 
         if (finish != null) {
             ServerScheduler.schedule(() -> {
-                if (player.isAlive() && player.getMainHandItem() == gun) {
+                if (player.isAlive() && holds(player, gun)) {
                     level.playSound(null, player.blockPosition(), finish.get(), SoundSource.PLAYERS);
                 }
             }, Duration.ofMillis(insertTicks * 50L));

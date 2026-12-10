@@ -114,8 +114,20 @@ public final class ElectronicsCrafting {
         return list;
     }
 
+    /**
+     * Built indexes, per recipe set and bench. plan() runs on every storage change and up to 64 times a shift-click,
+     * and walking every crafting recipe each time was the cost. A /reload brings a new recipe set (the weak key).
+     */
+    private static final Map<Object, Map<Bench, Map<Item, RecipeHolder<CraftingRecipe>>>> INDEXES =
+        java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
     /** Tagged item -> the recipe used for it: the lowest recipe id among the crafting recipes that make it. */
     private static Map<Item, RecipeHolder<CraftingRecipe>> recipeIndex(RecipeManager manager, Level level, Bench bench) {
+        var perBench = INDEXES.computeIfAbsent(manager.getRecipes(), key -> new java.util.concurrent.ConcurrentHashMap<>());
+        return perBench.computeIfAbsent(bench, key -> buildRecipeIndex(manager, level, key));
+    }
+
+    private static Map<Item, RecipeHolder<CraftingRecipe>> buildRecipeIndex(RecipeManager manager, Level level, Bench bench) {
         var index = new LinkedHashMap<Item, RecipeHolder<CraftingRecipe>>();
 
         for (var holder : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
@@ -132,7 +144,7 @@ public final class ElectronicsCrafting {
             );
         }
 
-        return index;
+        return java.util.Collections.unmodifiableMap(index);
     }
 
     /** Plans ONE batch of the craftable (its recipe's result count) against a copy of the storage. */

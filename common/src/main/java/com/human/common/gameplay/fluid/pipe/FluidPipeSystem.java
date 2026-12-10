@@ -32,6 +32,17 @@ public final class FluidPipeSystem {
     /** Weakly held: a level that unloads is not pinned in memory by its pipes. */
     private static final Map<ServerLevel, FluidPipeSystem> SYSTEMS = new WeakHashMap<>();
 
+    /**
+     * Drops every level's networks when the server stops. The map is weak, but each network's port buffer holds block
+     * entities, which hold their level, so the entries were never collected and a closed single-player world stayed in
+     * memory for the rest of the session.
+     */
+    public static void clear() {
+        synchronized (SYSTEMS) {
+            SYSTEMS.clear();
+        }
+    }
+
     private final Set<BlockPos> portPipes = new HashSet<>();
 
     /**
@@ -519,6 +530,15 @@ public final class FluidPipeSystem {
 
         private static final int MAX_SLEEP_TICKS = 20;
 
+        /**
+         * Each end's mode as last seen (by a round or the flange refresh), so a round where every source is asleep
+         * opens no port at all, as the item network does. Without it every network opened every end's port every tick,
+         * idle or not.
+         */
+        private byte @org.jetbrains.annotations.Nullable [] lastModes;
+
+        private final byte[] refreshModesBuffer;
+
         /** Which tick of the refresh interval this network uses; from its first pipe, so it survives rebuilds. */
         private final int phase;
 
@@ -551,6 +571,7 @@ public final class FluidPipeSystem {
             this.machinesBuffer = new boolean[ends.size()];
             this.prioritiesBuffer = new byte[ends.size()];
             this.sinkBuffer = new int[ends.size()];
+            this.refreshModesBuffer = new byte[ends.size()];
         }
 
         /** {@return one pipe of this network, as BlockPos.asLong - names it in /blib perf} */
@@ -564,6 +585,11 @@ public final class FluidPipeSystem {
             }
 
             var count = ends.size();
+
+            if (allSourcesAsleep()) {
+                return;
+            }
+
             var ports = portsBuffer;
             var modes = modesBuffer;
             // Each end's filter, kind and priority, read once per round (see the item network for the rules).
@@ -587,6 +613,10 @@ public final class FluidPipeSystem {
                         : com.human.common.gameplay.block.pipe.PipeFilter.PRIORITY_LOW)
                     : filters[index].resolvePriority(machines[index]);
             }
+
+            // The same array as modesBuffer, not a copy: allSourcesAsleep() reads it before the next round overwrites
+            // it.
+            lastModes = modes;
 
             var budget = FLOW_PER_TICK;
             var start = Math.floorMod(turn++, count);
@@ -710,6 +740,34 @@ public final class FluidPipeSystem {
             }
         }
 
+        /**
+         * {@return true (and counts the sleepers down) when every end that gave last time is asleep} Nothing can move
+         * this tick, so no port is opened. An intake never sleeps, so a network with one always runs.
+         */
+        private boolean allSourcesAsleep() {
+            var known = lastModes;
+
+            if (known == null || known.length != ends.size()) {
+                return false;
+            }
+
+            for (var index = 0; index < known.length; index++) {
+                var source = known[index] == FluidPipeBlockEntity.OUT || known[index] == FluidPipeBlockEntity.BOTH;
+
+                if (source && sleepTicks[index] <= 0) {
+                    return false;
+                }
+            }
+
+            for (var index = 0; index < known.length; index++) {
+                if ((known[index] == FluidPipeBlockEntity.OUT || known[index] == FluidPipeBlockEntity.BOTH) && sleepTicks[index] > 0) {
+                    sleepTicks[index]--;
+                }
+            }
+
+            return true;
+        }
+
         /** An end with nothing moved sleeps, doubling up to {@code MAX_SLEEP_TICKS}. */
         private void sleep(int s, PipeFluidAccess.Port source) {
             // An intake has its own one-bucket-per-interval clock; sleeping on top would slow it down.
@@ -758,13 +816,23 @@ public final class FluidPipeSystem {
 
         /** Keeps each port pipe's flange colour matching what the block's face does now. */
         void refreshModes(ServerLevel level) {
-            for (var end : ends) {
+            var modes = refreshModesBuffer;
+
+            for (var index = 0; index < ends.size(); index++) {
+                var end = ends.get(index);
+                var mode = end.mode(level, end.port(level));
+                modes[index] = mode;
+
                 if (!level.isLoaded(end.pipe()) || !(level.getBlockEntity(end.pipe()) instanceof FluidPipeBlockEntity pipe)) {
                     continue;
                 }
 
-                pipe.setMode(end.face(), end.mode(level, end.port(level)));
+                pipe.setMode(end.face(), mode);
             }
+
+            // A source the player just set is noticed here even if every other end was asleep, so nothing waits
+            // longer than this one-second refresh.
+            lastModes = modes;
         }
     }
 

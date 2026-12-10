@@ -20,6 +20,20 @@ public final class FabricPipeItemAccess implements PipeItemAccess {
     /** Most entries one look reads, so a huge modded storage cannot stall a pipe round. */
     private static final int MAX_VIEWS = 512;
 
+    /**
+     * Where the next look at a storage bigger than MAX_VIEWS starts, per position and face, as on NeoForge. Without it
+     * every look read the same first entries, so items past them were never pulled. Bounded, so it never grows.
+     */
+    private static final java.util.Map<Long, Integer> CURSORS = java.util.Collections.synchronizedMap(
+        new java.util.LinkedHashMap<>(64, 0.75F, true) {
+
+            @Override
+            protected boolean removeEldestEntry(java.util.Map.Entry<Long, Integer> eldest) {
+                return size() > 4096;
+            }
+        }
+    );
+
     private FabricPipeItemAccess() {}
 
     public static void install() {
@@ -69,32 +83,71 @@ public final class FabricPipeItemAccess implements PipeItemAccess {
                 net.fabricmc.fabric.api.transfer.v1.item.ItemVariant chosen = null;
                 var chosenDamage = -1;
 
-                // One look reads at most MAX_VIEWS entries of a huge modded storage.
+                // One look reads at most MAX_VIEWS entries of a huge modded storage, starting where the last look
+                // stopped and wrapping round to the start, so every entry gets its turn.
+                var key = pos.asLong() * 6 + side.ordinal();
+                var start = Math.max(0, CURSORS.getOrDefault(key, 0));
+                var index = -1;
                 var looked = 0;
+                var chosenIndex = -1;
+                var lastRead = -1;
+                var reachedEnd = true;
+                var done = false;
 
-                for (var view : storage.nonEmptyViews()) {
-                    if (++looked > MAX_VIEWS) {
+                for (var pass = 0; pass < 2 && !done && looked < MAX_VIEWS; pass++) {
+                    // Pass 0 reads from the cursor to the end; pass 1 wraps to read from 0 up to the cursor.
+                    if (pass == 1 && (start == 0 || !reachedEnd)) {
                         break;
                     }
 
-                    var candidate = view.getResource();
-                    var stack = candidate.toStack();
+                    index = -1;
 
-                    if (!allowed.test(stack)) {
-                        continue;
-                    }
+                    for (var view : storage.nonEmptyViews()) {
+                        index++;
 
-                    if (chosen == null) {
-                        chosen = candidate;
-                        chosenDamage = stack.getDamageValue();
+                        if (pass == 0 && index < start) {
+                            continue;
+                        }
 
-                        if (!stack.isDamageableItem()) {
+                        if (pass == 1 && index >= start) {
                             break;
                         }
-                    } else if (candidate.getItem() == chosen.getItem() && stack.getDamageValue() > chosenDamage) {
-                        chosen = candidate;
-                        chosenDamage = stack.getDamageValue();
+
+                        if (looked >= MAX_VIEWS) {
+                            reachedEnd = false;
+                            break;
+                        }
+
+                        looked++;
+                        lastRead = index;
+
+                        var candidate = view.getResource();
+                        var stack = candidate.toStack();
+
+                        if (!allowed.test(stack)) {
+                            continue;
+                        }
+
+                        if (chosen == null) {
+                            chosen = candidate;
+                            chosenDamage = stack.getDamageValue();
+                            chosenIndex = index;
+
+                            if (!stack.isDamageableItem()) {
+                                done = true;
+                                break;
+                            }
+                        } else if (candidate.getItem() == chosen.getItem() && stack.getDamageValue() > chosenDamage) {
+                            chosen = candidate;
+                            chosenDamage = stack.getDamageValue();
+                            chosenIndex = index;
+                        }
                     }
+                }
+
+                // Only a storage too big for one look needs a cursor; small ones always start at 0 as before.
+                if (looked >= MAX_VIEWS || start > 0) {
+                    CURSORS.put(key, chosenIndex >= 0 ? chosenIndex : lastRead + 1);
                 }
 
                 if (chosen != null) {

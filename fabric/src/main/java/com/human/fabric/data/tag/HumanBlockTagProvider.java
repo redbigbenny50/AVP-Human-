@@ -238,7 +238,6 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 com.human.common.registry.init.HumanGeologist.TABLE.get(),
                 // The Cryo Station, the same steel cabinet.
                 com.human.common.registry.init.HumanCryotech.STATION.get(),
-                // Faster with a pickaxe; deliberately NOT in needs_*_tool - see CanisterBlock.
                 CoreBlocks.DEEPSLATE_TITANIUM_ORE.get(),
                 HumanBlocks.DESK_TERMINAL_BLOCK.get(),
                 HumanBlocks.INDUSTRIAL_FURNACE.get(),
@@ -358,6 +357,12 @@ public class HumanBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 CoreBlocks.GALENA_ORE.get(),
                 HumanBlocks.INDUSTRIAL_FURNACE.get(),
                 HumanBlocks.INFINITE_POWER_GENERATOR.get(),
+                // Copies of vanilla blocks that need the right tool to drop (iron bars, cauldron, iron block): with no
+                // mineable tag, no tool was ever right, so they took an age to break and dropped nothing.
+                com.human.common.registry.init.HumanCreativeBlocks.CREATIVE_BATTERY.get(),
+                com.human.common.registry.init.HumanCreativeBlocks.CREATIVE_FLUID_TANK.get(),
+                CoreBlocks.LATEX_TAP.get(),
+                CoreBlocks.LATEX_CAULDRON.get(),
 
                 CoreBlocks.LEAD_BLOCK.get(),
                 HumanBlocks.LEAD_CHEST.get(),

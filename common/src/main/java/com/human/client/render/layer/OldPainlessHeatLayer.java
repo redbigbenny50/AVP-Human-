@@ -83,16 +83,49 @@ public class OldPainlessHeatLayer implements AzRenderLayer<UUID, ItemStack> {
         var blue = 1.0F - intensity;
         var oldColor = context.renderColor();
 
-        // Restore each bone's previous hidden state rather than un-hiding all: the model is shared by every render of
-        // this item, and un-hiding the gFlash bones the prerender hid made them show on hotbar icons.
-        var wasHidden = new HashMap<AzBone, Boolean>();
-        context.bakedModel().getTopLevelBones().forEach(bone -> wasHidden.put(bone, bone.isHidden()));
+        // Only the barrel is re-drawn. It sits under root > gGun, not at the top level, and hiding a bone also hides
+        // everything under it, so hiding the top-level bones hid the barrel too and the glow never showed. So: the
+        // barrel's ancestors hide their own cubes but keep drawing children, every other branch hides, and the barrel
+        // and its children keep their own state (the prerender hides the gFlash bones).
+        // Each bone's previous state is restored afterwards: the model is shared by every render of this item, and
+        // un-hiding the gFlash bones made them show on hotbar icons.
+        var ancestors = new java.util.HashSet<AzBone>();
+        for (var parent = barrel.getParent(); parent != null; parent = parent.getParent()) {
+            ancestors.add(parent);
+        }
 
-        context.bakedModel().getTopLevelBones().forEach(bone -> bone.setHidden(bone != barrel));
+        var saved = new HashMap<AzBone, boolean[]>();
+        for (var top : context.bakedModel().getTopLevelBones()) {
+            isolate(top, barrel, ancestors, saved);
+        }
+
         context.setRenderColor(FastColor.ARGB32.colorFromFloat(1.0F, 1.0F, green, blue));
         context.rendererPipeline().reRender(context);
         context.setRenderColor(oldColor);
-        context.bakedModel().getTopLevelBones().forEach(bone -> bone.setHidden(wasHidden.getOrDefault(bone, false)));
+
+        saved.forEach((bone, state) -> {
+            bone.setHidden(state[0]);
+            bone.setChildrenHidden(state[1]);
+        });
+    }
+
+    private static void isolate(AzBone bone, AzBone barrel, java.util.Set<AzBone> ancestors, java.util.Map<AzBone, boolean[]> saved) {
+        if (bone == barrel) {
+            return;
+        }
+
+        saved.put(bone, new boolean[] { bone.isHidden(), bone.isHidingChildren() });
+
+        if (ancestors.contains(bone)) {
+            bone.setHidden(true);
+            bone.setChildrenHidden(false);
+
+            for (var child : bone.getChildBones()) {
+                isolate(child, barrel, ancestors, saved);
+            }
+        } else {
+            bone.setHidden(true);
+        }
     }
 
     @Override

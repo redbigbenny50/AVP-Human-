@@ -90,9 +90,21 @@ public final class HumanMachineDisplays {
 
         private final Block icon;
 
+        /** The tab's title; null takes the icon block's name. */
+        private final net.minecraft.network.chat.@org.jetbrains.annotations.Nullable Component title;
+
         public MachineCategory(CategoryIdentifier<MachineDisplay> id, Block icon) {
+            this(id, icon, null);
+        }
+
+        public MachineCategory(
+            CategoryIdentifier<MachineDisplay> id,
+            Block icon,
+            net.minecraft.network.chat.@org.jetbrains.annotations.Nullable Component title
+        ) {
             this.id = id;
             this.icon = icon;
+            this.title = title;
         }
 
         @Override
@@ -102,7 +114,7 @@ public final class HumanMachineDisplays {
 
         @Override
         public Component getTitle() {
-            return icon.getName();
+            return title != null ? title : icon.getName();
         }
 
         @Override

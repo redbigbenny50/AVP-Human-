@@ -51,7 +51,8 @@ public class MixinInventory_InsertRadioactiveItemsIntoLeadChest {
 
     @Inject(method = "setItem", at = @At("HEAD"), cancellable = true)
     private void onSetItem(int slot, ItemStack stack, CallbackInfo ci) {
-        if (!stack.is(HumanItemTags.RADIOACTIVE_ITEMS))
+        // Server only: the client gets the result in slot packets, and doing it there too made its chest copy drift.
+        if (!stack.is(HumanItemTags.RADIOACTIVE_ITEMS) || player.level().isClientSide())
             return;
 
         for (ItemStack inventoryItemStack : items) {
@@ -60,8 +61,13 @@ public class MixinInventory_InsertRadioactiveItemsIntoLeadChest {
 
             insertItemIntoLeadChest(inventoryItemStack, stack);
 
-            if (stack.isEmpty())
+            if (stack.isEmpty()) {
                 ci.cancel();
+                // The slot still holds what was there before. Empty it, or a swap (cursor or number key) left that
+                // item both in the slot and on the cursor.
+                ((Inventory) (Object) this).setItem(slot, ItemStack.EMPTY);
+                return;
+            }
         }
     }
 

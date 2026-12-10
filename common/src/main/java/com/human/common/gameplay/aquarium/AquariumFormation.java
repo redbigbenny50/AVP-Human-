@@ -15,8 +15,9 @@ import java.util.Set;
 /**
  * Forms lab aquarium tanks (adapted from the cryotank's formation). Tank blocks form one tank only when they fill a
  * solid box up to {@code MAX_LONG} x {@code MAX_SHORT} wide and {@code MAX_HEIGHT} tall; any other cluster is all 1x1x1
- * tanks. Runs on every place and break, never from a tick. Every master's fish and decorations are lifted out first and
- * put back into whichever new tank covers their old master; what no longer fits drops as items.
+ * tanks. Runs on every place and break, and once for a structure-placed or moved tank (StructureReforms,
+ * afterShipMove); never every tick. Every master's fish and decorations are lifted out first and put back into
+ * whichever new tank covers their old master; what no longer fits drops as items.
  */
 public final class AquariumFormation {
 
@@ -41,7 +42,8 @@ public final class AquariumFormation {
 
         record Held(
             BlockPos oldMaster,
-            List<ItemStack> items
+            List<ItemStack> items,
+            net.minecraft.nbt.ListTag[] unread
         ) {}
 
         var held = new ArrayList<Held>();
@@ -50,9 +52,10 @@ public final class AquariumFormation {
         for (var pos : cluster) {
             if (level.getBlockEntity(pos) instanceof AquariumTankBlockEntity tank && tank.isMaster()) {
                 var items = tank.takeAll();
+                var unread = tank.takeUnread();
 
-                if (!items.isEmpty()) {
-                    held.add(new Held(pos, items));
+                if (!items.isEmpty() || AquariumTankBlockEntity.hasUnread(unread)) {
+                    held.add(new Held(pos, items, unread));
                 }
             }
         }
@@ -106,7 +109,13 @@ public final class AquariumFormation {
 
         for (var h : held) {
             var target = isBox ? boxMaster : h.oldMaster();
-            var rest = level.getBlockEntity(target) instanceof AquariumTankBlockEntity tank ? tank.putBack(h.items()) : h.items();
+            var rest = h.items();
+
+            if (level.getBlockEntity(target) instanceof AquariumTankBlockEntity tank) {
+                rest = tank.putBack(h.items());
+                tank.putBackUnread(h.unread());
+            }
+
             drop(level, h.oldMaster(), rest);
         }
     }
@@ -115,7 +124,7 @@ public final class AquariumFormation {
      * Re-forms every distinct cluster touching {@code pos} after a block was broken out of a tank, then puts what that
      * block's master held back into the tank that is left (the first neighbouring tank); what does not fit drops here.
      */
-    public static void reformAround(ServerLevel level, BlockPos pos, List<ItemStack> held) {
+    public static void reformAround(ServerLevel level, BlockPos pos, List<ItemStack> held, net.minecraft.nbt.ListTag[] unread) {
         Set<BlockPos> done = new HashSet<>();
         AquariumTankBlockEntity home = null;
 
@@ -136,6 +145,11 @@ public final class AquariumFormation {
 
         var rest = home != null ? home.putBack(held) : held;
         drop(level, pos, rest);
+
+        // A removed mod's fish can't drop as items: they go to the tank that is left, or are lost with the last block.
+        if (home != null) {
+            home.putBackUnread(unread);
+        }
     }
 
     private static void drop(ServerLevel level, BlockPos pos, List<ItemStack> items) {

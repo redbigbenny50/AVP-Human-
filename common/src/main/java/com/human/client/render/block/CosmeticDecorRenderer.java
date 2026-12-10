@@ -76,6 +76,16 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
         int packedLight,
         int packedOverlay
     ) {
+        // These caches hold display entities made in the decor's world, which keeps their block entity (the key)
+        // reachable, so the weak maps never let go: after leaving a world they held it in memory. A new world starts
+        // them over.
+        if (decor.getLevel() != null && cachedFor.get() != decor.getLevel()) {
+            cachedFor = new java.lang.ref.WeakReference<>(decor.getLevel());
+            oldAquariumSwims.clear();
+            jarMobs.clear();
+            standDisplays.clear();
+        }
+
         // The armor on an armor stand, drawn before the baked-piece return below (the stand is baked).
         if (decor.block().design() == com.human.common.gameplay.cosmetic.CosmeticDesign.ARMOR_STAND) {
             renderStandArmor(decor, partialTick, poseStack, source, packedLight);
@@ -1109,6 +1119,8 @@ public class CosmeticDecorRenderer extends AzBlockEntityRenderer<CosmeticBlockEn
     // ---- the old aquarium's fish
 
     private final java.util.Map<CosmeticBlockEntity, AquariumFishSwim> oldAquariumSwims = new java.util.WeakHashMap<>();
+
+    private java.lang.ref.WeakReference<net.minecraft.world.level.Level> cachedFor = new java.lang.ref.WeakReference<>(null);
 
     /**
      * The old aquarium's water, measured from aquatic_terrarium.geo.json (gGlass interior x -23..7, y 5..14, z -5..5

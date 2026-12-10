@@ -103,11 +103,8 @@ public final class AquariumCreatures {
      * becomes its empty self.
      */
     public static void spend(net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, ItemStack stack) {
-        if (stack.getItem() instanceof net.minecraft.world.item.SpawnEggItem) {
-            stack.consume(1, player);
-        } else if (!player.getAbilities().instabuild) {
-            player.setItemInHand(hand, emptied(stack));
-        }
+        // The tank stores the whole item (egg, full bucket or full net), so one is used up, with nothing handed back.
+        stack.consume(1, player);
     }
 
     /** True when a tank whose longest side is {@code longestSide} has room for this creature's size. */

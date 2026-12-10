@@ -28,6 +28,19 @@ public class FluidTankRenderer implements BlockEntityRenderer<FluidTankBlockEnti
     /** How far the valve sits off the face, so it never z-fights the wall. */
     private static final float LIFT = 0.002F;
 
+    /**
+     * Only the windowed controller (the fluid) and blocks with a pipe flange draw anything. A big tank is hundreds of
+     * block entities, each positioned and lit every frame before render() could say it had nothing.
+     */
+    @Override
+    public boolean shouldRender(@NotNull FluidTankBlockEntity tank, @NotNull net.minecraft.world.phys.Vec3 cameraPos) {
+        if (!((tank.isController() && tank.hasWindows()) || tank.hasAnyPipe())) {
+            return false;
+        }
+
+        return BlockEntityRenderer.super.shouldRender(tank, cameraPos);
+    }
+
     @Override
     public void render(
         @NotNull FluidTankBlockEntity tank,

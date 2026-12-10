@@ -11,7 +11,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
@@ -145,7 +144,8 @@ public final class FabricatorPlanner {
         return false;
     }
 
-    private static final Map<RecipeManager, Map<Item, Source>> INDEX = new WeakHashMap<>();
+    /** Keyed by the manager's recipe collection, which a /reload replaces (the client keeps its manager). */
+    private static final Map<Object, Map<Item, Source>> INDEX = new WeakHashMap<>();
 
     /** One way to make an item: what it takes, how many one batch gives, and whether it is a fabricating recipe. */
     public record Source(
@@ -271,7 +271,9 @@ public final class FabricatorPlanner {
     }
 
     private static synchronized Map<Item, Source> index(Level level) {
-        return INDEX.computeIfAbsent(level.getRecipeManager(), manager -> {
+        var manager = level.getRecipeManager();
+
+        return INDEX.computeIfAbsent(manager.getRecipes(), recipes -> {
             var index = new LinkedHashMap<Item, Source>();
 
             // Only AVP items are ever crafted, so only recipes that make an AVP item are looked at.

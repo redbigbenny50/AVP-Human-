@@ -88,7 +88,8 @@ public class NukeBlock extends Block {
             if (projectile.isOnFire() && projectile.mayInteract(level, blockPos)) {
                 this.summonNuke(level, blockPos);
             } else if (projectile.mayInteract(level, blockPos)) {
-                blockState.setValue(UNSTABLE, true);
+                // setValue returns a new state; it has to be put in the world.
+                level.setBlock(blockPos, blockState.setValue(UNSTABLE, true), net.minecraft.world.level.block.Block.UPDATE_ALL);
             }
         }
     }

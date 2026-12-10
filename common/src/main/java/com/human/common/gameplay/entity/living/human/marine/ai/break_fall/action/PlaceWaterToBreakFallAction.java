@@ -77,10 +77,10 @@ public class PlaceWaterToBreakFallAction {
             ) {
                 // Water, and close enough to scoop it back up.
                 marine.level().setBlock(blockPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                marine.getInventory().addItem(Items.WATER_BUCKET);
+                marine.keepOrDrop(new ItemStack(Items.WATER_BUCKET)); // dropped if it no longer fits
             } else {
                 // Gone or out of reach: return just the empty bucket.
-                marine.getInventory().addItem(Items.BUCKET);
+                marine.keepOrDrop(new ItemStack(Items.BUCKET)); // dropped if it no longer fits
             }
 
             marine.setItemInHand(HAND_TO_USE, ItemStack.EMPTY);

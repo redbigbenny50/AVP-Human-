@@ -6,7 +6,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
@@ -25,8 +24,11 @@ public final class BlueprintScanning {
 
     public static final TagKey<Item> UNSCANNABLE = TagKey.create(Registries.ITEM, HumanResources.location("blueprint_unscannable"));
 
-    /** Items some crafting recipe makes, per recipe manager - rebuilt only when datapacks reload. */
-    private static final Map<RecipeManager, Set<Item>> CRAFTABLE = new WeakHashMap<>();
+    /**
+     * Items some crafting recipe makes, per recipe set - rebuilt only when datapacks reload. Keyed by the manager's
+     * recipe collection, not the manager: the client keeps one manager and swaps its recipes on a /reload.
+     */
+    private static final Map<Object, Set<Item>> CRAFTABLE = new WeakHashMap<>();
 
     public enum Result {
 
@@ -116,10 +118,10 @@ public final class BlueprintScanning {
     private static synchronized Set<Item> craftable(Level level) {
         var manager = level.getRecipeManager();
 
-        return CRAFTABLE.computeIfAbsent(manager, recipes -> {
+        return CRAFTABLE.computeIfAbsent(manager.getRecipes(), recipes -> {
             var items = new HashSet<Item>();
 
-            for (var holder : recipes.getAllRecipesFor(RecipeType.CRAFTING)) {
+            for (var holder : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
                 var result = holder.value().getResultItem(level.registryAccess());
 
                 if (!result.isEmpty()) {

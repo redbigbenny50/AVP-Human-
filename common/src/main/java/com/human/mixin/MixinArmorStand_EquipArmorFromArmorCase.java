@@ -15,6 +15,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ArmorStand.class)
 public abstract class MixinArmorStand_EquipArmorFromArmorCase {
 
+    @org.spongepowered.asm.mixin.Shadow
+    private boolean isDisabled(net.minecraft.world.entity.EquipmentSlot slot) {
+        throw new AssertionError();
+    }
+
     @Inject(at = @At("HEAD"), method = "interactAt", cancellable = true)
     public void interactAt(
         Player player,
@@ -24,9 +29,15 @@ public abstract class MixinArmorStand_EquipArmorFromArmorCase {
     ) {
         var itemStack = player.getItemInHand(interactionHand);
 
+        // A marker stand, or a spectator, gets vanilla's handling (nothing happens); locked slots are left alone.
         if (!player.level().isClientSide && itemStack.is(HumanItems.ARMOR_CASE.get())) {
             var armorStand = ArmorStand.class.cast(this);
-            ArmorCaseItem.swapArmorSlots(armorStand, itemStack);
+
+            if (armorStand.isMarker() || player.isSpectator()) {
+                return;
+            }
+
+            ArmorCaseItem.swapArmorSlots(armorStand, itemStack, this::isDisabled);
             callbackInfo.setReturnValue(InteractionResult.SUCCESS);
         }
     }

@@ -109,9 +109,8 @@ public class HumanFabric implements ModInitializer {
         LootTableSource source,
         HolderLookup.Provider provider
     ) {
-        if (!source.isBuiltin()) {
-            return;
-        }
+        // Every table, a data pack's replacement included, as NeoForge's loot event does: the built-in-only check
+        // meant a pack that replaced a vanilla table lost these on Fabric only.
 
         // Early-game loot
         LootTableModifiers.VILLAGE_LOOT_TABLE_MODIFIER.apply(key, builder);

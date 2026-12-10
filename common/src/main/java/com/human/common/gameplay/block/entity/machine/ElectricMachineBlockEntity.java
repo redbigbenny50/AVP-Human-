@@ -142,6 +142,12 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
 
     private static final String NBT_FLUID_AMOUNT = "fluidAmount";
 
+    /** A saved liquid whose mod is not installed, kept until the tank is used (see UnreadFluid). */
+    private @org.jetbrains.annotations.Nullable net.minecraft.nbt.CompoundTag unreadFluid;
+
+    /** Saved filter entries for items whose mod is not installed: kept and written back, never shown. */
+    private final net.minecraft.nbt.ListTag filterUnread = new net.minecraft.nbt.ListTag();
+
     private static final String NBT_KEEP_ITEMS = "keepItems";
 
     private static final String NBT_KEEP_FLUID = "keepFluid";
@@ -1261,14 +1267,14 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
-        ContainerHelper.saveAllItems(tag, items, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(tag, items, true, registries, itemsUnread);
         tag.putInt(NBT_PROGRESS, progress);
         tag.putInt(NBT_TOTAL, total);
         tag.putBoolean(NBT_ENABLED, enabled);
         tag.putString(NBT_PRIORITY, priority.id());
         tag.putFloat(NBT_XP, storedXp);
-        tag.put(NBT_FILTER, filter.createTag(registries));
-        tag.put(NBT_UPGRADES, upgrades.createTag(registries));
+        tag.put(NBT_FILTER, com.blib.api.common.inventory.v1.UnreadItems.saveContainer(filter, registries, filterUnread));
+        tag.put(NBT_UPGRADES, com.blib.api.common.inventory.v1.UnreadItems.saveContainer(upgrades, registries, upgradesUnread));
         tag.putInt(NBT_REDSTONE, redstoneMode.ordinal());
         tag.putInt(NBT_PORTS_ITEMS, com.human.common.gameplay.machine.MachinePorts.pack(itemPorts));
         tag.putInt(NBT_PORTS_FLUIDS, com.human.common.gameplay.machine.MachinePorts.pack(fluidPorts));
@@ -1278,9 +1284,17 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
             tag.putInt(NBT_FLUID_AMOUNT, fluid.amount());
         }
 
+        com.human.common.gameplay.fluid.UnreadFluid.writeBack(tag, unreadFluid, fluid.isEmpty());
+
         tag.putBoolean(NBT_KEEP_ITEMS, keepItemOutput);
         tag.putBoolean(NBT_KEEP_FLUID, keepFluidOutput);
     }
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag itemsUnread = new net.minecraft.nbt.ListTag();
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag upgradesUnread = new net.minecraft.nbt.ListTag();
 
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
@@ -1295,16 +1309,26 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
 
         super.loadAdditional(tag, registries);
         items.clear();
-        ContainerHelper.loadAllItems(tag, items, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag, items, registries, itemsUnread);
         progress = Math.max(0, tag.getInt(NBT_PROGRESS));
         total = Math.max(0, tag.getInt(NBT_TOTAL));
         // Absent means ON: a machine saved before this field existed, or a pasted tag, comes back working.
         enabled = !tag.contains(NBT_ENABLED) || tag.getBoolean(NBT_ENABLED);
         priority = MachinePriority.byId(tag.getString(NBT_PRIORITY));
         storedXp = Math.max(0.0F, tag.getFloat(NBT_XP));
-        filter.fromTag(tag.getList(NBT_FILTER, net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
+        com.blib.api.common.inventory.v1.UnreadItems.loadContainer(
+            filter,
+            tag.getList(NBT_FILTER, net.minecraft.nbt.Tag.TAG_COMPOUND),
+            registries,
+            filterUnread
+        );
         if (tag.contains(NBT_UPGRADES)) {
-            upgrades.fromTag(tag.getList(NBT_UPGRADES, net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
+            com.blib.api.common.inventory.v1.UnreadItems.loadContainer(
+                upgrades,
+                tag.getList(NBT_UPGRADES, net.minecraft.nbt.Tag.TAG_COMPOUND),
+                registries,
+                upgradesUnread
+            );
         } else if (tag.contains(NBT_HUB)) {
             // A machine saved before the upgrade slots: its hub chip moves into the first slot, so nothing is lost.
             var old = new SimpleContainer(1);
@@ -1336,6 +1360,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
 
         // A fluid from a mod since removed reads back as EMPTY rather than failing the load.
         var fluidId = net.minecraft.resources.ResourceLocation.tryParse(tag.getString(NBT_FLUID));
+        unreadFluid = com.human.common.gameplay.fluid.UnreadFluid.keep(tag, NBT_FLUID, NBT_FLUID_AMOUNT);
         var loaded = fluidId == null ? Fluids.EMPTY : BuiltInRegistries.FLUID.get(fluidId);
 
         fluid = FluidContent.of(loaded, Math.min(tag.getInt(NBT_FLUID_AMOUNT), getCapacity()));
@@ -1356,6 +1381,15 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     @Override
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);
+        // Removed-mod entries ride along in the dropped item and come back when it is placed (UnreadItems.carry).
+        com.blib.api.common.inventory.v1.UnreadItems.carry(
+            components,
+            mapWithFluid(
+                java.util.Map.of("itemsUnread", itemsUnread, "upgradesUnread", upgradesUnread, "filterUnread", filterUnread),
+                "unreadFluid",
+                unreadFluid
+            )
+        );
 
         var all = NonNullList.withSize(items.size() + UPGRADE_SLOTS, ItemStack.EMPTY);
         var any = false;
@@ -1398,6 +1432,29 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
     @Override
     protected void applyImplicitComponents(net.minecraft.world.level.block.entity.BlockEntity.@NotNull DataComponentInput input) {
         super.applyImplicitComponents(input);
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "itemsUnread",
+            itemsUnread
+        );
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "upgradesUnread",
+            upgradesUnread
+        );
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "filterUnread",
+            filterUnread
+        );
+        if (
+            com.blib.api.common.inventory.v1.UnreadItems.restoreTag(
+                input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+                "unreadFluid"
+            ) instanceof net.minecraft.nbt.CompoundTag keptFluid
+        ) {
+            unreadFluid = keptFluid;
+        }
 
         var contents = input.get(net.minecraft.core.component.DataComponents.CONTAINER);
 
@@ -1483,7 +1540,7 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
         tag.putBoolean(NBT_KEEP_FLUID, keepFluidOutput);
 
         if (!filter.isEmpty()) {
-            tag.put(NBT_FILTER, filter.createTag(registries));
+            tag.put(NBT_FILTER, com.blib.api.common.inventory.v1.UnreadItems.saveContainer(filter, registries, filterUnread));
         }
     }
 
@@ -1537,7 +1594,26 @@ public class ElectricMachineBlockEntity extends PowerConsumerBlockEntity impleme
         keepFluidOutput = !tag.contains(NBT_KEEP_FLUID) || tag.getBoolean(NBT_KEEP_FLUID);
 
         if (tag.contains(NBT_FILTER)) {
-            filter.fromTag(tag.getList(NBT_FILTER, net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
+            com.blib.api.common.inventory.v1.UnreadItems.loadContainer(
+                filter,
+                tag.getList(NBT_FILTER, net.minecraft.nbt.Tag.TAG_COMPOUND),
+                registries,
+                filterUnread
+            );
         }
+    }
+
+    private static java.util.Map<String, net.minecraft.nbt.Tag> mapWithFluid(
+        java.util.Map<String, net.minecraft.nbt.ListTag> lists,
+        String fluidName,
+        @org.jetbrains.annotations.Nullable net.minecraft.nbt.CompoundTag fluid
+    ) {
+        var all = new java.util.HashMap<String, net.minecraft.nbt.Tag>(lists);
+
+        if (fluid != null) {
+            all.put(fluidName, fluid);
+        }
+
+        return all;
     }
 }

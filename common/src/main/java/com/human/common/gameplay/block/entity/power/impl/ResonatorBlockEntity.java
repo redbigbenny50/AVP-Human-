@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * The resonator: while powered it holds a {@value #RADIUS}-block sphere where xenos are slowed, then put to sleep, and
  * eggs cannot open (the effects are avp_alien's Resonance; this block only pulses). Draws {@value #POWER_PER_TICK} FE a
  * tick from a cable underneath or a bound fuse panel, and pulses once a second. Shift-right-click with the wiring tool
- * shows the sphere.
+ * shows the sphere. Without avp_alien it has nothing to act on, so it draws nothing and stays idle.
  */
 public class ResonatorBlockEntity extends PowerConsumerBlockEntity {
 
@@ -37,9 +37,10 @@ public class ResonatorBlockEntity extends PowerConsumerBlockEntity {
         this.animationDispatcher = new ResonatorAnimationDispatcher();
     }
 
+    /** Nothing to do without avp_alien (no xenos to slow), so it asks for no power then. */
     @Override
     public long getRequestedPower() {
-        return POWER_PER_TICK;
+        return AVPAlien.MOD.isLoaded() ? POWER_PER_TICK : 0L;
     }
 
     /** Power only from a cable underneath (or a fuse panel, which is wireless). */

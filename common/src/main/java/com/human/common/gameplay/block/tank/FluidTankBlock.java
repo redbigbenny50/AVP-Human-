@@ -161,7 +161,8 @@ public class FluidTankBlock extends BaseEntityBlock {
                     controller.getBlockPos().immutable(),
                     controller.getContent(),
                     controller.getWidth() * controller.getWidth() * controller.getHeight(),
-                    controller.hasWindows()
+                    controller.hasWindows(),
+                    controller.unreadFluid()
                 );
             }
         }

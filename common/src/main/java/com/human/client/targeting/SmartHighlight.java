@@ -44,7 +44,10 @@ public final class SmartHighlight {
         return player == null ? null : SmartTargeting.resolve(player.getMainHandItem());
     }
 
-    /** The overlay a marked target is drawn with: red normally, white for the moment after a hit. */
+    /**
+     * The overlay a marked target is drawn with: a light white normally, the vanilla red flash for the moment after a
+     * hit.
+     */
     public static int overlayFor(LivingEntity target) {
         return target.hurtTime > 0 ? HURT_OVERLAY : MARK_OVERLAY;
     }

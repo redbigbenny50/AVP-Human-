@@ -88,10 +88,10 @@ public class PlaceWaterAtFeetAction {
                 // Water there and the marine is close enough: pick it back up.
                 marine.level().setBlock(blockPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 // Add the water bucket back to the marine's inventory.
-                marine.getInventory().addItem(Items.WATER_BUCKET);
+                marine.keepOrDrop(new ItemStack(Items.WATER_BUCKET)); // dropped if it no longer fits
             } else {
                 // Otherwise the water is gone or out of reach: return an empty bucket.
-                marine.getInventory().addItem(Items.BUCKET);
+                marine.keepOrDrop(new ItemStack(Items.BUCKET)); // dropped if it no longer fits
             }
 
             marine.setItemInHand(HAND_TO_USE, ItemStack.EMPTY);

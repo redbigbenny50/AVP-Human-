@@ -18,6 +18,14 @@ public final class GunAccuracyState {
      */
     private static final Map<UUID, State> STATES = new HashMap<>();
 
+    /**
+     * Forgets every shooter when the server stops. A player's UUID is the same in every single-player world, and a shot
+     * stamped with one world's later clock left the gun at full spread in a world whose clock was behind.
+     */
+    public static void clear() {
+        STATES.clear();
+    }
+
     /** Past this many idle ticks a shooter's recoil has fully reset. */
     private static final int RECOVERY_WINDOW_TICKS = 12;
 
@@ -41,7 +49,8 @@ public final class GunAccuracyState {
         var gameTime = shooter.level().getGameTime();
 
         sweepStaleStates(gameTime);
-        var elapsed = Math.max(0L, gameTime - state.lastShotTick);
+        // A last shot in the future (another world's clock) counts as long recovered.
+        var elapsed = state.lastShotTick > gameTime ? Integer.MAX_VALUE : gameTime - state.lastShotTick;
 
         state.spread = Math.max(0.0F, state.spread - (elapsed * profile.recoveryPerTick()));
         if (elapsed > RECOVERY_WINDOW_TICKS) {

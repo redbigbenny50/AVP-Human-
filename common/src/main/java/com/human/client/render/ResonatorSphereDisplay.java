@@ -54,7 +54,8 @@ public final class ResonatorSphereDisplay {
         }
 
         var now = level.getGameTime();
-        SHOWING.values().removeIf(entry -> entry[0] <= now);
+        // An expiry further ahead than a fresh show could set is left from another world with a later clock.
+        SHOWING.values().removeIf(entry -> entry[0] <= now || entry[0] > now + SHOW_TICKS);
 
         if (SHOWING.isEmpty()) {
             return;

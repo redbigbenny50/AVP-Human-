@@ -70,7 +70,7 @@ public class IndustrialFurnaceRecipe extends AbstractCookingRecipe {
         registerMeltingRecipe(Items.CLAY, Items.TERRACOTTA);
 
         // Every strain's resin block cooks to green plastic, the same result as the resin balls' long route. Registered
-        // here rather than in the datagen provider, whose builders only mirror this map for the recipe book. The output
+        // here rather than in the datagen provider, which writes this map's recipes for the recipe book. The output
         // is a lambda because this runs during class init (see registerMeltingRecipe).
         registerMeltingRecipe(
             HumanItemTags.RESIN_BLOCKS,

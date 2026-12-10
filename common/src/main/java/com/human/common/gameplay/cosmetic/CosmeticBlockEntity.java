@@ -293,6 +293,12 @@ public class CosmeticBlockEntity extends BlockEntity {
     /** Head, chest, legs, feet - what is on the armor stand, as worn. Empty on every other design. */
     private final ItemStack[] standArmor = { ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY };
 
+    /**
+     * Saved stand armour whose item no longer exists (its mod was removed), kept as saved and written back unchanged so
+     * putting the mod back brings it back. Not shown or dropped meanwhile.
+     */
+    private final net.minecraft.nbt.ListTag unreadStandArmor = new net.minecraft.nbt.ListTag();
+
     private static final java.util.List<net.minecraft.world.entity.EquipmentSlot> STAND_SLOTS = java.util.List.of(
         net.minecraft.world.entity.EquipmentSlot.HEAD,
         net.minecraft.world.entity.EquipmentSlot.CHEST,
@@ -442,6 +448,9 @@ public class CosmeticBlockEntity extends BlockEntity {
                 list.add(entry);
             }
         }
+        for (var entry : unreadStandArmor) {
+            list.add(entry.copy());
+        }
         if (!list.isEmpty()) {
             tag.put("ArmorStand", list);
         }
@@ -449,13 +458,19 @@ public class CosmeticBlockEntity extends BlockEntity {
 
     private void loadStandArmor(CompoundTag tag, HolderLookup.Provider registries) {
         java.util.Arrays.fill(standArmor, ItemStack.EMPTY);
+        unreadStandArmor.clear();
 
         // Absent on blocks saved before this existed: no armor.
         for (var raw : tag.getList("ArmorStand", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
             var entry = (CompoundTag) raw;
             int i = STAND_SLOTS.indexOf(net.minecraft.world.entity.EquipmentSlot.byName(entry.getString("Slot")));
             if (i >= 0) {
-                standArmor[i] = ItemStack.parse(registries, entry.getCompound("Item")).orElse(ItemStack.EMPTY);
+                var parsed = ItemStack.parse(registries, entry.getCompound("Item"));
+                if (parsed.isPresent()) {
+                    standArmor[i] = parsed.get();
+                } else {
+                    unreadStandArmor.add(entry.copy());
+                }
             }
         }
     }
@@ -469,6 +484,9 @@ public class CosmeticBlockEntity extends BlockEntity {
     public static final int OLD_AQUARIUM_LENGTH = 2;
 
     private final java.util.List<ItemStack> tankFish = new java.util.ArrayList<>();
+
+    /** Saved fish whose item no longer exists, kept and written back unchanged (as {@link #unreadStandArmor}). */
+    private final net.minecraft.nbt.ListTag unreadTankFish = new net.minecraft.nbt.ListTag();
 
     /** The old aquarium's fish, as their buckets (or full nets). Empty on every other design. */
     public java.util.List<ItemStack> tankFish() {
@@ -498,20 +516,30 @@ public class CosmeticBlockEntity extends BlockEntity {
     }
 
     private void saveTankFish(CompoundTag tag, HolderLookup.Provider registries) {
-        if (!tankFish.isEmpty()) {
+        if (!tankFish.isEmpty() || !unreadTankFish.isEmpty()) {
             var list = new net.minecraft.nbt.ListTag();
             for (var fish : tankFish)
                 list.add(fish.save(registries));
+            for (var entry : unreadTankFish)
+                list.add(entry.copy());
             tag.put("AquariumFish", list);
         }
     }
 
     private void loadTankFish(CompoundTag tag, HolderLookup.Provider registries) {
         tankFish.clear();
+        unreadTankFish.clear();
 
         // Absent on blocks saved before this existed: no fish.
         for (var entry : tag.getList("AquariumFish", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
-            ItemStack.parse(registries, entry).filter(s -> !s.isEmpty()).ifPresent(tankFish::add);
+            var parsed = ItemStack.parse(registries, entry);
+            if (parsed.isPresent()) {
+                if (!parsed.get().isEmpty()) {
+                    tankFish.add(parsed.get());
+                }
+            } else {
+                unreadTankFish.add(entry.copy());
+            }
         }
     }
 
@@ -538,10 +566,16 @@ public class CosmeticBlockEntity extends BlockEntity {
     /** True while any burner has food on it - the tick's early-out. */
     private boolean stoveCooking;
 
+    /**
+     * Burner entries whose food is from a removed mod: kept as saved and written back, and the burner stays taken, so
+     * the food is there again if the mod returns.
+     */
+    private final CompoundTag[] stoveUnread = new CompoundTag[STOVE_BURNERS];
+
     /** Puts one raw food on a free burner for {@code cookTicks}; false when all four are taken. */
     public boolean placeStoveFood(ItemStack food, int cookTicks) {
         for (int i = 0; i < STOVE_BURNERS; i++) {
-            if (stoveFood[i].isEmpty()) {
+            if (stoveFood[i].isEmpty() && stoveUnread[i] == null) {
                 stoveFood[i] = food;
                 stoveTime[i] = 0;
                 stoveTotal[i] = Math.max(1, cookTicks);
@@ -629,14 +663,18 @@ public class CosmeticBlockEntity extends BlockEntity {
     }
 
     private void saveStove(CompoundTag tag, HolderLookup.Provider registries) {
-        if (!stoveCooking) {
+        var anyUnread = java.util.Arrays.stream(stoveUnread).anyMatch(java.util.Objects::nonNull);
+
+        if (!stoveCooking && !anyUnread) {
             return;
         }
 
         var list = new net.minecraft.nbt.ListTag();
 
         for (int i = 0; i < STOVE_BURNERS; i++) {
-            if (!stoveFood[i].isEmpty()) {
+            if (stoveFood[i].isEmpty() && stoveUnread[i] != null) {
+                list.add(stoveUnread[i].copy());
+            } else if (!stoveFood[i].isEmpty()) {
                 var entry = new CompoundTag();
                 entry.putInt("Burner", i);
                 entry.putInt("Time", stoveTime[i]);
@@ -651,6 +689,7 @@ public class CosmeticBlockEntity extends BlockEntity {
 
     private void loadStove(CompoundTag tag, HolderLookup.Provider registries) {
         java.util.Arrays.fill(stoveFood, ItemStack.EMPTY);
+        java.util.Arrays.fill(stoveUnread, null);
         stoveCooking = false;
 
         // Absent on blocks saved before this existed, and on any stove with nothing cooking.
@@ -669,6 +708,9 @@ public class CosmeticBlockEntity extends BlockEntity {
                 stoveTime[i] = entry.getInt("Time");
                 stoveTotal[i] = Math.max(1, entry.getInt("Total"));
                 stoveCooking = true;
+            } else if (!entry.getCompound("Food").isEmpty()) {
+                // An item this game can't read (its mod is gone): kept, not erased.
+                stoveUnread[i] = entry.copy();
             }
         }
     }
@@ -692,7 +734,7 @@ public class CosmeticBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
 
         if (hasMounts()) {
-            ContainerHelper.saveAllItems(tag, items, true, registries);
+            com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(tag, items, true, registries, itemsUnread);
         }
 
         if (storage != null && lootTable != null) {
@@ -704,7 +746,7 @@ public class CosmeticBlockEntity extends BlockEntity {
         }
 
         if (storage != null) {
-            tag.put("Storage", storage.createTag(registries));
+            tag.put("Storage", com.blib.api.common.inventory.v1.UnreadItems.saveContainer(storage, registries, storageUnread));
         }
 
         saveTankFish(tag, registries);
@@ -719,6 +761,12 @@ public class CosmeticBlockEntity extends BlockEntity {
         }
     }
 
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag storageUnread = new net.minecraft.nbt.ListTag();
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag itemsUnread = new net.minecraft.nbt.ListTag();
+
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
@@ -728,7 +776,7 @@ public class CosmeticBlockEntity extends BlockEntity {
                 items.set(i, ItemStack.EMPTY);
             }
 
-            ContainerHelper.loadAllItems(tag, items, registries);
+            com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag, items, registries, itemsUnread);
         }
 
         loadTankFish(tag, registries);
@@ -746,7 +794,12 @@ public class CosmeticBlockEntity extends BlockEntity {
 
         if (storage != null && tag.contains("Storage")) {
             storage.clearContent();
-            storage.fromTag(tag.getList("Storage", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
+            com.blib.api.common.inventory.v1.UnreadItems.loadContainer(
+                storage,
+                tag.getList("Storage", net.minecraft.nbt.Tag.TAG_COMPOUND),
+                registries,
+                storageUnread
+            );
         }
 
         if (holotable) {

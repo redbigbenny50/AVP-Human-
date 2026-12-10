@@ -155,13 +155,19 @@ public class CanisterBlockEntity extends BlockEntity implements com.human.common
             tag.putString(NBT_FLUID, BuiltInRegistries.FLUID.getKey(content.fluid()).toString());
             tag.putInt(NBT_AMOUNT, content.amount());
         }
+
+        com.human.common.gameplay.fluid.UnreadFluid.writeBack(tag, unreadFluid, content.isEmpty());
     }
+
+    /** A saved liquid whose mod is not installed, kept until the tank is used (see UnreadFluid). */
+    private @org.jetbrains.annotations.Nullable CompoundTag unreadFluid;
 
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
 
         var id = ResourceLocation.tryParse(tag.getString(NBT_FLUID));
+        unreadFluid = com.human.common.gameplay.fluid.UnreadFluid.keep(tag, NBT_FLUID, NBT_AMOUNT);
 
         // An unknown fluid (its mod removed since the canister was filled) loads as empty rather than failing.
         content = id == null

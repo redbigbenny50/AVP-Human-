@@ -28,6 +28,8 @@ public class HumanReloadListeners {
         // BLib does, so a dedicated server never loads the client class.
         if (com.blib.api.BLibAPI.getDistributionType() == com.blib.api.common.mod.v1.model.DistributionEnvironmentType.CLIENT) {
             REGISTRY.register("sentry_skins", com.human.client.skin.SentrySkins.INSTANCE, PackType.CLIENT_RESOURCES);
+            // Fluid colours and outfit lists come from resource packs, so they are rebuilt after each reload.
+            REGISTRY.register("client_cache_reset", new com.human.client.HumanClientCacheReset(), PackType.CLIENT_RESOURCES);
         }
     }
 }

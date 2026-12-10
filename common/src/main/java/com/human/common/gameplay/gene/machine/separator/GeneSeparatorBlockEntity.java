@@ -19,7 +19,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
@@ -587,7 +586,10 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put(NBT_ITEMS, ContainerHelper.saveAllItems(new CompoundTag(), items.getItems(), true, registries));
+        tag.put(
+            NBT_ITEMS,
+            com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(new CompoundTag(), items.getItems(), true, registries, itemsUnread)
+        );
         tag.putBoolean(NBT_RUNNING, running);
         tag.putInt(NBT_PROGRESS, progress);
         tag.putInt(NBT_RUN_TICKS, runTicks);
@@ -596,12 +598,20 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
         tag.putBoolean(NBT_AUTO, autoStart);
     }
 
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag itemsUnread = new net.minecraft.nbt.ListTag();
+
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
         if (tag.contains(NBT_ITEMS)) {
             items.clearContent();
-            ContainerHelper.loadAllItems(tag.getCompound(NBT_ITEMS), items.getItems(), registries);
+            com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(
+                tag.getCompound(NBT_ITEMS),
+                items.getItems(),
+                registries,
+                itemsUnread
+            );
         }
         running = tag.getBoolean(NBT_RUNNING);
         progress = tag.getInt(NBT_PROGRESS);
@@ -634,12 +644,19 @@ public class GeneSeparatorBlockEntity extends PowerConsumerBlockEntity {
     @Override
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);
+        // Removed-mod entries ride along in the dropped item and come back when it is placed (UnreadItems.carry).
+        com.blib.api.common.inventory.v1.UnreadItems.carry(components, java.util.Map.of("itemsUnread", itemsUnread));
         com.human.common.gameplay.storage.KeptContents.collect(components, items);
     }
 
     @Override
     protected void applyImplicitComponents(net.minecraft.world.level.block.entity.BlockEntity.@NotNull DataComponentInput input) {
         super.applyImplicitComponents(input);
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            input.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "itemsUnread",
+            itemsUnread
+        );
         com.human.common.gameplay.storage.KeptContents.apply(input.get(net.minecraft.core.component.DataComponents.CONTAINER), items);
     }
 

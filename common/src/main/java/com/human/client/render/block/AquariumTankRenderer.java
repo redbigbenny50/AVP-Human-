@@ -51,6 +51,8 @@ public class AquariumTankRenderer implements BlockEntityRenderer<AquariumTankBlo
 
     private final Map<AquariumTankBlockEntity, AquariumFishSwim> swims = new WeakHashMap<>();
 
+    private java.lang.ref.WeakReference<net.minecraft.world.level.Level> cachedFor = new java.lang.ref.WeakReference<>(null);
+
     public AquariumTankRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override
@@ -64,6 +66,14 @@ public class AquariumTankRenderer implements BlockEntityRenderer<AquariumTankBlo
     ) {
         if (!tank.isMaster() || tank.getLevel() == null) {
             return;
+        }
+
+        // The cached swims hold display fish made in the tank's world, which keeps their tank (the key) reachable, so
+        // the weak maps never let go: after leaving a world they held it in memory. They start over in a new world.
+        if (cachedFor.get() != tank.getLevel()) {
+            cachedFor = new java.lang.ref.WeakReference<>(tank.getLevel());
+            swims.clear();
+            layouts.clear();
         }
 
         var mc = Minecraft.getInstance();

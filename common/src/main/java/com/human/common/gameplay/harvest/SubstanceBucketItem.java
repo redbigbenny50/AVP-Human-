@@ -35,10 +35,12 @@ public class SubstanceBucketItem extends Item {
 
     public static final int ITEMS_PER_BUCKET = 9;
 
-    /** Item → the block 9 of it pack into (or none), found from the crafting recipes. Per recipe-manager session. */
-    private static final Map<Item, Block> PACKED_BLOCK = new ConcurrentHashMap<>();
-
-    private static @Nullable Object packedFor;
+    /**
+     * Per recipe set: item → the block 9 of it pack into (or none), found from the crafting recipes. Weak keys, so an
+     * old recipe set goes with its world.
+     */
+    private static final Map<Object, Map<Item, Block>> PACKED_BLOCK =
+        java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     public SubstanceBucketItem(Properties properties) {
         super(properties);
@@ -130,13 +132,12 @@ public class SubstanceBucketItem extends Item {
             return null;
         }
 
+        // One cache per recipe set (the client's and the integrated server's are different), so the two threads no
+        // longer clear each other's answers; a /reload brings a new recipe set and with it a fresh cache.
         var recipes = level.getRecipeManager();
-        if (packedFor != recipes) {
-            PACKED_BLOCK.clear();
-            packedFor = recipes;
-        }
+        var cache = PACKED_BLOCK.computeIfAbsent(recipes.getRecipes(), key -> new ConcurrentHashMap<>());
 
-        var cached = PACKED_BLOCK.get(item);
+        var cached = cache.get(item);
         if (cached != null) {
             return cached == net.minecraft.world.level.block.Blocks.AIR ? null : cached;
         }
@@ -147,7 +148,7 @@ public class SubstanceBucketItem extends Item {
             .orElse(ItemStack.EMPTY);
         var block = result.getCount() == 1 && result.getItem() instanceof BlockItem blockItem ? blockItem.getBlock() : null;
 
-        PACKED_BLOCK.put(item, block == null ? net.minecraft.world.level.block.Blocks.AIR : block);
+        cache.put(item, block == null ? net.minecraft.world.level.block.Blocks.AIR : block);
         return block;
     }
 

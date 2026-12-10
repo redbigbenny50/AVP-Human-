@@ -202,6 +202,7 @@ public class Human {
         MOD.events().postLevelTick().register(Human::tickNukeAshPlacement);
         MOD.events().postLevelTick().register(Human::tickPowerSystem);
         MOD.events().postLevelTick().register(NuclearExplosionUtil::resumeUnfinishedExplosions);
+        MOD.events().postLevelTick().register(com.human.common.gameplay.block.tank.FluidTankBlockEntity::flushSyncs);
         MOD.events().postLevelTick().register(com.human.common.gameplay.freeze.FrozenSolid::tickLevel);
         // Re-forms multiblocks a rotated structure placed, once all their blocks are loaded.
         MOD.events().postLevelTick().register(com.human.common.gameplay.worldgen.structure.StructureReforms::tick);
@@ -233,9 +234,17 @@ public class Human {
         // in
         // memory for the rest of the session.
         MOD.events().onServerStopped().register(server -> com.human.common.gameplay.power.PowerSystem.clear());
+        MOD.events().onServerStopped().register(server -> com.human.common.gameplay.quarry.QuarryDigSeal.clearAll());
+        MOD.events().onServerStopped().register(server -> com.human.common.gameplay.block.tank.FluidTankBlockEntity.clearPendingSyncs());
         MOD.events().onServerStopped().register(server -> {
             com.human.common.gameplay.entity.living.human.soldier.HumanFactionRelations.clear();
             com.human.common.gameplay.item.CaptureCordTether.clear();
+            com.human.common.gameplay.worldgen.structure.StructureReforms.clear();
+            com.human.common.gameplay.fluid.pipe.FluidPipeSystem.clear();
+            com.human.common.gameplay.item.pipe.ItemPipeSystem.clear();
+            com.human.common.gameplay.item.gun.attack.projectile.ChemBlastGunAttackAction.clear();
+            com.human.common.gameplay.item.gun.GunAccuracyState.clear();
+            com.human.util.NuclearExplosionUtil.forgetServer();
         });
         MOD.events().onServerStopped().register(server -> com.human.common.gameplay.gene.machine.storage.GeneStorageNetwork.clear());
         MOD.events().onServerStarting().register(Human::injectVillagerGifts);

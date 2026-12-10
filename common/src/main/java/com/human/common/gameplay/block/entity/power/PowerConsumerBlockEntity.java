@@ -108,8 +108,10 @@ public abstract class PowerConsumerBlockEntity extends PowerNodeBlockEntity impl
     }
 
     /**
-     * Placed by a structure: the link follows the panel when it is part of the same structure and is dropped otherwise,
-     * since a link to a spot that never loads would leave this device unpowered for good.
+     * Placed by a structure: the link turns with the structure, so a panel placed with it stays linked. A link saved
+     * from an older world position is kept only when that panel was inside the saved structure; a link saved as an
+     * offset is always kept, even if the panel was not saved with the structure (then it points at an empty spot and
+     * the device stays unpowered until it is bound again).
      */
     @Override
     public void onStructurePlaced(net.minecraft.world.level.block.Mirror mirror, net.minecraft.world.level.block.Rotation rotation) {

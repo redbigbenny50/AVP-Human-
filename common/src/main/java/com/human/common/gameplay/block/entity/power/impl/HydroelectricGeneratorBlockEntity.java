@@ -106,6 +106,13 @@ public class HydroelectricGeneratorBlockEntity extends PowerNodeBlockEntity impl
         return blockState.getValue(HydroelectricGeneratorBlock.FACING).getClockWise();
     }
 
+    /** Client only, for the renderer: when the end plates were last worked out, and the answers. Not saved. */
+    public long platesCheckedAt = Long.MIN_VALUE;
+
+    public boolean leftPlateJoined;
+
+    public boolean rightPlateJoined;
+
     /** True when the neighbour is another section of the SAME wheel: same block, same facing. */
     public static boolean isSection(BlockGetter level, BlockPos pos, BlockState reference) {
         var state = level.getBlockState(pos);

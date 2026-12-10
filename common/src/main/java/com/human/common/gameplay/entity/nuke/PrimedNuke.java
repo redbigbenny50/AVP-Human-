@@ -1,6 +1,5 @@
 package com.human.common.gameplay.entity.nuke;
 
-import com.blib.api.common.server.v1.ServerScheduler;
 import com.human.common.property.HumanProperties;
 import com.human.common.property.HumanPropertyAccess;
 import com.human.common.registry.init.HumanBlocks;
@@ -21,8 +20,6 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
-
-import java.time.Duration;
 
 public class PrimedNuke extends Entity {
 
@@ -96,33 +93,45 @@ public class PrimedNuke extends Entity {
         return 0.04;
     }
 
+    /**
+     * Ticks between the fuse running out and the blast (one second). The entity stays, frozen in place and not drawn,
+     * until then: it used to be discarded at once with the blast queued, so a save and quit (or a crash) in that second
+     * lost the nuke. Its fuse, now below zero, is saved, so a reload goes on counting.
+     */
+    private static final int DETONATION_DELAY_TICKS = 20;
+
     @Override
     public void tick() {
-        applyGravity();
-        move(MoverType.SELF, getDeltaMovement());
-        setDeltaMovement(getDeltaMovement().scale(0.98));
-
         var level = level();
         var fuseValue = getFuse() - 1;
+
+        if (fuseValue >= 0) {
+            applyGravity();
+            move(MoverType.SELF, getDeltaMovement());
+            setDeltaMovement(getDeltaMovement().scale(0.98));
+        }
 
         setFuse(fuseValue);
 
         if (fuseValue <= 0 && !level.isClientSide && level instanceof ServerLevel serverLevel) {
-            if (isNukeEnabled(serverLevel)) {
-                ServerScheduler.schedule(() -> {
-                    var explosion = NuclearExplosionUtil.createNuclearExplosion(
-                        serverLevel,
-                        blockPosition().getCenter(),
-                        NuclearExplosionUtil.RADIUS,
-                        NuclearExplosionUtil.MAX_KNOCKBACK
-                    );
-
-                    explosion.explode();
-                }, Duration.ofSeconds(1));
+            if (!isNukeEnabled(serverLevel)) {
+                discard();
+                return;
             }
 
-            discard();
-        } else if (tickCount % 20 == 0) {
+            if (fuseValue <= -DETONATION_DELAY_TICKS) {
+                discard();
+
+                var explosion = NuclearExplosionUtil.createNuclearExplosion(
+                    serverLevel,
+                    blockPosition().getCenter(),
+                    NuclearExplosionUtil.RADIUS,
+                    NuclearExplosionUtil.MAX_KNOCKBACK
+                );
+
+                explosion.explode();
+            }
+        } else if (fuseValue > 0 && tickCount % 20 == 0) {
             // TODO: Change to custom sound
             level.playSound(null, blockPosition(), SoundEvents.SMOKER_SMOKE, SoundSource.BLOCKS, 1.0F, 1.0F);
         }

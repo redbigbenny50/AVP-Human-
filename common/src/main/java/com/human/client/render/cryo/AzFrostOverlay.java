@@ -2,12 +2,9 @@ package com.human.client.render.cryo;
 
 import com.blib.api.client.render.v1.AzRendererPipelineContext;
 import com.human.HumanResources;
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import org.joml.Matrix4f;
 
 import java.util.function.Function;
 
@@ -51,11 +48,6 @@ public final class AzFrostOverlay {
         var baseTexture = pipeline.config().textureLocation(context.currentEntity(), context.animatable());
         var scale = FrostTextureScale.forEntity(baseTexture, Function.identity());
         var type = RenderType.entityTranslucent(TEXTURE);
-        var scaling = scale != 1.0F;
-
-        if (scaling) {
-            RenderSystem.setTextureMatrix(new Matrix4f().scale(scale, scale, 1.0F));
-        }
 
         var previousType = context.renderType();
         var previousConsumer = context.vertexConsumer();
@@ -64,7 +56,10 @@ public final class AzFrostOverlay {
 
         context.setRenderType(type);
         context.setRenderColor(FROST_COLOUR);
-        context.setVertexConsumer(context.multiBufferSource().getBuffer(type));
+        // One density on every mob: coordinates scaled on the way in (see ScaledUvVertexConsumer).
+        context.setVertexConsumer(
+            com.blib.api.client.render.v1.ScaledUvVertexConsumer.of(context.multiBufferSource().getBuffer(type), scale)
+        );
         context.setSkipFlatCubes(true);
         frostPass = true;
 
@@ -78,13 +73,5 @@ public final class AzFrostOverlay {
         context.setSkipFlatCubes(previousSkipFlatCubes);
         context.setRenderType(previousType);
         context.setVertexConsumer(previousConsumer);
-
-        if (scaling) {
-            if (context.multiBufferSource() instanceof MultiBufferSource.BufferSource source) {
-                source.endBatch(type);
-            }
-
-            RenderSystem.resetTextureMatrix();
-        }
     }
 }

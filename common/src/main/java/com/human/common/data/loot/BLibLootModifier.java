@@ -1,7 +1,6 @@
 package com.human.common.data.loot;
 
 import com.human.mixin.MixinLootContext_Accessor;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -55,7 +54,16 @@ public class BLibLootModifier {
     }
 
     public List<ItemStack> roll(ResourceLocation resourceLocation, LootContext lootContext) {
-        return roll(ResourceKey.create(Registries.LOOT_TABLE, resourceLocation), lootContext);
+        // Runs on every loot roll (each block broken, each mob killed). Matching the id against the one to three
+        // targets
+        // directly skips building and interning a new key each time; the result is the same.
+        for (var target : injectionTargets) {
+            if (target.location().equals(resourceLocation)) {
+                return lootTable.getRandomItems(((MixinLootContext_Accessor) lootContext).getParams());
+            }
+        }
+
+        return List.of();
     }
 
     public List<ItemStack> roll(ResourceKey<LootTable> key, LootContext lootContext) {

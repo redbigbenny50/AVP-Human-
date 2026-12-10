@@ -448,6 +448,8 @@ public final class CosmeticFunctions {
         if (design == CosmeticDesign.DECONTAMINATION_SHOWER) {
             if (!level.isClientSide) {
                 var cleaned = player.removeEffect(HumanMobEffects.getRadiationHolder());
+                // The stored exposure too, or the effect comes straight back from it.
+                ((com.human.common.model.RadiationExposure) player).avp_human$setRadiationExposure(0);
                 sound(level, pos, SoundEvents.BUCKET_EMPTY, 0.8F, 1.3F);
                 player.displayClientMessage(
                     Component.translatable(cleaned ? "message.avp_human.cosmetic.decon_clean" : "message.avp_human.cosmetic.decon_nothing"),

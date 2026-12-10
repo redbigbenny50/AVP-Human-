@@ -928,13 +928,19 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
         tag.putInt(NBT_BUFFER, buffer.isEmpty() ? 0 : buffer.amount());
 
         tag.putDouble(NBT_DEBT, fuelDebt);
-        tag.put("hub", hub.createTag(registries));
-        tag.put("batteries", batteries.createTag(registries));
+        tag.put("hub", com.blib.api.common.inventory.v1.UnreadItems.saveContainer(hub, registries, hubUnread));
+        tag.put("batteries", com.blib.api.common.inventory.v1.UnreadItems.saveContainer(batteries, registries, batteriesUnread));
 
         var log = new net.minecraft.nbt.ListTag();
         log.addAll(events);
         tag.put(NBT_EVENTS, log);
     }
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag hubUnread = new net.minecraft.nbt.ListTag();
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag batteriesUnread = new net.minecraft.nbt.ListTag();
 
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
@@ -960,17 +966,32 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
         fuelDebt = tag.getDouble(NBT_DEBT);
 
         if (tag.contains("hub")) {
-            hub.fromTag(tag.getList("hub", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
+            com.blib.api.common.inventory.v1.UnreadItems.loadContainer(
+                hub,
+                tag.getList("hub", net.minecraft.nbt.Tag.TAG_COMPOUND),
+                registries,
+                hubUnread
+            );
         }
 
         if (tag.contains("batteries")) {
-            batteries.fromTag(tag.getList("batteries", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
+            com.blib.api.common.inventory.v1.UnreadItems.loadContainer(
+                batteries,
+                tag.getList("batteries", net.minecraft.nbt.Tag.TAG_COMPOUND),
+                registries,
+                batteriesUnread
+            );
         }
     }
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.@NotNull Builder components) {
         super.collectImplicitComponents(components);
+        // Removed-mod entries ride along in the dropped item and come back when it is placed (UnreadItems.carry).
+        com.blib.api.common.inventory.v1.UnreadItems.carry(
+            components,
+            java.util.Map.of("hubUnread", hubUnread, "batteriesUnread", batteriesUnread)
+        );
 
         if (!buffer.isEmpty()) {
             components.set(HumanDataComponents.FLUID_CONTENT.get(), buffer);
@@ -992,6 +1013,16 @@ public class CryotubeControllerBlockEntity extends PowerConsumerBlockEntity impl
     @Override
     protected void applyImplicitComponents(BlockEntity.@NotNull DataComponentInput componentInput) {
         super.applyImplicitComponents(componentInput);
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            componentInput.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "hubUnread",
+            hubUnread
+        );
+        com.blib.api.common.inventory.v1.UnreadItems.restore(
+            componentInput.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            "batteriesUnread",
+            batteriesUnread
+        );
 
         var content = componentInput.get(HumanDataComponents.FLUID_CONTENT.get());
 

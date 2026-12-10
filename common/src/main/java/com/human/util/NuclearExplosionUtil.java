@@ -76,6 +76,12 @@ public class NuclearExplosionUtil {
 
     private static MinecraftServer resumeGuardServer;
 
+    /** Drops the server reference when it stops, so a closed single-player world is not kept in memory. */
+    public static void forgetServer() {
+        resumeGuardServer = null;
+        RESUMED_DIMENSIONS.clear();
+    }
+
     public static Explosion createNuclearExplosion(ServerLevel level, Vec3 center, int radius, int maxKnockback) {
         return createNuclearExplosion(level, center, radius, maxKnockback, UUID.randomUUID());
     }
@@ -111,7 +117,9 @@ public class NuclearExplosionUtil {
 
                 for (var entity : entities) {
                     var distance = entity.distanceToSqr(center);
-                    var damage = ExplosionUtil.computeDamage(radius, 5, 1000, distance);
+                    // computeDamage wants blocks, not blocks squared: squared, everything past sqrt(radius) blocks took
+                    // the 5-damage floor.
+                    var damage = ExplosionUtil.computeDamage(radius, 5, 1000, Math.sqrt(distance));
 
                     if (AVPAlien.MOD.isLoaded() && entity instanceof Alien alien) {
                         // Aberrants are the one strain radiation can hurt, so the blast kills them instead of
@@ -239,6 +247,11 @@ public class NuclearExplosionUtil {
 
                 savedData.forget(pendingExplosion.id());
             }
+        }
+
+        // Craters whose water was still being drained (the drain only lived in the scheduler, so it stopped for good).
+        for (var drain : savedData.pendingDrains()) {
+            com.human.common.gameplay.explosion.nuke.NuclearCraterDrainer.resume(serverLevel, drain);
         }
     }
 

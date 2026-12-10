@@ -49,6 +49,11 @@ public final class StructureReforms {
 
     private static final Map<ResourceKey<Level>, Set<Long>> PENDING = new ConcurrentHashMap<>();
 
+    /** Forgets queued checks when the server stops; they are positions in the world that stopped. */
+    public static void clear() {
+        PENDING.clear();
+    }
+
     private StructureReforms() {}
 
     /** Queues a block that has just joined a live world or had its data replaced, if it has anything to check. */

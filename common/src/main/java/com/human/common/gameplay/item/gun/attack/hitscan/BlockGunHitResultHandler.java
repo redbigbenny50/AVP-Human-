@@ -65,7 +65,10 @@ public class BlockGunHitResultHandler {
                 || (gunAttackConfig.shooter() instanceof net.minecraft.world.entity.Mob
                     && !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))
                 || (gunAttackConfig.shooter() instanceof Player player
-                    && !Human.MOD.events().preBlockBreak().dispatcher().invoke(level, player, blockPos, blockState))
+                    // Asked as a question: a real break event here took the facade cover off a covered pipe per bullet.
+                    && !com.blib.api.common.block.v1.BlockBreakQuery.ask(
+                        () -> Human.MOD.events().preBlockBreak().dispatcher().invoke(level, player, blockPos, blockState)
+                    ))
         ) {
             return;
         }

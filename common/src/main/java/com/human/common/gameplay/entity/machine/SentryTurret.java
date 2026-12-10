@@ -203,6 +203,11 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
         }
     };
 
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag loadoutUnread = new net.minecraft.nbt.ListTag();
+
+    private final net.minecraft.nbt.ListTag batteryUnread = new net.minecraft.nbt.ListTag();
+
     /** What it shoots; unconfigured, monsters only (the filter's own default). Saved on the turret. */
     private com.human.common.gameplay.entity.living.human.marine.sentry.SentryTargetFilter targetFilter =
         new com.human.common.gameplay.entity.living.human.marine.sentry.SentryTargetFilter();
@@ -323,6 +328,12 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
             tickPower();
 
             if (!hasShotPower()) {
+                // A camera session ends with the power: only the manual tick could end it, and that never ran, so the
+                // player stayed on the camera and its chunk ticket stayed (a disconnect then leaked both).
+                if (controller != null) {
+                    stopControl();
+                }
+
                 animDispatcher.unpowered();
                 return;
             } else if (getTarget() == null) {
@@ -451,8 +462,20 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
         this.fireCooldown = compound.getInt(FIRE_COOLDOWN_KEY);
         this.energy = Math.clamp(compound.getLong(ENERGY_KEY), 0L, CAPACITY);
         this.fusePanel = compound.contains(FUSE_PANEL_KEY) ? BlockPos.of(compound.getLong(FUSE_PANEL_KEY)) : null;
-        battery.fromTag(compound.getList(BATTERY_KEY, net.minecraft.nbt.Tag.TAG_COMPOUND), registryAccess());
-        loadout.fromTag(compound.getList(LOADOUT_KEY, net.minecraft.nbt.Tag.TAG_COMPOUND), registryAccess());
+        // With slot indices, so cards, skin, network card and lens come back in their own slots (older saves had none
+        // and are sorted back by each slot's rules), and items from a removed mod are kept rather than deleted.
+        com.blib.api.common.inventory.v1.UnreadItems.loadContainer(
+            battery,
+            compound.getList(BATTERY_KEY, net.minecraft.nbt.Tag.TAG_COMPOUND),
+            registryAccess(),
+            batteryUnread
+        );
+        com.blib.api.common.inventory.v1.UnreadItems.loadContainer(
+            loadout,
+            compound.getList(LOADOUT_KEY, net.minecraft.nbt.Tag.TAG_COMPOUND),
+            registryAccess(),
+            loadoutUnread
+        );
 
         if (compound.contains(FILTER_KEY)) {
             targetFilter = com.human.common.gameplay.entity.living.human.marine.sentry.SentryTargetFilter.load(
@@ -480,8 +503,8 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
             compound.putLong(FUSE_PANEL_KEY, fusePanel.asLong());
         }
 
-        compound.put(BATTERY_KEY, battery.createTag(registryAccess()));
-        compound.put(LOADOUT_KEY, loadout.createTag(registryAccess()));
+        compound.put(BATTERY_KEY, com.blib.api.common.inventory.v1.UnreadItems.saveContainer(battery, registryAccess(), batteryUnread));
+        compound.put(LOADOUT_KEY, com.blib.api.common.inventory.v1.UnreadItems.saveContainer(loadout, registryAccess(), loadoutUnread));
         compound.put(FILTER_KEY, targetFilter.save());
         compound.putInt(HEAT_KEY, heat);
         compound.putInt(REDSTONE_KEY, redstoneMode.ordinal());
@@ -566,7 +589,7 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
             return InteractionResult.SUCCESS;
         }
 
-        var isOwner = getOwner() != null && getOwner().is(player);
+        var isOwner = ownerUUID != null && ownerUUID.equals(player.getUUID());
 
         // Picking the turret up needs a sneak; a plain right-click is for checking its status, which must never pocket
         // it
@@ -644,6 +667,18 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
         var settings = new CompoundTag();
         settings.put(FILTER_KEY, targetFilter.save());
         settings.putInt(REDSTONE_KEY, redstoneMode.ordinal());
+
+        // Items from a removed mod ride along in the item too, so picking the turret up does not lose them.
+        if (!loadoutUnread.isEmpty()) {
+            settings.put(LOADOUT_KEY, loadoutUnread.copy());
+            loadoutUnread.clear();
+        }
+
+        if (!batteryUnread.isEmpty()) {
+            settings.put(BATTERY_KEY, batteryUnread.copy());
+            batteryUnread.clear();
+        }
+
         stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(settings));
 
         loadout.setChanged();
@@ -673,6 +708,10 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
                 settings.getCompound(FILTER_KEY)
             );
             redstoneMode = com.human.common.gameplay.machine.MachineUpgrades.RedstoneMode.byOrdinal(settings.getInt(REDSTONE_KEY));
+            loadoutUnread.clear();
+            loadoutUnread.addAll(settings.getList(LOADOUT_KEY, net.minecraft.nbt.Tag.TAG_COMPOUND));
+            batteryUnread.clear();
+            batteryUnread.addAll(settings.getList(BATTERY_KEY, net.minecraft.nbt.Tag.TAG_COMPOUND));
         }
 
         recountLoadout();
@@ -713,8 +752,9 @@ public class SentryTurret extends Mob implements TraceableEntity, net.minecraft.
 
     /** Whether {@code player} may change this turret's settings - its owner, or anyone if it has none. */
     public boolean canConfigure(Player player) {
-        var owner = getOwner();
-        return owner == null || owner.is(player);
+        // By the stored id, not the loaded entity: with the owner logged off or out of range the lookup found nothing
+        // and anyone could change the turret or take its camera.
+        return ownerUUID == null || ownerUUID.equals(player.getUUID());
     }
 
     @Override

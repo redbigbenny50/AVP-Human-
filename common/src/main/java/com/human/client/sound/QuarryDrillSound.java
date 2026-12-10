@@ -34,6 +34,13 @@ public class QuarryDrillSound extends AbstractTickableSoundInstance {
 
     private static final Map<QuarryTerminalBlockEntity, Map<Part, QuarryDrillSound>> PLAYING = new WeakHashMap<>();
 
+    private static java.lang.ref.WeakReference<net.minecraft.world.level.Level> lastLevel = new java.lang.ref.WeakReference<>(null);
+
+    private static int pruneCounter;
+
+    /** Calls to {@link #ensure} between prunes of finished entries (it runs every frame per drawn quarry). */
+    private static final int PRUNE_INTERVAL = 200;
+
     private final QuarryTerminalBlockEntity terminal;
 
     private final Part part;
@@ -61,12 +68,33 @@ public class QuarryDrillSound extends AbstractTickableSoundInstance {
      * Called by the quarry's renderer every frame: starts each loop this quarry should be playing and is not yet.
      */
     public static void ensure(QuarryTerminalBlockEntity terminal) {
+        // Each sound holds its terminal, the map's own key, so the weak map never let go of one: every terminal ever
+        // drawn, and with it the old client world after leaving, stayed in memory. Entries for terminals that are gone
+        // are dropped here, and the whole map when the world changes.
+        var level = terminal.getLevel();
+
+        if (level != lastLevel.get()) {
+            PLAYING.clear();
+            lastLevel = new java.lang.ref.WeakReference<>(level);
+        }
+
+        if (++pruneCounter >= PRUNE_INTERVAL) {
+            pruneCounter = 0;
+            PLAYING.entrySet()
+                .removeIf(
+                    entry -> entry.getKey().isRemoved()
+                        || entry.getValue().values().stream().allMatch(QuarryDrillSound::isStopped)
+                );
+        }
+
         var sounds = PLAYING.computeIfAbsent(terminal, key -> new EnumMap<>(Part.class));
 
         for (var part : Part.values()) {
             var playing = sounds.get(part);
 
-            if (playing != null && !playing.isStopped()) {
+            // A loop the sound engine refused (out of channels) or dropped (a sound reload) never stops itself, so the
+            // engine's own view decides; otherwise that part stayed silent for good.
+            if (playing != null && !playing.isStopped() && Minecraft.getInstance().getSoundManager().isActive(playing)) {
                 continue;
             }
 

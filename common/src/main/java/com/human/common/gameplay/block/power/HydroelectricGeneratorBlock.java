@@ -22,8 +22,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * One section of a hydroelectric wheel. Water can flow from the front or back, and sections can sit right next to each
- * other. Only the centre cube is solid on purpose: water flows through the blades and players can pass; the renderer's
- * bounding box covers the visual overhang.
+ * other. The block is a full solid cube (shape and collision); the renderer's bounding box covers the visual overhang
+ * of the blades.
  */
 public class HydroelectricGeneratorBlock extends PowerNodeEntityBlock<HydroelectricGeneratorBlockEntity> {
 

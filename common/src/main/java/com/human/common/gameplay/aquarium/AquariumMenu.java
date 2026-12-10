@@ -31,7 +31,8 @@ public class AquariumMenu extends AbstractContainerMenu {
 
     public static final int FISH_ROWS = 2;
 
-    // Data: 0 decor capacity, 1 fish capacity, 2 decor scroll row, 3 fish scroll row, 4-6 tank size
+    // Data: 0 decor capacity, 1 fish capacity, 2 decor scroll row, 3 fish scroll row, 4-6 tank size, 7 decor count,
+    // 8 fish count (counted on the server: the client only has the scrolled-to slots up to date)
     private final ContainerData data;
 
     private final Container container;
@@ -40,7 +41,7 @@ public class AquariumMenu extends AbstractContainerMenu {
 
     /** Client side: the contents arrive through slot sync, the numbers through data slots. */
     public AquariumMenu(int id, Inventory inventory) {
-        this(id, inventory, new SimpleContainer(DECOR_MAX + FISH_MAX), new SimpleContainerData(7), BlockPos.ZERO);
+        this(id, inventory, new SimpleContainer(DECOR_MAX + FISH_MAX), new SimpleContainerData(9), BlockPos.ZERO);
     }
 
     /** Server side, for one tank. */
@@ -59,6 +60,8 @@ public class AquariumMenu extends AbstractContainerMenu {
                     case 4 -> tank.sizeX();
                     case 5 -> tank.sizeY();
                     case 6 -> tank.sizeZ();
+                    case 7 -> tank.decorCount();
+                    case 8 -> tank.fishCount();
                     default -> 0;
                 };
             }
@@ -73,7 +76,7 @@ public class AquariumMenu extends AbstractContainerMenu {
 
             @Override
             public int getCount() {
-                return 7;
+                return 9;
             }
         };
         return new AquariumMenu(id, inventory, new TankView(tank), data, tank.getBlockPos());
@@ -138,19 +141,11 @@ public class AquariumMenu extends AbstractContainerMenu {
     }
 
     public int decorCount() {
-        var n = 0;
-        for (int i = 0; i < DECOR_MAX; i++)
-            if (!container.getItem(i).isEmpty())
-                n++;
-        return n;
+        return data.get(7);
     }
 
     public int fishCount() {
-        var n = 0;
-        for (int i = 0; i < FISH_MAX; i++)
-            if (!container.getItem(DECOR_MAX + i).isEmpty())
-                n++;
-        return n;
+        return data.get(8);
     }
 
     public static int maxScroll(int capacity, int rows) {

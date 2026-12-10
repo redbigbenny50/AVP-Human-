@@ -24,7 +24,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -39,7 +38,8 @@ public abstract class MixinLivingEntity_GeneCarrier extends Entity implements Ge
 
     /** Phase Step (advanced): game time of the last blink. */
     @Unique
-    private long avp_human$lastPhaseStep = Long.MIN_VALUE;
+    private long avp_human$lastPhaseStep = Long.MIN_VALUE / 2; // halved: now - MIN_VALUE overflows and the gene never
+                                                               // fired
 
     public MixinLivingEntity_GeneCarrier(EntityType<?> entityType, Level level) {
         super(entityType, level);
@@ -81,22 +81,24 @@ public abstract class MixinLivingEntity_GeneCarrier extends Entity implements Ge
         }
     }
 
-    @ModifyVariable(
-        method = "hurt",
-        at = @At(value = "HEAD"),
-        index = 2,
-        argsOnly = true
-    )
-    private float avp_human$hurt(float originalDamage, DamageSource damageSource) {
-        // Apply resistance modifiers to the damage value.
-        return GeneResistanceHurtUtil.applyResistancesToDamage(this, damageSource, originalDamage);
-    }
+    /**
+     * Gene resistance scales the hit before anything else in hurt sees it. A hit the genes turn into nothing is no hit
+     * at all (no flinch, no knockback). A hit that was zero to begin with still lands: cancelling every zero-damage
+     * hurt stopped snowballs and eggs knocking anything back, and swallowed other mods' zero-damage hits.
+     */
+    @com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod(method = "hurt")
+    private boolean avp_human$hurt(
+        DamageSource damageSource,
+        float damage,
+        com.llamalad7.mixinextras.injector.wrapoperation.Operation<Boolean> original
+    ) {
+        var resisted = GeneResistanceHurtUtil.applyResistancesToDamage(this, damageSource, damage);
 
-    @Inject(at = @At("HEAD"), method = "hurt", cancellable = true)
-    public void avp_human$hurt(DamageSource damageSource, float damage, CallbackInfoReturnable<Boolean> cir) {
-        if (damage == 0) {
-            cir.cancel();
+        if (damage > 0.0F && resisted <= 0.0F) {
+            return false;
         }
+
+        return original.call(damageSource, resisted);
     }
 
     @Inject(at = @At("HEAD"), method = "hurt", cancellable = true)

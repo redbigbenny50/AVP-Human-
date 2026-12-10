@@ -297,9 +297,12 @@ public class AlternatorBlockEntity extends GearboxBlockEntity implements PowerNo
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         tag.putLong(NBT_STORED, stored);
-        tag.put(NBT_UPGRADES, upgrades.createTag(registries));
+        tag.put(NBT_UPGRADES, com.blib.api.common.inventory.v1.UnreadItems.saveContainer(upgrades, registries, upgradesUnread));
         tag.putInt(NBT_REDSTONE, redstoneMode.ordinal());
     }
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag upgradesUnread = new net.minecraft.nbt.ListTag();
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
@@ -312,7 +315,12 @@ public class AlternatorBlockEntity extends GearboxBlockEntity implements PowerNo
 
             try {
                 upgrades.clearContent();
-                upgrades.fromTag(tag.getList(NBT_UPGRADES, Tag.TAG_COMPOUND), registries);
+                com.blib.api.common.inventory.v1.UnreadItems.loadContainer(
+                    upgrades,
+                    tag.getList(NBT_UPGRADES, Tag.TAG_COMPOUND),
+                    registries,
+                    upgradesUnread
+                );
             } finally {
                 loading = false;
             }

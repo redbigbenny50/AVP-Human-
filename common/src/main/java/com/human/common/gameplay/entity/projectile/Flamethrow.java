@@ -109,6 +109,14 @@ public class Flamethrow extends ThrowableProjectile {
             entity.invulnerableTime = 0;
         });
 
+        // A marine's flame lights no blocks with mobGriefing off; a player's still does.
+        if (
+            !(getOwner() instanceof net.minecraft.world.entity.player.Player)
+                && !level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING)
+        ) {
+            return;
+        }
+
         BFS.traverse(
             originPos,
             pos -> Arrays.stream(VALUES).map(pos::relative).filter(this::shouldPlaceFireAt).toList(),
@@ -168,12 +176,15 @@ public class Flamethrow extends ThrowableProjectile {
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
+        // super keeps the owner across a save, so a reloaded flame still spares marine allies.
+        super.readAdditionalSaveData(tag);
         this.isEnhanced = tag.getBoolean(IS_ENHANCED_ENHANCED);
         this.tickCount = tag.getShort(TICK_COUNT_KEY);
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
         tag.putBoolean(IS_ENHANCED_ENHANCED, isEnhanced);
         tag.putShort(TICK_COUNT_KEY, (short) tickCount);
     }

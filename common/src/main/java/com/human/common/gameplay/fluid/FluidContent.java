@@ -19,8 +19,18 @@ import net.minecraft.world.level.material.Fluids;
  */
 public record FluidContent(
     Fluid fluid,
-    int amount
+    int amount,
+    @org.jetbrains.annotations.Nullable net.minecraft.resources.ResourceLocation unreadId,
+    int unreadAmount
 ) {
+
+    /**
+     * A plain quantity. The two unread fields are only ever set by {@link #HOLDING_CODEC} for a saved fluid whose mod
+     * is not installed: such a content is empty, and is written back as saved until it is filled with something.
+     */
+    public FluidContent(Fluid fluid, int amount) {
+        this(fluid, amount, null, 0);
+    }
 
     public static final int BUCKET = 1000;
 
@@ -38,14 +48,40 @@ public record FluidContent(
      * failing and losing the whole item. Saved like {@link #CODEC}; recipes keep the strict codec so a recipe naming a
      * missing fluid is dropped rather than made free.
      */
-    public static final Codec<FluidContent> HOLDING_CODEC = RecordCodecBuilder.create(
+    public static final Codec<FluidContent> HOLDING_CODEC = RecordCodecBuilder.<Saved>create(
         instance -> instance.group(
-            net.minecraft.resources.ResourceLocation.CODEC.xmap(BuiltInRegistries.FLUID::get, BuiltInRegistries.FLUID::getKey)
-                .fieldOf("fluid")
-                .forGetter(FluidContent::fluid),
-            ExtraCodecs.NON_NEGATIVE_INT.fieldOf("amount").forGetter(FluidContent::amount)
-        ).apply(instance, FluidContent::new)
-    );
+            net.minecraft.resources.ResourceLocation.CODEC.fieldOf("fluid").forGetter(Saved::id),
+            ExtraCodecs.NON_NEGATIVE_INT.fieldOf("amount").forGetter(Saved::amount)
+        ).apply(instance, Saved::new)
+    ).xmap(Saved::toContent, Saved::of);
+
+    /**
+     * The saved form for {@link #HOLDING_CODEC}. An id that does not resolve is kept (unreadId) and written back as it
+     * was: read as empty, a canister or machine item lost its fluid for good when the fluid's mod was removed.
+     */
+    private record Saved(
+        net.minecraft.resources.ResourceLocation id,
+        int amount
+    ) {
+
+        FluidContent toContent() {
+            var fluid = BuiltInRegistries.FLUID.getOptional(id).orElse(null);
+
+            if (fluid == null) {
+                return new FluidContent(Fluids.EMPTY, 0, id, amount);
+            }
+
+            return new FluidContent(fluid, amount);
+        }
+
+        static Saved of(FluidContent content) {
+            if (content.isEmpty() && content.unreadId() != null) {
+                return new Saved(content.unreadId(), content.unreadAmount());
+            }
+
+            return new Saved(BuiltInRegistries.FLUID.getKey(content.fluid()), content.amount());
+        }
+    }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, FluidContent> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.registry(Registries.FLUID),
@@ -62,6 +98,9 @@ public record FluidContent(
         if (fluid == Fluids.EMPTY || amount <= 0) {
             fluid = Fluids.EMPTY;
             amount = 0;
+        } else {
+            unreadId = null;
+            unreadAmount = 0;
         }
     }
 

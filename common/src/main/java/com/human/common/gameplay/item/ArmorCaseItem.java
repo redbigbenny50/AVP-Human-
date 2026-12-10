@@ -92,20 +92,46 @@ public class ArmorCaseItem extends Item {
     }
 
     public static void swapArmorSlots(LivingEntity livingEntity, ItemStack itemStack) {
+        swapArmorSlots(livingEntity, itemStack, slot -> false);
+    }
+
+    /**
+     * Swaps the case's armour with what the entity wears, slot by slot. A slot is left alone (worn piece stays on, the
+     * case keeps its piece) when {@code locked} says so (an armour stand's disabled slots), or when a player not in
+     * creative wears a piece with Curse of Binding, as vanilla's armour slots refuse.
+     */
+    public static void swapArmorSlots(
+        LivingEntity livingEntity,
+        ItemStack itemStack,
+        java.util.function.Predicate<EquipmentSlot> locked
+    ) {
         var container = itemStack.getComponents()
             .getOrDefault(HumanDataComponents.ARMOR_CASE_CONTAINER.get(), ArmorCaseContainerContents.EMPTY);
+        var slots = new EquipmentSlot[] { EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET };
+        var slotNames = new String[] { "head", "chest", "legs", "feet" };
+        var fromCase = new ItemStack[] { container.head(), container.chest(), container.legs(), container.feet() };
+        var intoCase = new ItemStack[4];
 
-        var headItemStack = livingEntity.getItemBySlot(EquipmentSlot.HEAD);
-        var chestItemStack = livingEntity.getItemBySlot(EquipmentSlot.CHEST);
-        var legsItemStack = livingEntity.getItemBySlot(EquipmentSlot.LEGS);
-        var feetItemStack = livingEntity.getItemBySlot(EquipmentSlot.FEET);
+        for (var i = 0; i < slots.length; i++) {
+            var worn = livingEntity.getItemBySlot(slots[i]);
+            var bound = livingEntity instanceof net.minecraft.world.entity.player.Player player
+                && !player.isCreative()
+                && net.minecraft.world.item.enchantment.EnchantmentHelper.has(
+                    worn,
+                    net.minecraft.world.item.enchantment.EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE
+                );
 
-        livingEntity.setItemSlot(EquipmentSlot.HEAD, container.head());
-        livingEntity.setItemSlot(EquipmentSlot.CHEST, container.chest());
-        livingEntity.setItemSlot(EquipmentSlot.LEGS, container.legs());
-        livingEntity.setItemSlot(EquipmentSlot.FEET, container.feet());
+            // A slot holding a removed mod's piece stays as it is: swapping would put the worn piece over it.
+            if (bound || locked.test(slots[i]) || container.isUnread(slotNames[i])) {
+                intoCase[i] = fromCase[i];
+                continue;
+            }
 
-        var newContainer = new ArmorCaseContainerContents(headItemStack, chestItemStack, legsItemStack, feetItemStack);
+            livingEntity.setItemSlot(slots[i], fromCase[i]);
+            intoCase[i] = worn;
+        }
+
+        var newContainer = container.withPieces(intoCase[0], intoCase[1], intoCase[2], intoCase[3]);
 
         if (
             livingEntity instanceof ServerPlayer serverPlayer

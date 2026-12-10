@@ -12,7 +12,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -87,9 +86,12 @@ public class AmmoChestBlockEntity extends RandomizableContainerBlockEntity imple
         super.saveAdditional(tag, registries);
 
         if (!this.trySaveLootTable(tag)) {
-            ContainerHelper.saveAllItems(tag, this.itemStacks, registries);
+            com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(tag, this.itemStacks, true, registries, itemStacksUnread);
         }
     }
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag itemStacksUnread = new net.minecraft.nbt.ListTag();
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -97,7 +99,7 @@ public class AmmoChestBlockEntity extends RandomizableContainerBlockEntity imple
         this.itemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
 
         if (!this.tryLoadLootTable(tag)) {
-            ContainerHelper.loadAllItems(tag, this.itemStacks, registries);
+            com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag, this.itemStacks, registries, itemStacksUnread);
         }
     }
 
@@ -154,6 +156,12 @@ public class AmmoChestBlockEntity extends RandomizableContainerBlockEntity imple
     @Override
     protected void setItems(NonNullList<ItemStack> items) {
         this.itemStacks = items;
+    }
+
+    /** Hoppers, pipes and menu slots ask this first, so they refuse what the chest would only spit back out. */
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return isValidForChest(stack);
     }
 
     @Override

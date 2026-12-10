@@ -205,13 +205,31 @@ public class IndustrialFurnaceRecipeBuilder implements RecipeBuilder {
         Item output,
         Criterion<InventoryChangeTrigger.TriggerInstance> criterion
     ) {
+        emit(recipeOutput, recipeId, ingredient, output, criterion, 0.1f, 100);
+    }
+
+    /** The usual "has the input item" unlock, for melts written outside this class. */
+    public static Criterion<InventoryChangeTrigger.TriggerInstance> unlockedByHaving(ItemLike item) {
+        return has(item);
+    }
+
+    /** One melt with its own experience and cooking time (the IndustrialFurnaceRecipeProvider extras). */
+    public static void emit(
+        RecipeOutput recipeOutput,
+        ResourceLocation recipeId,
+        Ingredient ingredient,
+        Item output,
+        Criterion<InventoryChangeTrigger.TriggerInstance> criterion,
+        float experience,
+        int cookingTime
+    ) {
         var recipe = new IndustrialFurnaceRecipe(
             "",
             CookingBookCategory.BLOCKS,
             ingredient,
             new ItemStack(output),
-            0.1f,
-            100
+            experience,
+            cookingTime
         );
 
         var advancementBuilder = recipeOutput.advancement()

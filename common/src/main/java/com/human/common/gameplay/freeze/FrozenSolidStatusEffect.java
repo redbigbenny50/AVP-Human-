@@ -37,7 +37,7 @@ public class FrozenSolidStatusEffect extends MobEffect {
         }
 
         // A hostile on a lead only because it is frozen: remembered, so the lead lets go when it thaws.
-        if (entity instanceof net.minecraft.world.entity.Mob mob && mob.isLeashed() && !mob.canBeLeashed()) {
+        if (entity instanceof net.minecraft.world.entity.Mob mob && mob.isLeashed() && !FrozenSolid.vanillaCanBeLeashed(mob)) {
             mob.addTag(FrozenSolid.FROZEN_LEASH_TAG);
         }
 

@@ -56,6 +56,11 @@ public final class QuarryDigSeal {
         ACTIVE.remove(miner);
     }
 
+    /** Server stop: nothing is digging, and the next world must not inherit a seal. */
+    public static void clearAll() {
+        ACTIVE.clear();
+    }
+
     /**
      * Called as a liquid is about to spread into {@code pos}. {@return true if the spread must be refused}: the cell is
      * in a chunk being dug, and is sealed with a containment field if nothing solid is there. Server side; one map

@@ -414,31 +414,49 @@ public class GeologyTableBlockEntity extends BlockEntity implements WorldlyConta
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
-        ContainerHelper.saveAllItems(tag, items, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.saveAllItems(tag, items, true, registries, itemsUnread);
         tag.putInt("Progress", progress);
 
-        if (!pending.isEmpty()) {
+        if (!pending.isEmpty() || !pendingUnread.isEmpty()) {
             var list = new ListTag();
             for (var stack : pending) {
                 if (!stack.isEmpty()) {
                     list.add(stack.save(registries));
                 }
             }
+            // Outputs whose mod is not installed, written back as saved.
+            for (var kept : pendingUnread) {
+                list.add(kept.copy());
+            }
             tag.put("Pending", list);
         }
     }
+
+    /** Saved entries for items whose mod is not installed: kept and written back, never shown or dropped. */
+    private final net.minecraft.nbt.ListTag itemsUnread = new net.minecraft.nbt.ListTag();
+
+    /** Pending outputs whose mod is not installed: skipped on load, they were dropped at the next save. */
+    private final net.minecraft.nbt.ListTag pendingUnread = new net.minecraft.nbt.ListTag();
 
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
         items.clear();
-        ContainerHelper.loadAllItems(tag, items, registries);
+        com.blib.api.common.inventory.v1.UnreadItems.loadAllItems(tag, items, registries, itemsUnread);
         progress = tag.getInt("Progress");
         pending.clear();
 
+        pendingUnread.clear();
+
         var list = tag.getList("Pending", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
-            ItemStack.parse(registries, list.getCompound(i)).ifPresent(pending::add);
+            var parsed = ItemStack.parse(registries, list.getCompound(i));
+
+            if (parsed.isPresent()) {
+                pending.add(parsed.get());
+            } else {
+                pendingUnread.add(list.getCompound(i).copy());
+            }
         }
     }
 }
